@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+
+# generated locally, never committed
+nginx/certs/*.crt
+nginx/certs/*.key
+
+# uploads created during local runs (real uploads live in a Docker volume)
+backend/uploads/
