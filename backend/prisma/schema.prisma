@@ -4,10 +4,284 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
-model Placeholder {
-  id        String   @id @default(uuid())
-  createdAt DateTime @default(now())
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum ProductType {
+  ITEM
+  SERVICE
+}
+
+enum ProductStatus {
+  ACTIVE
+  SOLD
+  RESERVED
+  ARCHIVED
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  CANCELLED
+  DELIVERED
+}
+
+enum NotificationType {
+  MESSAGE
+  ORDER
+  FRIEND_REQUEST
+  FRIEND_ACCEPT
+  REVIEW
+  SYSTEM
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+enum GdprRequestType {
+  EXPORT
+  DELETE
+}
+
+enum GdprRequestStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// ----------------------------------------------------------------------------
+// MODELS
+// ----------------------------------------------------------------------------
+
+model User {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String    @unique @db.VarChar(255)
+  passwordHash      String?   @map("password_hash") @db.VarChar(255)
+  username          String    @unique @db.VarChar(30)
+  firstName         String    @map("first_name") @db.VarChar(50)
+  lastName          String    @map("last_name") @db.VarChar(50)
+  avatarUrl         String?   @map("avatar_url") @db.VarChar(500)
+  bio               String?
+  phone             String?   @db.VarChar(20)
+  campus            String?   @db.VarChar(100)
+  preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(5)
+  oauthProvider     String?   @map("oauth_provider") @db.VarChar(20)
+  oauthProviderId   String?   @map("oauth_provider_id") @db.VarChar(255)
+  isOnline          Boolean   @default(false) @map("is_online")
+  lastSeenAt        DateTime? @map("last_seen_at") @db.Timestamptz
+  gdprConsentAt     DateTime? @map("gdpr_consent_at") @db.Timestamptz
+  isDeleted         Boolean   @default(false) @map("is_deleted")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  products                 Product[]                 @relation("SellerProducts")
+  friendshipsSent          Friendship[]              @relation("Requester")
+  friendshipsReceived      Friendship[]              @relation("Addressee")
+  conversationParticipants ConversationParticipant[]
+  messages                 Message[]
+  notifications            Notification[]
+  transactionsAsBuyer      Transaction[]             @relation("Buyer")
+  transactionsAsSeller     Transaction[]             @relation("Seller")
+  reviewsWritten           Review[]                  @relation("Reviewer")
+  reviewsReceived          Review[]                  @relation("Reviewee")
+  recommendationEvents     RecommendationEvent[]
+  gdprRequests             GdprRequest[]
+
+  @@unique([oauthProvider, oauthProviderId])
+  @@map("users")
+}
+
+model Category {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique @db.VarChar(50)
+  slug     String   @unique @db.VarChar(50)
+  icon     String?  @db.VarChar(50)
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId    String        @map("seller_id") @db.Uuid
+  categoryId  Int           @map("category_id")
+  type        ProductType
+  title       String        @db.VarChar(120)
+  description String
+  price       Decimal       @db.Decimal(10, 2)
+  condition   String?       @db.VarChar(20)
+  status      ProductStatus @default(ACTIVE)
+  location    String?       @db.VarChar(100)
+  viewsCount  Int           @default(0) @map("views_count")
+  tags        String[]      @default([])
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  seller               User                  @relation("SellerProducts", fields: [sellerId], references: [id], onDelete: Cascade)
+  category             Category              @relation(fields: [categoryId], references: [id])
+  images               ProductImage[]
+  conversations        Conversation[]
+  transactions         Transaction[]
+  recommendationEvents RecommendationEvent[]
+
+  @@index([sellerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([type])
+  @@index([tags], type: Gin)
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  url       String   @db.VarChar(500)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model Friendship {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requesterId String           @map("requester_id") @db.Uuid
+  addresseeId String           @map("addressee_id") @db.Uuid
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  requester User @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("Addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@map("friendships")
+}
+
+model Conversation {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String?  @map("product_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  product      Product?                  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  lastReadAt     DateTime? @map("last_read_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String    @map("conversation_id") @db.Uuid
+  senderId       String    @map("sender_id") @db.Uuid
+  content        String    @db.VarChar(2000)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  readAt         DateTime? @map("read_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Notification {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  type       NotificationType
+  title      String           @db.VarChar(120)
+  body       String?
+  entityType String?          @map("entity_type") @db.VarChar(30)
+  entityId   String?          @map("entity_id") @db.Uuid
+  isRead     Boolean          @default(false) @map("is_read")
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model Transaction {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId     String            @map("product_id") @db.Uuid
+  buyerId       String            @map("buyer_id") @db.Uuid
+  sellerId      String            @map("seller_id") @db.Uuid
+  amount        Decimal           @db.Decimal(10, 2)
+  status        TransactionStatus @default(PENDING)
+  paymentMethod String?           @map("payment_method") @db.VarChar(30)
+  fakeCardLast4 String?           @map("fake_card_last4") @db.VarChar(4)
+  paidAt        DateTime?         @map("paid_at") @db.Timestamptz
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  product Product  @relation(fields: [productId], references: [id])
+  buyer   User     @relation("Buyer", fields: [buyerId], references: [id])
+  seller  User     @relation("Seller", fields: [sellerId], references: [id])
+  review  Review?
+
+  @@map("transactions")
+}
+
+model Review {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transactionId String   @unique @map("transaction_id") @db.Uuid
+  reviewerId    String   @map("reviewer_id") @db.Uuid
+  revieweeId    String   @map("reviewee_id") @db.Uuid
+  rating        Int      @db.SmallInt
+  comment       String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  reviewer    User        @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewee    User        @relation("Reviewee", fields: [revieweeId], references: [id])
+
+  @@map("reviews")
+}
+
+model RecommendationEvent {
+  id        BigInt   @id @default(autoincrement())
+  userId    String   @map("user_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  eventType String   @map("event_type") @db.VarChar(20)
+  weight    Float    @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("recommendation_events")
+}
+
+model GdprRequest {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String            @map("user_id") @db.Uuid
+  requestType GdprRequestType   @map("request_type")
+  status      GdprRequestStatus @default(PENDING)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  completedAt DateTime?         @map("completed_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gdpr_requests")
 }
