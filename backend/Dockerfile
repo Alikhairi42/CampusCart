@@ -2,16 +2,16 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+# Install socat and netcat here so they are baked in and don't slow down startup
+RUN apk add --no-cache socat netcat-openbsd
+
 COPY package*.json ./
 RUN npm install --omit=dev
 
 COPY . .
-
-# Prisma client is generated at build time; migrations run at container start
-# (see docker-entrypoint.sh) so they always run against the live db container.
 RUN npx prisma generate || true
 
 RUN chmod +x ./docker-entrypoint.sh
 
-EXPOSE 3000
+EXPOSE 3000 5556
 ENTRYPOINT ["./docker-entrypoint.sh"]
