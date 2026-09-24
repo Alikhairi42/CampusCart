@@ -1,0 +1,36 @@
+const express = require("express");
+const cors = require("cors");
+const authRoutes = require("./routes/auth.routes");
+const errorHandler = require("./middleware/errorHandler");
+
+const app = express();
+
+// middlewares
+app.use(cors({
+  origin: "http://localhost:5173",// front 
+  credentials: true
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use("/api/auth", authRoutes);
+// salah hena fih ghadi tbqa tzide ok;
+
+
+//Abdellah
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date() });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: { code: "NOT_FOUND", message: "Route not found" },
+  });
+});
+
+app.use(errorHandler);
+
+module.exports = app;
