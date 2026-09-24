@@ -13,14 +13,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint backend
+        working-directory: backend
+        run: |
+          npm install
+          npm run lint
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: |
+          npm install
+          npm run lint
 
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test backend
+        working-directory: backend
+        run: |
+          npm install
+          npm run test
+
+      - name: Test frontend
+        working-directory: frontend
+        run: |
+          npm install
+          npm run test
 
   build:
     name: Build Docker images
@@ -28,4 +58,9 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+
+      - name: Build backend image
+        run: docker build -t transcendence-backend:ci ./backend
+
+      - name: Build frontend image
+        run: docker build -t transcendence-frontend:ci ./frontend
