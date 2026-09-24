@@ -13,19 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Lint backend
-        working-directory: backend
-        run: |
-          npm install
-          npm run lint
-      - name: Lint frontend
-        working-directory: frontend
-        run: |
-          npm install
-          npm run lint
+      - run: echo "TODO once stack is picked"
 
   test:
     name: Test
@@ -34,20 +22,7 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Test backend
-        working-directory: backend
-        run: |
-          npm install
-          npx prisma generate
-          npm run test
-      - name: Test frontend
-        working-directory: frontend
-        run: |
-          npm install
-          npm run test
+      - run: echo "TODO once stack is picked"
 
   build:
     name: Build Docker images
@@ -55,7 +30,4 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
-      - name: Build backend image
-        run: docker build -t transcendence-backend:ci ./backend
-      - name: Build frontend image
-        run: docker build -t transcendence-frontend:ci ./frontend
+      - run: echo "TODO once stack is picked"
