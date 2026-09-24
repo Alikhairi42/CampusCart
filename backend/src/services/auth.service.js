@@ -1,16 +1,30 @@
-const {PrismaClient} = require("@prisma/client");
-const { email } = require("zod");
-const prisma = new PrismaClient();
+const { PrismaClient } = require("@prisma/client");
+const { Pool } = require("pg");
+const { PrismaPg } = require("@prisma/adapter-pg");
+
+const connectionString = process.env.DATABASE_URL;
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);// tfhm
+
+const prisma = new PrismaClient({ adapter });
+//atention
+
+//--------------------------------------//
 
 const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({
     where:{
-      email,
-      IsDeleted: false,// soft delet fash ghadi tsyb delete user ghadi trdha ghir true safi
+      email
+      // isDeleted: false,// soft delet fash ghadi tsyb delete user ghadi trdha ghir true safi
     }
   });
 };
 
+const findUserByUsername = async (username) => {
+  return await prisma.user.findUnique({
+    where: { username: username },
+  });
+};
 const findUserById = async(id) =>{
     return await prisma.user.findUnique({
       where: {id},
@@ -23,7 +37,7 @@ const createUser = async (userData) => {
     data: {
       email: userData.email,
       username: userData.username,
-      password: userData.password,
+      passwordHash: userData.passwordHash,
       firstName: userData.firstName,
       lastName: userData.lastName,
       gdprConsentAt: userData.gdprConsent ? new Date() : null,
@@ -31,8 +45,16 @@ const createUser = async (userData) => {
   });
 };
 
+const updateUser = async (id, updates) => {
+  return await prisma.user.update({
+    where: { id },
+    data: updates
+  });
+};
 module.exports = {
   findUserByEmail,
   findUserById,
   createUser,
+  updateUser,
+  findUserByUsername
 };
