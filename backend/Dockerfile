@@ -6,7 +6,7 @@ WORKDIR /app
 RUN apk add --no-cache socat netcat-openbsd
 
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 COPY . .
 RUN npx prisma generate || true
