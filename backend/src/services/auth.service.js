@@ -6,10 +6,10 @@ const connectionString = process.env.DATABASE_URL;
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);// tfhm
 
-const prisma = new PrismaClient({ adapter });
-//atention
+const prisma = new PrismaClient({ adapter }); 
 
-//--------------------------------------//
+
+//.........................................// abdellah ma tqish hena 
 
 const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({
@@ -37,7 +37,7 @@ const createUser = async (userData) => {
     data: {
       email: userData.email,
       username: userData.username,
-      passwordHash: userData.passwordHash,
+      passwordHash: userData.hashedPassword, // kan mshkile hena
       firstName: userData.firstName,
       lastName: userData.lastName,
       gdprConsentAt: userData.gdprConsent ? new Date() : null,

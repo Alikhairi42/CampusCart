@@ -34,14 +34,14 @@ const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    console.log("fash register password:",hashedPassword);
+    // console.log("fash register password:",hashedPassword);
 
     const newUser = await authService.createUser({
       email,
       username,
       firstName,
       lastName,
-      passwordHash: hashedPassword,
+      hashedPassword,
     });
 
     const token = jwt.sign(
@@ -91,7 +91,8 @@ const login = async (req, res) => {
         error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" },
       });
     }
-    console.log("password :",user.passwordHash)
+
+    // console.log("pas?sword :",user.passwordHash)
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
       return res.status(401).json({
