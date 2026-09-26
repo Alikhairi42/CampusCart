@@ -16,13 +16,23 @@ jobs:
       - run: echo "TODO once stack is picked"
 
   test:
-    name: Test
+    name: Test Backend Auth
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm install
+        
+      - name: Run Jest Tests (Auth Check)
+        working-directory: ./backend
+        run: npm test
 
   build:
     name: Build Docker images
