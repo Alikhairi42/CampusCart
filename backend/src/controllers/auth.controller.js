@@ -28,15 +28,20 @@ const register = async (req, res) => {
         error: { code: "EMAIL_EXISTS", message: "Email already registered" },
       });
     }
+    const existingUsername = await authService.findUserByUsername(username);
+    if (existingUsername) {
+      return res.status(409).json({ success: false, error: { message: "Username already taken" } });
+    }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    // console.log("fash register password:",hashedPassword);
 
     const newUser = await authService.createUser({
       email,
       username,
       firstName,
       lastName,
-      password: hashedPassword,
+      hashedPassword,
     });
 
     const token = jwt.sign(
@@ -87,7 +92,8 @@ const login = async (req, res) => {
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    // console.log("pas?sword :",user.passwordHash)
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
