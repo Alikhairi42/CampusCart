@@ -1,11 +1,10 @@
-import { describe, it, expect } from "vitest";
-import request from "supertest";
-import app from "../app.js";
+const request = require("supertest");
+const app = require("../app"); // abdellah rah hena ghdmine b node.js bash bghash idoz f test rah bdlto qrah fhm 
 
-describe("GET /api/health", () => {
-  it("returns status ok", async () => {
+describe("Health API", () => {
+  it("Should return status ok", async () => {
     const res = await request(app).get("/api/health");
-    expect(res.status).toBe(200);
+    expect(res.statusCode).toBe(200);
     expect(res.body.status).toBe("ok");
   });
 });
