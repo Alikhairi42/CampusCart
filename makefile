@@ -20,8 +20,7 @@ seed:
 
 ps:
 	docker compose ps
-visualizer:
-	cd backend && DATABASE_URL="postgresql://market:market@localhost:5433/marketplace?schema=public" npx prisma studio
+
 # Full reset: stop containers AND wipe the db volume
 clean:
 	docker compose down
