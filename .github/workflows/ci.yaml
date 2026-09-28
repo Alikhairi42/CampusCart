@@ -13,7 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint backend
+        working-directory: ./backend
+        run: |
+          npm ci
+          npm run lint
+      - name: Lint frontend
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run lint
 
   test:
     name: Test
@@ -46,4 +58,4 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "TODO once stack is picked"
+      - run: docker compose up --wait

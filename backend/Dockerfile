@@ -9,7 +9,11 @@ COPY . .
 
 # Prisma client is generated at build time; migrations run at container start
 # (see docker-entrypoint.sh) so they always run against the live db container.
-RUN npx prisma generate || true
+# `prisma generate` only needs DATABASE_URL to be a resolvable string (no live
+# connection needed) — prisma.config.ts errors hard without one, so a build-time
+# placeholder satisfies it. The real value comes from .env at container start.
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
+RUN npx prisma generate
 
 RUN chmod +x ./docker-entrypoint.sh
 

@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    dns_search: "."
     env_file: .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -22,6 +23,7 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    dns_search: "."
     env_file: .env
     depends_on:
       db:
@@ -36,22 +38,14 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
-
-  frontend:
-    build:
-      context: ./frontend
-    restart: unless-stopped
-    depends_on:
-      - backend
-    expose:
-      - "80"
-
+      
   nginx:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
     restart: unless-stopped
     depends_on:
       - backend
-      - frontend
     ports:
       - "8443:443"
       - "8080:80"
