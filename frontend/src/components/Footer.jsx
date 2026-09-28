@@ -17,7 +17,7 @@ export default function Footer() {
             <span className="text-white text-xl font-bold tracking-wider">Cheep_Cheep</span>
           </div>
           <p className="text-blue-100/50 text-sm leading-relaxed">
-            The world's most advanced marketplace. Connecting ambitious sellers with discerning buyers globally through a secure and beautiful platform.
+            The world&apos;s most advanced marketplace. Connecting ambitious sellers with discerning buyers globally through a secure and beautiful platform.
           </p>
           <div className="flex gap-4">
             <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-blue-100/50 hover:bg-blue-500 hover:text-white transition-all">
