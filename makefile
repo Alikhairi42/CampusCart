@@ -1,3 +1,6 @@
+include .env
+export
+
 .PHONY: certs up down logs build seed clean ps re
 
 certs:
@@ -29,3 +32,11 @@ fclean:
 	docker compose down -v
 
 re: clean up
+
+
+
+backup:
+	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
+
+restore:
+	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_restore  -h localhost  -p $(DB_PORT)  -U $(POSTGRES_USER)  -d $(POSTGRES_DB)  --data-only $(BACKUP_FILE)
