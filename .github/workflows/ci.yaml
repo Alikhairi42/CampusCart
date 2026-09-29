@@ -62,7 +62,9 @@ jobs:
       # A fresh checkout has neither .env nor TLS certs (both gitignored), so
       # recreate them exactly the way a new contributor would.
       - name: Create .env from the committed template
-        run: cp .env.example .env
+        run: cp .env.example .env    
+      - name: Create .env from backend
+        run: cp backend/.env.example backend/.env
 
       - name: Generate self-signed certs
         run: sh nginx/certs/generate-certs.sh
