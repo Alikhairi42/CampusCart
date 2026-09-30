@@ -23,7 +23,7 @@ export default function Cart() {
               <ShoppingBag className="text-slate-400" size={48} />
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">Your cart is empty</h2>
-            <p className="text-slate-500 mb-8">Looks like you haven't added anything yet.</p>
+            <p className="text-slate-500 mb-8">Looks like you haven&apos;t added anything yet.</p>
             <div className="flex gap-4">
               <Link to="/sellers/digital" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
                 Shop Digital
@@ -95,10 +95,10 @@ export default function Cart() {
                   <span className="text-3xl font-black text-slate-900">${getCartTotal().toFixed(2)}</span>
                 </div>
 
-                <button className="w-full bg-slate-900 hover:bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors group">
+                <Link to="/checkout" className="w-full bg-slate-900 hover:bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors group">
                   Proceed to Checkout
                   <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                </button>
+                </Link>
               </div>
             </div>
           </div>

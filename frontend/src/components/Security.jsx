@@ -22,7 +22,7 @@ export default function Security() {
             </div>
             <h4 className="text-xl font-bold text-white mb-3">Buyer Protection</h4>
             <p className="text-blue-100/60 leading-relaxed">
-              Your money is held safely until you confirm you've received your order exactly as described. Zero risk for buyers.
+              Your money is held safely until you confirm you&apos;ve received your order exactly as described. Zero risk for buyers.
             </p>
           </div>
 

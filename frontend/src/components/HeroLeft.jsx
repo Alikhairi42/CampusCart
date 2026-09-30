@@ -1,4 +1,5 @@
 import { ArrowRight, ShoppingBag, Store, PlayCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function HeroLeft() {
   return (
@@ -22,14 +23,14 @@ export default function HeroLeft() {
 
       {/* Buttons */}
       <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto">
-        <button className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(52,211,153,0.4)]">
+        <Link to="/profile" className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(52,211,153,0.4)]">
           <Store size={20} />
           Start Selling
-        </button>
-        <button className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-blue-500 hover:bg-blue-400 text-white font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(96,165,250,0.4)]">
+        </Link>
+        <Link to="/sellers/physical" className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-blue-500 hover:bg-blue-400 text-white font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(96,165,250,0.4)]">
           <ShoppingBag size={20} />
           Start Shopping
-        </button>
+        </Link>
         
         {/* Our Story Video Button */}
         <button className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-transparent hover:bg-emerald-500/10 border border-white/20 hover:border-emerald-400/50 text-white font-bold transition-all hover:scale-105 backdrop-blur-md group">

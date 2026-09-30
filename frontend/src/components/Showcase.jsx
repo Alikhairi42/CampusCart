@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Showcase() {
   const images = [
@@ -41,10 +42,10 @@ export default function Showcase() {
             <h2 className="text-blue-500 font-semibold tracking-widest uppercase text-sm mb-3">Discover the extraordinary</h2>
             <h3 className="text-4xl font-bold text-slate-900">Trending Collections.</h3>
           </div>
-          <button className="flex items-center gap-2 text-slate-500 hover:text-blue-500 font-medium transition-colors group">
+          <Link to="/sellers/physical" className="flex items-center gap-2 text-slate-500 hover:text-blue-500 font-medium transition-colors group">
             Explore All Categories
             <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Link>
         </div>
 
         {/* Gallery Grid */}
@@ -67,9 +68,6 @@ export default function Showcase() {
               {/* Content */}
               <div className="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                 <h4 className="text-white text-2xl font-bold mb-2">{img.title}</h4>
-                <div className="flex items-center gap-2 text-white/80 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
-                  Shop Now <ArrowRight size={14} />
-                </div>
               </div>
             </div>
           ))}
