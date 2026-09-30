@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    dns_search: "."
     env_file: .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -22,7 +23,8 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
-    env_file: .env
+    dns_search: "."
+    env_file: backend/.env
     depends_on:
       db:
         condition: service_healthy
@@ -37,28 +39,43 @@ services:
       retries: 5
       start_period: 15s
 
-  frontend:
+  studio:
     build:
-      context: ./frontend
+      context: ./backend
     restart: unless-stopped
+    env_file: .env
     depends_on:
-      - backend
-    expose:
-      - "80"
+      db:
+        condition: service_healthy
+    command: sh -c "npx prisma studio --port 5555 --browser none & socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555"
+    ports:
+      - "5555:5556"
 
   nginx:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
     restart: unless-stopped
     depends_on:
       - backend
-      - frontend
     ports:
       - "8443:443"
       - "8080:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
+    # Without this, `docker compose up --wait` treats a crash-looping nginx as
+    # "running" and reports success. Hits "/" (served from this container's own
+    # disk) rather than /api, so nginx health does not depend on the backend.
+    healthcheck:
+      # 127.0.0.1, not localhost: nginx.conf uses `listen 443 ssl` (IPv4 only),
+      # while busybox wget resolves localhost to ::1 first and gets refused.
+      test: ["CMD", "wget", "-qO-", "--no-check-certificate", "https://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
-  db_data:
+  db_data: 
   uploads_data:

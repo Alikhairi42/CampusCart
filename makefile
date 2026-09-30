@@ -1,3 +1,6 @@
+include .env
+export
+
 .PHONY: certs up down logs build seed clean ps re
 
 certs:
@@ -20,8 +23,7 @@ seed:
 
 ps:
 	docker compose ps
-visualizer:
-	cd backend && DATABASE_URL="postgresql://market:market@localhost:5433/marketplace?schema=public" npx prisma studio
+
 # Full reset: stop containers AND wipe the db volume
 clean:
 	docker compose down
@@ -30,3 +32,11 @@ fclean:
 	docker compose down -v
 
 re: clean up
+
+
+
+backup:
+	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
+
+restore:
+	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_restore  -h localhost  -p $(DB_PORT)  -U $(POSTGRES_USER)  -d $(POSTGRES_DB)  --data-only $(BACKUP_FILE)
