@@ -42,7 +42,7 @@ jobs:
           
       - name: Install dependencies
         working-directory: ./backend
-        run: npm install
+        run: npm ci
 
       - name: Generate Prisma Client
         working-directory: ./backend

@@ -1,7 +1,7 @@
 # ft_transcendence — Student Marketplace
 ## 📖 The Project Bible (4-Week Plan)
 
-> **Team**: Abdelali (PO) · Salah (Tech Lead) · Abdellah (PM) · Yassine (Dev) · Simo (Dev)
+> **Team**: Abdelali (PO) · Salah (Tech Lead) · Abdelilah (PM) · Yassine (Dev) · Simo (Dev)
 > **Duration**: 4 weeks · **Stack**: React + Vite · Express · PostgreSQL · Socket.IO · Docker
 > **Goal**: A working, deployed, containerized student marketplace worth **16 module points** (minimum required: 14).
 > **Golden rule**: *MVP working by end of Week 2. Modules polished in Weeks 3–4. Everyone must be able to explain 100% of the code they wrote.*
@@ -186,10 +186,10 @@ ft_transcendence/
         │   ├── Checkout.jsx      # simulated payment
         │   ├── Orders.jsx
         │   ├── Notifications.jsx
-        │   ├── PrivacyPolicy.jsx # REAL content (Abdellah)
-        │   ├── TermsOfService.jsx# REAL content (Abdellah)
-        │   ├── GdprData.jsx      # export/delete account (Abdellah)
-        │   └── Status.jsx        # health/status page (Abdellah)
+        │   ├── PrivacyPolicy.jsx # REAL content (Abdelilah)
+        │   ├── TermsOfService.jsx# REAL content (Abdelilah)
+        │   ├── GdprData.jsx      # export/delete account (Abdelilah)
+        │   └── Status.jsx        # health/status page (Abdelilah)
         ├── routes/
         │   └── ProtectedRoute.jsx
         └── styles/               # global css / tailwind config
@@ -511,14 +511,14 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 |---|---|---|---|
 | POST | /uploads/image | ✓ | Multipart, returns `{ url }`. Limits: 5MB, jpg/png/webp only, mimetype sniffing + random filename |
 
-### GDPR (Abdellah)
+### GDPR (Abdelilah)
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | /gdpr/export | ✓ | JSON download of ALL user data (profile, listings, messages, transactions...) |
 | POST | /gdpr/delete | ✓ | Body `{ password }` → anonymize/soft-delete account + cascade rules |
 | POST | /gdpr/consent | ✓ | Record privacy-policy acceptance timestamp |
 
-### Health & Status (Abdellah)
+### Health & Status (Abdelilah)
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | /api/health | ✗ | `{ status: 'ok', uptime, timestamp }` — used by Docker healthcheck |
@@ -602,7 +602,7 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 - **Commit rule (school requirement!)**: meaningful messages, conventional style: `feat(chat): add typing indicator`, `fix(auth): handle expired tokens`. Every member must have commits in every week they're active. No "fixed stuff" commits.
 - Everyone codes. Even the PM commits (Docker, nginx, GDPR, health endpoints, legal pages, seed data).
 
-## Meetings (Abdellah organizes)
+## Meetings (Abdelilah organizes)
 | Meeting | When | Duration | Purpose |
 |---|---|---|---|
 | Daily standup (Discord/WhatsApp) | Every day, 21:00 or agreed time | 10 min | 3 questions: did / will / blocked |
@@ -610,7 +610,7 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 | Mid-week check | Wednesday | 20 min | Dependency unblocking, demo progress on `dev` |
 | Sprint review + retro | Friday/Saturday | 45 min | Demo on `dev`, test `docker compose up` from clean state, update Kanban, 1 keep/1 fix |
 
-**Tooling**: GitHub Projects board (free Kanban) with columns: Backlog → This Week → In Progress → In Review → Done. Abdellah maintains it; every task in this doc becomes a card in Week 1.
+**Tooling**: GitHub Projects board (free Kanban) with columns: Backlog → This Week → In Progress → In Review → Done. Abdelilah maintains it; every task in this doc becomes a card in Week 1.
 
 ---
 
@@ -618,9 +618,9 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 **Milestone (end of week): `docker compose up --build` runs nginx(HTTPS)+backend+db+frontend skeleton; register/login works end-to-end; DB schema merged; CI of manual smoke test passes.**
 
 ### Salah (Tech Lead) — heaviest week
-- [ ] **D1**: Init monorepo, ESLint/Prettier, branch protection, GitHub board with Abdellah. Define API conventions doc (this doc, sections 3 — share it).
+- [ ] **D1**: Init monorepo, ESLint/Prettier, branch protection, GitHub board with Abdelilah. Define API conventions doc (this doc, sections 3 — share it).
 - [ ] **D2–D3**: Design `schema.prisma` (ALL tables from section 2). Review session with Abdelali (1h, D3 evening). Generate first migration.
-- [ ] **D3–D4**: Backend skeleton: app.js, error handler, env validation, Prisma singleton, health stub, folder structure. Express + Vite wired through nginx in Docker (with Abdellah).
+- [ ] **D3–D4**: Backend skeleton: app.js, error handler, env validation, Prisma singleton, health stub, folder structure. Express + Vite wired through nginx in Docker (with Abdelilah).
 - [ ] **D5–D7**: Categories + Products CRUD API (the core resource everyone needs), with zod validation, pagination, filtering. Seed script v1 (categories, 5 demo users, 20 products).
 - [ ] Ongoing: unblock everyone on Prisma/schema questions; start OAuth (shared with Abdelali) — pick provider, create OAuth client credentials.
 
@@ -630,7 +630,7 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 - [ ] **D5–D7**: OAuth 2.0 (with Salah): Google OAuth first (simplest docs), GitHub as stretch. Callback → find-or-create user → JWT. **Definition: OAuth login works in Docker.**
 - [ ] Also D1: as PO, validate product naming decision, draft the "recommendations" data-collection plan (what events to log — see section 5, module 5.5).
 
-### Abdellah (PM)
+### Abdelilah (PM)
 - [ ] **D1**: Kickoff meeting. Create GitHub board, cards for Weeks 1–2. Set meeting schedule. Create shared doc/drive for eval materials.
 - [ ] **D2–D4**: Docker: docker-compose.yml (db + backend + frontend + nginx), Dockerfiles, `.env.example`, Makefile, healthcheck so backend waits for Postgres (`pg_isready`). **You own the single-command deploy from day one.**
 - [ ] **D3–D5**: nginx + HTTPS: self-signed cert script, reverse proxy for /api, /socket.io (with upgrade headers), and frontend. Test `https://localhost`.
@@ -671,7 +671,7 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 - [ ] **Recommendation engine v1 (MUST START NOW)**: log events (view/chat/purchase) → score-based recommender (see §5.5). Ship v1 by D5 of week 2 if possible, else early week 3.
 - [ ] Profile completeness: edit profile, avatar upload wiring (with Simo).
 
-### Abdellah
+### Abdelilah
 - [ ] Privacy Policy + Terms of Service React pages with REAL content (adapt to your project: what data you collect — email, name, images, messages; how stored; retention; contact).
 - [ ] **GDPR module**: `/gdpr/export` (JSON of everything) + `/gdpr/delete` (anonymize account, cascade rules) + consent checkbox on register + GdprData page.
 - [ ] **Health/Status module**: `/api/status` detailed endpoint + public `/status` page (DB up, uptime, version, ws status, disk).
@@ -715,7 +715,7 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 - [ ] API-wide validation/error audit with Abdelali (consistency = eval points).
 - [ ] Support everyone (floating).
 
-### Abdellah
+### Abdelilah
 - [ ] Deployment hardening: env var audit (nothing secret in repo), container resource limits, restart policies, clean-clone test on a teammate's machine.
 - [ ] Status page v2: response-time measurements, prettier UI, auto-refresh.
 - [ ] GDPR verification: export file completeness, delete anonymization audit, legal pages reviewed against actual behavior (evaluator WILL cross-check).
@@ -749,15 +749,15 @@ Base URL: `https://<host>/api` — all responses JSON: `{ "success": true, "data
 
 ### Everyone (whole-team days)
 - [ ] **D1–D2 Feature freeze + bug bash**: everyone runs the full MVP demo script + Week-3 criteria on a clean Docker build; log every bug as a card; fix by owner; retest. Chrome-only compatibility check; **console must be clean** (enable "warnings" filter too).
-- [ ] **D2–D3 Cross-review & understanding pass (AI-policy compliance)**: each member walks one OTHER member's module and must be able to explain it (pair sessions: Abdelali↔Salah, Yassine↔Simo, Abdellah presents DevOps to all). Record any code nobody can explain → simplify or delete it. *Deleting an unexplainable feature scores better than keeping it.*
-- [ ] **D3–D4 README + docs finalization** (Abdellah leads, all contribute their sections — see §8).
+- [ ] **D2–D3 Cross-review & understanding pass (AI-policy compliance)**: each member walks one OTHER member's module and must be able to explain it (pair sessions: Abdelali↔Salah, Yassine↔Simo, Abdelilah presents DevOps to all). Record any code nobody can explain → simplify or delete it. *Deleting an unexplainable feature scores better than keeping it.*
+- [ ] **D3–D4 README + docs finalization** (Abdelilah leads, all contribute their sections — see §8).
 - [ ] **D4–D5 Defense rehearsal ×2**: full 10-min demo + module tour + Q&A drill. Prepare answers: "Why Prisma?", "Explain your WebSocket handshake auth", "Show me the race-condition protection", "How does the recommender score items?", "What data does GDPR export?". Time-box each speaker.
 - [ ] **D5**: Tag release `v1.0`, merge `dev`→`main`, final clean-clone deploy test, backup video of the demo (in case live demo fails).
 
 ### Individual week-4 focus
 - **Abdelali**: recommender final tuning + defense prep; auth edge cases (expired token UX, duplicate email, weak password).
 - **Salah**: DB/ORM final audit, indexes, migration cleanliness (`prisma migrate deploy` from scratch works), seed data richness (30+ products, images, conversations — a populated app demos 10× better).
-- **Abdellah**: README owner, demo script host, final Docker audit, legal pages proofread, git history audit (every member has meaningful commits — school checks this).
+- **Abdelilah**: README owner, demo script host, final Docker audit, legal pages proofread, git history audit (every member has meaningful commits — school checks this).
 - **Yassine**: chat/notifications edge-case fixes, load sanity test (10 concurrent sockets), presence correctness.
 - **Simo**: final UI/UX sweep, i18n string audit (no hardcoded text left — grep for it), accessibility final pass, favicon/branding.
 
@@ -780,8 +780,8 @@ schema.prisma (Salah, W1)
    ├─► Conversations schema ──► Chat REST (Yassine) ──► Chat sockets ──► Chat UI
    │        └─► Notifications (Yassine) triggered BY chat, transactions, friends
    ├─► Friends (Salah API) ──► presence to friends (Yassine) ──► friends UI (Simo)
-   ├─► Docker skeleton (Abdellah) ──► everyone's local dev parity (W1, unblocks all)
-   └─► GDPR export (Abdellah) needs most tables populated ⇒ W3 is right timing
+   ├─► Docker skeleton (Abdelilah) ──► everyone's local dev parity (W1, unblocks all)
+   └─► GDPR export (Abdelilah) needs most tables populated ⇒ W3 is right timing
 i18n (Simo): independent early, but FINAL string freeze must come after all UI exists ⇒ W3
 ```
 
@@ -832,7 +832,7 @@ i18n (Simo): independent early, but FINAL string freeze must come after all UI e
 ## 5.7 File Upload System (1pt) — **Simo**
 - **Approach**: multer on backend (memory→disk), store under Docker volume `/app/uploads`, serve via nginx `/uploads/` alias (or express static). Validation: max 5MB, MIME sniffing (check magic bytes, not just extension), random UUID filenames (no path traversal), image-only. Frontend: drag&drop + preview + progress + client-side pre-validation.
 - **Time**: W2 (~6h).
-- **Challenges**: uploads lost on container rebuild → volume (Abdellah wires it). Big-file DoS → size limits + rate limit upload route.
+- **Challenges**: uploads lost on container rebuild → volume (Abdelilah wires it). Big-file DoS → size limits + rate limit upload route.
 
 ## 5.8 Notification System (1pt) — **Yassine**
 - **Approach**: single `notifications` table + `notification.service.js` with `notify(userId, type, title, body, entity)` called from chat/transaction/friend/review services; instant push via `user:<id>` room; bell dropdown + full page; unread counts; read sync across tabs via `notification:read` event.
@@ -849,18 +849,18 @@ i18n (Simo): independent early, but FINAL string freeze must come after all UI e
 - **Time**: setup W1 (~3h), full translation pass W3 (~6h) — translations can be AI-assisted then human-checked.
 - **Challenges**: RTL layout breaks (chat bubbles, margins) → use logical CSS properties (`margin-inline-start` not `margin-left`) FROM WEEK 1 — tell Simo this early. Hardcoded strings sneaking in → week-4 grep audit (`grep -rn ">[A-Z][a-z]" src/pages`). Backend messages (validation errors) → return error CODES, frontend translates them.
 
-## 5.11 GDPR Compliance (1pt) — **Abdellah**
+## 5.11 GDPR Compliance (1pt) — **Abdelilah**
 - **Approach**: (1) Real Privacy Policy + ToS pages; (2) consent checkbox at register (timestamped in `gdpr_consent_at`); (3) **Right of access**: `/gdpr/export` builds complete JSON (profile, products, images refs, messages, transactions, reviews, notifications, events) → downloadable; (4) **Right to erasure**: `/gdpr/delete` with password confirm → anonymize (email → `deleted_<uuid>@anonymized`, null names, delete avatar, soft-delete) with documented cascade policy for messages (kept anonymized for the other party's conversation integrity — that's a real GDPR nuance, say it); (5) minimal data collection statement matching reality.
 - **Time**: W2 (~8h), verification W3 (~3h).
 - **Challenges**: legal text vs actual behavior mismatch → evaluator cross-checks; audit in W3. Delete breaking FKs → test with seeded data; choose anonymize-over-hard-delete and justify.
 
-## 5.12 Health Check & Status Page (1pt) — **Abdellah**
+## 5.12 Health Check & Status Page (1pt) — **Abdelilah**
 - **Approach**: `/api/health` (liveness, used by Docker HEALTHCHECK) + `/api/status` (readiness: DB `SELECT 1` timing, WS server flag, uptime, memory, version from package.json, disk usage of uploads volume) + public `/status` React page with auto-refresh (10s) and green/red indicators + response-time history (last 20 pings, in-memory).
 - **Time**: W2 (~4h), v2 W3 (~3h).
 - **Challenges**: don't leak sensitive info on the public status page (no env vars, no DB strings). Docker healthcheck flapping restarts → correct `start_period`.
 
 ## 5.13 (implicit, mandatory, not scored but pass/fail) — HTTPS, validation, responsive, no console errors
-Owned collectively: Abdellah (HTTPS), everyone (validation both sides), Simo (responsive/accessible/console-clean), Salah (final audit).
+Owned collectively: Abdelilah (HTTPS), everyone (validation both sides), Simo (responsive/accessible/console-clean), Salah (final audit).
 
 ### Points ledger
 | Module | Pts | Owner | Target week complete |
@@ -875,8 +875,8 @@ Owned collectively: Abdellah (HTTPS), everyone (validation both sides), Simo (re
 | Notifications | 1 | Yassine | W2 |
 | OAuth 2.0 | 1 | Abdelali+Salah | W1–2 |
 | i18n (3 languages) | 1 | Simo | W3 |
-| GDPR | 1 | Abdellah | W2–3 |
-| Health/status | 1 | Abdellah | W2–3 |
+| GDPR | 1 | Abdelilah | W2–3 |
+| Health/status | 1 | Abdelilah | W2–3 |
 | **Total** | **16** | | Buffer over the 14 minimum: even if ONE 2-pt module slips, you still pass. |
 
 ---
@@ -887,17 +887,17 @@ Owned collectively: Abdellah (HTTPS), everyone (validation both sides), Simo (re
 |---|------|-----------|--------|------------|-------|
 | R1 | **Schema churn** blocks all parallel work | High | Critical | Schema designed & reviewed in W1 D2–D3, then FROZEN; only additive migrations approved by Salah | Salah |
 | R2 | **Recommendations starve** (needs products + events + transactions first) | High | High (2pts) | Start event-logging hooks in W2 even before the engine exists; seed script generates fake browsing events for demo users; trending fallback always renders | Abdelali |
-| R3 | **Mixed experience** — beginners stuck on React/Express/Prisma | High | High | Week-1 prototyping tasks before critical-path tasks; pair programming (Yassine↔Simo, Abdelali↔Salah); Salah budgets 30min/day for unblocking; "ask after 30 min stuck" rule | Abdellah (enforces) |
-| R4 | **Docker/HTTPS/nginx/WS proxy** rabbit hole eats days | Medium | High | Abdellah does it W1-D2–D5 with a minimal echo-socket test; documented in `nginx/README.md`; fallback: demo with backend TLS directly if nginx WS proxy fights back | Abdellah |
+| R3 | **Mixed experience** — beginners stuck on React/Express/Prisma | High | High | Week-1 prototyping tasks before critical-path tasks; pair programming (Yassine↔Simo, Abdelali↔Salah); Salah budgets 30min/day for unblocking; "ask after 30 min stuck" rule | Abdelilah (enforces) |
+| R4 | **Docker/HTTPS/nginx/WS proxy** rabbit hole eats days | Medium | High | Abdelilah does it W1-D2–D5 with a minimal echo-socket test; documented in `nginx/README.md`; fallback: demo with backend TLS directly if nginx WS proxy fights back | Abdelilah |
 | R5 | **OAuth pain** (redirect URIs, client secrets, provider approval) | Medium | Medium (1pt) | Google "testing mode" OAuth client allows up to 100 test users instantly — no verification needed; redirect URI fixed to `https://localhost`; start W1-D5, GitHub provider is pure stretch | Abdelali+Salah |
-| R6 | **Scope creep** (someone adds admin panels, real payments, mobile app...) | Medium | High | This doc IS the scope. New ideas → `BACKLOG.md`, reviewed only at Friday retro. PM has veto until Week-3 exit criteria are met | Abdellah |
-| R7 | **Integration hell in W4** (features work alone, break together) | Medium | Critical | `dev` branch integration daily; Friday clean-Docker test every week; W4 = freeze + bug bash only, no features after W4-Wednesday | Salah + Abdellah |
-| R8 | **Member unavailable** (exams, illness) ~inevitable in 4 weeks | Medium | High | Every module has a documented backup: Abdelali↔Salah (backend), Yassine↔Simo (frontend/realtime), Abdellah's DevOps tasks pre-documented in Makefile+README so anyone can run deploy. Standups surface absence early | Abdellah |
+| R6 | **Scope creep** (someone adds admin panels, real payments, mobile app...) | Medium | High | This doc IS the scope. New ideas → `BACKLOG.md`, reviewed only at Friday retro. PM has veto until Week-3 exit criteria are met | Abdelilah |
+| R7 | **Integration hell in W4** (features work alone, break together) | Medium | Critical | `dev` branch integration daily; Friday clean-Docker test every week; W4 = freeze + bug bash only, no features after W4-Wednesday | Salah + Abdelilah |
+| R8 | **Member unavailable** (exams, illness) ~inevitable in 4 weeks | Medium | High | Every module has a documented backup: Abdelali↔Salah (backend), Yassine↔Simo (frontend/realtime), Abdelilah's DevOps tasks pre-documented in Makefile+README so anyone can run deploy. Standups surface absence early | Abdelilah |
 | R9 | **"Can't explain the code" at defense (AI policy violation)** | Medium | Critical | W4 cross-review pass; every PR author explains their diff in review; delete/simplify anything nobody understands; rehearse Q&A (§9) | Everyone |
 | R10 | **Race conditions / concurrent-user bugs surface at eval** | Medium | High (mandatory req) | Atomic conditional UPDATE in buy flow (designed in, not bolted on); W3 multi-tab stress test; unique constraints in DB as last line of defense | Salah |
-| R11 | **Lost demo data / volumes** the day before eval | Low | Critical | Rich seed script (`make seed`) regenerates a fully populated app in 1 minute; backup demo video recorded in W4; DB dump in repo-adjacent drive | Abdellah |
+| R11 | **Lost demo data / volumes** the day before eval | Low | Critical | Rich seed script (`make seed`) regenerates a fully populated app in 1 minute; backup demo video recorded in W4; DB dump in repo-adjacent drive | Abdelilah |
 | R12 | **i18n RTL breaks layout late** | Medium | Medium | Logical CSS properties from W1; AR smoke test every Friday; worst case: AR translation complete but RTL polish limited to key pages (still satisfies "3 languages") | Simo |
-| R13 | Git history doesn't show all 5 members meaningfully | Low | High (school checks) | PR-per-feature culture from W1; Abdellah audits `git shortlog -sn` every Friday; even docs/devops work committed properly | Abdellah |
+| R13 | Git history doesn't show all 5 members meaningfully | Low | High (school checks) | PR-per-feature culture from W1; Abdelilah audits `git shortlog -sn` every Friday; even docs/devops work committed properly | Abdelilah |
 
 **Escalation rule**: any blocker older than 24h → raise at standup → PM reassigns/pairs/descopes within 48h. Descoping order (cut from the right): GitHub OAuth → reviews UI polish → similar-items endpoint → notification cross-tab sync → collaborative-filtering stretch. **Never cut**: chat, buy flow, auth, Docker deploy, the 12 committed modules.
 
@@ -972,7 +972,7 @@ Owned collectively: Abdellah (HTTPS), everyone (validation both sides), Simo (re
 
 # 8. README.md Structure (42-compliant)
 
-Follow this skeleton exactly; Abdellah owns assembly in W4, everyone writes their own sections.
+Follow this skeleton exactly; Abdelilah owns assembly in W4, everyone writes their own sections.
 
 ```markdown
 # 🛒 CampusCart — ft_transcendence
@@ -983,7 +983,7 @@ One-paragraph pitch + hero screenshot + tech badges.
 |--------|------|------------------|---------------|
 | Abdelali | Product Owner | Auth backend, AI recommendations, DB/ORM support | User Management (2), AI Recommendations (2), OAuth (shared) |
 | Salah | Tech Lead | DB schema, ORM, API architecture, backend core | Framework FE+BE (2), ORM (1), OAuth (shared) |
-| Abdellah | Project Manager | Coordination, DevOps/Docker, legal, status | Health/Status (1), GDPR (1) |
+| Abdelilah | Project Manager | Coordination, DevOps/Docker, legal, status | Health/Status (1), GDPR (1) |
 | Yassine | Developer | Real-time, chat, notifications, backend | WebSockets (2), User Interaction (2), Notifications (1) |
 | Simo | Developer | Frontend UI/UX, i18n, upload UI | File Upload (1), i18n (1) |
 
@@ -1016,9 +1016,9 @@ git clone … && cd … && cp .env.example .env && docker compose up --build
 - Personalized AI recommendations — Abdelali
 - Reviews & ratings — Abdelali/Salah
 - 3 languages incl. RTL Arabic — Simo
-- GDPR export/erasure + Privacy Policy & ToS — Abdellah
-- Health & status page — Abdellah
-- Docker single-command deploy + HTTPS via nginx — Abdellah
+- GDPR export/erasure + Privacy Policy & ToS — Abdelilah
+- Health & status page — Abdelilah
+- Docker single-command deploy + HTTPS via nginx — Abdelilah
 
 ## 🧩 Modules & Points (16/14 required)
 | Module | Type | Points | Justification (1–2 lines + where to see it in the app) |
@@ -1055,8 +1055,8 @@ git clone … && cd … && cp .env.example .env && docker compose up --build
 4. **"Is Socket.IO really WebSockets?"** — Yassine: engine.io upgrade handshake (polling→ws), show the WS frames in devtools.
 5. **"How does your recommendation engine work? Is it AI?"** — Abdelali: implicit-feedback content-based scoring; whiteboard the formula; honest about not being a neural net.
 6. **"Show me the race condition protection live."** — Abdelali/Salah: two browsers, one 409.
-7. **"What happens to data when a user invokes GDPR erasure?"** — Abdellah: anonymization policy + why messages survive anonymized.
-8. **"What does your app do if the DB dies?"** — Abdellah/Yassine: healthcheck → status page red → API 503 with error handler → sockets stay up, chat queues/fails gracefully.
+7. **"What happens to data when a user invokes GDPR erasure?"** — Abdelilah: anonymization policy + why messages survive anonymized.
+8. **"What does your app do if the DB dies?"** — Abdelilah/Yassine: healthcheck → status page red → API 503 with error handler → sockets stay up, chat queues/fails gracefully.
 9. **"Who wrote this file?"** — every member answers for their own modules without hesitation. If anyone can't → fix it in W4 cross-review.
 10. **"What would you improve with 2 more weeks?"** — prepared honest answer (real payments via escrow, Elasticsearch, Redis pub/sub for multi-instance sockets, automated tests, PWA/mobile).
 
