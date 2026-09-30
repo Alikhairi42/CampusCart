@@ -1,192 +1,26 @@
-import React from 'react';
-import { ShoppingCart, Star, Shield, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import { Star, Shield, Download, Filter, ChevronDown, Check } from 'lucide-react';
+
 import StoreNavbar from '../components/StoreNavbar';
 import { useCart } from '../context/CartContext';
+import ProductCard from '../components/ProductCard';
+import { digitalProducts } from '../data/mockProducts';
 
 export default function DigitalProducts() {
   const { addToCart } = useCart();
-  const products = [
-    {
-      id: 1,
-      title: 'Premium UI Design Kit',
-      price: '$49.00',
-      description: '500+ UI components & 20 screens for Figma to accelerate your design workflow.',
-      image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 124
-    },
-    {
-      id: 2,
-      title: 'Mastering React 2026',
-      price: '$79.00',
-      description: 'The ultimate 40-hour video course to master modern React and Next.js.',
-      image: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=800&auto=format&fit=crop',
-      rating: 4.9,
-      reviews: 312
-    },
-    {
-      id: 3,
-      title: 'Cinematic LUTs Pack',
-      price: '$29.00',
-      description: '50 professional color grading LUTs compatible with Premiere Pro & Resolve.',
-      image: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=800&auto=format&fit=crop',
-      rating: 4.7,
-      reviews: 89
-    },
-    {
-      id: 4,
-      title: 'Dark Mode Admin Template',
-      price: '$39.00',
-      description: 'A sleek, modern dashboard template built with React and Tailwind CSS.',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
-      rating: 4.6,
-      reviews: 56
-    },
-    {
-      id: 5,
-      title: 'Minimalist Font Bundle',
-      price: '$25.00',
-      description: 'A curated collection of 15 premium minimalist fonts for elegant branding.',
-      image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 210
-    },
-    {
-      id: 6,
-      title: 'Procreate Brushes Collection',
-      price: '$19.00',
-      description: 'Over 100 high-quality custom brushes for digital artists using Procreate.',
-      image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800&auto=format&fit=crop',
-      rating: 4.9,
-      reviews: 432
-    },
-    {
-      id: 7,
-      title: 'E-commerce React Native App',
-      price: '$89.00',
-      description: 'A fully functional cross-platform mobile app template for e-commerce stores.',
-      image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop',
-      rating: 4.7,
-      reviews: 65
-    },
-    {
-      id: 8,
-      title: 'Notion Life Planner Template',
-      price: '$15.00',
-      description: 'Organize your goals, finances, and habits with this all-in-one Notion dashboard.',
-      image: 'https://images.unsplash.com/photo-1517842645767-c639042777db?q=80&w=800&auto=format&fit=crop',
-      rating: 4.9,
-      reviews: 890
-    },
-    {
-      id: 9,
-      title: '3D Abstract Backgrounds Pack',
-      price: '$22.00',
-      description: '50 high-resolution 3D rendered abstract backgrounds for web and print.',
-      image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800&auto=format&fit=crop',
-      rating: 4.6,
-      reviews: 44
-    },
-    {
-      id: 10,
-      title: 'Advanced Node.js Masterclass',
-      price: '$99.00',
-      description: 'Deep dive into Node.js architecture, performance scaling, and microservices.',
-      image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 178
-    },
-    {
-      id: 11,
-      title: 'Social Media Carousel Templates',
-      price: '$18.00',
-      description: 'Boost engagement with 30 customizable Instagram carousel templates for Canva.',
-      image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=800&auto=format&fit=crop',
-      rating: 4.7,
-      reviews: 320
-    },
-    {
-      id: 12,
-      title: 'SaaS Landing Page HTML',
-      price: '$35.00',
-      description: 'High-converting HTML5/Tailwind landing page template for SaaS startups.',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop',
-      rating: 4.5,
-      reviews: 82
-    },
-    {
-      id: 13,
-      title: 'Vintage Film Lightroom Presets',
-      price: '$24.00',
-      description: 'Give your photos an authentic vintage film look with these 20 Lightroom presets.',
-      image: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 145
-    },
-    {
-      id: 14,
-      title: 'Modern Logo Mockups Kit',
-      price: '$30.00',
-      description: 'Showcase your branding projects with these photorealistic PSD mockups.',
-      image: 'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?q=80&w=800&auto=format&fit=crop',
-      rating: 4.7,
-      reviews: 93
-    },
-    {
-      id: 15,
-      title: 'Figma Auto Layout Handbook',
-      price: '$20.00',
-      description: 'A comprehensive e-book guide to mastering Figma Auto Layout with examples.',
-      image: 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?q=80&w=800&auto=format&fit=crop',
-      rating: 4.9,
-      reviews: 512
-    },
-    {
-      id: 16,
-      title: 'Tailwind Component Library',
-      price: '$69.00',
-      description: 'Over 300 copy-paste Tailwind CSS components for rapid web development.',
-      image: 'https://images.unsplash.com/photo-1507721999472-8ed4421c4af2?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 267
-    },
-    {
-      id: 17,
-      title: 'Ambient Soundscapes Vol. 1',
-      price: '$15.00',
-      description: 'Royalty-free ambient background music tracks for video editing and podcasts.',
-      image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=800&auto=format&fit=crop',
-      rating: 4.6,
-      reviews: 38
-    },
-    {
-      id: 18,
-      title: 'SEO Optimization Blueprint',
-      price: '$29.00',
-      description: 'Step-by-step e-book on scaling your website traffic organically in 2026.',
-      image: 'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?q=80&w=800&auto=format&fit=crop',
-      rating: 4.7,
-      reviews: 188
-    },
-    {
-      id: 19,
-      title: 'Vector Icons Megapack',
-      price: '$45.00',
-      description: 'Massive bundle of 5,000+ scalable vector icons for apps and web design.',
-      image: 'https://images.unsplash.com/photo-1614332287897-cdc485fa562d?q=80&w=800&auto=format&fit=crop',
-      rating: 4.9,
-      reviews: 345
-    },
-    {
-      id: 20,
-      title: 'Ultimate Python Crash Course',
-      price: '$59.00',
-      description: 'From zero to hero: Learn Python automation, data science, and web dev.',
-      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop',
-      rating: 4.8,
-      reviews: 421
-    }
-  ];
+  // priceRange state removed to fix linting errors
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [selectedRating, setSelectedRating] = useState(null);
+  const [sortBy, setSortBy] = useState('Most Popular');
+  const [isSortOpen, setIsSortOpen] = useState(false);
+
+  const toggleCategory = (cat) => {
+    setSelectedCategories(prev => 
+      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const products = digitalProducts;
 
   return (
     <div className="pt-32 pb-20 bg-slate-50 min-h-screen">
@@ -203,45 +37,115 @@ export default function DigitalProducts() {
           </p>
         </div>
 
-        {/* Products Grid - Made wider and shorter */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 hover:border-indigo-200 transition-all duration-300 group flex flex-col">
-              
-              {/* Top part: Image Container */}
-              <div className="w-full h-44 relative overflow-hidden bg-slate-100">
-                <img 
-                  src={product.image} 
-                  alt={product.title} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Sidebar Filter */}
+          <div className="w-full lg:w-1/4 shrink-0 space-y-6">
+            <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm sticky top-28">
+              <div className="flex items-center gap-2 font-black text-lg text-slate-900 mb-6 pb-4 border-b border-slate-100">
+                <Filter size={20} /> Filters
               </div>
 
-              {/* Bottom part: Content Container */}
-              <div className="p-6 flex flex-col flex-grow">
-                
-                <h3 className="text-lg font-bold text-slate-900 leading-tight group-hover:text-indigo-600 transition-colors mb-2 line-clamp-1">
-                  {product.title}
-                </h3>
+              {/* Price Range */}
+              <div className="mb-6">
+                <h3 className="font-bold text-sm text-slate-900 mb-4">Price Range</h3>
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="flex-1">
+                    <span className="text-xs text-slate-500 mb-1 block">Min ($)</span>
+                    <input type="number" defaultValue={0} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                  </div>
+                  <div className="text-slate-300 mt-5">-</div>
+                  <div className="flex-1">
+                    <span className="text-xs text-slate-500 mb-1 block">Max ($)</span>
+                    <input type="number" defaultValue={200} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                  </div>
+                </div>
+                <input type="range" min="0" max="500" className="w-full accent-indigo-600" />
+              </div>
 
-                <p className="text-sm text-slate-500 leading-relaxed line-clamp-2 mb-6 flex-grow">
-                  {product.description}
-                </p>
-
-                <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
-                  <span className="text-xl font-black text-slate-900">{product.price}</span>
-                  <button 
-                    onClick={() => addToCart({ ...product, type: 'digital' })}
-                    className="bg-slate-900 hover:bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 transition-all duration-300 active:scale-95 text-sm"
-                  >
-                    <ShoppingCart size={16} />
-                    Add to Cart
-                  </button>
+              {/* Categories */}
+              <div className="mb-6 pt-6 border-t border-slate-100">
+                <h3 className="font-bold text-sm text-slate-900 mb-4">Categories</h3>
+                <div className="space-y-3">
+                  {['UI Kits', 'Courses', 'Templates', 'Fonts', 'Brushes'].map(cat => (
+                    <label key={cat} onClick={() => toggleCategory(cat)} className="flex items-center gap-3 cursor-pointer group">
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${selectedCategories.includes(cat) ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300 bg-white group-hover:border-indigo-400'}`}>
+                        <Check size={12} className={selectedCategories.includes(cat) ? 'text-white' : 'text-transparent'} />
+                      </div>
+                      <span className={`text-sm ${selectedCategories.includes(cat) ? 'text-slate-900 font-bold' : 'text-slate-600 group-hover:text-slate-900'}`}>{cat}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
+              {/* Rating */}
+              <div className="pt-6 border-t border-slate-100">
+                <h3 className="font-bold text-sm text-slate-900 mb-4">Minimum Rating</h3>
+                <div className="space-y-3">
+                  {[5, 4, 3].map(rating => (
+                    <label key={rating} onClick={() => setSelectedRating(rating === selectedRating ? null : rating)} className="flex items-center justify-between cursor-pointer group">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${selectedRating === rating ? 'border-indigo-600' : 'border-slate-300 bg-white group-hover:border-indigo-400'}`}>
+                          {selectedRating === rating && <div className="w-2.5 h-2.5 rounded-full bg-indigo-600" />}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {Array(5).fill(0).map((_, i) => (
+                            <Star key={i} size={14} className={i < rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'} />
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-xs text-slate-400">& up</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             </div>
-          ))}
+          </div>
+
+          {/* Products Main Area */}
+          <div className="w-full lg:w-3/4">
+            {/* Toolbar */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+              <span className="text-sm font-medium text-slate-500">Showing <span className="font-bold text-slate-900">20</span> digital products</span>
+              
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-slate-500">Sort by:</span>
+                <div className="relative cursor-pointer">
+                  <div 
+                    onClick={() => setIsSortOpen(!isSortOpen)}
+                    className="flex items-center gap-2 text-sm font-bold text-slate-900 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors"
+                  >
+                    {sortBy} <ChevronDown size={14} className={`transition-transform duration-300 ${isSortOpen ? 'rotate-180' : ''}`} />
+                  </div>
+                  
+                  {isSortOpen && (
+                    <div className="absolute top-full right-0 mt-2 w-48 bg-white border border-slate-100 rounded-xl shadow-xl z-10 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                      {['Most Popular', 'Newest', 'Price: Low to High', 'Price: High to Low'].map(option => (
+                        <div 
+                          key={option}
+                          onClick={() => { setSortBy(option); setIsSortOpen(false); }}
+                          className={`px-4 py-2 text-sm transition-colors hover:bg-slate-50 ${sortBy === option ? 'font-bold text-indigo-600 bg-indigo-50/30' : 'text-slate-700'}`}
+                        >
+                          {option}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Products Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {products.map((product) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  onAddToCart={(p) => addToCart({ ...p, type: 'digital' })} 
+                  linkState={{ product: { ...product, type: 'digital' } }}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Trust Indicators */}
