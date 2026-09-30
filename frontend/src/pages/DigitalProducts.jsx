@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Star, Shield, Download, Filter, SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Star, Shield, Download, Filter, ChevronDown, Check } from 'lucide-react';
+
 import StoreNavbar from '../components/StoreNavbar';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
@@ -8,7 +8,7 @@ import { digitalProducts } from '../data/mockProducts';
 
 export default function DigitalProducts() {
   const { addToCart } = useCart();
-  const [priceRange, setPriceRange] = useState([0, 200]);
+  // priceRange state removed to fix linting errors
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedRating, setSelectedRating] = useState(null);
   const [sortBy, setSortBy] = useState('Most Popular');

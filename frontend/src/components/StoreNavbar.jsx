@@ -1,7 +1,6 @@
 import { 
   Store, User, Menu, ShoppingCart, ChevronDown, MonitorSmartphone, Package,
-  Smartphone, Shirt, Home, Sparkles, Dumbbell, Gamepad2, BookOpen, Car, PawPrint, HeartPulse, Briefcase, Download,
-  Code, Palette, Video, Music, PenTool, Search, Bell
+  Search, Bell
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -156,7 +155,7 @@ export default function StoreNavbar({ type = "all" }) {
                     <p className="text-xs text-indigo-500 font-bold mt-1">2 minutes ago</p>
                   </div>
                   <div className="px-6 py-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-100">
-                    <p className="text-sm text-slate-900">Cha-ching! 💸 <span className="font-bold">John Doe</span> bought your "Vintage Leather Jacket".</p>
+                    <p className="text-sm text-slate-900">Cha-ching! 💸 <span className="font-bold">John Doe</span> bought your &quot;Vintage Leather Jacket&quot;.</p>
                     <p className="text-xs text-emerald-500 font-bold mt-1">1 hour ago</p>
                   </div>
                   <div className="px-6 py-4 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-75">

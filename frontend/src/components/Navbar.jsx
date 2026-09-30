@@ -1,5 +1,5 @@
 import { 
-  Store, User, Menu, ShoppingCart, ChevronDown, MonitorSmartphone, Package,
+  Store, User, Menu, ChevronDown, MonitorSmartphone, Package,
   Smartphone, Shirt, Home, Sparkles, Dumbbell, Gamepad2, BookOpen, Car, PawPrint, HeartPulse, Briefcase, Download,
   Bell, Search
 } from 'lucide-react';

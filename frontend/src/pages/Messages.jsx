@@ -1,17 +1,17 @@
 import React, { useState, useRef } from 'react';
 import { 
-  Send, Search, ChevronRight, Circle, CheckCheck, Check,
+  Send, Search,
   Phone, Video, MoreVertical, ArrowLeft, Paperclip, Smile, FolderGit2
 } from 'lucide-react';
 import StoreNavbar from '../components/StoreNavbar';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 
 import { mockConversations } from '../data/mockMessages';
 
 export default function Messages() {
   const { user } = useAuth();
-  const navigate = useNavigate();
+  // navigate unused
   const [selectedConv, setSelectedConv] = useState(mockConversations[0]);
   const [input, setInput] = useState('');
   const [conversations, setConversations] = useState(mockConversations);

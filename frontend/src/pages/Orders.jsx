@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  ShoppingBag, Package, Truck, CheckCircle2, Clock, XCircle, 
+  ShoppingBag, Package,
   ArrowLeft, ChevronDown, Star, RotateCcw, Eye
 } from 'lucide-react';
 import StoreNavbar from '../components/StoreNavbar';

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Shield, Truck, PackageCheck, Star, Filter, SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Shield, Truck, PackageCheck, Star, Filter, ChevronDown, Check } from 'lucide-react';
+
 import StoreNavbar from '../components/StoreNavbar';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
@@ -8,7 +8,7 @@ import { physicalProducts } from '../data/mockProducts';
 
 export default function PhysicalProducts() {
   const { addToCart } = useCart();
-  const [priceRange, setPriceRange] = useState([0, 500]);
+  // priceRange removed
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedRating, setSelectedRating] = useState(null);
   const [sortBy, setSortBy] = useState('Most Popular');

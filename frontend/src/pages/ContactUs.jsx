@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Mail, Phone, MapPin, Clock, Send, MessageCircle, 
-  ArrowRight, CheckCircle2
+  Mail, Phone, MapPin, Send, MessageCircle, 
+  CheckCircle2
 } from 'lucide-react';
 import StoreNavbar from '../components/StoreNavbar';
 
@@ -52,7 +52,7 @@ export default function ContactUs() {
           </span>
           <h1 className="text-5xl font-black text-white mb-4">Contact Us</h1>
           <p className="text-slate-400 text-xl max-w-xl mx-auto">
-            We're here to help. Send us a message and we'll get back to you within 24 hours.
+            We&apos;re here to help. Send us a message and we&apos;ll get back to you within 24 hours.
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function ContactUs() {
                     <CheckCircle2 size={40} className="text-emerald-500" />
                   </div>
                   <h2 className="text-3xl font-black text-slate-900 mb-3">Message Sent!</h2>
-                  <p className="text-slate-500 text-lg mb-8">Thank you for reaching out. We'll get back to you within 24 hours.</p>
+                  <p className="text-slate-500 text-lg mb-8">Thank you for reaching out. We&apos;ll get back to you within 24 hours.</p>
                   <button onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', message: '' }); }}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-2xl font-bold transition-colors">
                     Send Another
@@ -98,7 +98,7 @@ export default function ContactUs() {
               ) : (
                 <>
                   <h2 className="text-3xl font-black text-slate-900 mb-2">Send a Message</h2>
-                  <p className="text-slate-500 mb-8">Fill out the form below and we'll get back to you ASAP.</p>
+                  <p className="text-slate-500 mb-8">Fill out the form below and we&apos;ll get back to you ASAP.</p>
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>

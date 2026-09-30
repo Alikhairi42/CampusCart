@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { useLocation, useParams, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Star, ArrowLeft, Check, Shield, Truck, RotateCcw, ChevronRight, Heart } from 'lucide-react';
 import StoreNavbar from '../components/StoreNavbar';
 import { useCart } from '../context/CartContext';
 
 export default function ProductDetails() {
-  const { id } = useParams();
+  // const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { addToCart } = useCart();

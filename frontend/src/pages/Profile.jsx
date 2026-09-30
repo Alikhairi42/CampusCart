@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   User, MapPin, Mail, Phone, Package, Heart, Star, ShoppingBag, 
-  Store, Camera, Edit2, LogOut, Settings, Clock, CheckCircle2, Trash2,
-  TrendingUp, Truck
+  Store, Camera, Edit2, LogOut, Settings, Clock, CheckCircle2
 } from 'lucide-react';
 import StoreNavbar from '../components/StoreNavbar';
 import { useAuth } from '../context/AuthContext';
@@ -273,12 +272,12 @@ export default function Profile() {
                       <ListingCard 
                         key={listing.id} 
                         listing={listing} 
-                        onEdit={(l) => {
+                        onEdit={() => {
                           // The original code used setProductForm here, but in this version of the file it's not defined,
                           // we should just open the modal. For a real app, you'd pass the item to the modal.
                           setIsAddProductOpen(true);
                         }}
-                        onDelete={(l) => {
+                        onDelete={() => {
                           if(window.confirm('Are you sure you want to delete this listing?')) {
                             alert('Listing deleted successfully!');
                           }

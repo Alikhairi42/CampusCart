@@ -1,4 +1,4 @@
-import { ArrowRight, ShoppingBag, Store, PlayCircle } from 'lucide-react';
+import { ShoppingBag, Store, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function HeroLeft() {
