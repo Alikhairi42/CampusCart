@@ -75,7 +75,18 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-
+  #  our prometheus container  mission : monitoring by scraping data  from the api metric ect. 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - backend
+    restart: unless-stopped
 volumes:
   db_data: 
   uploads_data:
+  prometheus_data:
