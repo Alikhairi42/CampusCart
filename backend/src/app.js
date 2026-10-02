@@ -3,6 +3,7 @@ const cors = require("cors");
 const authRoutes = require("./routes/auth.routes");
 const errorHandler = require("./middleware/errorHandler");
 const userRoutes = require("./routes/user.routes");
+const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 
 
 
@@ -15,6 +16,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(metricsMiddleware);
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -23,11 +25,13 @@ app.use("/api/users", userRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 
 
-//Abdellah
+//Abdelilah
+ // hadi a sidi entrypoint  dyal l health li  kayn f __test__/healthtest
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
 });
-
+// APi endpoint  for  metrics we can take  metrics usage ect from there .
+app.get("/api/metrics", metricsHandler);
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({
@@ -35,7 +39,6 @@ app.use((req, res) => {
     error: { code: "NOT_FOUND", message: "Route not found" },
   });
 });
-
 app.use(errorHandler);
 
 module.exports = app;
