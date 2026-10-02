@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Package, LayoutGrid, MessageCircle } from 'lucide-react';
+// Removed unused lucide-react imports
 
 function useCounter(end, duration = 2000) {
   const [count, setCount] = useState(0);

@@ -95,10 +95,10 @@ export default function Cart() {
                   <span className="text-3xl font-black text-slate-900">${getCartTotal().toFixed(2)}</span>
                 </div>
 
-                <button className="w-full bg-slate-900 hover:bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors group">
+                <Link to="/checkout" className="w-full bg-slate-900 hover:bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors group">
                   Proceed to Checkout
                   <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                </button>
+                </Link>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AuthModal from './AuthModal';
-
 export default function Footer() {
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signup' });
   return (
@@ -55,7 +55,7 @@ export default function Footer() {
             <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Trust & Safety</a></li>
             <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Selling Policies</a></li>
             <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Return Policy</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Contact Us</a></li>
+            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Contact Us</Link></li>
           </ul>
         </div>
 
@@ -89,8 +89,8 @@ export default function Footer() {
           © {new Date().getFullYear()} Cheep_Cheep Marketplace. All rights reserved.
         </p>
         <div className="flex gap-6">
-          <a href="#" className="text-blue-100/40 hover:text-white text-sm transition-colors">Privacy Policy</a>
-          <a href="#" className="text-blue-100/40 hover:text-white text-sm transition-colors">Terms of Service</a>
+          <Link to="/privacypolicy" className="text-blue-100/40 hover:text-white text-sm transition-colors">Privacy Policy</Link>
+          <Link to="/termsofservice" className="text-blue-100/40 hover:text-white text-sm transition-colors">Terms of Service</Link>
         </div>
       </div>
 
