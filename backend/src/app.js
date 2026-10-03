@@ -4,6 +4,7 @@ const authRoutes = require("./routes/auth.routes");
 const errorHandler = require("./middleware/errorHandler");
 const userRoutes = require("./routes/user.routes");
 const { metricsMiddleware, metricsHandler } = require("./config/metrics");
+const { statusHandler } = require("./config/status");
 
 
 
@@ -26,6 +27,10 @@ app.use("/api/users", userRoutes);
 
 
 //Abdelilah
+//  wire  the  status to apps 
+
+app.get("/api/status", statusHandler);
+
  // hadi a sidi entrypoint  dyal l health li  kayn f __test__/healthtest
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
