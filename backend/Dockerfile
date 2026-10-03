@@ -6,7 +6,7 @@ WORKDIR /app
 RUN apk add --no-cache socat netcat-openbsd
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci 
 
 COPY . .
 
@@ -15,7 +15,7 @@ COPY . .
 # `prisma generate` only needs DATABASE_URL to be a resolvable string (no live
 # connection needed) — prisma.config.ts errors hard without one, so a build-time
 # placeholder satisfies it. The real value comes from .env at container start.
-RUN npx prisma generate || true
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public" npx prisma generate 
 
 RUN chmod +x ./docker-entrypoint.sh
 
