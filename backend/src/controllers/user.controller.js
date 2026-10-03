@@ -21,6 +21,7 @@ const getPublicProfile = async (req, res) => {
       } 
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({ success: false, error: { message: "Server error" } });
   }
 };
@@ -48,7 +49,7 @@ const updateMyProfile = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-    res.status(500).json({ success: false, error: { message: "Server error" } });// hta nqad error code
+    res.status(500).json({ success: false, error: { message: "Server error" } });
   }
 };
 

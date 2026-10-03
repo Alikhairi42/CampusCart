@@ -13,5 +13,15 @@ else
   echo "No prisma/schema.prisma yet — skipping migrations/seed (placeholder mode)."
 fi
 
-echo "Starting server..."
-exec node src/server.js
+# echo "Starting server..."
+# exec node src/server.js
+
+
+
+if [ "$#" -gt 0 ]; then
+  echo "Running: $@"
+  exec "$@"
+else
+  echo "Starting server..."
+  exec node src/server.js
+fi

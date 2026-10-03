@@ -2,7 +2,7 @@ node_modules/
 dist/
 .env
 *.log
-
+.vscode/
 # generated locally, never committed
 nginx/certs/*.crt
 nginx/certs/*.key

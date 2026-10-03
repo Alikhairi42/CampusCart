@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+}
+
+/* ── Seller card path animation ── */
+@keyframes flowPath {
+  to { stroke-dashoffset: -1882; }
+}
+.animate-flow-path {
+  animation: flowPath 4s linear infinite;
+}
+
+/* ── Green strip (seller card) ── */
+@keyframes greenMove {
+  from { stroke-dashoffset: 50; }
+  to   { stroke-dashoffset: 100; }
+}
+.strip-green { animation: greenMove 2s linear infinite; }
+
+/* ── Blue strip (buyer card) ── */
+@keyframes blueMove {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 50; }
+}
+.strip-blue { animation: blueMove 2s linear infinite; }
+
+/* ── Seller card chart glow (fires when green strip arrives) ── */
+@keyframes pulseStrokeGreen {
+  0%, 78%  { stroke: rgba(255,255,255,0.15); filter: drop-shadow(0 0 0px rgba(52,211,153,0)); }
+  83%      { stroke: #34d399;                filter: drop-shadow(0 0 28px rgba(52,211,153,1)) drop-shadow(0 0 8px #fff); }
+  96%      { stroke: rgba(150,230,200,0.4);  filter: drop-shadow(0 0 8px rgba(52,211,153,0.3)); }
+  100%     { stroke: rgba(255,255,255,0.15); filter: drop-shadow(0 0 0px rgba(52,211,153,0)); }
+}
+@keyframes pulseFillGreen {
+  0%, 78% { opacity: 0; }
+  83%     { opacity: 1; }
+  96%     { opacity: 0.2; }
+  100%    { opacity: 0; }
+}
+.sync-glow-green path:first-child { animation: pulseFillGreen   2s linear infinite; }
+.sync-glow-green path:last-child  { animation: pulseStrokeGreen 2s linear infinite; }
+
+/* ── Seller card border glow ── */
+@keyframes pulseBorderGreen {
+  0%, 78%  { border-color: rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+  83%      { border-color: rgba(52,211,153,0.8);  box-shadow: 0 0 32px rgba(52,211,153,0.6), 0 0 60px rgba(52,211,153,0.3); }
+  96%      { border-color: rgba(52,211,153,0.3);  box-shadow: 0 0 16px rgba(52,211,153,0.2); }
+  100%     { border-color: rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+}
+.sync-glow-border-green { animation: pulseBorderGreen 2s linear infinite; }
+
+/* ── Buyer card box & icon glow (fires when blue strip arrives) ── */
+@keyframes pulseGlowBlue {
+  0%, 78% { box-shadow: 0 0 0px rgba(96,165,250,0);   border-color: rgba(255,255,255,0.05); color: #6b7280; }
+  83%     { box-shadow: 0 0 32px rgba(96,165,250,0.9), 0 0 60px rgba(96,165,250,0.3); border-color: #60a5fa; color: #60a5fa; }
+  96%     { box-shadow: 0 0 8px rgba(96,165,250,0.2);  border-color: rgba(96,165,250,0.15); color: #6b7280; }
+  100%    { box-shadow: 0 0 0px rgba(96,165,250,0);   border-color: rgba(255,255,255,0.05); color: #6b7280; }
+}
+@keyframes pulseGlowBlueSVG {
+  0%, 78% { filter: drop-shadow(0 0 0px  rgba(96,165,250,0)); }
+  83%     { filter: drop-shadow(0 0 20px rgba(96,165,250,1)) drop-shadow(0 0 6px #fff); }
+  96%     { filter: drop-shadow(0 0 4px  rgba(96,165,250,0.2)); }
+  100%    { filter: drop-shadow(0 0 0px  rgba(96,165,250,0)); }
+}
+.sync-glow-blue     { animation: pulseGlowBlue    2s linear infinite; color: #6b7280; }
+.sync-glow-blue svg { animation: pulseGlowBlueSVG 2s linear infinite; }
+
+/* ── Buyer card border glow ── */
+@keyframes pulseBorderBlue {
+  0%, 78%  { border-color: rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+  83%      { border-color: rgba(96,165,250,0.8);  box-shadow: 0 0 32px rgba(96,165,250,0.6), 0 0 60px rgba(96,165,250,0.3); }
+  96%      { border-color: rgba(96,165,250,0.3);  box-shadow: 0 0 16px rgba(96,165,250,0.2); }
+  100%     { border-color: rgba(255,255,255,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+}
+.sync-glow-border-blue { animation: pulseBorderBlue 2s linear infinite; }

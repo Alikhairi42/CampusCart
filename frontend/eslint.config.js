@@ -23,6 +23,10 @@ export default [
       ...react.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       "react/react-in-jsx-scope": "off",
+      // Plain-JS project: no TypeScript and no prop-types package. PropTypes is
+      // legacy React (removed in React 19) and would mean boilerplate on every
+      // component for no runtime or evaluation benefit. Disabled deliberately.
+      "react/prop-types": "off",
       "no-unused-vars": "warn",
     },
     settings: {
