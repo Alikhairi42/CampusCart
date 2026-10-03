@@ -2,6 +2,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const authService = require("../services/auth.service");
 
+
 // ---------------- REGISTER ----------------
 const register = async (req, res) => {
   try {
@@ -49,11 +50,14 @@ const register = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN}
     );
-
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict', // contre CSRF
+    });
     return res.status(201).json({
       success: true,
       data: {
-        token,
         user: {
           id: newUser.id,
           email: newUser.email,
@@ -106,11 +110,16 @@ const login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
+    /// HTA NRJ3 NFIX httponly cookie nstori token XSS
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict', // contre CSRF
+    });
 
     return res.status(200).json({
       success: true,
       data: {
-        token,
         user: {
           id: user.id,
           email: user.email,

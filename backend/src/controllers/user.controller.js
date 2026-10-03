@@ -47,7 +47,12 @@ const updateMyProfile = async (req, res) => {
       } 
     });
   } catch (error) {
+<<<<<<< Updated upstream
     res.status(500).json({ success: false, error: { message: "Server error" } });
+=======
+    console.log(error);
+    res.status(500).json({ success: false, error: { message: "Server error" } });// hta nqad error code
+>>>>>>> Stashed changes
   }
 };
 
