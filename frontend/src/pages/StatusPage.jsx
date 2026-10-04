@@ -38,7 +38,7 @@ export default function StatusPage() {
       }
     }
 
-    load();
+    void load();
     const id = setInterval(load, POLL_MS);
     return () => {
       cancelled = true;
