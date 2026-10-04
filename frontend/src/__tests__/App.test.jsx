@@ -7,6 +7,7 @@ describe("App", () => {
     globalThis.fetch = vi.fn(() =>
       Promise.resolve({ json: () => Promise.resolve({ status: "ok" }) })
     );
+    window.history.pushState({}, "", "/health");
     render(<App />);
     expect(screen.getByText(/Transcendence/i)).toBeTruthy();
   });
