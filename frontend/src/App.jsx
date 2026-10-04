@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import StatusPage from './pages/StatusPage.jsx';
 
 // Pages
 import Home from './pages/Home.jsx';
@@ -73,6 +74,7 @@ export default function App() {
               <Route path="/contact-us" element={<ContactUs />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/checkout" element={<Checkout />} />
+              <Route path="/status" element={<StatusPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
