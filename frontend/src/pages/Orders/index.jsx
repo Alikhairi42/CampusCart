@@ -4,10 +4,10 @@ import {
   ShoppingBag, Package,
   ArrowLeft, ChevronDown, Star, RotateCcw, Eye
 } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useAuth } from '../context/AuthContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useAuth } from '../../context/AuthContext';
 
-import { mockOrders } from '../data/mockOrdersData';
+import { mockOrders } from '../../data/mockOrdersData';
 
 const statusConfig = {
   Delivered: { color: 'text-emerald-700 bg-emerald-100', dot: 'bg-emerald-500' },

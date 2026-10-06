@@ -3,11 +3,11 @@ import {
   Send, Search,
   Phone, Video, MoreVertical, ArrowLeft, Paperclip, Smile, FolderGit2
 } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useAuth } from '../context/AuthContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useAuth } from '../../context/AuthContext';
 // import { useNavigate } from 'react-router-dom';
 
-import { mockConversations } from '../data/mockMessages';
+import { mockConversations } from '../../data/mockMessages';
 
 export default function Messages() {
   const { user } = useAuth();

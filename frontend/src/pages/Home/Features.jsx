@@ -1,27 +1,6 @@
-import React from 'react';
-import { Plane, Sprout, Coffee } from 'lucide-react';
+import { featuresData as features } from '../../data/homeData';
 
 export default function Features() {
-  const features = [
-    {
-      icon: <Plane size={28} />,
-      title: 'Sell anywhere, easily',
-      description: 'Don\'t let borders or currencies hold you back. We built a system that translates and converts everything behind the scenes, so selling globally feels just like selling next door.',
-      num: '01'
-    },
-    {
-      icon: <Sprout size={28} />,
-      title: 'Grow at your own pace',
-      description: 'Whether you\'re just starting out from your bedroom or scaling a massive warehouse, we give you the exact tools you need to find the right buyers without the headache.',
-      num: '02'
-    },
-    {
-      icon: <Coffee size={28} />,
-      title: 'Zero wasted time',
-      description: 'Time is money. We\'ve cut out every unnecessary click, automated the boring stuff, and made checkout so fast your customers won\'t have time to second guess.',
-      num: '03'
-    }
-  ];
 
   return (
     <div className="w-full py-24 px-6 sm:px-40 bg-slate-50">

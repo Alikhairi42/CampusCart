@@ -3,7 +3,7 @@ import {
   Mail, Phone, MapPin, Send, MessageCircle, 
   CheckCircle2
 } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
+import StoreNavbar from '../../components/shared/StoreNavbar';
 
 export default function ContactUs() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });

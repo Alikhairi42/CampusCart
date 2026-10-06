@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, CreditCard, Lock, CheckCircle2, ShoppingBag, Truck, ChevronRight } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 
 const steps = ['Cart Review', 'Shipping', 'Payment', 'Confirmation'];
 

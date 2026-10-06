@@ -1,8 +1,8 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { User, MapPin, Mail, Star, Package, MessageCircle, ShieldCheck } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { mockSellerInfo } from '../data/mockSellerData';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { mockSellerInfo } from '../../data/mockSellerData';
 
 export default function PublicProfile() {
   const { id } = useParams();

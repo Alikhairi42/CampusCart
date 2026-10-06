@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useCart } from '../context/CartContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useCart } from '../../context/CartContext';
 
 export default function Cart() {
   const { cartItems, removeFromCart, updateQuantity, getCartTotal } = useCart();
@@ -24,7 +24,7 @@ export default function Cart() {
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">Your cart is empty</h2>
             <p className="text-slate-500 mb-8">Looks like you haven&apos;t added anything yet.</p>
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/sellers/digital" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
                 Shop Digital
               </Link>

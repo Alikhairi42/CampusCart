@@ -3,14 +3,14 @@ import {
   User, MapPin, Mail, Phone, Package, Heart, Star, ShoppingBag, 
   Store, Camera, Edit2, LogOut, Settings, Clock, CheckCircle2
 } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useAuth } from '../context/AuthContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useAuth } from '../../context/AuthContext';
 import { useNavigate, Navigate } from 'react-router-dom';
-import SettingsModal from '../components/profile/SettingsModal';
-import AddProductModal from '../components/profile/AddProductModal';
-import OrderCard from '../components/profile/OrderCard';
-import ListingCard from '../components/profile/ListingCard';
-import { orders, listings } from '../data/mockProfileData';
+import SettingsModal from './SettingsModal';
+import AddProductModal from './AddProductModal';
+import OrderCard from './OrderCard';
+import ListingCard from './ListingCard';
+import { orders, listings } from '../../data/mockProfileData';
 
 export default function Profile() {
   const [activeTab, setActiveTab] = useState('orders');

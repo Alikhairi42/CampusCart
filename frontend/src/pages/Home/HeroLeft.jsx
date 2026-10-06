@@ -22,18 +22,17 @@ export default function HeroLeft() {
       </p>
 
       {/* Buttons */}
-      <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto">
-        <Link to="/profile" className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(52,211,153,0.4)]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
+        <Link to="/profile" className="flex items-center justify-center gap-2 px-6 py-4 sm:px-8 sm:py-6 rounded-full rounded-tl-none bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(52,211,153,0.4)]">
           <Store size={20} />
           Start Selling
         </Link>
-        <Link to="/sellers/physical" className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-blue-500 hover:bg-blue-400 text-white font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(96,165,250,0.4)]">
+        <Link to="/sellers/physical" className="flex items-center justify-center gap-2 px-6 py-4 sm:px-8 sm:py-6 rounded-full rounded-tl-none bg-blue-500 hover:bg-blue-400 text-white font-bold transition-all hover:scale-105 shadow-[0_0_40px_rgba(96,165,250,0.4)]">
           <ShoppingBag size={20} />
           Start Shopping
         </Link>
-        
         {/* Our Story Video Button */}
-        <button className="flex items-center justify-center gap-2 px-8 py-6 rounded-full rounded-tl-none bg-transparent hover:bg-emerald-500/10 border border-white/20 hover:border-emerald-400/50 text-white font-bold transition-all hover:scale-105 backdrop-blur-md group">
+        <button className="flex items-center justify-center gap-2 px-6 py-4 sm:px-8 sm:py-6 rounded-full rounded-tl-none bg-transparent hover:bg-emerald-500/10 border border-white/20 hover:border-emerald-400/50 text-white font-bold transition-all hover:scale-105 backdrop-blur-md group">
           <PlayCircle size={20} className="text-emerald-400 group-hover:scale-110 transition-transform" />
           Our Story
         </button>

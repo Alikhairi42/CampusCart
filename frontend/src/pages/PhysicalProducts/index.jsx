@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { Star, Shield, Download, Filter, ChevronDown, Check } from 'lucide-react';
+import { Shield, Truck, PackageCheck, Star, Filter, ChevronDown, Check } from 'lucide-react';
 
-import StoreNavbar from '../components/StoreNavbar';
-import { useCart } from '../context/CartContext';
-import ProductCard from '../components/ProductCard';
-import { digitalProducts } from '../data/mockProducts';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useCart } from '../../context/CartContext';
+import ProductCard from '../../components/shared/ProductCard';
+import { physicalProducts } from '../../data/mockProducts';
 
-export default function DigitalProducts() {
+export default function PhysicalProducts() {
   const { addToCart } = useCart();
-  // priceRange state removed to fix linting errors
+  // priceRange removed
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedRating, setSelectedRating] = useState(null);
   const [sortBy, setSortBy] = useState('Most Popular');
@@ -20,20 +20,20 @@ export default function DigitalProducts() {
     );
   };
 
-  const products = digitalProducts;
+  const products = physicalProducts;
 
   return (
     <div className="pt-32 pb-20 bg-slate-50 min-h-screen">
-      <StoreNavbar type="digital" />
+      <StoreNavbar type="physical" />
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6">
-            Discover Premium <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-500">Digital Products</span>
+            Shop Top <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Physical Products</span>
           </h1>
           <p className="text-lg text-slate-600">
-            Instant access to top-tier software, templates, courses, and digital assets. Upgrade your workflow today.
+            Discover carefully curated goods delivered straight to your door. From tech gadgets to home essentials.
           </p>
         </div>
 
@@ -51,24 +51,24 @@ export default function DigitalProducts() {
                 <div className="flex items-center gap-4 mb-4">
                   <div className="flex-1">
                     <span className="text-xs text-slate-500 mb-1 block">Min ($)</span>
-                    <input type="number" defaultValue={0} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                    <input type="number" defaultValue={0} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
                   </div>
                   <div className="text-slate-300 mt-5">-</div>
                   <div className="flex-1">
                     <span className="text-xs text-slate-500 mb-1 block">Max ($)</span>
-                    <input type="number" defaultValue={200} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                    <input type="number" defaultValue={500} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" />
                   </div>
                 </div>
-                <input type="range" min="0" max="500" className="w-full accent-indigo-600" />
+                <input type="range" min="0" max="1000" className="w-full accent-emerald-600" />
               </div>
 
               {/* Categories */}
               <div className="mb-6 pt-6 border-t border-slate-100">
                 <h3 className="font-bold text-sm text-slate-900 mb-4">Categories</h3>
                 <div className="space-y-3">
-                  {['UI Kits', 'Courses', 'Templates', 'Fonts', 'Brushes'].map(cat => (
+                  {['Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Beauty'].map(cat => (
                     <label key={cat} onClick={() => toggleCategory(cat)} className="flex items-center gap-3 cursor-pointer group">
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${selectedCategories.includes(cat) ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300 bg-white group-hover:border-indigo-400'}`}>
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${selectedCategories.includes(cat) ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300 bg-white group-hover:border-emerald-400'}`}>
                         <Check size={12} className={selectedCategories.includes(cat) ? 'text-white' : 'text-transparent'} />
                       </div>
                       <span className={`text-sm ${selectedCategories.includes(cat) ? 'text-slate-900 font-bold' : 'text-slate-600 group-hover:text-slate-900'}`}>{cat}</span>
@@ -84,8 +84,8 @@ export default function DigitalProducts() {
                   {[5, 4, 3].map(rating => (
                     <label key={rating} onClick={() => setSelectedRating(rating === selectedRating ? null : rating)} className="flex items-center justify-between cursor-pointer group">
                       <div className="flex items-center gap-2">
-                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${selectedRating === rating ? 'border-indigo-600' : 'border-slate-300 bg-white group-hover:border-indigo-400'}`}>
-                          {selectedRating === rating && <div className="w-2.5 h-2.5 rounded-full bg-indigo-600" />}
+                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${selectedRating === rating ? 'border-emerald-600' : 'border-slate-300 bg-white group-hover:border-emerald-400'}`}>
+                          {selectedRating === rating && <div className="w-2.5 h-2.5 rounded-full bg-emerald-600" />}
                         </div>
                         <div className="flex items-center gap-1">
                           {Array(5).fill(0).map((_, i) => (
@@ -105,14 +105,14 @@ export default function DigitalProducts() {
           <div className="w-full lg:w-3/4">
             {/* Toolbar */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-              <span className="text-sm font-medium text-slate-500">Showing <span className="font-bold text-slate-900">20</span> digital products</span>
+              <span className="text-sm font-medium text-slate-500">Showing <span className="font-bold text-slate-900">20</span> physical products</span>
               
               <div className="flex items-center gap-2">
                 <span className="text-sm text-slate-500">Sort by:</span>
                 <div className="relative cursor-pointer">
                   <div 
                     onClick={() => setIsSortOpen(!isSortOpen)}
-                    className="flex items-center gap-2 text-sm font-bold text-slate-900 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors"
+                    className="flex items-center gap-2 text-sm font-bold text-slate-900 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors"
                   >
                     {sortBy} <ChevronDown size={14} className={`transition-transform duration-300 ${isSortOpen ? 'rotate-180' : ''}`} />
                   </div>
@@ -123,7 +123,7 @@ export default function DigitalProducts() {
                         <div 
                           key={option}
                           onClick={() => { setSortBy(option); setIsSortOpen(false); }}
-                          className={`px-4 py-2 text-sm transition-colors hover:bg-slate-50 ${sortBy === option ? 'font-bold text-indigo-600 bg-indigo-50/30' : 'text-slate-700'}`}
+                          className={`px-4 py-2 text-sm transition-colors hover:bg-slate-50 ${sortBy === option ? 'font-bold text-emerald-600 bg-emerald-50/30' : 'text-slate-700'}`}
                         >
                           {option}
                         </div>
@@ -140,8 +140,8 @@ export default function DigitalProducts() {
                 <ProductCard 
                   key={product.id} 
                   product={product} 
-                  onAddToCart={(p) => addToCart({ ...p, type: 'digital' })} 
-                  linkState={{ product: { ...product, type: 'digital' } }}
+                  onAddToCart={(p) => addToCart({ ...p, type: 'physical' })} 
+                  linkState={{ product: { ...product, type: 'physical' } }}
                 />
               ))}
             </div>
@@ -151,16 +151,16 @@ export default function DigitalProducts() {
         {/* Trust Indicators */}
         <div className="mt-20 flex flex-wrap justify-center gap-8 md:gap-16 border-t border-slate-200 pt-10">
           <div className="flex items-center gap-3 text-slate-600">
-            <Shield size={24} className="text-emerald-500" />
+            <Shield size={24} className="text-indigo-500" />
             <span className="font-semibold text-sm">Secure Payment</span>
           </div>
           <div className="flex items-center gap-3 text-slate-600">
-            <Download size={24} className="text-blue-500" />
-            <span className="font-semibold text-sm">Instant Delivery</span>
+            <Truck size={24} className="text-emerald-500" />
+            <span className="font-semibold text-sm">Fast Shipping</span>
           </div>
           <div className="flex items-center gap-3 text-slate-600">
-            <Star size={24} className="text-amber-500" />
-            <span className="font-semibold text-sm">Quality Guaranteed</span>
+            <PackageCheck size={24} className="text-amber-500" />
+            <span className="font-semibold text-sm">Easy Returns</span>
           </div>
         </div>
 
