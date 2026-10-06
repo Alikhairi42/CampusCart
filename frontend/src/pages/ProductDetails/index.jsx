@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Star, ArrowLeft, Check, Shield, Truck, RotateCcw, ChevronRight, Heart } from 'lucide-react';
-import StoreNavbar from '../components/StoreNavbar';
-import { useCart } from '../context/CartContext';
+import StoreNavbar from '../../components/shared/StoreNavbar';
+import { useCart } from '../../context/CartContext';
+import { mockReviews } from '../../data/mockProducts';
 
 export default function ProductDetails() {
   // const { id } = useParams();
@@ -245,12 +246,7 @@ export default function ProductDetails() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              { name: 'Michael T.', date: 'October 15, 2026', title: 'Absolutely amazing!', text: 'The quality exceeded my expectations. Delivery was fast and the packaging was premium. Highly recommended!', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=150&auto=format&fit=crop' },
-              { name: 'Jessica W.', date: 'October 12, 2026', title: 'Worth every penny', text: 'I have been using this for a week now and it is fantastic. The seller was also very responsive to my questions.', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=150&auto=format&fit=crop' },
-              { name: 'David L.', date: 'September 28, 2026', title: 'Great product, fast shipping', text: 'Exactly as described. I am very happy with my purchase and will definitely buy from this seller again.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop' },
-              { name: 'Emma S.', date: 'September 10, 2026', title: 'Perfect gift!', text: 'Bought this as a gift for my husband and he absolutely loves it. The craftsmanship is flawless.', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop' },
-            ].map((review, i) => (
+            {mockReviews.map((review, i) => (
               <div key={i} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl hover:border-indigo-100 transition-colors">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">

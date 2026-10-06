@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import Navbar from '../../components/shared/Navbar';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const ul = "list-disc pl-6 space-y-2";

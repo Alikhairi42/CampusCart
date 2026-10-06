@@ -2,37 +2,9 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { showcaseImages as images } from '../../data/homeData';
+
 export default function Showcase() {
-  const images = [
-    {
-      id: 1,
-      src: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=800",
-      title: "Premium Tech",
-      colSpan: "col-span-1 md:col-span-2",
-      rowSpan: "row-span-2"
-    },
-    {
-      id: 2,
-      src: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=600",
-      title: "Designer Footwear",
-      colSpan: "col-span-1",
-      rowSpan: "row-span-1"
-    },
-    {
-      id: 3,
-      src: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&q=80&w=600",
-      title: "Athletic Gear",
-      colSpan: "col-span-1",
-      rowSpan: "row-span-1"
-    },
-    {
-      id: 4,
-      src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=800",
-      title: "Audio Experiences",
-      colSpan: "col-span-1 md:col-span-2",
-      rowSpan: "row-span-1"
-    }
-  ];
 
   return (
     <div className="w-full py-24 px-6 sm:px-40 bg-white border-t border-slate-100">
@@ -49,11 +21,11 @@ export default function Showcase() {
         </div>
 
         {/* Gallery Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-[300px_300px] gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 md:grid-rows-[300px_300px] gap-4 sm:gap-6">
           {images.map((img) => (
             <div 
               key={img.id} 
-              className={`relative rounded-3xl overflow-hidden group cursor-pointer ${img.colSpan} ${img.rowSpan}`}
+              className={`relative rounded-3xl overflow-hidden group cursor-pointer min-h-[240px] md:min-h-0 ${img.colSpan} ${img.rowSpan}`}
             >
               {/* Image */}
               <img 

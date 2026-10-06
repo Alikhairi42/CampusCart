@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AuthModal from './AuthModal';
+
 export default function Footer() {
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signup' });
+
   return (
     <footer className="w-full bg-[#0a1122] pt-20 pb-10 px-6 sm:px-40 border-t border-white/5">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-        
+
         {/* Brand Section */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
@@ -35,26 +37,33 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Links 1 */}
+        {/* Marketplace Links */}
         <div>
           <h4 className="text-white font-bold mb-6">Marketplace</h4>
           <ul className="space-y-4">
-            <li><a href="#" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Start Selling</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Start Shopping</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Top Categories</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Featured Brands</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Discounts & Offers</a></li>
+            <li>
+              <button
+                onClick={() => setAuthModal({ isOpen: true, mode: 'signup' })}
+                className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors text-left"
+              >
+                Start Selling
+              </button>
+            </li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Start Shopping</Link></li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Top Categories</Link></li>
+            <li><Link to="/sellers/physical" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Featured Brands</Link></li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Discounts &amp; Offers</Link></li>
           </ul>
         </div>
 
-        {/* Links 2 */}
+        {/* Support Links */}
         <div>
-          <h4 className="text-white font-bold mb-6">Support & Trust</h4>
+          <h4 className="text-white font-bold mb-6">Support &amp; Trust</h4>
           <ul className="space-y-4">
-            <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Help Center</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Trust & Safety</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Selling Policies</a></li>
-            <li><a href="#" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Return Policy</a></li>
+            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Help Center</Link></li>
+            <li><Link to="/privacypolicy" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Trust &amp; Safety</Link></li>
+            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Selling Policies</Link></li>
+            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Return Policy</Link></li>
             <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Contact Us</Link></li>
           </ul>
         </div>
@@ -69,12 +78,12 @@ export default function Footer() {
             <div className="pl-4 flex items-center justify-center text-blue-100/50">
               <Mail size={18} />
             </div>
-            <input 
-              type="email" 
-              placeholder="Your email address" 
+            <input
+              type="email"
+              placeholder="Your email address"
               className="w-full bg-transparent border-none outline-none text-white text-sm px-3 py-3"
             />
-            <button 
+            <button
               onClick={() => setAuthModal({ isOpen: true, mode: 'signup' })}
               className="bg-blue-500 hover:bg-blue-400 text-white px-4 font-semibold text-sm transition-colors"
             >
@@ -84,6 +93,7 @@ export default function Footer() {
         </div>
       </div>
 
+      {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
         <p className="text-blue-100/40 text-sm">
           © {new Date().getFullYear()} Cheep_Cheep Marketplace. All rights reserved.

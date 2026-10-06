@@ -1,25 +1,25 @@
 import { 
-  Store, User, Menu, ShoppingCart, ChevronDown, MonitorSmartphone, Package,
-  Search, Bell
+  Store, User, Menu, ChevronDown, MonitorSmartphone, Package,
+  Bell, Search
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
-import { allCategories, digitalCategories, physicalCategories } from '../data/categoriesData';
+import { useAuth } from '../../context/AuthContext';
+import { mockNotifications } from '../../data/mockProfileData';
 import AuthModal from './AuthModal';
+import { allCategories as categories } from '../../data/categoriesData';
 
-export default function StoreNavbar({ type = "all" }) {
+export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signin' });
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signin' });
   const { user, totalUsers } = useAuth();
-  const { cartItems } = useCart();
   const menuRef = useRef(null);
   const notifRef = useRef(null);
-  
-  const cartItemCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+
+  const notifications = mockNotifications;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,19 +42,36 @@ export default function StoreNavbar({ type = "all" }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const categories = type === "digital" ? digitalCategories : type === "physical" ? physicalCategories : allCategories;
-
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 flex items-center justify-between px-6 sm:px-40 border-b bg-white border-slate-200 ${isScrolled ? 'shadow-md py-3' : 'shadow-sm py-4'}`}>
-      <div className="flex items-center gap-16">
-        <Link to="/" className="flex items-center gap-2 font-black text-2xl text-slate-900 transition-colors duration-300">
-          <Store className="text-indigo-600" size={28} /> Cheep_Cheep
-        </Link>
-        <div className="hidden md:flex items-center gap-16 text-base font-bold text-slate-600">
+    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 flex items-center justify-between px-4 lg:px-40 border-b ${isScrolled ? 'bg-white border-slate-200 shadow-sm py-2 sm:py-4' : 'bg-transparent border-white/30 pt-4 sm:pt-10 pb-2 sm:pb-4'}`}>
+      <div className="flex items-center gap-4 xl:gap-16">
+        <a href="/" className={`flex items-center gap-1 sm:gap-2 font-black text-lg sm:text-2xl transition-colors duration-300 ${isScrolled ? 'text-slate-900' : 'text-white'}`}>
+          <Store className={`${isScrolled ? 'text-indigo-600' : 'text-white'} w-6 h-6 sm:w-7 sm:h-7`} /> Cheep_Cheep
+        </a>
+        
+        {/* Global Search Bar */}
+        <div className="hidden lg:flex items-center relative w-64 xl:w-80">
+          <div className={`absolute left-4 ${isScrolled ? 'text-slate-400' : 'text-white/70'}`}>
+            <Search size={18} />
+          </div>
+          <input 
+            type="text" 
+            placeholder="Search for anything..." 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className={`w-full pl-11 pr-4 py-2.5 rounded-full text-sm font-medium transition-all duration-300 outline-none
+              ${isScrolled 
+                ? 'bg-slate-100/70 text-slate-900 placeholder-slate-400 focus:bg-white focus:shadow-md border border-slate-200/50' 
+                : 'bg-white/10 text-white placeholder-white/70 focus:bg-white/20 border border-white/20 backdrop-blur-md'
+              }`}
+          />
+        </div>
+
+        <div className={`hidden md:flex items-center gap-8 xl:gap-12 text-base font-bold transition-colors duration-300 ${isScrolled ? 'text-slate-600' : 'text-blue-100'}`}>
             
             {/* Sellers Dropdown (Mega Menu) */}
             <div className="relative group cursor-pointer">
-              <div className="flex items-center gap-1 transition-colors hover:text-indigo-600">
+              <div className={`flex items-center gap-1 transition-colors ${isScrolled ? 'hover:text-indigo-600' : 'hover:text-white'}`}>
                 Sellers <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
               </div>
               
@@ -90,7 +107,7 @@ export default function StoreNavbar({ type = "all" }) {
 
             {/* Categories Dropdown */}
             <div className="relative group cursor-pointer">
-              <div className="flex items-center gap-1 transition-colors hover:text-indigo-600">
+              <div className={`flex items-center gap-1 transition-colors ${isScrolled ? 'hover:text-indigo-600' : 'hover:text-white'}`}>
                 Categories <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
               </div>
               
@@ -107,83 +124,54 @@ export default function StoreNavbar({ type = "all" }) {
               </div>
             </div>
 
-            {user && (
-              <>
-                <Link to="/profile" className="transition-colors hover:text-indigo-600">My Listings</Link>
-                <Link to="/messages" className="transition-colors hover:text-indigo-600">Messages</Link>
-              </>
-            )}
-          </div>
+          <Link to="/contact-us" className={`transition-colors ${isScrolled ? 'hover:text-indigo-600' : 'hover:text-white'}`}>Contact Us</Link>
+        </div>
       </div>
-      
-      {/* Search Bar */}
-      <div className="hidden lg:flex items-center relative flex-1 max-w-sm xl:max-w-md mx-8 group">
-        <input 
-          type="text" 
-          placeholder="Search products..." 
-          className="w-full bg-slate-50/50 hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-2xl px-5 py-2.5 pl-11 focus:outline-none focus:border-indigo-400 focus:bg-white transition-all shadow-sm focus:shadow-md"
-        />
-        <Search size={18} className="absolute left-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-      </div>
-
-      <div className="flex items-center gap-4 xl:gap-8">
+      <div className="flex items-center gap-2 sm:gap-8">
         
         {/* Notifications */}
         {user && (
           <div className="relative" ref={notifRef}>
             <button 
-              onClick={() => setIsNotifOpen(!isNotifOpen)} 
-              className="relative flex items-center justify-center p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-colors" 
-              title="Notifications"
+              onClick={() => setIsNotifOpen(!isNotifOpen)}
+              className={`relative p-2.5 rounded-full transition-colors ${isScrolled ? 'text-slate-600 hover:bg-slate-100' : 'text-white hover:bg-white/20'}`}
             >
-              <Bell size={24} />
-              <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1 border-2 border-white">
-                3
-              </span>
+              <Bell size={20} />
+              {/* Unread Badge */}
+              <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white shadow-sm"></span>
             </button>
-            
+
             {/* Notifications Dropdown */}
             <div className={`absolute top-full right-0 mt-3 z-50 w-80 transition-all duration-300 transform origin-top-right ${isNotifOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
-              <div className="bg-white rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                  <h3 className="font-black text-slate-900">Notifications</h3>
-                  <span className="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">Mark all as read</span>
+              <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden flex flex-col">
+                <div className="px-4 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                  <h3 className="font-bold text-slate-900">Notifications</h3>
+                  <button className="text-xs font-bold text-indigo-600 hover:text-indigo-700">Mark all as read</button>
                 </div>
-                <div className="max-h-[350px] overflow-y-auto">
-                  <div className="px-6 py-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-100">
-                    <p className="text-sm text-slate-900"><span className="font-bold">Alex Design Studio</span> sent you a message.</p>
-                    <p className="text-xs text-indigo-500 font-bold mt-1">2 minutes ago</p>
-                  </div>
-                  <div className="px-6 py-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-100">
-                    <p className="text-sm text-slate-900">Cha-ching! 💸 <span className="font-bold">John Doe</span> bought your &quot;Vintage Leather Jacket&quot;.</p>
-                    <p className="text-xs text-emerald-500 font-bold mt-1">1 hour ago</p>
-                  </div>
-                  <div className="px-6 py-4 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-75">
-                    <p className="text-sm text-slate-600">Your order <span className="font-bold">#ORD-12093</span> has been delivered.</p>
-                    <p className="text-xs text-slate-400 font-bold mt-1">Yesterday</p>
-                  </div>
+                <div className="max-h-[350px] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
+                  {notifications.map((notif) => (
+                    <div key={notif.id} className={`p-4 border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer ${notif.unread ? 'bg-indigo-50/30' : ''}`}>
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className={`text-sm ${notif.unread ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}`}>{notif.title}</h4>
+                        <span className="text-[10px] font-medium text-slate-400">{notif.time}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 leading-relaxed">{notif.desc}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="px-6 py-3 border-t border-slate-100 text-center bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
-                  <span className="text-sm font-bold text-slate-900">View all notifications</span>
+                <div className="p-2 bg-slate-50 border-t border-slate-100">
+                  <button className="w-full py-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors">View All Notifications</button>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Cart */}
-        <Link to="/cart" className="relative flex items-center justify-center p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-colors" title="Cart">
-          <ShoppingCart size={24} />
-          {cartItemCount > 0 && (
-            <span className="absolute top-0 right-0 bg-indigo-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1">
-              {cartItemCount}
-            </span>
-          )}
-        </Link>
+        {/* User Menu */}
         <div className="relative" ref={menuRef}>
-          <div className="flex items-center gap-1 border border-slate-200 bg-slate-50 shadow-sm rounded-full p-1 transition-all duration-300">
+          <div className={`flex items-center gap-1 border rounded-full p-1 transition-all duration-300 ${isScrolled ? 'bg-white border-slate-200 shadow-sm' : 'bg-white/10 border-white/20 backdrop-blur-md'}`}>
             {user ? (
-              <Link to="/profile" className="w-9 h-9 ml-1 rounded-full overflow-hidden bg-white text-slate-600 hover:shadow-sm transition-all flex items-center justify-center">
+              <Link to="/profile" className={`w-9 h-9 ml-1 rounded-full overflow-hidden flex items-center justify-center transition-colors ${isScrolled ? 'text-slate-600 bg-slate-50 hover:bg-slate-100' : 'text-white hover:bg-white/20'}`}>
                 {user?.avatar ? (
                   <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -193,14 +181,14 @@ export default function StoreNavbar({ type = "all" }) {
             ) : (
               <button 
                 onClick={() => setAuthModal({ isOpen: true, mode: 'signin' })} 
-                className="p-2 ml-1 rounded-full flex items-center justify-center text-slate-600 hover:bg-white hover:shadow-sm transition-all"
+                className={`p-2 ml-1 rounded-full flex items-center justify-center transition-colors ${isScrolled ? 'text-slate-600 hover:bg-slate-100' : 'text-white hover:bg-white/20'}`}
               >
                 <User size={20} />
               </button>
             )}
             <button 
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 rounded-full text-slate-600 hover:bg-white hover:shadow-sm transition-all"
+              className={`p-2 rounded-full transition-colors ${isScrolled ? 'text-slate-600 hover:bg-slate-100' : 'text-white hover:bg-white/20'}`}
             >
               <Menu size={20} />
             </button>

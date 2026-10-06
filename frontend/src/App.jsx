@@ -2,25 +2,25 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
-import StatusPage from './pages/StatusPage.jsx';
+import StatusPage from './pages/StatusPage';
 
 // Pages
-import Home from './pages/Home.jsx';
-import DigitalProducts from './pages/DigitalProducts.jsx';
-import PhysicalProducts from './pages/PhysicalProducts.jsx';
-import Cart from './pages/Cart.jsx';
-import ProductDetails from './pages/ProductDetails.jsx';
-import Messages from './pages/Messages.jsx';
-import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
-import TermsOfService from './pages/TermsOfService.jsx';
-import Profile from './pages/Profile.jsx';
-import ContactUs from './pages/ContactUs.jsx';
-import Orders from './pages/Orders.jsx';
-import Checkout from './pages/Checkout.jsx';
-import PublicProfile from './pages/PublicProfile.jsx';
+import Home from './pages/Home';
+import DigitalProducts from './pages/DigitalProducts';
+import PhysicalProducts from './pages/PhysicalProducts';
+import Cart from './pages/Cart';
+import ProductDetails from './pages/ProductDetails';
+import Messages from './pages/Messages';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+import Profile from './pages/Profile';
+import ContactUs from './pages/ContactUs';
+import Orders from './pages/Orders';
+import Checkout from './pages/Checkout';
+import PublicProfile from './pages/PublicProfile';
 
 // Components
-import Footer from './components/Footer.jsx';
+import Footer from './components/shared/Footer';
 
 function HealthCheck() {
   const [health, setHealth] = useState(null);

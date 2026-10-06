@@ -44,14 +44,14 @@ export default function StatsBar() {
   return (
     <div className="w-full mt-12 cursor-pointer">
       {/* The Full Width Bar */}
-      <div className="w-full h-48 bg-blue-900/40 backdrop-blur-md border-y border-white/10 flex items-center justify-center px-6 sm:px-40 shadow-lg">
-        <div className="flex flex-col sm:flex-row items-center justify-center w-full gap-12 sm:gap-24 z-10">
+      <div className="w-full min-h-20 sm:h-48 bg-blue-900/40 backdrop-blur-md border-y border-white/10 flex items-center justify-center px-6 sm:px-40 shadow-lg py-6 sm:py-0">
+        <div className="flex flex-row flex-wrap items-center justify-center w-full gap-6 sm:gap-24 z-10">
           {stats.map((stat, index) => (
             <React.Fragment key={stat.name}>
               {/* The Text */}
               <div className="flex flex-col items-center text-white hover:scale-105 transition-transform duration-300">
-                <span className="text-5xl font-light tracking-wider drop-shadow-sm leading-none">{stat.value}</span>
-                <span className="text-base font-semibold uppercase tracking-widest opacity-90 leading-none mt-2">{stat.name}</span>
+                <span className="text-2xl sm:text-5xl font-light tracking-wider drop-shadow-sm leading-none">{stat.value}</span>
+                <span className="text-xs sm:text-base font-semibold uppercase tracking-widest opacity-90 leading-none mt-1 sm:mt-2">{stat.name}</span>
               </div>
               
               {/* The Dotted Separator (vertical) */}

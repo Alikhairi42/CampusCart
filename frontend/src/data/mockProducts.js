@@ -363,3 +363,10 @@ export const physicalProducts = [
     reviews: 421
   }
 ];
+
+export const mockReviews = [
+  { id: 1, name: 'Michael T.', date: 'October 15, 2026', title: 'Absolutely amazing!', text: 'The quality exceeded my expectations. Delivery was fast and the packaging was premium. Highly recommended!', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=150&auto=format&fit=crop', rating: 5 },
+  { id: 2, name: 'Jessica W.', date: 'October 12, 2026', title: 'Worth every penny', text: 'I have been using this for a week now and it is fantastic. The seller was also very responsive to my questions.', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=150&auto=format&fit=crop', rating: 5 },
+  { id: 3, name: 'David L.', date: 'September 28, 2026', title: 'Great product, fast shipping', text: 'Exactly as described. I am very happy with my purchase and will definitely buy from this seller again.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop', rating: 4 },
+  { id: 4, name: 'Emma S.', date: 'September 10, 2026', title: 'Perfect gift!', text: 'Bought this as a gift for my husband and he absolutely loves it. The craftsmanship is flawless.', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&auto=format&fit=crop', rating: 5 }
+];

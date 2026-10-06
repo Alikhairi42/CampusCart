@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getStatus } from "../api/client.js";
+import { getStatus } from "../../api/client.js";
 
 const POLL_MS = 10000;
 const DOWN = { backend: "down", database: "down" };

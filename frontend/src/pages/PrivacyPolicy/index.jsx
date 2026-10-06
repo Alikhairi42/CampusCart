@@ -1,5 +1,5 @@
 import React from 'react';
-import Navbar from '../components/Navbar';
+import Navbar from '../../components/shared/Navbar';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const h3 = "text-xl font-semibold text-slate-800 mt-6 mb-3";
