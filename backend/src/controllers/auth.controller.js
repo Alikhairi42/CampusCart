@@ -53,7 +53,7 @@ const register = async (req, res) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: true,
-      sameSite: 'strict', // contre CSRF
+      sameSite: 'none',
     });
     return res.status(201).json({
       success: true,
@@ -114,9 +114,8 @@ const login = async (req, res) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: true,
-      sameSite: 'strict', // contre CSRF
+      sameSite: 'none',
     });
-
     return res.status(200).json({
       success: true,
       data: {
