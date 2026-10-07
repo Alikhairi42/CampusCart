@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AuthModal from './AuthModal';
+import { useTranslation } from 'react-i18next';
 
 export default function Footer() {
+  const { t } = useTranslation();
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signup' });
 
   return (
@@ -16,10 +18,10 @@ export default function Footer() {
             <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <div className="w-4 h-4 border-2 border-white rounded-full"></div>
             </div>
-            <span className="text-white text-xl font-bold tracking-wider">Cheep_Cheep</span>
+            <span className="text-white text-xl font-bold tracking-wider">Compus_Cart</span>
           </div>
           <p className="text-blue-100/50 text-sm leading-relaxed">
-            The world&apos;s most advanced marketplace. Connecting ambitious sellers with discerning buyers globally through a secure and beautiful platform.
+            {t('footer.desc')}
           </p>
           <div className="flex gap-4">
             <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-blue-100/50 hover:bg-blue-500 hover:text-white transition-all">
@@ -39,40 +41,40 @@ export default function Footer() {
 
         {/* Marketplace Links */}
         <div>
-          <h4 className="text-white font-bold mb-6">Marketplace</h4>
+          <h4 className="text-white font-bold mb-6">{t('footer.marketplace')}</h4>
           <ul className="space-y-4">
             <li>
               <button
                 onClick={() => setAuthModal({ isOpen: true, mode: 'signup' })}
                 className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors text-left"
               >
-                Start Selling
+                {t('footer.startSelling')}
               </button>
             </li>
-            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Start Shopping</Link></li>
-            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Top Categories</Link></li>
-            <li><Link to="/sellers/physical" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Featured Brands</Link></li>
-            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">Discounts &amp; Offers</Link></li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">{t('footer.startShopping')}</Link></li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">{t('footer.topCategories')}</Link></li>
+            <li><Link to="/sellers/physical" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">{t('footer.featuredBrands')}</Link></li>
+            <li><Link to="/sellers/digital" className="text-blue-100/50 hover:text-emerald-400 text-sm transition-colors">{t('footer.discounts')}</Link></li>
           </ul>
         </div>
 
         {/* Support Links */}
         <div>
-          <h4 className="text-white font-bold mb-6">Support &amp; Trust</h4>
+          <h4 className="text-white font-bold mb-6">{t('footer.support')}</h4>
           <ul className="space-y-4">
-            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Help Center</Link></li>
-            <li><Link to="/privacypolicy" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Trust &amp; Safety</Link></li>
-            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Selling Policies</Link></li>
-            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Return Policy</Link></li>
-            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">Contact Us</Link></li>
+            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">{t('footer.helpCenter')}</Link></li>
+            <li><Link to="/privacypolicy" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">{t('footer.trustSafety')}</Link></li>
+            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">{t('footer.sellingPolicies')}</Link></li>
+            <li><Link to="/termsofservice" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">{t('footer.returnPolicy')}</Link></li>
+            <li><Link to="/contact-us" className="text-blue-100/50 hover:text-blue-400 text-sm transition-colors">{t('footer.contactUs')}</Link></li>
           </ul>
         </div>
 
         {/* Newsletter */}
         <div>
-          <h4 className="text-white font-bold mb-6">Stay Updated</h4>
+          <h4 className="text-white font-bold mb-6">{t('footer.stayUpdated')}</h4>
           <p className="text-blue-100/50 text-sm mb-4">
-            Subscribe to our newsletter to get the latest platform updates and market trends.
+            {t('footer.subscribe')}
           </p>
           <div className="flex bg-[#1f375f]/50 border border-white/10 rounded-xl overflow-hidden focus-within:border-blue-500 transition-colors">
             <div className="pl-4 flex items-center justify-center text-blue-100/50">
@@ -80,14 +82,14 @@ export default function Footer() {
             </div>
             <input
               type="email"
-              placeholder="Your email address"
+              placeholder={t('footer.emailPlaceholder')}
               className="w-full bg-transparent border-none outline-none text-white text-sm px-3 py-3"
             />
             <button
               onClick={() => setAuthModal({ isOpen: true, mode: 'signup' })}
               className="bg-blue-500 hover:bg-blue-400 text-white px-4 font-semibold text-sm transition-colors"
             >
-              Join
+              {t('footer.join')}
             </button>
           </div>
         </div>
@@ -96,11 +98,11 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
         <p className="text-blue-100/40 text-sm">
-          © {new Date().getFullYear()} Cheep_Cheep Marketplace. All rights reserved.
+          © {new Date().getFullYear()} {t('footer.rights')}
         </p>
         <div className="flex gap-6">
-          <Link to="/privacypolicy" className="text-blue-100/40 hover:text-white text-sm transition-colors">Privacy Policy</Link>
-          <Link to="/termsofservice" className="text-blue-100/40 hover:text-white text-sm transition-colors">Terms of Service</Link>
+          <Link to="/privacypolicy" className="text-blue-100/40 hover:text-white text-sm transition-colors">{t('footer.privacyPolicy')}</Link>
+          <Link to="/termsofservice" className="text-blue-100/40 hover:text-white text-sm transition-colors">{t('footer.termsOfService')}</Link>
         </div>
       </div>
 

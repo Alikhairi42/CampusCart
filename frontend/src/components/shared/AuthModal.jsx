@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
+  const { t } = useTranslation();
   // هاد الـ State كتحكم واش غنبينو Sign In ولا Sign Up
   const [isLogin, setIsLogin] = useState(initialMode === 'signin');
 
@@ -19,7 +21,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
   const validateEmail = (val, isSubmit = false) => {
     if (!val) {
       if (isSubmit) {
-        setEmailError('Email is required');
+        setEmailError(t('auth.emailRequired'));
       } else {
         setEmailError('');
       }
@@ -27,7 +29,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
     }
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!regex.test(val)) {
-      setEmailError('Please enter a valid email address (e.g. name@example.com)');
+      setEmailError(t('auth.invalidEmail'));
       return false;
     }
     setEmailError('');
@@ -87,12 +89,12 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
           {/* Header */}
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-gray-900 mb-2">
-              {isLogin ? 'Welcome Back' : 'Create Account'}
+              {isLogin ? t('auth.welcomeBack') : t('auth.createAccount')}
             </h2>
             <p className="text-sm text-gray-500">
               {isLogin 
-                ? 'Enter your details to access your account.' 
-                : 'Sign up to get started with cheep_cheep.'}
+                ? t('auth.enterDetails')
+                : t('auth.signUpToGetStarted')}
             </p>
           </div>
 
@@ -107,7 +109,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
             >
               <div className="flex gap-4 pb-1">
                 <div className="w-1/2">
-                  <label className="block text-xs font-medium text-gray-700 mb-1">First Name <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{t('auth.firstName')} <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     placeholder="John" 
@@ -118,7 +120,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
                   />
                 </div>
                 <div className="w-1/2">
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Last Name <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{t('auth.lastName')} <span className="text-red-500">*</span></label>
                   <input 
                     type="text" 
                     placeholder="Doe" 
@@ -133,7 +135,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
 
             {/* Email */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('auth.emailAddress')} <span className="text-red-500">*</span></label>
               <input 
                 type="email" 
                 placeholder="you@example.com" 
@@ -152,10 +154,10 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
             {/* Password */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-medium text-gray-700">Password <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-medium text-gray-700">{t('auth.password')} <span className="text-red-500">*</span></label>
                 {isLogin && (
                   <a href="#" className="text-xs font-medium text-black hover:underline">
-                    Forgot password?
+                    {t('auth.forgotPassword')}
                   </a>
                 )}
               </div>
@@ -175,19 +177,19 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'signin' }) => {
               type="submit"
               className="w-full bg-black text-white font-semibold py-3 rounded-xl mt-6 hover:bg-gray-800 active:scale-[0.98] transition-all"
             >
-              {isLogin ? 'Sign In' : 'Create Account'}
+              {isLogin ? t('auth.signIn') : t('auth.createAccount')}
             </button>
           </form>
 
           {/* Toggle State Button */}
           <div className="mt-8 text-center text-sm text-gray-600">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
+            {isLogin ? t('auth.dontHaveAccount') : t('auth.alreadyHaveAccount')}
             <button 
               type="button"
               onClick={() => setIsLogin(!isLogin)}
               className="font-semibold text-black hover:underline transition-colors"
             >
-              {isLogin ? 'Sign up now' : 'Sign in'}
+              {isLogin ? t('auth.signUpNow') : t('auth.signIn')}
             </button>
           </div>
         </div>

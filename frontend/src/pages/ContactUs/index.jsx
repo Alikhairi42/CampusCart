@@ -141,7 +141,7 @@ export default function ContactUs() {
                         <option>Order & Shipping</option>
                         <option>Account & Profile</option>
                         <option>Payments & Billing</option>
-                        <option>Selling on Cheep_Cheep</option>
+                        <option>Selling on Compus_Cart</option>
                         <option>Bug Report</option>
                         <option>Partnership</option>
                         <option>Other</option>
