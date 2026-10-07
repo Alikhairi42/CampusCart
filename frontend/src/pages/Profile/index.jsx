@@ -5,21 +5,41 @@ import {
 } from 'lucide-react';
 import StoreNavbar from '../../components/shared/StoreNavbar';
 import { useAuth } from '../../context/AuthContext';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, useLocation } from 'react-router-dom';
 import SettingsModal from './SettingsModal';
 import AddProductModal from './AddProductModal';
 import OrderCard from './OrderCard';
 import ListingCard from './ListingCard';
 import { orders, listings } from '../../data/mockProfileData';
+import { useTranslation } from 'react-i18next';
 
 export default function Profile() {
-  const [activeTab, setActiveTab] = useState('orders');
+  const { t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  const queryParams = new URLSearchParams(location.search);
+  const initialTab = queryParams.get('tab') || 'orders';
+  const [activeTab, setActiveTab] = useState(initialTab);
+  
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if (tab && tab !== activeTab) {
+      setActiveTab(tab);
+    }
+  }, [location.search, activeTab]);
+
+  const handleTabChange = (newTab) => {
+    setActiveTab(newTab);
+    navigate(`/profile?tab=${newTab}`, { replace: true });
+  };
+
   const [isEditing, setIsEditing] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   
   const { user, updateProfile, logout } = useAuth();
-  const navigate = useNavigate();
   
   // Initialize edit form unconditionally to obey Hook rules
   const [editForm, setEditForm] = useState({
@@ -165,19 +185,19 @@ export default function Profile() {
           <div className="flex items-center gap-3 w-full sm:w-auto mt-2 sm:mt-0">
             {isEditing ? (
               <button onClick={handleSave} className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm">
-                <CheckCircle2 size={16} /> Save Changes
+                <CheckCircle2 size={16} /> {t('profile.saveChanges')}
               </button>
             ) : (
               <button onClick={() => setIsEditing(true)} className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm">
-                <Edit2 size={14} /> Edit Profile
+                <Edit2 size={14} /> {t('profile.editProfile')}
               </button>
             )}
             
-            <button onClick={() => setIsSettingsOpen(true)} className="flex items-center justify-center p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-lg transition-colors shadow-sm" title="Account Settings">
+            <button onClick={() => setIsSettingsOpen(true)} className="flex items-center justify-center p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-lg transition-colors shadow-sm" title={t('profile.accountSettings')}>
               <Settings size={16} />
             </button>
             
-            <button onClick={handleLogout} className="flex items-center justify-center p-2.5 bg-white border border-slate-200 hover:bg-red-50 text-red-500 rounded-lg transition-colors shadow-sm" title="Log Out">
+            <button onClick={handleLogout} className="flex items-center justify-center p-2.5 bg-white border border-slate-200 hover:bg-red-50 text-red-500 rounded-lg transition-colors shadow-sm" title={t('profile.logOut')}>
               <LogOut size={16} />
             </button>
           </div>
@@ -189,27 +209,27 @@ export default function Profile() {
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100">
               <h3 className="font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <Star size={20} className="text-amber-400" /> Account Stats
+                <Star size={20} className="text-amber-400" /> {t('profile.accountStats')}
               </h3>
               
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl">
                   <div className="flex items-center gap-3 text-slate-600">
-                    <ShoppingBag size={18} className="text-indigo-500" /> Orders
+                    <ShoppingBag size={18} className="text-indigo-500" /> {t('profile.orders')}
                   </div>
                   <span className="font-bold text-slate-900 text-lg">{user.stats.orders}</span>
                 </div>
                 
                 <div className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl">
                   <div className="flex items-center gap-3 text-slate-600">
-                    <Store size={18} className="text-emerald-500" /> Listings
+                    <Store size={18} className="text-emerald-500" /> {t('profile.listings')}
                   </div>
                   <span className="font-bold text-slate-900 text-lg">{user.stats.listings}</span>
                 </div>
                 
                 <div className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl">
                   <div className="flex items-center gap-3 text-slate-600">
-                    <Heart size={18} className="text-pink-500" /> Reviews
+                    <Heart size={18} className="text-pink-500" /> {t('profile.reviews')}
                   </div>
                   <div className="flex items-center gap-1 font-bold text-slate-900 text-lg">
                     {user.stats.rating} <Star size={14} className="fill-amber-400 text-amber-400" />
@@ -225,16 +245,16 @@ export default function Profile() {
             {/* Tabs */}
             <div className="flex flex-wrap gap-2 p-1 bg-white rounded-2xl shadow-sm border border-slate-100 w-fit">
               <button 
-                onClick={() => setActiveTab('orders')}
+                onClick={() => handleTabChange('orders')}
                 className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${activeTab === 'orders' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'}`}
               >
-                <Package size={16} /> My Orders
+                <Package size={16} /> {t('profile.myOrders')}
               </button>
               <button 
-                onClick={() => setActiveTab('listings')}
+                onClick={() => handleTabChange('listings')}
                 className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${activeTab === 'listings' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'}`}
               >
-                <Store size={16} /> My Listings
+                <Store size={16} /> {t('profile.myListings')}
               </button>
             </div>
 
@@ -244,7 +264,7 @@ export default function Profile() {
               {activeTab === 'orders' && (
                 <div className="space-y-6 animate-in fade-in duration-300">
                   <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-6">
-                    <Package className="text-indigo-500" /> Recent Purchases
+                    <Package className="text-indigo-500" /> {t('profile.recentPurchases')}
                   </h3>
                   
                   {orders.map(order => (
@@ -257,13 +277,13 @@ export default function Profile() {
                 <div className="space-y-6 animate-in fade-in duration-300">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                      <Store className="text-emerald-500" /> My Products for Sale
+                      <Store className="text-emerald-500" /> {t('profile.myProducts')}
                     </h3>
                     <button 
                       onClick={() => setIsAddProductOpen(true)}
                       className="text-sm font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl transition-colors"
                     >
-                      + New Listing
+                      + {t('profile.newListing')}
                     </button>
                   </div>
                   

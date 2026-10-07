@@ -1,7 +1,9 @@
 import React from 'react';
 import { Edit2, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function ListingCard({ listing, onEdit, onDelete }) {
+  const { t } = useTranslation();
   return (
     <div className="border border-slate-100 rounded-2xl overflow-hidden hover:border-emerald-100 hover:shadow-md transition-all group flex flex-col">
       <div className="h-40 w-full overflow-hidden relative">
@@ -10,7 +12,7 @@ export default function ListingCard({ listing, onEdit, onDelete }) {
           <span className={`px-2.5 py-1 rounded-full text-xs font-bold shadow-sm backdrop-blur-md ${
             listing.status === 'Active' ? 'bg-emerald-500/90 text-white' : 'bg-slate-900/90 text-white'
           }`}>
-            {listing.status}
+            {listing.status === 'Active' ? 'Actif' : listing.status}
           </span>
         </div>
       </div>
@@ -18,7 +20,7 @@ export default function ListingCard({ listing, onEdit, onDelete }) {
         <h4 className="font-bold text-slate-900 mb-1">{listing.title}</h4>
         <div className="flex justify-between items-end mt-auto pt-4">
           <span className="font-black text-emerald-600 text-lg">{listing.price}</span>
-          <span className="text-xs font-medium text-slate-400">{listing.views} views</span>
+          <span className="text-xs font-medium text-slate-400">{listing.views} {t('profile.views')}</span>
         </div>
         
         {/* Edit / Delete Actions */}
@@ -27,13 +29,13 @@ export default function ListingCard({ listing, onEdit, onDelete }) {
             onClick={() => onEdit(listing)}
             className="flex-1 flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 py-2 rounded-xl text-xs font-bold transition-colors"
           >
-            <Edit2 size={14} /> Edit
+            <Edit2 size={14} /> {t('profile.edit')}
           </button>
           <button 
             onClick={() => onDelete(listing)}
             className="flex-1 flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-red-50 text-slate-600 hover:text-red-500 py-2 rounded-xl text-xs font-bold transition-colors"
           >
-            <Trash2 size={14} /> Delete
+            <Trash2 size={14} /> {t('profile.delete')}
           </button>
         </div>
       </div>

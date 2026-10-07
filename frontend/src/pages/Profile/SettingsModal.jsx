@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function SettingsModal({ isOpen, onClose, logout }) {
+  const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -12,10 +14,10 @@ export default function SettingsModal({ isOpen, onClose, logout }) {
     setPasswordError('');
     setPasswordSuccess('');
     if (!currentPassword || !newPassword) {
-      setPasswordError('Please fill in both password fields.');
+      setPasswordError(t('profile.fillBothPasswords'));
       return;
     }
-    setPasswordSuccess('Password updated successfully!');
+    setPasswordSuccess(t('profile.passwordUpdated'));
     setCurrentPassword('');
     setNewPassword('');
     setTimeout(() => {
@@ -25,7 +27,7 @@ export default function SettingsModal({ isOpen, onClose, logout }) {
   };
 
   const handleDeleteAccount = () => {
-    const confirmDelete = window.confirm("Are you sure you want to delete your account? This cannot be undone.");
+    const confirmDelete = window.confirm(t('profile.confirmDelete'));
     if (confirmDelete && logout) {
       logout();
     }
@@ -37,11 +39,11 @@ export default function SettingsModal({ isOpen, onClose, logout }) {
         <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
-        <h2 className="text-2xl font-black text-slate-900 mb-6">Account Settings</h2>
+        <h2 className="text-2xl font-black text-slate-900 mb-6">{t('profile.accountSettings')}</h2>
         
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">Current Password</label>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.currentPassword')}</label>
             <input 
               type="password" 
               value={currentPassword}
@@ -51,7 +53,7 @@ export default function SettingsModal({ isOpen, onClose, logout }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">New Password</label>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.newPassword')}</label>
             <input 
               type="password" 
               value={newPassword}
@@ -68,18 +70,18 @@ export default function SettingsModal({ isOpen, onClose, logout }) {
             onClick={handleUpdatePassword}
             className="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 transition-colors"
           >
-            Update Password
+            {t('profile.updatePassword')}
           </button>
         </div>
         
         <div className="mt-8 pt-6 border-t border-slate-100">
-          <h3 className="text-red-500 font-bold mb-2">Danger Zone</h3>
-          <p className="text-sm text-slate-500 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+          <h3 className="text-red-500 font-bold mb-2">{t('profile.dangerZone')}</h3>
+          <p className="text-sm text-slate-500 mb-4">{t('profile.deleteWarning')}</p>
           <button 
             onClick={handleDeleteAccount}
             className="w-full bg-red-50 text-red-600 font-bold py-3 rounded-xl hover:bg-red-600 hover:text-white transition-colors border border-red-100"
           >
-            Delete Account
+            {t('profile.deleteAccount')}
           </button>
         </div>
       </div>

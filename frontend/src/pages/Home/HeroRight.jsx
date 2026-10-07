@@ -1,4 +1,5 @@
 import { Package } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const S = 300; // box size in px
 const H = S * 0.6; // box height
@@ -24,6 +25,7 @@ const faces = [
 ];
 
 export default function HeroRight() {
+  const { t } = useTranslation();
   return (
     <div className="hidden xl:flex w-full xl:w-1/2 flex-col items-center justify-center mt-12 xl:mt-0 gap-10">
 
@@ -58,7 +60,7 @@ export default function HeroRight() {
               {icon && (
                 <div className="flex flex-col items-center gap-2">
                   <Package size={32} className="text-white/80" />
-                  <span className="text-white/60 text-[10px] font-bold tracking-widest uppercase">Cheep Cheep</span>
+                  <span className="text-white/60 text-[10px] font-bold tracking-widest uppercase">Compus Cart</span>
                 </div>
               )}
               {/* Carton flap lines on top */}
@@ -76,7 +78,7 @@ export default function HeroRight() {
       {/* ── Label under box ── */}
       <div className="flex items-center gap-2 text-blue-200/50 text-xs font-medium tracking-widest uppercase">
         <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-        Products shipped daily
+        {t('home.productsShipped')}
       </div>
     </div>
   );

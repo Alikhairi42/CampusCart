@@ -2,24 +2,46 @@ import React, { createContext, useContext, useState } from 'react';
 
 const AuthContext = createContext();
 
+const setCookie = (name, value, days = 7) => {
+  const date = new Date();
+  date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+  const expires = "; expires=" + date.toUTCString();
+  document.cookie = name + "=" + encodeURIComponent(value) + expires + "; path=/";
+};
+
+const getCookie = (name) => {
+  const nameEQ = name + "=";
+  const ca = document.cookie.split(';');
+  for (let i = 0; i < ca.length; i++) {
+    let c = ca[i];
+    while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+    if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+  }
+  return null;
+};
+
+const eraseCookie = (name) => {
+  document.cookie = name + '=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    // Check if user data exists in localStorage when the app loads
-    const savedUser = localStorage.getItem('cheep_cheep_user');
+    // Check if user data exists in cookies when the app loads
+    const savedUser = getCookie('compus_cart_user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
 
-  // Save user data to localStorage whenever it changes
+  // Save user data to cookies whenever it changes
   React.useEffect(() => {
     try {
       if (user) {
-        localStorage.setItem('cheep_cheep_user', JSON.stringify(user));
+        setCookie('compus_cart_user', JSON.stringify(user));
       } else {
-        localStorage.removeItem('cheep_cheep_user');
+        eraseCookie('compus_cart_user');
       }
     } catch (e) {
-      console.warn("Could not save user to localStorage.", e);
+      console.warn("Could not save user to cookies.", e);
     }
   }, [user]);
 

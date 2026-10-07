@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from 'lucide-react';
 import StoreNavbar from '../../components/shared/StoreNavbar';
 import { useCart } from '../../context/CartContext';
+import { useTranslation } from 'react-i18next';
 
 export default function Cart() {
+  const { t } = useTranslation();
   const { cartItems, removeFromCart, updateQuantity, getCartTotal } = useCart();
 
   return (
@@ -14,7 +16,7 @@ export default function Cart() {
         
         <h1 className="text-3xl font-black text-slate-900 mb-8 flex items-center gap-3">
           <ShoppingBag className="text-indigo-600" size={32} />
-          Your Cart
+          {t('cart.title')}
         </h1>
 
         {cartItems.length === 0 ? (
@@ -22,14 +24,14 @@ export default function Cart() {
             <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6">
               <ShoppingBag className="text-slate-400" size={48} />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-3">Your cart is empty</h2>
-            <p className="text-slate-500 mb-8">Looks like you haven&apos;t added anything yet.</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-3">{t('cart.empty')}</h2>
+            <p className="text-slate-500 mb-8">{t('cart.emptyDesc')}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/sellers/digital" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
-                Shop Digital
+                {t('cart.shopDigital')}
               </Link>
               <Link to="/sellers/physical" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
-                Shop Physical
+                {t('cart.shopPhysical')}
               </Link>
             </div>
           </div>
@@ -66,7 +68,7 @@ export default function Cart() {
                       </div>
 
                       <button onClick={() => removeFromCart(item.id, item.type)} className="text-red-500 hover:bg-red-50 p-2 rounded-xl transition-colors flex items-center gap-2 text-sm font-semibold">
-                        <Trash2 size={18} /> <span className="hidden sm:inline">Remove</span>
+                        <Trash2 size={18} /> <span className="hidden sm:inline">{t('cart.remove')}</span>
                       </button>
                     </div>
                   </div>
@@ -77,26 +79,26 @@ export default function Cart() {
             {/* Order Summary */}
             <div className="lg:w-96 flex-shrink-0">
               <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 sticky top-32">
-                <h2 className="text-xl font-black text-slate-900 mb-6">Order Summary</h2>
+                <h2 className="text-xl font-black text-slate-900 mb-6">{t('cart.orderSummary')}</h2>
                 
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
+                    <span>{t('cart.subtotal')}</span>
                     <span className="font-semibold text-slate-900">${getCartTotal().toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-600">
-                    <span>Tax</span>
-                    <span className="font-semibold text-slate-900">Calculated at checkout</span>
+                    <span>{t('cart.tax')}</span>
+                    <span className="font-semibold text-slate-900">{t('cart.taxCalc')}</span>
                   </div>
                 </div>
 
                 <div className="border-t border-slate-100 pt-6 mb-8 flex justify-between items-center">
-                  <span className="text-lg font-bold text-slate-900">Total</span>
+                  <span className="text-lg font-bold text-slate-900">{t('cart.total')}</span>
                   <span className="text-3xl font-black text-slate-900">${getCartTotal().toFixed(2)}</span>
                 </div>
 
                 <Link to="/checkout" className="w-full bg-slate-900 hover:bg-indigo-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors group">
-                  Proceed to Checkout
+                  {t('cart.proceed')}
                   <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>

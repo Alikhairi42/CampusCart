@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Camera } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function AddProductModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const [productForm, setProductForm] = useState({
     title: '', price: '', category: '', type: 'physical', description: '', images: []
   });
@@ -14,29 +16,29 @@ export default function AddProductModal({ isOpen, onClose }) {
         <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
-        <h2 className="text-2xl font-black text-slate-900 mb-6">Add New Listing</h2>
+        <h2 className="text-2xl font-black text-slate-900 mb-6">{t('profile.addNewListing')}</h2>
         
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Product Title</label>
-              <input type="text" placeholder="e.g. Vintage Leather Jacket" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400" />
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.productTitle')}</label>
+              <input type="text" placeholder={t('profile.productTitlePlaceholder')} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400" />
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Price ($)</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.price')}</label>
               <input type="number" placeholder="0.00" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400" />
             </div>
           </div>
           
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">Description</label>
-            <textarea rows="3" placeholder="Describe your product..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400"></textarea>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.description')}</label>
+            <textarea rows="3" placeholder={t('profile.descriptionPlaceholder')} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400"></textarea>
           </div>
 
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1 flex justify-between">
-              <span>Product Images</span>
-              <span className="text-slate-400 font-normal">{productForm.images.length}/6 uploaded</span>
+              <span>{t('profile.productImages')}</span>
+              <span className="text-slate-400 font-normal">{productForm.images.length}/6 {t('profile.uploaded')}</span>
             </label>
             
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 mb-2">
@@ -59,7 +61,7 @@ export default function AddProductModal({ isOpen, onClose }) {
               {productForm.images.length < 6 && (
                 <label className="aspect-square rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-500 hover:border-indigo-400 hover:bg-indigo-50 transition-colors cursor-pointer">
                   <Camera size={24} className="mb-1" />
-                  <span className="text-[10px] font-bold uppercase">Add Photo</span>
+                  <span className="text-[10px] font-bold uppercase">{t('profile.addPhoto')}</span>
                   <input 
                     type="file" 
                     accept="image/*" 
@@ -74,20 +76,20 @@ export default function AddProductModal({ isOpen, onClose }) {
                 </label>
               )}
             </div>
-            <p className="text-xs text-slate-400">You can upload up to 6 high-quality images. The first image will be the cover.</p>
+            <p className="text-xs text-slate-400">{t('profile.uploadHelp')}</p>
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex gap-3">
-            <button onClick={onClose} className="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-200 transition-colors">Cancel</button>
+            <button onClick={onClose} className="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-200 transition-colors">{t('profile.cancel')}</button>
             <button 
               onClick={() => {
-                alert("Product added successfully!");
+                alert(t('profile.productAdded'));
                 onClose();
                 setProductForm({title: '', price: '', category: '', type: 'physical', description: '', images: []});
               }}
               className="flex-[2] bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
             >
-              Publish Listing
+              {t('profile.publishListing')}
             </button>
           </div>
         </div>

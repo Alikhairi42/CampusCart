@@ -8,8 +8,11 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { allCategories, digitalCategories, physicalCategories } from '../../data/categoriesData';
 import AuthModal from './AuthModal';
+import { useTranslation } from 'react-i18next';
+import { Globe } from 'lucide-react';
 
 export default function StoreNavbar({ type = "all" }) {
+  const { t, i18n } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'signin' });
@@ -44,18 +47,22 @@ export default function StoreNavbar({ type = "all" }) {
 
   const categories = type === "digital" ? digitalCategories : type === "physical" ? physicalCategories : allCategories;
 
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language.startsWith('fr') ? 'en' : 'fr');
+  };
+
   return (
     <nav className={`fixed top-0 w-full z-50 transition-all duration-300 flex items-center justify-between px-4 lg:px-40 border-b bg-white border-slate-200 ${isScrolled ? 'shadow-md py-2 sm:py-3' : 'shadow-sm py-3 sm:py-4'}`}>
       <div className="flex items-center gap-4 lg:gap-16">
         <Link to="/" className="flex items-center gap-1 sm:gap-2 font-black text-lg sm:text-2xl text-slate-900 transition-colors duration-300">
-          <Store className="text-indigo-600 w-6 h-6 sm:w-7 sm:h-7" /> Cheep_Cheep
+          <Store className="text-indigo-600 w-6 h-6 sm:w-7 sm:h-7" /> Compus_Cart
         </Link>
         <div className="hidden md:flex items-center gap-16 text-base font-bold text-slate-600">
             
             {/* Sellers Dropdown (Mega Menu) */}
             <div className="relative group cursor-pointer">
               <div className="flex items-center gap-1 transition-colors hover:text-indigo-600">
-                Sellers <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
+                {t('navbar.sellers')} <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
               </div>
               
               {/* Mega Menu Dropdown */}
@@ -67,9 +74,9 @@ export default function StoreNavbar({ type = "all" }) {
                     <div className="w-14 h-14 bg-indigo-100 group-hover/item:bg-indigo-500 text-indigo-600 group-hover/item:text-white rounded-2xl flex items-center justify-center mb-5 group-hover/item:scale-110 transition-all duration-300">
                       <MonitorSmartphone size={28} />
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 group-hover/item:text-white mb-2 transition-colors duration-300">Digital Products</h3>
+                    <h3 className="text-xl font-bold text-slate-900 group-hover/item:text-white mb-2 transition-colors duration-300">{t('navbar.digitalProducts')}</h3>
                     <p className="text-sm text-slate-500 group-hover/item:text-slate-300 font-normal leading-relaxed transition-colors duration-300">
-                      Sell software, e-books, digital art, courses, and downloadable assets instantly to buyers worldwide.
+                      {t('navbar.digitalDesc')}
                     </p>
                   </Link>
 
@@ -78,9 +85,9 @@ export default function StoreNavbar({ type = "all" }) {
                     <div className="w-14 h-14 bg-emerald-100 group-hover/item:bg-emerald-500 text-emerald-600 group-hover/item:text-white rounded-2xl flex items-center justify-center mb-5 group-hover/item:scale-110 transition-all duration-300">
                       <Package size={28} />
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 group-hover/item:text-white mb-2 transition-colors duration-300">Physical Products</h3>
+                    <h3 className="text-xl font-bold text-slate-900 group-hover/item:text-white mb-2 transition-colors duration-300">{t('navbar.physicalProducts')}</h3>
                     <p className="text-sm text-slate-500 group-hover/item:text-slate-300 font-normal leading-relaxed transition-colors duration-300">
-                      Ship electronics, clothing, handmade goods, and physical merchandise directly to your customers.
+                      {t('navbar.physicalDesc')}
                     </p>
                   </Link>
 
@@ -91,7 +98,7 @@ export default function StoreNavbar({ type = "all" }) {
             {/* Categories Dropdown */}
             <div className="relative group cursor-pointer">
               <div className="flex items-center gap-1 transition-colors hover:text-indigo-600">
-                Categories <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
+                {t('navbar.categories')} <ChevronDown size={16} className="transition-transform duration-300 group-hover:rotate-180" />
               </div>
               
               {/* Long List Dropdown Menu */}
@@ -109,8 +116,8 @@ export default function StoreNavbar({ type = "all" }) {
 
             {user && (
               <>
-                <Link to="/profile" className="transition-colors hover:text-indigo-600">My Listings</Link>
-                <Link to="/messages" className="transition-colors hover:text-indigo-600">Messages</Link>
+                <Link to="/profile" className="transition-colors hover:text-indigo-600">{t('navbar.myListings')}</Link>
+                <Link to="/messages" className="transition-colors hover:text-indigo-600">{t('navbar.messages')}</Link>
               </>
             )}
           </div>
@@ -120,14 +127,23 @@ export default function StoreNavbar({ type = "all" }) {
       <div className="hidden lg:flex items-center relative flex-1 max-w-sm xl:max-w-md mx-8 group">
         <input 
           type="text" 
-          placeholder="Search products..." 
+          placeholder={t('navbar.searchProductsPlaceholder')}
           className="w-full bg-slate-50/50 hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-2xl px-5 py-2.5 pl-11 focus:outline-none focus:border-indigo-400 focus:bg-white transition-all shadow-sm focus:shadow-md"
         />
         <Search size={18} className="absolute left-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 xl:gap-8">
+      <div className="flex items-center gap-2 sm:gap-4 xl:gap-4">
         
+        {/* Language Switcher */}
+        <button
+          onClick={toggleLanguage}
+          className="flex items-center gap-1 p-2 rounded-full font-bold text-sm text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-colors"
+        >
+          <Globe size={24} />
+          <span className="hidden lg:inline">{i18n.language.startsWith('fr') ? 'FR' : 'EN'}</span>
+        </button>
+
         {/* Notifications */}
         {user && (
           <div className="relative" ref={notifRef}>
@@ -146,8 +162,8 @@ export default function StoreNavbar({ type = "all" }) {
             <div className={`absolute top-full right-0 mt-3 z-50 w-80 transition-all duration-300 transform origin-top-right ${isNotifOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
               <div className="bg-white rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                  <h3 className="font-black text-slate-900">Notifications</h3>
-                  <span className="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">Mark all as read</span>
+                  <h3 className="font-black text-slate-900">{t('navbar.notifications')}</h3>
+                  <span className="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">{t('navbar.markAllRead')}</span>
                 </div>
                 <div className="max-h-[350px] overflow-y-auto">
                   <div className="px-6 py-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors cursor-pointer opacity-100">
@@ -164,7 +180,7 @@ export default function StoreNavbar({ type = "all" }) {
                   </div>
                 </div>
                 <div className="px-6 py-3 border-t border-slate-100 text-center bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
-                  <span className="text-sm font-bold text-slate-900">View all notifications</span>
+                  <span className="text-sm font-bold text-slate-900">{t('navbar.viewAllNotifications')}</span>
                 </div>
               </div>
             </div>
@@ -211,23 +227,23 @@ export default function StoreNavbar({ type = "all" }) {
             <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 flex flex-col gap-1">
               
               <div className="px-4 py-2.5 mb-1 bg-indigo-50/50 rounded-xl flex justify-between items-center border border-indigo-100/50">
-                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Users</span>
+                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">{t('navbar.users')}</span>
                 <span className="text-xs font-black text-indigo-600 bg-white shadow-sm px-2 py-0.5 rounded-full">{totalUsers}</span>
               </div>
 
               {user ? (
                 <>
-                  <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">My Profile</Link>
-                  <Link to="/orders" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">My Orders</Link>
+                  <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.myProfile')}</Link>
+                  <Link to="/orders" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.myOrders')}</Link>
                   <div className="h-px bg-slate-100 my-1 mx-2"></div>
-                  <Link to="/contact-us" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">Contact Us</Link>
+                  <Link to="/contact-us" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.contactUs')}</Link>
                 </>
               ) : (
                 <>
-                  <button onClick={() => { setAuthModal({ isOpen: true, mode: 'signin' }); setIsMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">Sign In</button>
-                  <button onClick={() => { setAuthModal({ isOpen: true, mode: 'signup' }); setIsMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">Sign Up</button>
+                  <button onClick={() => { setAuthModal({ isOpen: true, mode: 'signin' }); setIsMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.signIn')}</button>
+                  <button onClick={() => { setAuthModal({ isOpen: true, mode: 'signup' }); setIsMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.signUp')}</button>
                   <div className="h-px bg-slate-100 my-1 mx-2"></div>
-                  <Link to="/contact-us" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">Contact Us</Link>
+                  <Link to="/contact-us" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors text-sm font-bold">{t('navbar.contactUs')}</Link>
                 </>
               )}
             </div>
