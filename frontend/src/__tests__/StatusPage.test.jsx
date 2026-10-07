@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import StatusPage from "../pages/StatusPage.jsx";
+import StatusPage from "../pages/StatusPage";
 
 vi.mock("../api/client.js", () => ({
   getStatus: vi.fn().mockResolvedValue({
