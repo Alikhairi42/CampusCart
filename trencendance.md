@@ -1092,3 +1092,49 @@ UPLOAD_DIR=/app/uploads
 - **Week 1** = skeleton + schema + auth + Docker. **Week 2** = MVP money path. **Week 3** = all 13 modules green. **Week 4** = freeze, test, document, rehearse.
 - The team that wins ft_transcendence evaluations is not the one with the most features — it's the one whose `docker compose up` never fails, whose demo never stalls, and where **every member can explain every line they own**.
 - Print section 4. Tape it to the wall. See you at the defense. 💪
+
+## Project management & DevOps
+
+### Team workflow
+
+- **Board:** GitHub Projects. Columns: Backlog → Ready → In progress → In review → Done, with WIP limits.
+- **Sprints:** each sprint ends with a retro. The notes are in issue #30.
+- **Branches:** never commit directly to `main`. Use `feat/…`, `fix/…`, `chore/…`, `docs/…`.
+- **Pull requests:** one PR per issue, with `Closes #N` in the description. A PR needs a passing CI and a review before merging. This is enforced by the `main` branch ruleset.
+- **Commits:** short and imperative (`feat: add status page`).
+
+### Run the whole stack
+
+```bash
+cp .env.example .env          # then edit the values
+docker compose up -d --build --wait
+```
+
+| Service | Address | Exposed to |
+|---|---|---|
+| App (nginx, HTTPS) | https://localhost:8443 | network |
+| HTTP (redirect) | http://localhost:8080 | network |
+| Status page | https://localhost:8443/status | network |
+| Prometheus | http://localhost:9090 | localhost only |
+| Grafana | http://localhost:3001 | localhost only |
+| Prisma Studio | http://localhost:5555 | localhost only |
+| PostgreSQL | localhost:5433 | localhost only |
+| AI service | http://localhost:8000/health | localhost only |
+
+nginx host ports can be changed with `NGINX_HTTPS_PORT` and `NGINX_HTTP_PORT` in `.env`.
+Internal services (database, Prometheus, Grafana, Studio, AI service) are published on `127.0.0.1` only. Run `docker compose up -d --build <service>` after changing a service's code, because code is baked into the images.
+
+### CI
+
+GitHub Actions (`.github/workflows/ci.yaml`) runs on every pull request:
+lint and tests for the backend and the frontend, then builds the Docker stack and checks `/api/health` and the main pages through nginx. SonarCloud analyses the code. `main` can only be updated through a pull request with green checks.
+
+### Monitoring
+
+- **Metrics:** the backend exposes Prometheus metrics, and Prometheus scrapes them.
+- **Dashboards:** Grafana is provisioned from `grafana/` (datasource and dashboards as code, no manual setup). The admin password is `GRAFANA_ADMIN_PASSWORD` in `.env`.
+- **Status:** `GET /api/status` returns the state of the backend and the database (HTTP 503 when degraded). The public `/status` page shows it and refreshes every 10 seconds.
+
+### Secrets
+
+`.env` is never committed. `.env.example` lists every variable with a safe placeholder.

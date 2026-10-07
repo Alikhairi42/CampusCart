@@ -52,6 +52,12 @@ jobs:
         working-directory: ./backend
         run: npm test
 
+      - name: Frontend tests
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm test -- --run
+
   build:
     name: Build & smoke-test the stack
     runs-on: ubuntu-latest
