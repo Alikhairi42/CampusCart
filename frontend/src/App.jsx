@@ -1,3 +1,4 @@
+import { io } from "socket.io-client"; // yassin i add this for socket for io
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
@@ -53,6 +54,33 @@ function Layout() {
 }
 
 export default function App() {
+  // const socket = io();// yassin add this 
+  useEffect(() => {
+    const socket = io();
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+  /*
+------------------ useEffect() Notes ------------------------
+
+1. React's main job = DRAW HTML (h1, button, input...).
+2. Re-render = React re-draws screen every time state/data changes 
+   (e.g., typing a letter or clicking a button).
+3. NON-DRAWING CODE (Side Effects) = Code that doesn't draw HTML 
+   (e.g., Socket.IO connect, fetching API data, timers).
+4. WHY USE IT? If you don't use useEffect(), non-drawing code will 
+   run 100 times per second on every re-draw and crash your app!
+5. THE LOCK `[]` = Means "Run this code ONLY ONCE when page loads".
+   - Typing / Clicking (Re-render) -> DOES NOT run again.
+   - Browser Refresh (F5)         -> Resets page, runs ONCE again.
+-------------------------------------------------------------
+const socket = io(); → creates the Socket.IO connection.
+-------------------------------------------------------------
+return () => { socket.disconnect(); } → cleans up the connection when the component unmounts.
+-------------------------------------------------------------
+*/
   return (
     <AuthProvider>
       <CartProvider>
