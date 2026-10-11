@@ -6,6 +6,7 @@ const errorHandler = require("./middleware/errorHandler");
 const userRoutes = require("./routes/user.routes");
 const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 const { statusHandler } = require("./config/status");
+const gdprRoutes = require("./routes/gdpr.routes");
 
 
 
@@ -24,7 +25,7 @@ app.use(metricsMiddleware);
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-
+app.use("/api/gdpr", gdprRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 
 

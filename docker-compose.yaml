@@ -18,6 +18,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "1.0"
     deploy:
       resources:
         limits:
@@ -43,6 +48,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "1.0"
     deploy:
       resources:
         limits:
@@ -60,12 +70,16 @@ services:
     command: sh -c "npx prisma studio --port 5555 --browser none & socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555"
     ports:
       - "127.0.0.1:5555:5556"
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "0.5"
     deploy:
       resources:
         limits:
           memory: 512M
           cpus: "0.5"
-
   nginx:
     build:
       context: .
@@ -90,12 +104,16 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 128M
+    #       cpus: "0.5"
     deploy:
       resources:
         limits:
           memory: 128M
           cpus: "0.5"
-
   #  our prometheus container  mission : monitoring by scraping data  from the api metric ect.
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -107,6 +125,11 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "0.5"
     deploy:
       resources:
         limits:
@@ -127,12 +150,16 @@ services:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3001:3000"
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "0.5"
     deploy:
       resources:
         limits:
           memory: 512M
           cpus: "0.5"
-
   ai-engine:
     build: ./ai_service
     restart: unless-stopped
@@ -144,12 +171,16 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "1.0"
     deploy:
       resources:
         limits:
           memory: 512M
           cpus: "1.0"
-
 volumes:
   db_data:
   uploads_data:
