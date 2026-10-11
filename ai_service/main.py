@@ -14,3 +14,7 @@ class Airequest(BaseModel):
 async def get_recommendation(data: Airequest):
         recommended_ids = ["prod_1", "prod_5", "prod_9"] 
     return {"success": True, "recommendedIds": recommended_ids}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
