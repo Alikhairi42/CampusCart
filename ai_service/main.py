@@ -11,6 +11,6 @@ class Airequest(BaseModel):
     all_products: list
 
 @app.post("/recommend")
-async get_recommendation(data: Airequest):
+async def get_recommendation(data: Airequest):
         recommended_ids = ["prod_1", "prod_5", "prod_9"] 
     return {"success": True, "recommendedIds": recommended_ids}
