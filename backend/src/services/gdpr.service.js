@@ -18,6 +18,8 @@ const fulldata = async (id) => {
             notifications: true,
         }
     });
+    if (!data) 
+        return null;
     delete data.passwordHash;
     delete data.oauthProviderId;
     delete data.isDeleted;

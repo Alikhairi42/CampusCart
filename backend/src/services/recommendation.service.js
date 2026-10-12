@@ -1,6 +1,28 @@
 const { PrismaClient } = require("@prisma/client");
+const {Pool} = require("pg");
+const {PrismaPg} = require("@prisma/adapter-pg")
+const connectionString = process.env.DATABASE_URL;
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({adapter});
 
-const prisma = PrismaClient();
+
+const allUserEvent = async(Id)=>{
+    return await prisma.recommendationEvent.findMany(
+        {where:{Id}}
+    );
+};
+
+const allProductAc = async() => {
+    return await prisma.product.findMany(
+        {where:{status: "ACTIVE"}});
+};
+
+const RecommendProduct = async(list_recommendeIds)=>{
+    return await prisma.product.findMany({
+            where:{id: {in: list_recommendeIds}}
+        });
+}
 
 const LogUserEvent = async(useId, productId, eventType, weight = 1) =>{
 
@@ -18,4 +40,9 @@ const LogUserEvent = async(useId, productId, eventType, weight = 1) =>{
     }
 }
 
-module.exports ={LogUserEvent};
+module.exports ={
+    LogUserEvent,
+    allProductAc,
+    allUserEvent,
+    RecommendProduct
+};
