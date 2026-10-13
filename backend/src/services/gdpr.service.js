@@ -86,5 +86,11 @@ const anonymizeUser = async (id) => {
     ]);
     return { id, anonymizedAt: new Date() };
 } ;
+const getConsent = async (id) => {
+    return await prisma.user.findUnique({
+        where: { id },
+        select: { gdprConsentAt: true },
+    });
+};
 
-module.exports = {fulldata, anonymizeUser, getPasswordHash};
+module.exports = {fulldata, anonymizeUser, getPasswordHash,getConsent};
