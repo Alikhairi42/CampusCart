@@ -4,5 +4,5 @@ const gdprController = require("../controllers/gdpr.controller");
 const verifyToken = require("../middleware/auth");
 
 router.get("/export", verifyToken, gdprController.Exportdata);
-
+router.delete("/delete", verifyToken, gdprController.DeleteAccount);
 module.exports = router;

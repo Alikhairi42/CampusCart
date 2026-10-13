@@ -1,3 +1,4 @@
+const bcrypt = require("bcrypt");
 const gdprService = require("../services/gdpr.service");
 
 const Exportdata = async (req, res) =>{
@@ -14,5 +15,30 @@ const Exportdata = async (req, res) =>{
   }
 };
 
+const DeleteAccount = async (req, res) => {
+    try { 
+        const userId = req.user.userId;
+        const { password } = req.body;
+        if (!password)
+            return res.status(400).json({ success: false, message: "Password is required" });
+        const hash = await gdprService.getPasswordHash(userId);
+        if (!hash)
+            return res.status(400).json({ success: false, message: "This account has no password set" });
 
-module.exports = {Exportdata};
+        const match = await bcrypt.compare(password, hash);
+        if (!match)
+            return res.status(401).json({ success: false, message: "Incorrect password" });
+        const userData = await gdprService.anonymizeUser(userId);
+        if (!userData)
+            return res.status(404).json({ success: false, message: "User not found or already deleted" });
+        res.clearCookie("token"); // cleaar  the deleted user cookies 
+        return res.status(200).json({ success: true, message: "Account deleted" });
+    }
+    catch(error){
+        console.error("GDPR Delete Error:", error);
+        res.status(500).json({ success: false, message: "Server error during Delete" });
+    }
+};
+
+
+module.exports = {Exportdata , DeleteAccount};
