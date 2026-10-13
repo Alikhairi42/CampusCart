@@ -40,5 +40,26 @@ const DeleteAccount = async (req, res) => {
     }
 };
 
+const GetConsent = async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const user = await gdprService.getConsent(userId);
 
-module.exports = {Exportdata , DeleteAccount};
+        if (!user)
+            return res.status(404).json({ success: false, message: "User not found" });
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                consented: user.gdprConsentAt !== null,
+                consentedAt: user.gdprConsentAt,
+            },
+        });
+    }
+    catch (error) {
+        console.error("GDPR Consent Error:", error);
+        res.status(500).json({ success: false, message: "Server error during consent lookup" });
+    }
+};
+
+module.exports = { Exportdata, DeleteAccount, GetConsent };

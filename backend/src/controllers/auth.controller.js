@@ -6,7 +6,7 @@ const authService = require("../services/auth.service");
 // ---------------- REGISTER ----------------
 const register = async (req, res) => {
   try {
-    const { email, password, username, firstName, lastName } = req.body;
+    const { email, password, username, firstName, lastName , gdprConsent } = req.body;
 
     if (!email || !password || !username) {
       return res.status(400).json({
@@ -43,6 +43,7 @@ const register = async (req, res) => {
       firstName,
       lastName,
       hashedPassword,
+      gdprConsent,
     });
 
     const token = jwt.sign(
