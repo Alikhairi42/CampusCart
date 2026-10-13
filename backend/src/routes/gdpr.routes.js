@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const gdprController = require("../controllers/gdpr.controller");
-const verifyToken = require("../middleware/auth");
+const {Exportdata} = require("../controllers/gdpr.controller");
+const {verifyToken} = require("../middleware/auth");
 
 router.get("/export", verifyToken, gdprController.Exportdata);
 router.delete("/delete", verifyToken, gdprController.DeleteAccount);
