@@ -1,6 +1,8 @@
 const axios = require("axios");
-const recommendService = require("../services/recommendation.service");
+const recommendationService = require("../services/recommendation.service");
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL
+const _sort = require('lodash');
+
 
 const getPersonalizedFeed = async (req, res) => {
     try{
@@ -24,9 +26,25 @@ const getPersonalizedFeed = async (req, res) => {
 
         return res.status(200).json({ success: true, data: recommendedProducts });
     }catch (error) {
-        console.error("Recommendation Error (foryou):", error.message);
-    };
+      console.error("Recommendation Error (foryou):", error.message);
+      return res.status(500).json({
+      success: false,
+      error: { code: "RECOMMENDATION_ERROR", message: "Unable to fetch personalized feed" }
+      });
+    }
 };
+
+const calculateTag = (tagsA, tagsB) =>{
+  if(!tagsA.length && !tagsB.length)
+      return 0;
+  const setA = new Set(tagsA);
+  const setB = new Set(tagsB);
+
+  const intersection = [...setA].filter(tag=> setB.has(tag));
+  const all = new Set([...setA,...setB]);
+  return intersection.length / all.size;
+
+}
 
 const getSimilarProducts = async (req, res) => {
   try {
@@ -40,11 +58,20 @@ const getSimilarProducts = async (req, res) => {
         error: { code: "PRODUCT_NOT_FOUND", message: "Product not found" }
       });
     }
-    const similar = await recommendationService.getProductsByCategory(
+    const similarByCategory = await recommendationService.getProductsByCategory(
         sourceProduct.categoryId,
         productId
     )
-    return res.status(200).json({ success: true, data: similar });
+
+    const scored = similarByCategory.map(product => ({
+      ...product,
+      similarityScore : calculateTag(sourceProduct.tags, product.tags)
+    }));
+
+    const sorted = _sort.orderBy(scored,["similarityScore"],['desc'])
+    const topSocred = sorted.slice(0,6);
+
+    return res.status(200).json({ success: true, data: topSocred });
 
   } catch (error) {
     console.error("Recommendation Error (similar):", error.message);
@@ -57,7 +84,7 @@ const getSimilarProducts = async (req, res) => {
 
 const getTrendingProducts = async (req, res) => {
   try {
-    const limit = Number(req.query.limit);
+    const limit = Number(req.query.limit) || 10;
     const products = await recommendationService.getTrendingProducts(limit);
     return res.status(200).json({ success: true, data: products });
   } catch (error) {
