@@ -1,0 +1,55 @@
+{
+  "user_id": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+  "user_events": [
+    {
+      "id": 1,
+      "userId": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "productId": "prod_2",
+      "eventType": "view",
+      "weight": 1.0,
+      "createdAt": "2026-10-13T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "productId": "prod_5",
+      "eventType": "chat_start",
+      "weight": 3.0,
+      "createdAt": "2026-10-13T11:30:00.000Z"
+    }
+  ],
+  "all_products": [
+    {
+      "id": "prod_1",
+      "title": "TI-84 Calculator",
+      "categoryId": 1,
+      "tags": ["electronics", "maths"],
+      "status": "ACTIVE",
+      "price": 350.00
+    },
+    {
+      "id": "prod_2",
+      "title": "Algorithmic Book",
+      "categoryId": 2,
+      "tags": ["books", "computer-science"],
+      "status": "ACTIVE",
+      "price": 120.00
+    },
+    {
+      "id": "prod_5",
+      "title": "Arduino Kit",
+      "categoryId": 1,
+      "tags": ["electronics", "hardware"],
+      "status": "ACTIVE",
+      "price": 250.00
+    },
+    {
+      "id": "prod_9",
+      "title": "Physics Lab Coat",
+      "categoryId": 3,
+      "tags": ["clothes", "physics"],
+      "status": "ACTIVE",
+      "price": 90.00
+    }
+  ]
+}

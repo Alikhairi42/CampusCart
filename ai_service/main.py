@@ -12,8 +12,20 @@ class Airequest(BaseModel):
 
 @app.post("/recommend")
 async def get_recommendation(data: Airequest):
-    recommended_ids = ["prod_1", "prod_5", "prod_9"] 
-    return {"success": True, "recommendedIds": recommended_ids}
+
+    all_tags = set()
+    for product in data.all_products:
+        tags = product.get("tags",[])
+        for tag in tags:
+            all_tags.add(tag)
+    
+    vocabulary = sorted(list(all_tags))
+    return {
+        "success": True,
+        "vocabulary": vocabulary,
+        "total_tags_found": len(vocabulary)
+    }
+
 
 @app.get("/health")
 def health():
