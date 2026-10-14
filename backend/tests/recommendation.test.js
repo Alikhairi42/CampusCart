@@ -401,3 +401,109 @@ describe("🎯 Recommendation API Tests", () => {
       );
     });
   });
+
+
+  // ================= RICH JSON PAYLOAD & AI INTEGRATION TEST =================
+  describe("🚀 Rich JSON Payload & FastAPI Integration Test", () => {
+
+    const richTestPayload = {
+      user_id: "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      user_events: [
+        {
+          id: 1,
+          userId: "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+          productId: "prod_2",
+          eventType: "view",
+          weight: 1.0,
+          createdAt: "2026-10-13T10:00:00.000Z"
+        },
+        {
+          id: 2,
+          userId: "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+          productId: "prod_3",
+          eventType: "chat_start",
+          weight: 3.0,
+          createdAt: "2026-10-13T11:30:00.000Z"
+        },
+        {
+          id: 3,
+          userId: "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+          productId: "prod_6",
+          eventType: "purchase",
+          weight: 5.0,
+          createdAt: "2026-10-13T14:00:00.000Z"
+        }
+      ],
+      all_products: [
+        { id: "prod_1", title: "TI-84 Calculator", categoryId: 1, tags: ["electronics", "maths"], status: "ACTIVE", price: 350.00 },
+        { id: "prod_2", title: "Algorithmic Book", categoryId: 2, tags: ["books", "computer-science", "programming"], status: "ACTIVE", price: 120.00 },
+        { id: "prod_3", title: "Data Structures in C", categoryId: 2, tags: ["books", "programming", "c"], status: "ACTIVE", price: 150.00 },
+        { id: "prod_5", title: "Arduino Kit", categoryId: 1, tags: ["electronics", "hardware", "iot"], status: "ACTIVE", price: 250.00 },
+        { id: "prod_6", title: "Advanced Python Guide", categoryId: 2, tags: ["books", "programming", "python"], status: "ACTIVE", price: 180.00 },
+        { id: "prod_7", title: "Raspberry Pi 4", categoryId: 1, tags: ["electronics", "hardware", "linux"], status: "ACTIVE", price: 600.00 },
+        { id: "prod_9", title: "Physics Lab Coat", categoryId: 3, tags: ["clothes", "physics"], status: "ACTIVE", price: 90.00 }
+      ]
+    };
+
+    it("✅ Should correctly serialize and send rich JSON payload to FastAPI and receive ranked recommendations", async () => {
+      const validToken = jwt.sign({ userId: richTestPayload.user_id }, process.env.JWT_SECRET);
+
+      // Mock database service methods
+      recommendationService.allUserEvent.mockResolvedValue(richTestPayload.user_events);
+      recommendationService.allProductAc.mockResolvedValue(richTestPayload.all_products);
+      
+      // Mock FastAPI response returning sorted recommended IDs based on vector similarity
+      axios.post.mockResolvedValue({
+        data: {
+          success: true,
+          recommended_ids: ["prod_3", "prod_2", "prod_6"],
+          debug_scores: [
+            { id: "prod_3", score: 0.95 },
+            { id: "prod_2", score: 0.88 },
+            { id: "prod_6", score: 0.75 }
+          ]
+        }
+      });
+
+      recommendationService.recommendProduct.mockResolvedValue([
+        { id: "prod_3", title: "Data Structures in C" },
+        { id: "prod_2", title: "Algorithmic Book" },
+        { id: "prod_6", title: "Advanced Python Guide" }
+      ]);
+
+      console.log("\n========== 🧪 RICH PAYLOAD TEST START ==========");
+      console.log(`👤 User ID: ${richTestPayload.user_id}`);
+      console.log(`📊 User Events count: ${richTestPayload.user_events.length} (Views, Chats, Purchases with weights)`);
+      console.log(`📦 Total Products in Catalog: ${richTestPayload.all_products.length}`);
+      
+      const res = await request(app)
+        .get("/api/recommendations")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      console.log("\n📤 Payload sent to FastAPI AI Service:");
+      console.log(JSON.stringify({
+        user_id: richTestPayload.user_id,
+        user_events: richTestPayload.user_events,
+        all_products: richTestPayload.all_products
+      }, null, 2));
+
+      console.log("\n📥 Response received from API:");
+      console.log(JSON.stringify(res.body, null, 2));
+      console.log("==================================================\n");
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.length).toBe(3);
+      expect(res.body.data[0].id).toBe("prod_3");
+      
+      // Verify axios was called with the exact structure expected by FastAPI
+      expect(axios.post).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          user_id: richTestPayload.user_id,
+          user_events: richTestPayload.user_events,
+          all_products: richTestPayload.all_products
+        })
+      );
+    });
+  });
