@@ -12,10 +12,18 @@
     {
       "id": 2,
       "userId": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
-      "productId": "prod_5",
+      "productId": "prod_3",
       "eventType": "chat_start",
       "weight": 3.0,
       "createdAt": "2026-10-13T11:30:00.000Z"
+    },
+    {
+      "id": 3,
+      "userId": "c1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "productId": "prod_6",
+      "eventType": "purchase",
+      "weight": 5.0,
+      "createdAt": "2026-10-13T14:00:00.000Z"
     }
   ],
   "all_products": [
@@ -31,17 +39,41 @@
       "id": "prod_2",
       "title": "Algorithmic Book",
       "categoryId": 2,
-      "tags": ["books", "computer-science"],
+      "tags": ["books", "computer-science", "programming"],
       "status": "ACTIVE",
       "price": 120.00
+    },
+    {
+      "id": "prod_3",
+      "title": "Data Structures in C",
+      "categoryId": 2,
+      "tags": ["books", "programming", "c"],
+      "status": "ACTIVE",
+      "price": 150.00
     },
     {
       "id": "prod_5",
       "title": "Arduino Kit",
       "categoryId": 1,
-      "tags": ["electronics", "hardware"],
+      "tags": ["electronics", "hardware", "iot"],
       "status": "ACTIVE",
       "price": 250.00
+    },
+    {
+      "id": "prod_6",
+      "title": "Advanced Python Guide",
+      "categoryId": 2,
+      "tags": ["books", "programming", "python"],
+      "status": "ACTIVE",
+      "price": 180.00
+    },
+    {
+      "id": "prod_7",
+      "title": "Raspberry Pi 4",
+      "categoryId": 1,
+      "tags": ["electronics", "hardware", "linux"],
+      "status": "ACTIVE",
+      "price": 600.00
     },
     {
       "id": "prod_9",
