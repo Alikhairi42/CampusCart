@@ -68,7 +68,9 @@ jobs:
               DOCKER: process.env.DOCKER
             });
           '
-
+      - name: Create backend .env
+        working-directory: ./backend
+        run: cp .env.example .env
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
