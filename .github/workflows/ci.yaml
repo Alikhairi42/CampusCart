@@ -44,13 +44,15 @@ jobs:
         working-directory: ./backend
         run: npm ci
 
+
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
-        
       - name: Run Jest Tests (Auth Check)
         working-directory: ./backend
         run: npm test
+
+
 
       - name: Frontend tests
         working-directory: ./frontend
