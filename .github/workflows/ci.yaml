@@ -45,8 +45,8 @@ jobs:
         run: npm ci
       - name: search for .env
         working-directory: ./backend
-        run: ls -la .env
-        
+        run: ls -la
+
       - name: Generate Prisma Client
         working-directory: ./backend
         env:
