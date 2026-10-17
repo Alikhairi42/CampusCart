@@ -44,15 +44,16 @@ jobs:
         working-directory: ./backend
         run: npm ci
 
-
       - name: Generate Prisma Client
         working-directory: ./backend
+        env:
+          DIRECT_URL: ${{ env.DATABASE_URL }}
+          DOCKER: "false"
         run: npx prisma generate
+        
       - name: Run Jest Tests (Auth Check)
         working-directory: ./backend
         run: npm test
-
-
 
       - name: Frontend tests
         working-directory: ./frontend
