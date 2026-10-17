@@ -1,11 +1,11 @@
-// require("dotenv").config();
-const dotenv = require("dotenv");
-dotenv.config();
-const { defineConfig, env } = require("prisma/config");
+import dotenv from "dotenv";
+import path from "node:path";
+import { defineConfig, env } from "prisma/config";
 
-// dotenv.config(); 
+// Qra .env li kayn f nfs l-dossier (backend)
+dotenv.config(); 
 
-module.exports = defineConfig({
+export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
