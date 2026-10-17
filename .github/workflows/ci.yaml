@@ -46,7 +46,7 @@ jobs:
 
       - name: cat .env
         working-directory: ./backend
-        run: cat .env.exemple 
+        run: cat .env.example
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
