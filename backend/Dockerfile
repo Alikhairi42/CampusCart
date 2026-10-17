@@ -17,7 +17,7 @@ COPY . .
 # placeholder satisfies it. The real value comes from .env at container start.
 RUN DATABASE_URL="postgresql://placeholder:placeholder@db:5432/placeholder?schema=public"\
     DIRECT_URL="postgresql://placeholder:placeholder@localhost:5433/placeholder?schema=public"\
-    npx prisma generate 
+    ./node_modules/.bin/prisma generate
 
 RUN chmod +x ./docker-entrypoint.sh
 
