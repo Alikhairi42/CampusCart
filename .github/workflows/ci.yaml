@@ -43,13 +43,13 @@ jobs:
       - name: Install dependencies
         working-directory: ./backend
         run: npm ci
+      - name: cp .env
+        working-directory: ./backend
+        run: cp .env.example .env
       - name: search for .env
         working-directory: ./backend
         run: ls -la
 
-      - name: cp .env
-        working-directory: ./backend
-        run: cp .env.example .env
       - name: Generate Prisma Client
         working-directory: ./backend
         env:
