@@ -44,9 +44,12 @@ jobs:
         working-directory: ./backend
         run: npm ci
 
+      - name: cp .env
+        working-directory: ./backend
+        run: cp .env.example .env
       - name: cat .env
         working-directory: ./backend
-        run: cat .env.example
+        run: cat .env
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
