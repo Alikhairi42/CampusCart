@@ -1,10 +1,13 @@
 const express = require("express");
 const cors = require("cors");
+const cookieParser = require('cookie-parser');
 const authRoutes = require("./routes/auth.routes");
 const errorHandler = require("./middleware/errorHandler");
 const userRoutes = require("./routes/user.routes");
 const { metricsMiddleware, metricsHandler } = require("./config/metrics");
-
+const { statusHandler } = require("./config/status");
+const gdprRoutes = require("./routes/gdpr.routes");
+const recommendationRoutes = require("./routes/recommendation.routes");
 
 
 const app = express();
@@ -15,17 +18,23 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(metricsMiddleware);
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-
+app.use("/api/gdpr", gdprRoutes);
+app.use("/api/recommendations", recommendationRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 
 
 //Abdelilah
+//  wire  the  status to apps 
+
+app.get("/api/status", statusHandler);
+
  // hadi a sidi entrypoint  dyal l health li  kayn f __test__/healthtest
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
