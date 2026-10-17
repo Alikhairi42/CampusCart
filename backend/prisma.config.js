@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const { defineConfig, env } = require("prisma/config");
 
+dotenv.config(); 
+
 module.exports = defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
