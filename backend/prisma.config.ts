@@ -11,6 +11,9 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url:
+      process.env.DOCKER === "true"
+        ? env("DATABASE_URL")
+        : env("DIRECT_URL"),
   },
 });
