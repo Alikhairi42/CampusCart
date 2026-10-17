@@ -46,28 +46,32 @@ jobs:
         working-directory: ./backend
         run: npm ci
 
-      # - name: Generate Prisma Client
-      #   working-directory: ./backend
-      #   run: npx prisma generate
-            - name: Debug Prisma environment
+    
+      - name: Debug Prisma environment
         working-directory: ./backend
         run: |
-          echo "Current directory:"
+          echo "=== Current directory ==="
           pwd
 
-          echo "Environment files:"
+          echo "=== Environment files ==="
           ls -la .env .env.example
 
-          echo "Variables in .env:"
-          grep -E '^(DATABASE_URL|DIRECT_URL|DOCKER)=' .env | cut -d= -f1
+          echo "=== Variables defined in .env ==="
+          grep -E '^[[:space:]]*(DATABASE_URL|DIRECT_URL|DOCKER)[[:space:]]*=' .env | cut -d= -f1
 
-          echo "Variables loaded by dotenv:"
-          node -e 'require("dotenv").config(); console.log({DATABASE_URL: !!process.env.DATABASE_URL, DIRECT_URL: !!process.env.DIRECT_URL, DOCKER: process.env.DOCKER})'
+          echo "=== Variables loaded by dotenv ==="
+          node -e '
+            require("dotenv").config();
+            console.log({
+              DATABASE_URL: !!process.env.DATABASE_URL,
+              DIRECT_URL: !!process.env.DIRECT_URL,
+              DOCKER: process.env.DOCKER
+            });
+          '
 
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
-        
       - name: Run Jest Tests (Auth Check)
         working-directory: ./backend
         run: npm test
