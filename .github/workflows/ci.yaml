@@ -50,27 +50,15 @@ jobs:
       - name: Debug Prisma environment
         working-directory: ./backend
         run: |
-          echo "=== Current directory ==="
-          pwd
-
-          echo "=== Environment files ==="
-          ls -la .env .env.example
-
-          echo "=== Variables defined in .env ==="
-          grep -E '^[[:space:]]*(DATABASE_URL|DIRECT_URL|DOCKER)[[:space:]]*=' .env | cut -d= -f1
-
-          echo "=== Variables loaded by dotenv ==="
+          echo "=== Environment variables ==="
           node -e '
-            require("dotenv").config();
             console.log({
               DATABASE_URL: !!process.env.DATABASE_URL,
               DIRECT_URL: !!process.env.DIRECT_URL,
               DOCKER: process.env.DOCKER
             });
           '
-      - name: Create backend .env
-        working-directory: ./backend
-        run: cp .env.example .env
+
       - name: Generate Prisma Client
         working-directory: ./backend
         run: npx prisma generate
