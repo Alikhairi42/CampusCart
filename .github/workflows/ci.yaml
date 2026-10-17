@@ -52,9 +52,6 @@ jobs:
 
       - name: Generate Prisma Client
         working-directory: ./backend
-        env:
-          DIRECT_URL: ${{ env.DATABASE_URL }}
-          DOCKER: "false"
         run: npx prisma generate
         
       - name: Run Jest Tests (Auth Check)
