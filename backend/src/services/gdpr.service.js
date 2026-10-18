@@ -1,4 +1,5 @@
 const userModel = require("../../prisma/models/user.model");
+const prisma = require("../config/prisma");
 
 const fulldata = async (userId) => {
   const data = await userModel.findFullUserData(userId);
