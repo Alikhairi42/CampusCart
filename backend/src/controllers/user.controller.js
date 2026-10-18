@@ -1,10 +1,8 @@
-const authService = require("../services/auth.service");
+const userService = require("../services/user.service");
 
 const getPublicProfile = async (req, res) => {
   try {
-    const user = await authService.findUserById(req.params.id);
-    if (!user) 
-        return res.status(404).json({ success: false, error: { message: "User not found" } });
+    const user = await userService.getPublicProfile(req.params.id);
 
     res.status(200).json({ 
       success: true, 
@@ -21,6 +19,9 @@ const getPublicProfile = async (req, res) => {
       } 
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, error: { message: error.message } });
+    }
     console.log(error);
     res.status(500).json({ success: false, error: { message: "Server error" } });
   }
@@ -29,7 +30,8 @@ const getPublicProfile = async (req, res) => {
 const updateMyProfile = async (req, res) => {
   try {
     const { firstName, lastName, bio, phone, campus, preferredLanguage } = req.body;
-    const updatedUser = await authService.updateUser(req.user.userId, {
+    
+    const updatedUser = await userService.updateMyProfile(req.user.userId, {
       firstName, lastName, bio, phone, campus, preferredLanguage
     });
 
@@ -48,6 +50,9 @@ const updateMyProfile = async (req, res) => {
       } 
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, error: { message: error.message } });
+    }
     console.log(error);
     res.status(500).json({ success: false, error: { message: "Server error" } });
   }

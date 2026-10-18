@@ -1,75 +1,69 @@
-const { PrismaClient } = require("@prisma/client");
-const { Pool } = require("pg");
-const { PrismaPg } = require("@prisma/adapter-pg");
+const axios = require("axios");
+const _sort = require("lodash");
+const recommendationModel = require("../../prisma/models/ai.model");
 
-const connectionString = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL;
 
+const calculateTag = (tagsA, tagsB) => {
+  if (!tagsA || !tagsB || (!tagsA.length && !tagsB.length))
+    return 0;
+  const setA = new Set(tagsA);
+  const setB = new Set(tagsB);
 
-const allUserEvent = async (userId) => {
-  return await prisma.recommendationEvent.findMany({
-    where: { userId }
-  });
+  const intersection = [...setA].filter(tag => setB.has(tag));
+  const all = new Set([...setA, ...setB]);
+  return intersection.length / all.size;
 };
 
+const fetchPersonalizedFeed = async (userId) => {
+  const userEvents = await recommendationModel.allUserEvent(userId);
+  const allProducts = await recommendationModel.allProductAc();
 
-const allProductAc = async () => {
-  return await prisma.product.findMany({
-    where: { status: "ACTIVE" }
-  });
-};
-
-const getTrendingProducts = async (limit = 10) => {
-  return await prisma.product.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: { viewsCount: "desc" },//ok
-    take: limit
-  });
-};
-
-const recommendProduct = async (listRecommendedIds) => {
-  return await prisma.product.findMany({
-    where: { id: { in: listRecommendedIds } }
-  });
-};
-
-
-const logUserEvent = async (userId, productId, eventType, weight = 1) => {
-  try {
-    await prisma.recommendationEvent.create({
-      data: { userId, productId, eventType, weight }
-    });
-  } catch (error) {
-    console.error("Error logging event:", error);
+  if (userEvents.length === 0) {
+    const trending = await recommendationModel.getTrendingProducts(10);
+    return { data: trending, fallback: true };
   }
-};
 
-
-const getProductById = async (productId) => {
-  return await prisma.product.findUnique({
-    where: { id: productId }
+  const aiResponse = await axios.post(`${AI_SERVICE_URL}/recommend`, {
+    user_id: userId,
+    user_events: userEvents,
+    all_products: allProducts,
   });
+
+  const recommendedIds = aiResponse.data.recommended_ids;
+  const recommendedProducts = await recommendationModel.recommendProduct(recommendedIds);
+
+  return { data: recommendedProducts, fallback: false };
 };
 
-const getProductsByCategory = async(categoryId, removeProductId, limit = 20)=>{
-    return await prisma.product.findMany({
-    where: {
-      categoryId,
-      status: "ACTIVE",
-      id: { not: removeProductId } // meme produit
-    },
-    take: limit
-    })
-}
+const fetchSimilarProducts = async (productId) => {
+  const sourceProduct = await recommendationModel.getProductById(productId);
+
+  if (!sourceProduct) {
+    throw { statusCode: 404, code: "PRODUCT_NOT_FOUND", message: "Product not found" };
+  }
+
+  const similarByCategory = await recommendationModel.getProductsByCategory(
+    sourceProduct.categoryId,
+    productId
+  );
+
+  const scored = similarByCategory.map(product => ({
+    ...product,
+    similarityScore: calculateTag(sourceProduct.tags, product.tags)
+  }));
+
+  const sorted = _sort.orderBy(scored, ["similarityScore"], ['desc']);
+  return sorted.slice(0, 6);
+};
+
+const fetchTrendingProducts = async (limit) => {
+  return await recommendationModel.getTrendingProducts(limit);
+};
 
 module.exports = {
-  logUserEvent,
-  allProductAc,
-  allUserEvent,
-  recommendProduct,
-  getTrendingProducts,
-  getProductById,
-  getProductsByCategory
+  fetchPersonalizedFeed,
+  fetchSimilarProducts,
+  fetchTrendingProducts,
+  logUserEvent: recommendationModel.logUserEvent
 };

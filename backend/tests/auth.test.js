@@ -6,10 +6,9 @@ const authService = require("../src/services/auth.service");
 
 jest.mock("../src/services/auth.service");
 
-// Smiyt cookie li kat-stockiw fiha JWT (beddlha ila kant mokhtalifa f code dyalk)
 const COOKIE_NAME = "token";
 
-describe("🔐 Auth API Tests", () => {
+describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
   beforeAll(() => {
     process.env.JWT_SECRET = "test-secret";
     process.env.JWT_EXPIRES_IN = "1h";
@@ -22,11 +21,15 @@ describe("🔐 Auth API Tests", () => {
   // ================= REGISTER TESTS =================
   describe("POST /api/auth/register", () => {
     it("✅ Should register a new user successfully (201) and set httpOnly cookie", async () => {
-      authService.findUserByEmail.mockResolvedValue(null);
-      authService.findUserByUsername.mockResolvedValue(null);
-      authService.createUser.mockResolvedValue({
-        id: "1",
-        email: "new@student.1337.ma",
+      authService.registerUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "new@student.1337.ma",
+          username: "new_user",
+          firstName: "New",
+          lastName: "User",
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
 
       const res = await request(app).post("/api/auth/register").send({
@@ -41,7 +44,6 @@ describe("🔐 Auth API Tests", () => {
       expect(res.statusCode).toBe(201);
       expect(res.body.success).toBe(true);
 
-      // Token ma bqach f body, kayji f cookie httpOnly
       expect(res.body.data.token).toBeUndefined();
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -49,8 +51,12 @@ describe("🔐 Auth API Tests", () => {
       expect(cookies[0]).toMatch(/HttpOnly/i);
     });
 
-    it("❌ Should return 409 if email already exists", async () => {
-      authService.findUserByEmail.mockResolvedValue({ id: "1" });
+    it("❌ Should return 409 if email already exists (Service throws 409)", async () => {
+      authService.registerUser.mockRejectedValue({
+        statusCode: 409,
+        code: "EMAIL_EXISTS",
+        message: "Email already registered",
+      });
 
       const res = await request(app).post("/api/auth/register").send({
         email: "exist@student.1337.ma",
@@ -62,13 +68,14 @@ describe("🔐 Auth API Tests", () => {
       });
 
       expect(res.statusCode).toBe(409);
+      expect(res.body.success).toBe(false);
       expect(res.body.error.message).toContain("Email");
     });
 
-    it("❌ Should return 400 Validation Error for weak password", async () => {
+    it("❌ Should return 400 Validation Error from Zod middleware for weak password", async () => {
       const res = await request(app).post("/api/auth/register").send({
         email: "test@student.1337.ma",
-        password: "123",
+        password: "123", 
         username: "test",
         firstName: "Test",
         lastName: "Test",
@@ -82,11 +89,13 @@ describe("🔐 Auth API Tests", () => {
   // ================= LOGIN TESTS =================
   describe("POST /api/auth/login", () => {
     it("✅ Should login successfully (200) and set httpOnly cookie", async () => {
-      const hashedPassword = await bcrypt.hash("MyPassword123!", 10);
-      authService.findUserByEmail.mockResolvedValue({
-        id: "1",
-        email: "test@student.ma",
-        passwordHash: hashedPassword,
+      authService.loginUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
 
       const res = await request(app).post("/api/auth/login").send({
@@ -103,12 +112,11 @@ describe("🔐 Auth API Tests", () => {
       expect(cookies[0]).toMatch(/HttpOnly/i);
     });
 
-    it("❌ Should return 401 for wrong password and NOT set cookie", async () => {
-      const hashedPassword = await bcrypt.hash("CorrectPassword123!", 10);
-      authService.findUserByEmail.mockResolvedValue({
-        id: "1",
-        email: "test@student.ma",
-        passwordHash: hashedPassword,
+    it("❌ Should return 401 for wrong credentials thrown by service", async () => {
+      authService.loginUser.mockRejectedValue({
+        statusCode: 401,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
       });
 
       const res = await request(app).post("/api/auth/login").send({
@@ -125,9 +133,12 @@ describe("🔐 Auth API Tests", () => {
   describe("GET /api/auth/me", () => {
     it("✅ Should return user data if cookie token is valid (200)", async () => {
       const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
-      authService.findUserById.mockResolvedValue({
+      authService.getUserProfile.mockResolvedValue({
         id: "1",
+        email: "abdelali@student.1337.ma",
         username: "abdelali",
+        firstName: "Abdelali",
+        lastName: "Khairi",
       });
 
       const res = await request(app)

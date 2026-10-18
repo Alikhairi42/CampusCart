@@ -1,31 +1,18 @@
-const { PrismaClient } = require("@prisma/client");
-const { Pool } = require("pg");
-const { PrismaPg } = require("@prisma/adapter-pg");
+const userModel = require("../../prisma/models/user.model");
+const prisma = require("../config/prisma");
 
-const connectionString = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
+const fulldata = async (userId) => {
+  const data = await userModel.findFullUserData(userId);
+  if (!data) {
+    return null;
+  }
+  delete data.passwordHash;
+  delete data.oauthProviderId;
+  delete data.isDeleted;
+  delete data.isOnline;
+  delete data.updatedAt;
 
-const prisma = new PrismaClient({ adapter }); 
-
-const fulldata = async (id) => {
-    const data = await prisma.user.findUnique({
-        where: { id },
-        include: {
-            products: true,
-            messages: true,
-            transactionsAsBuyer: true,
-            notifications: true,
-        }
-    });
-    if (!data) 
-        return null;
-    delete data.passwordHash;
-    delete data.oauthProviderId;
-    delete data.isDeleted;
-    delete data.isOnline;
-    delete data.updatedAt;
-    return data;
+  return data;
 };
 const getPasswordHash = async (id) => {
     const user = await prisma.user.findUnique({
