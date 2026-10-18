@@ -1,14 +1,13 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
-const authService = require("../src/services/auth.service");
+const userService = require("../src/services/user.service");
 
-jest.mock("../src/services/auth.service");
+jest.mock("../src/services/user.service");
 
-// Smiyt cookie li kat-stockiw fiha JWT (beddlha ila kant mokhtalifa f code dyalk)
 const COOKIE_NAME = "token";
 
-describe("👤 User Profile API Tests", () => {
+describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", () => {
   beforeAll(() => {
     process.env.JWT_SECRET = "test-secret";
   });
@@ -20,10 +19,15 @@ describe("👤 User Profile API Tests", () => {
   // ================= PUBLIC PROFILE =================
   describe("GET /api/users/:id", () => {
     it("✅ Should return public profile (200)", async () => {
-      authService.findUserById.mockResolvedValue({
+      userService.getPublicProfile.mockResolvedValue({
         id: "123",
         username: "abdelali",
+        firstName: "Abdelali",
+        lastName: "Khairi",
         bio: "PO of the project",
+        campus: "Rabat",
+        isOnline: true,
+        createdAt: "2026-09-01T00:00:00.000Z",
       });
 
       const res = await request(app).get("/api/users/123");
@@ -33,11 +37,16 @@ describe("👤 User Profile API Tests", () => {
       expect(res.body.data.passwordHash).toBeUndefined();
     });
 
-    it("❌ Should return 404 if user not found", async () => {
-      authService.findUserById.mockResolvedValue(null);
+    it("❌ Should return 404 if user not found (Service throws 404)", async () => {
+      userService.getPublicProfile.mockRejectedValue({
+        statusCode: 404,
+        code: "USER_NOT_FOUND",
+        message: "User not found",
+      });
 
       const res = await request(app).get("/api/users/999");
       expect(res.statusCode).toBe(404);
+      expect(res.body.success).toBe(false);
     });
   });
 
@@ -46,9 +55,16 @@ describe("👤 User Profile API Tests", () => {
     it("✅ Should update profile if authorized via cookie (200)", async () => {
       const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
 
-      authService.updateUser.mockResolvedValue({
+      userService.updateMyProfile.mockResolvedValue({
         id: "1",
+        email: "abdelali@student.1337.ma",
+        username: "abdelali",
+        firstName: "Abdelali",
+        lastName: "Khairi",
         bio: "New Bio Updated",
+        phone: "0600000000",
+        campus: "Rabat",
+        preferredLanguage: "en",
       });
 
       const res = await request(app)
@@ -58,6 +74,7 @@ describe("👤 User Profile API Tests", () => {
 
       expect(res.statusCode).toBe(200);
       expect(res.body.data.bio).toBe("New Bio Updated");
+      expect(userService.updateMyProfile).toHaveBeenCalledTimes(1);
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -66,7 +83,7 @@ describe("👤 User Profile API Tests", () => {
         .send({ bio: "Hacked Bio" });
 
       expect(res.statusCode).toBe(401);
-      expect(authService.updateUser).not.toHaveBeenCalled();
+      expect(userService.updateMyProfile).not.toHaveBeenCalled();
     });
 
     it("❌ Should return 401 if cookie token is invalid", async () => {
@@ -76,7 +93,7 @@ describe("👤 User Profile API Tests", () => {
         .send({ bio: "Hacked Bio" });
 
       expect(res.statusCode).toBe(401);
-      expect(authService.updateUser).not.toHaveBeenCalled();
+      expect(userService.updateMyProfile).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,60 +1,70 @@
-const { PrismaClient } = require("@prisma/client");
-const { Pool } = require("pg");
-const { PrismaPg } = require("@prisma/adapter-pg");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
-const connectionString = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);// tfhm
+const userModel = require("../../prisma/models/user.model");
 
-const prisma = new PrismaClient({ adapter }); 
+const registerUser = async({email, username, password, firstName, lastName, gdprConsent}) =>{
 
+  const existingUser = await userModel.findUserByEmail(email);
+  if (existingUser) {
+    throw { statusCode: 409, code: "EMAIL_EXISTS", message: "Email already registered" };
+  }
 
-//.........................................// abdellah ma tqish hena 
+  const existingUsername = await userModel.findUserByUsername(username);
+  if (existingUsername) {
+    throw { statusCode: 409, code: "USERNAME_EXISTS", message: "Username already taken" };
+  }
 
-const findUserByEmail = async(email) =>{
-  return await prisma.user.findFirst({
-    where:{
-      email
-      // isDeleted: false,// soft delet fash ghadi tsyb delete user ghadi trdha ghir true safi
-    }
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const newUser = await userModel.createUser({
+    email,
+    username,
+    firstName,
+    lastName,
+    hashedPassword,
+    gdprConsent,
   });
+
+  const token = jwt.sign(
+    { userId: newUser.id, email: newUser.email },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN }
+  );
+
+  return { user: newUser, token };
 };
 
-const findUserByUsername = async (username) => {
-  return await prisma.user.findUnique({
-    where: { username: username },
-  });
-};
-const findUserById = async(id) =>{
-    return await prisma.user.findUnique({
-      where: {id},
-    })
+const loginUser = async (email, password) => {
+  const user = await userModel.findUserByEmail(email);
+  if (!user) {
+    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+  if (!isPasswordValid) {
+    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+  }
+
+  const token = jwt.sign(
+    { userId: user.id, email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN }
+  );
+
+  return { user, token };
 };
 
-
-const createUser = async (userData) => {
-  return await prisma.user.create({
-    data: {
-      email: userData.email,
-      username: userData.username,
-      passwordHash: userData.hashedPassword, // kan mshkile hena
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      gdprConsentAt: userData.gdprConsent ? new Date() : null,
-    },
-  });
+const getUserProfile = async (userId) => {
+  const user = await userModel.findUserById(userId);
+  if (!user) {
+    throw { statusCode: 404, code: "USER_NOT_FOUND", message: "User not found" };
+  }
+  return user;
 };
 
-const updateUser = async (id, updates) => {
-  return await prisma.user.update({
-    where: { id },
-    data: updates
-  });
-};
 module.exports = {
-  findUserByEmail,
-  findUserById,
-  createUser,
-  updateUser,
-  findUserByUsername
+  registerUser,
+  loginUser,
+  getUserProfile,
 };
