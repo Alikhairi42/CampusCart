@@ -1,0 +1,6 @@
+groups:
+  - name: backend
+    rules:
+      - alert: BackendDown # smiya
+        expr: up{job="backend"} == 0  # scrape  w check  wach khedam last scrape hada test
+        for: 1m # l we9t  wla l interval bach  nwliw ntestew
