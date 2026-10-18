@@ -35,6 +35,8 @@ services:
     restart: unless-stopped
     dns_search: "."
     env_file: backend/.env
+    environment:
+      DOCKER: true
     depends_on:
       db:
         condition: service_healthy
@@ -64,6 +66,8 @@ services:
       context: ./backend
     restart: unless-stopped
     env_file: backend/.env
+    environment:
+      DOCKER : true
     depends_on:
       db:
         condition: service_healthy

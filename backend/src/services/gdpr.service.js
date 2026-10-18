@@ -21,6 +21,13 @@ const getPasswordHash = async (id) => {
     });
     return user ? user.passwordHash : null;
 };
+const getPasswordHash = async (id) => {
+    const user = await prisma.user.findUnique({
+        where: { id },
+        select: { passwordHash: true },
+    });
+    return user ? user.passwordHash : null;
+};
 
 const anonymizeUser = async (id) => { 
     // find the user  by id ;
