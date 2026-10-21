@@ -159,6 +159,27 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "1.0"
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    command: 
+      - '--path.rootfs=/host' # 9ra mn l host  /proc maachi m 3endek l dakhel 
+    pid: host # bach nchufu pid dyal l host 
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "127.0.0.1:9100:9100"
+    restart: unless-stopped
+
+  postgres-exporter: # exporti logs mn postgress 
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}?sslmode=disable" # url conecting string  postgress docs
+    ports:
+      - "127.0.0.1:9187:9187"
+    depends_on:
+      - db
+    restart: unless-stopped
+
 volumes:
   db_data:
   uploads_data:
