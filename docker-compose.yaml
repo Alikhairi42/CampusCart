@@ -23,11 +23,6 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "1.0"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "1.0"
 
   backend:
     build:
@@ -55,12 +50,6 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "1.0"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "1.0"
-
   studio:
     build:
       context: ./backend
@@ -74,11 +63,6 @@ services:
     command: sh -c "npx prisma studio --port 5555 --browser none & socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555"
     ports:
       - "127.0.0.1:5555:5556"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "0.5"
     # deploy:
     #   resources:
     #     limits:
@@ -113,16 +97,13 @@ services:
     #     limits:
     #       memory: 128M
     #       cpus: "0.5"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 128M
-    #       cpus: "0.5"
+
   #  our prometheus container  mission : monitoring by scraping data  from the api metric ect.
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     ports:
       - "127.0.0.1:9090:9090"
@@ -134,12 +115,15 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "0.5"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "0.5"
-
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    restart: unless-stopped
+    
   grafana:
     image: grafana/grafana:11.6.0
     restart: unless-stopped
@@ -154,11 +138,6 @@ services:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3001:3000"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "0.5"
     # deploy:
     #   resources:
     #     limits:
@@ -180,13 +159,9 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "1.0"
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 512M
-    #       cpus: "1.0"
 volumes:
   db_data:
   uploads_data:
   prometheus_data:
   grafana_data:
+  alertmanager_data:
