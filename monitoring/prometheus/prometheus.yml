@@ -1,8 +1,13 @@
 global:
   scrape_interval: 5s
-  evaluation_interval: 15s # hadi  bach ychuf lalert 
+  evaluation_interval: 15s # hadi  bach ychuf lalert  dyal alertmanager
 rule_files:
   - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"] #  bach ila jat chi alert firing nsiftouha  l alert manager yrigl m3ah ya f mail ya afin ma mhm 
 
 scrape_configs:
   - job_name: backend

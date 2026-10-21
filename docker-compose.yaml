@@ -115,7 +115,15 @@ services:
     #     limits:
     #       memory: 512M
     #       cpus: "0.5"
-
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    restart: unless-stopped
+    
   grafana:
     image: grafana/grafana:11.6.0
     restart: unless-stopped
@@ -156,3 +164,4 @@ volumes:
   uploads_data:
   prometheus_data:
   grafana_data:
+  alertmanager_data:
