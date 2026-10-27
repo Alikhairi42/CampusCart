@@ -18,18 +18,21 @@
     "signUp": "Sign Up",
     "myListings": "Profile",
     "messages": "Messages",
-    "searchProductsPlaceholder": "Search products..."
+    "searchProductsPlaceholder": "Search products...",
+    "status": "Status",
+    "noNotifications": "No notifications",
+    "signOut": "Sign Out"
   },
   "home": {
-    "badge": "The #1 Global Marketplace",
-    "title1": "Shop Limitless Varieties.",
-    "title2": "Sell with Limitless Reach.",
-    "subtitle1": "We put your products in the spotlight to generate over ",
-    "subtitle2": " in seller profits, while offering buyers an endless variety of everything they need.",
-    "startSelling": "Start Selling",
-    "startShopping": "Start Shopping",
-    "ourStory": "Our Story",
-    "productsShipped": "Products shipped daily"
+    "badge": "Student Marketplace",
+    "title": "CampusCart",
+    "subtitle": "Buy and sell textbooks, electronics, and student services safely within your campus community.",
+    "browse": "Browse Marketplace",
+    "sell": "Sell an Item",
+    "featuredTitle": "Featured Listings",
+    "featuredSubtitle": "Popular items from fellow students",
+    "viewAll": "View All →",
+    "emptySubtitle": "Be the first student to publish an item or service on CampusCart!"
   },
   "footer": {
     "desc": "The world's most advanced marketplace. Connecting ambitious sellers with discerning buyers globally through a secure and beautiful platform.",
@@ -53,6 +56,25 @@
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service"
   },
+  "marketplace": {
+    "title": "Campus Marketplace",
+    "subtitle": "Discover textbooks, electronics, and student services on campus.",
+    "all": "All",
+    "items": "Items",
+    "services": "Services",
+    "filters": "Filters",
+    "type": "Type",
+    "priceRange": "Price Range",
+    "minPrice": "Min ($)",
+    "maxPrice": "Max ($)",
+    "categories": "Categories",
+    "sortBy": "Sort By",
+    "mostPopular": "Most Popular",
+    "priceLowHigh": "Price: Low to High",
+    "priceHighLow": "Price: High to Low",
+    "noProducts": "No listings found matching your filters.",
+    "resetFilters": "Reset Filters"
+  },
   "auth": {
     "welcomeBack": "Welcome Back",
     "createAccount": "Create Account",
@@ -67,10 +89,12 @@
     "dontHaveAccount": "Don't have an account? ",
     "alreadyHaveAccount": "Already have an account? ",
     "signUpNow": "Sign up now",
+    "signUp": "Sign Up",
     "emailRequired": "Email is required",
     "invalidEmail": "Please enter a valid email address (e.g. name@example.com)"
   },
   "cart": {
+    "tabTitle": "Cart",
     "title": "Your Cart",
     "empty": "Your cart is empty",
     "emptyDesc": "Looks like you haven't added anything yet.",
@@ -84,9 +108,20 @@
     "total": "Total",
     "proceed": "Proceed to Checkout"
   },
+  "productDetails": {
+    "messageSeller": "Contact Seller in Chat",
+    "back": "Back to Products",
+    "inStock": "Available on Campus",
+    "reviews": "Student Reviews"
+  },
   "checkout": {
     "title": "Checkout",
-    "steps": ["Cart Review", "Shipping", "Payment", "Confirmation"],
+    "steps": [
+      "Cart Review",
+      "Shipping",
+      "Payment",
+      "Confirmation"
+    ],
     "empty": "Your cart is empty",
     "emptyDesc": "Add some items before checking out.",
     "goShopping": "Go Shopping",
@@ -119,7 +154,21 @@
     "taxLabel": "Tax (5%)",
     "shipping": "Shipping",
     "free": "Free",
-    "total": "Total"
+    "total": "Total",
+    "conflictError": "This item was just bought by someone else",
+    "genericError": "Could not place order. Please try again.",
+    "confirmOrder": "Confirm Order",
+    "orderSubtitle": "Contact the seller directly to arrange payment and campus pickup.",
+    "sellerNoteTitle": "Peer-to-Peer Campus Marketplace",
+    "sellerNoteDesc": "Purchases on CampusCart are completed via chat. When you confirm, an order is added to your account and a message is automatically sent to the seller.",
+    "autoMessagePreview": "Automated Message to Seller",
+    "autoMessageSample": "Salam! I am interested in this item. Can we meet on campus to finalize the deal?",
+    "confirmAndMessage": "Confirm Order & Message Seller",
+    "simulateConflict": "Simulate Item Sold (409 Conflict)",
+    "orderSuccessTitle": "Order Created Successfully!",
+    "orderSuccessDesc": "Your order has been recorded in your account and an automatic message has been sent to the seller in Messages.",
+    "goToMessages": "Open Chat with Seller",
+    "processing": "Creating order..."
   },
   "orders": {
     "signInToView": "Sign in to view Orders",
@@ -146,7 +195,32 @@
     "viewDetails": "View Details",
     "returnRefund": "Return / Refund"
   },
+  "messages": {
+    "title": "Messages",
+    "searchPlaceholder": "Search conversations...",
+    "online": "Online",
+    "offline": "Offline",
+    "photoVideo": "Photo / Video",
+    "document": "Document",
+    "repository": "Repository (Zip)",
+    "writeMessagePlaceholder": "Write a message...",
+    "selectConversation": "Select a conversation",
+    "chooseChat": "Choose a chat from the left to start messaging",
+    "signInTitle": "Sign in to view Messages",
+    "signInDesc": "You need to be logged in to access your inbox.",
+    "signInButton": "Sign In",
+    "noConversations": "No conversations yet",
+    "noConversationsDesc": "When you contact a seller or student, your chats will appear here."
+  },
   "profile": {
+    "signInTitle": "Sign in to view your Profile",
+    "signInDesc": "You need to be logged in to view your listings and settings.",
+    "signInButton": "Sign In",
+    "chooseAvatar": "Choose Avatar",
+    "chooseAvatarDesc": "Select one of the campus avatars for your profile.",
+    "changeAvatar": "Change Avatar",
+    "saveAvatar": "Save Avatar",
+    "change": "Change",
     "saveChanges": "Save Changes",
     "editProfile": "Edit Profile",
     "accountSettings": "Account Settings",
@@ -155,6 +229,8 @@
     "orders": "Orders",
     "listings": "Listings",
     "reviews": "Reviews",
+    "totalLikes": "Hearts Received",
+    "likes": "hearts",
     "myOrders": "My Orders",
     "myListings": "My Listings",
     "recentPurchases": "Recent Purchases",
@@ -174,6 +250,7 @@
     "deleteAccount": "Delete Account",
     "confirmDelete": "Are you sure you want to delete your account? This cannot be undone.",
     "addNewListing": "Add New Listing",
+    "editListing": "Edit Listing",
     "productTitle": "Product Title",
     "productTitlePlaceholder": "e.g. Vintage Leather Jacket",
     "price": "Price ($)",
@@ -183,8 +260,50 @@
     "uploaded": "uploaded",
     "addPhoto": "Add Photo",
     "uploadHelp": "You can upload up to 6 high-quality images. The first image will be the cover.",
+    "downloadData": "Download My Data (JSON)",
+    "downloadDataDesc": "Export a copy of your personal account data under GDPR compliance.",
+    "uploadTypeError": "Only image files (JPG, PNG, WebP) are allowed.",
+    "uploadSizeError": "Image size must be under 5MB.",
     "cancel": "Cancel",
     "publishListing": "Publish Listing",
-    "productAdded": "Product added successfully!"
+    "productAdded": "Product added successfully!",
+    "joined": "Joined",
+    "yourNamePlaceholder": "Your Name",
+    "emailPlaceholder": "Email",
+    "phonePlaceholder": "Phone",
+    "locationPlaceholder": "Campus / City",
+    "defaultName": "Campus Student",
+    "itemsListed": "items listed for sale on campus",
+    "noListings": "No active listings yet",
+    "noListingsDesc": "Click \"+ New Listing\" to post an item for other students to see.",
+    "activeStatus": "Active"
+  },
+  "productCard": {
+    "contact": "Contact"
+  },
+  "common": {
+    "contact": "Contact",
+    "close": "Close",
+    "item": "Item",
+    "service": "Service",
+    "justNow": "Just now",
+    "all": "All"
+  },
+  "notifications": {
+    "orderShipped": "Order Shipped",
+    "orderShippedDesc": "Your order #ORD-12093 is on its way.",
+    "newMessage": "New Message",
+    "newMessageDesc": "Sarah sent you a message about Vintage Jacket.",
+    "saleSuccessful": "Sale Successful",
+    "saleSuccessfulDesc": "You sold a Mechanical Keyboard!"
+  },
+  "productModal": {
+    "contactSeller": "Contact Seller in Chat",
+    "moreFromSeller": "More items from this seller",
+    "verifiedStudent": "Verified Student",
+    "campusMeetup": "Campus Meetup & Exchange",
+    "scrollTip": "Scroll right for more →",
+    "save": "Save to Favorites",
+    "saved": "Saved to Favorites"
   }
 }
