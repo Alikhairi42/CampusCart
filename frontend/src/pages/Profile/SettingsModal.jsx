@@ -1,87 +1,87 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
 
-export default function SettingsModal({ isOpen, onClose, logout }) {
+export default function SettingsModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [msg, setMsg] = useState(null);
 
   if (!isOpen) return null;
 
-  const handleUpdatePassword = () => {
-    setPasswordError('');
-    setPasswordSuccess('');
+  const handleUpdatePassword = (e) => {
+    e.preventDefault();
     if (!currentPassword || !newPassword) {
-      setPasswordError(t('profile.fillBothPasswords'));
+      setMsg({ type: 'error', text: t('profile.fillBothPasswords', 'Please fill both password fields.') });
       return;
     }
-    setPasswordSuccess(t('profile.passwordUpdated'));
+    setMsg({ type: 'success', text: t('profile.passwordUpdated', 'Password updated successfully!') });
     setCurrentPassword('');
     setNewPassword('');
     setTimeout(() => {
-      setPasswordSuccess('');
+      setMsg(null);
       onClose();
-    }, 2000);
-  };
-
-  const handleDeleteAccount = () => {
-    const confirmDelete = window.confirm(t('profile.confirmDelete'));
-    if (confirmDelete && logout) {
-      logout();
-    }
+    }, 1200);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl relative border border-slate-100">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
+        >
+          <X size={18} />
         </button>
-        <h2 className="text-2xl font-black text-slate-900 mb-6">{t('profile.accountSettings')}</h2>
-        
-        <div className="space-y-4">
+
+        <h2 className="text-xl font-bold text-slate-900 mb-5">{t('profile.accountSettings', 'Settings')}</h2>
+
+        {/* Change Password Form */}
+        <form onSubmit={handleUpdatePassword} className="space-y-3">
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.currentPassword')}</label>
-            <input 
-              type="password" 
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('profile.currentPassword', 'Current Password')}</label>
+            <input
+              type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="••••••••" 
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400" 
+              placeholder="••••••••"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">{t('profile.newPassword')}</label>
-            <input 
-              type="password" 
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t('profile.newPassword', 'New Password')}</label>
+            <input
+              type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="••••••••" 
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-400" 
+              placeholder="••••••••"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-500"
             />
           </div>
-          
-          {passwordError && <p className="text-red-500 text-xs font-bold animate-pulse">{passwordError}</p>}
-          {passwordSuccess && <p className="text-emerald-500 text-xs font-bold animate-pulse">{passwordSuccess}</p>}
 
-          <button 
-            onClick={handleUpdatePassword}
-            className="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 transition-colors"
+          {msg && (
+            <p className={`text-xs font-bold ${msg.type === 'error' ? 'text-rose-500' : 'text-emerald-500'}`}>
+              {msg.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
           >
-            {t('profile.updatePassword')}
+            {t('profile.updatePassword', 'Update Password')}
           </button>
-        </div>
-        
-        <div className="mt-8 pt-6 border-t border-slate-100">
-          <h3 className="text-red-500 font-bold mb-2">{t('profile.dangerZone')}</h3>
-          <p className="text-sm text-slate-500 mb-4">{t('profile.deleteWarning')}</p>
-          <button 
-            onClick={handleDeleteAccount}
-            className="w-full bg-red-50 text-red-600 font-bold py-3 rounded-xl hover:bg-red-600 hover:text-white transition-colors border border-red-100"
+        </form>
+
+        {/* Delete Account button (simple button, no backend logic for now) */}
+        <div className="mt-5 pt-4 border-t border-slate-100">
+          <button
+            type="button"
+            className="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
           >
-            {t('profile.deleteAccount')}
+            {t('profile.deleteAccount', 'Delete Account')}
           </button>
         </div>
       </div>

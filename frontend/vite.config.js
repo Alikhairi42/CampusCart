@@ -10,6 +10,18 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    proxy: {
+      '/api': {
+        target: 'https://localhost:8443',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/socket.io': {
+        target: 'https://localhost:8443',
+        ws: true,
+        secure: false,
+      },
+    },
   },
   test: {
     environment: "jsdom",

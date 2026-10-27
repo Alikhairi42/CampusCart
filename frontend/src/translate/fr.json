@@ -18,18 +18,21 @@
     "signUp": "S'inscrire",
     "myListings": "Profil",
     "messages": "Messages",
-    "searchProductsPlaceholder": "Rechercher des produits..."
+    "searchProductsPlaceholder": "Rechercher des produits...",
+    "status": "Statut",
+    "noNotifications": "Aucune notification",
+    "signOut": "Se déconnecter"
   },
   "home": {
-    "badge": "Le Marché Mondial #1",
-    "title1": "Achetez des Variétés Sans Limites.",
-    "title2": "Vendez avec une Portée Sans Limites.",
-    "subtitle1": "Nous mettons vos produits en lumière pour générer plus de ",
-    "subtitle2": " de bénéfices pour les vendeurs, tout en offrant aux acheteurs une variété infinie de tout ce dont ils ont besoin.",
-    "startSelling": "Commencer à Vendre",
-    "startShopping": "Commencer à Acheter",
-    "ourStory": "Notre Histoire",
-    "productsShipped": "Produits expédiés quotidiennement"
+    "badge": "Place de marché étudiante",
+    "title": "CampusCart",
+    "subtitle": "Achetez et vendez des manuels, de l'électronique et des services étudiants en toute sécurité sur votre campus.",
+    "browse": "Explorer le marché",
+    "sell": "Vendre un article",
+    "featuredTitle": "Annonces en vedette",
+    "featuredSubtitle": "Articles populaires de vos camarades",
+    "viewAll": "Voir tout →",
+    "emptySubtitle": "Soyez le premier étudiant à publier un article ou un service sur CampusCart !"
   },
   "footer": {
     "desc": "Le marché le plus avancé au monde. Connecter les vendeurs ambitieux avec les acheteurs exigeants du monde entier via une plateforme sécurisée et esthétique.",
@@ -53,6 +56,25 @@
     "privacyPolicy": "Politique de Confidentialité",
     "termsOfService": "Conditions d'Utilisation"
   },
+  "marketplace": {
+    "title": "Marché du Campus",
+    "subtitle": "Découvrez des manuels, de l'électronique et des services étudiants sur le campus.",
+    "all": "Tous",
+    "items": "Articles",
+    "services": "Services",
+    "filters": "Filtres",
+    "type": "Type",
+    "priceRange": "Fourchette de prix",
+    "minPrice": "Min ($)",
+    "maxPrice": "Max ($)",
+    "categories": "Catégories",
+    "sortBy": "Trier par",
+    "mostPopular": "Plus populaires",
+    "priceLowHigh": "Prix : Croissant",
+    "priceHighLow": "Prix : Décroissant",
+    "noProducts": "Aucun article trouvé correspondant à vos filtres.",
+    "resetFilters": "Réinitialiser les filtres"
+  },
   "auth": {
     "welcomeBack": "Bienvenue",
     "createAccount": "Créer un Compte",
@@ -67,10 +89,12 @@
     "dontHaveAccount": "Vous n'avez pas de compte? ",
     "alreadyHaveAccount": "Vous avez déjà un compte? ",
     "signUpNow": "S'inscrire maintenant",
+    "signUp": "S'inscrire",
     "emailRequired": "L'email est requis",
     "invalidEmail": "Veuillez entrer une adresse e-mail valide (ex. nom@exemple.com)"
   },
   "cart": {
+    "tabTitle": "Panier",
     "title": "Votre Panier",
     "empty": "Votre panier est vide",
     "emptyDesc": "Il semble que vous n'ayez encore rien ajouté.",
@@ -84,9 +108,20 @@
     "total": "Total",
     "proceed": "Passer à la Caisse"
   },
+  "productDetails": {
+    "messageSeller": "Contacter le vendeur par chat",
+    "back": "Retour aux Produits",
+    "inStock": "Disponible sur le campus",
+    "reviews": "Avis Étudiants"
+  },
   "checkout": {
     "title": "Caisse",
-    "steps": ["Révision du Panier", "Expédition", "Paiement", "Confirmation"],
+    "steps": [
+      "Révision du Panier",
+      "Expédition",
+      "Paiement",
+      "Confirmation"
+    ],
     "empty": "Votre panier est vide",
     "emptyDesc": "Ajoutez des articles avant de passer à la caisse.",
     "goShopping": "Faire des Achats",
@@ -119,7 +154,21 @@
     "taxLabel": "Taxe (5%)",
     "shipping": "Expédition",
     "free": "Gratuit",
-    "total": "Total"
+    "total": "Total",
+    "conflictError": "Cet article vient d'être acheté par quelqu'un d'autre",
+    "genericError": "Impossible de passer la commande. Veuillez réessayer.",
+    "confirmOrder": "Confirmer la Commande",
+    "orderSubtitle": "Contactez directement le vendeur pour organiser le paiement et le rendez-vous sur le campus.",
+    "sellerNoteTitle": "Marché Étudiant de Campus",
+    "sellerNoteDesc": "Les achats sur CampusCart se finalisent par chat. En confirmant, une commande est ajoutée à votre compte et un message est automatiquement envoyé au vendeur.",
+    "autoMessagePreview": "Message Automatique au Vendeur",
+    "autoMessageSample": "Salam ! Je suis intéressé(e) par cet article. Peut-on se voir sur le campus pour finaliser ?",
+    "confirmAndMessage": "Confirmer la Commande & Envoyer le Message",
+    "simulateConflict": "Simuler l'Article Vendu (Conflit 409)",
+    "orderSuccessTitle": "Commande Créée avec Succès !",
+    "orderSuccessDesc": "Votre commande a été enregistrée sur votre compte et un message automatique a été envoyé au vendeur dans Messages.",
+    "goToMessages": "Ouvrir le Chat avec le Vendeur",
+    "processing": "Création de la commande..."
   },
   "orders": {
     "signInToView": "Connectez-vous pour voir les commandes",
@@ -146,7 +195,32 @@
     "viewDetails": "Voir les détails",
     "returnRefund": "Retour / Remboursement"
   },
+  "messages": {
+    "title": "Messages",
+    "searchPlaceholder": "Rechercher des conversations...",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "photoVideo": "Photo / Vidéo",
+    "document": "Document",
+    "repository": "Dépôt (Zip)",
+    "writeMessagePlaceholder": "Écrire un message...",
+    "selectConversation": "Sélectionnez une conversation",
+    "chooseChat": "Choisissez un chat à gauche pour commencer",
+    "signInTitle": "Connectez-vous pour voir les messages",
+    "signInDesc": "Vous devez être connecté pour accéder à votre boîte de réception.",
+    "signInButton": "Se connecter",
+    "noConversations": "Aucune conversation",
+    "noConversationsDesc": "Lorsque vous écrivez à un vendeur ou un étudiant, vos messages apparaîtront ici."
+  },
   "profile": {
+    "signInTitle": "Connectez-vous pour voir votre profil",
+    "signInDesc": "Vous devez être connecté pour voir vos annonces et paramètres.",
+    "signInButton": "Se connecter",
+    "chooseAvatar": "Choisir un avatar",
+    "chooseAvatarDesc": "Sélectionnez l'un des avatars du campus pour votre profil.",
+    "changeAvatar": "Changer d'avatar",
+    "saveAvatar": "Enregistrer l'avatar",
+    "change": "Changer",
     "saveChanges": "Sauvegarder",
     "editProfile": "Modifier le profil",
     "accountSettings": "Paramètres du compte",
@@ -155,6 +229,8 @@
     "orders": "Commandes",
     "listings": "Annonces",
     "reviews": "Avis",
+    "totalLikes": "Cœurs reçus",
+    "likes": "cœurs",
     "myOrders": "Mes Commandes",
     "myListings": "Mes Annonces",
     "recentPurchases": "Achats Récents",
@@ -174,6 +250,7 @@
     "deleteAccount": "Supprimer le compte",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
     "addNewListing": "Ajouter une Nouvelle Annonce",
+    "editListing": "Modifier l'Annonce",
     "productTitle": "Titre du produit",
     "productTitlePlaceholder": "ex. Veste en cuir vintage",
     "price": "Prix ($)",
@@ -183,8 +260,50 @@
     "uploaded": "téléchargées",
     "addPhoto": "Ajouter une photo",
     "uploadHelp": "Vous pouvez télécharger jusqu'à 6 images de haute qualité. La première image sera la couverture.",
+    "downloadData": "Télécharger mes données (JSON)",
+    "downloadDataDesc": "Exportez une copie de vos données personnelles conformément au RGPD.",
+    "uploadTypeError": "Seuls les fichiers image (JPG, PNG, WebP) sont autorisés.",
+    "uploadSizeError": "La taille de l'image doit être inférieure à 5 Mo.",
     "cancel": "Annuler",
     "publishListing": "Publier l'Annonce",
-    "productAdded": "Produit ajouté avec succès!"
+    "productAdded": "Produit ajouté avec succès!",
+    "joined": "Rejoint en",
+    "yourNamePlaceholder": "Votre nom",
+    "emailPlaceholder": "E-mail",
+    "phonePlaceholder": "Téléphone",
+    "locationPlaceholder": "Campus / Ville",
+    "defaultName": "Étudiant du Campus",
+    "itemsListed": "articles mis en vente sur le campus",
+    "noListings": "Aucune annonce active pour le moment",
+    "noListingsDesc": "Cliquez sur \"+ Nouvelle Annonce\" pour publier un article.",
+    "activeStatus": "Actif"
+  },
+  "productCard": {
+    "contact": "Contacter"
+  },
+  "common": {
+    "contact": "Contacter",
+    "close": "Fermer",
+    "item": "Article",
+    "service": "Service",
+    "justNow": "À l'instant",
+    "all": "Tous"
+  },
+  "notifications": {
+    "orderShipped": "Commande expédiée",
+    "orderShippedDesc": "Votre commande #ORD-12093 est en route.",
+    "newMessage": "Nouveau message",
+    "newMessageDesc": "Sarah vous a envoyé un message pour la veste vintage.",
+    "saleSuccessful": "Vente réussie",
+    "saleSuccessfulDesc": "Vous avez vendu un clavier mécanique !"
+  },
+  "productModal": {
+    "contactSeller": "Contacter le vendeur en Chat",
+    "moreFromSeller": "Autres articles de ce vendeur",
+    "verifiedStudent": "Étudiant Vérifié",
+    "campusMeetup": "Échange sur le campus",
+    "scrollTip": "Défiler vers la droite pour plus →",
+    "save": "Ajouter aux favoris",
+    "saved": "Ajouté aux favoris"
   }
 }

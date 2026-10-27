@@ -4,6 +4,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from './translate/en.json';
 import fr from './translate/fr.json';
+import ar from './translate/ar.json';
 
 i18n
   .use(LanguageDetector)
@@ -11,12 +12,28 @@ i18n
   .init({
     resources: {
       en: { translation: en },
-      fr: { translation: fr }
+      fr: { translation: fr },
+      ar: { translation: ar },
     },
     fallbackLng: 'en',
     interpolation: {
-      escapeValue: false 
-    }
+      escapeValue: false,
+    },
   });
+
+// Handle RTL text direction for Arabic (42 i18n module requirement)
+const updateHtmlDirection = (lng) => {
+  const isRtl = lng && lng.startsWith('ar');
+  document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = isRtl ? 'ar' : lng;
+};
+
+// Update on initial load
+updateHtmlDirection(i18n.language || 'en');
+
+// Update on language change
+i18n.on('languageChanged', (lng) => {
+  updateHtmlDirection(lng);
+});
 
 export default i18n;
