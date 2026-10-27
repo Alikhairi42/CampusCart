@@ -5,6 +5,7 @@ import { useAuth } from '../../context';
 import { Header } from '../../components';
 import { Check } from 'lucide-react';
 import { AVATARS } from '../../constants/avatars';
+import { isValidEmail } from '../../utils/validation';
 
 export default function SignUp() {
   const { t } = useTranslation();
@@ -21,12 +22,10 @@ export default function SignUp() {
 
   const validateEmail = (val, isSubmit = false) => {
     if (!val) {
-      if (isSubmit) setEmailError(t('auth.emailRequired') || 'Email is required');
-      else setEmailError('');
+      setEmailError(isSubmit ? (t('auth.emailRequired') || 'Email is required') : '');
       return false;
     }
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!regex.test(val)) {
+    if (!isValidEmail(val)) {
       setEmailError(t('auth.invalidEmail') || 'Please enter a valid email address');
       return false;
     }
@@ -39,8 +38,11 @@ export default function SignUp() {
     setLoginError('');
     if (!validateEmail(email, true)) return;
 
-    const baseUsername = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20);
-    const username = baseUsername.length >= 3 ? baseUsername : `user_${Math.floor(1000 + Math.random() * 9000)}`;
+    const baseUsername = email.split('@')[0].replace(/\W/g, '').slice(0, 20);
+    const randomSuffix = window.crypto?.getRandomValues
+      ? window.crypto.getRandomValues(new Uint16Array(1))[0]
+      : (Date.now() % 10000);
+    const username = baseUsername.length >= 3 ? baseUsername : `user_${randomSuffix}`;
 
     const res = await register({
       email,
@@ -89,7 +91,7 @@ export default function SignUp() {
               <div className="grid grid-cols-5 gap-2">
                 {AVATARS.map((url, i) => (
                   <button
-                    key={i}
+                    key={url}
                     type="button"
                     onClick={() => setSelectedAvatar(url)}
                     className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all duration-150 ${

@@ -16,7 +16,7 @@ export default function Footer() {
               <span className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white text-sm">
                 C
               </span>
-              CampusCart
+              <span>CampusCart</span>
             </Link>
             <p className="text-sm">
               {t('footer.desc')}

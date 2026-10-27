@@ -1,7 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { loginUser, registerUser, getMe, updateMyProfile as apiUpdateProfile } from '../api/client';
 
 const AuthContext = createContext();
+
+function resolveUserSession(userData = {}, extra = {}, fallbackAvatar = null) {
+  const email = extra.email || userData.email;
+  const storedAvatar = fallbackAvatar || userData.avatarUrl ||
+    (userData.id ? localStorage.getItem(`user_avatar_${userData.id}`) : null) ||
+    (email ? localStorage.getItem(`user_avatar_${email}`) : null) ||
+    localStorage.getItem('user_avatar') || null;
+
+  const rawName = `${userData.firstName || extra.firstName || ''} ${userData.lastName || extra.lastName || ''}`.trim();
+  const name = rawName || userData.username || extra.name || extra.username || (email ? email.split('@')[0] : 'User');
+
+  return {
+    ...extra,
+    ...userData,
+    name,
+    avatar: storedAvatar,
+    joinDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    stats: { orders: 0, listings: 0, reviews: 0, rating: 0.0 }
+  };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -14,19 +34,7 @@ export function AuthProvider({ children }) {
       try {
         const res = await getMe();
         if (isMounted && res.ok && res.data?.success && res.data?.data) {
-          const apiUser = res.data.data;
-          const storedAvatar = apiUser.avatarUrl ||
-            localStorage.getItem(`user_avatar_${apiUser.id}`) ||
-            localStorage.getItem(`user_avatar_${apiUser.email}`) ||
-            localStorage.getItem('user_avatar');
-
-          setUser({
-            ...apiUser,
-            name: `${apiUser.firstName || ''} ${apiUser.lastName || ''}`.trim() || apiUser.username || 'User',
-            avatar: storedAvatar || null,
-            joinDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-            stats: { orders: 0, listings: 0, reviews: 0, rating: 0.0 }
-          });
+          setUser(resolveUserSession(res.data.data));
         }
       } catch (err) {
         console.warn('Backend auth session check:', err);
@@ -34,11 +42,11 @@ export function AuthProvider({ children }) {
         if (isMounted) setLoading(false);
       }
     }
-    checkAuth();
+    void checkAuth();
     return () => { isMounted = false; };
   }, []);
 
-  const login = async (credentials) => {
+  const login = useCallback(async (credentials) => {
     try {
       const res = await loginUser({
         email: credentials.email,
@@ -47,19 +55,7 @@ export function AuthProvider({ children }) {
 
       if (res.ok && res.data?.success) {
         const userData = res.data.data?.user || {};
-        const storedAvatar = userData.avatarUrl ||
-          localStorage.getItem(`user_avatar_${userData.id}`) ||
-          localStorage.getItem(`user_avatar_${userData.email || credentials.email}`) ||
-          localStorage.getItem('user_avatar');
-
-        const mergedUser = {
-          ...credentials,
-          ...userData,
-          name: `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || userData.username || credentials.name || credentials.email?.split('@')[0],
-          joinDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-          avatar: storedAvatar || null,
-          stats: { orders: 0, listings: 0, reviews: 0, rating: 0.0 }
-        };
+        const mergedUser = resolveUserSession(userData, credentials);
         setUser(mergedUser);
         return { success: true, data: mergedUser };
       } else {
@@ -70,9 +66,9 @@ export function AuthProvider({ children }) {
       console.error('Login error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
-  };
+  }, []);
 
-  const register = async (regData) => {
+  const register = useCallback(async (regData) => {
     try {
       const res = await registerUser({
         email: regData.email,
@@ -91,14 +87,7 @@ export function AuthProvider({ children }) {
         if (userData.id) localStorage.setItem(`user_avatar_${userData.id}`, chosenAvatar);
         if (regData.email) localStorage.setItem(`user_avatar_${regData.email}`, chosenAvatar);
 
-        const mergedUser = {
-          ...regData,
-          ...userData,
-          name: `${userData.firstName || regData.firstName || ''} ${userData.lastName || regData.lastName || ''}`.trim() || userData.username || regData.username,
-          joinDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-          avatar: chosenAvatar,
-          stats: { orders: 0, listings: 0, reviews: 0, rating: 0.0 }
-        };
+        const mergedUser = resolveUserSession(userData, regData, chosenAvatar);
         setUser(mergedUser);
         return { success: true, data: mergedUser };
       } else {
@@ -109,15 +98,15 @@ export function AuthProvider({ children }) {
       console.error('Registration error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
     localStorage.removeItem('user_avatar');
     document.cookie = 'token=; Max-Age=0; path=/;';
-  };
+  }, []);
 
-  const updateProfile = async (updates) => {
+  const updateProfile = useCallback(async (updates) => {
     setUser(prev => {
       const next = { ...prev, ...updates };
       if (updates.avatar) {
@@ -140,10 +129,15 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.warn('Could not persist profile updates to backend:', err);
     }
-  };
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({ user, loading, login, register, logout, updateProfile }),
+    [user, loading, login, register, logout, updateProfile]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

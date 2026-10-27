@@ -23,7 +23,7 @@ i18n
 
 // Handle RTL text direction for Arabic (42 i18n module requirement)
 const updateHtmlDirection = (lng) => {
-  const isRtl = lng && lng.startsWith('ar');
+  const isRtl = Boolean(lng?.startsWith('ar'));
   document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   document.documentElement.lang = isRtl ? 'ar' : lng;
 };

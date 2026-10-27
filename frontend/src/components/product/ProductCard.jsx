@@ -5,13 +5,24 @@ import { useTranslation } from 'react-i18next';
 export default function ProductCard({ product, onSelect, onQuickView, onDelete }) {
   const { t, i18n } = useTranslation();
   const selectHandler = onSelect || onQuickView;
-  const lang = i18n.language?.startsWith('ar') ? 'ar' : i18n.language?.startsWith('fr') ? 'fr' : 'en';
+
+  let lang = 'en';
+  if (i18n.language?.startsWith('ar')) {
+    lang = 'ar';
+  } else if (i18n.language?.startsWith('fr')) {
+    lang = 'fr';
+  }
+
   const title = (lang === 'ar' && product.title_ar) || (lang === 'fr' && product.title_fr) || product.title;
   const description = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
 
-  const images = (Array.isArray(product.images) && product.images.length > 0)
-    ? product.images
-    : (product.image ? [product.image] : ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop']);
+  const defaultImage = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop';
+  let images = [defaultImage];
+  if (Array.isArray(product.images) && product.images.length > 0) {
+    images = product.images;
+  } else if (product.image) {
+    images = [product.image];
+  }
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -36,7 +47,14 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          handleCardClick(e);
+        }
+      }}
       className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col cursor-pointer group/card"
     >
       <div className="w-full h-44 relative overflow-hidden bg-slate-100 block group select-none">
@@ -67,9 +85,9 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
 
             {/* Dots Indicator */}
             <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-black/40 backdrop-blur-xs px-2 py-0.5 rounded-full pointer-events-none">
-              {images.map((_, idx) => (
+              {images.map((imgSrc, idx) => (
                 <span
-                  key={idx}
+                  key={`dot-${idx}-${imgSrc}`}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === currentImageIndex ? 'bg-white w-3' : 'bg-white/60 w-1.5'
                   }`}

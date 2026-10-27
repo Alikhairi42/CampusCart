@@ -49,7 +49,7 @@ export default function Profile() {
   }
 
   const handleSaveProduct = (p) => {
-    const priceNum = parseFloat(p.price || 0);
+    const priceNum = Number.parseFloat(p.price || 0);
     const created = {
       id: 'LST-' + Date.now(),
       title: p.title,

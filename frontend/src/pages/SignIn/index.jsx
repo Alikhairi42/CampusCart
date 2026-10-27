@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Header } from '../../components';
+import { isValidEmail } from '../../utils/validation';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -16,15 +17,10 @@ export default function SignIn() {
 
   const validateEmail = (val, isSubmit = false) => {
     if (!val) {
-      if (isSubmit) {
-        setEmailError(t('auth.emailRequired') || 'Email is required');
-      } else {
-        setEmailError('');
-      }
+      setEmailError(isSubmit ? (t('auth.emailRequired') || 'Email is required') : '');
       return false;
     }
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!regex.test(val)) {
+    if (!isValidEmail(val)) {
       setEmailError(t('auth.invalidEmail') || 'Please enter a valid email address');
       return false;
     }
