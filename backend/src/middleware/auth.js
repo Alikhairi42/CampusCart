@@ -17,7 +17,6 @@ const verifyToken = (req, res, next) => {
     next();
 
   } catch (error) {
-    console.log(error);
     return res.status(401).json({
       success: false,
       error: { code: "INVALID_TOKEN", message: "Token is invalid or expired" },
