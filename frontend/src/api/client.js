@@ -7,10 +7,10 @@ const getBaseUrl = () => {
 
 // One helper that every API call goes through
 async function request(path, options = {}) {
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {}),
-  };
+  const headers = Object.assign(
+    { "Content-Type": "application/json" },
+    options.headers
+  );
 
   const res = await fetch(getBaseUrl() + path, {
     credentials: "include", // essential for cookies set by backend

@@ -19,8 +19,12 @@ export default function Header() {
     { code: 'ar', label: 'العربية', short: 'AR' },
   ];
 
-
-  const currentLang = i18n.language?.startsWith('ar') ? 'ar' : i18n.language?.startsWith('fr') ? 'fr' : 'en';
+  let currentLang = 'en';
+  if (i18n.language?.startsWith('ar')) {
+    currentLang = 'ar';
+  } else if (i18n.language?.startsWith('fr')) {
+    currentLang = 'fr';
+  }
 
   const selectLanguage = (code) => {
     i18n.changeLanguage(code);

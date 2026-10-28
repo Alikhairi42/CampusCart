@@ -79,8 +79,8 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       return;
     }
 
-    const numPrice = parseFloat(productForm.price);
-    if (isNaN(numPrice) || numPrice < 0) {
+    const numPrice = Number.parseFloat(productForm.price);
+    if (Number.isNaN(numPrice) || numPrice < 0) {
       setError(t('profile.priceRequired', 'Please enter a valid price'));
       return;
     }
@@ -197,7 +197,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 mb-2">
               {productForm.images.map((img, idx) => (
-                <div key={idx} className="relative aspect-square rounded-xl border border-slate-200 overflow-hidden group bg-slate-100">
+                <div key={`upload-img-${idx}`} className="relative aspect-square rounded-xl border border-slate-200 overflow-hidden group bg-slate-100">
                   <img src={img} alt={`Upload ${idx + 1}`} className="w-full h-full object-cover" />
                   <button
                     type="button"
