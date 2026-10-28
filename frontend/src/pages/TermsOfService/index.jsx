@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from '../../components/shared/Navbar';
+import { Header } from '../../components';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const ul = "list-disc pl-6 space-y-2";
 
 export default function TermsOfService() {
   return (
-    <div className="font-sans min-h-screen bg-slate-50 pt-32 pb-20">
-      <Navbar />
+    <div className="font-sans min-h-screen bg-slate-50 pb-20">
+      <Header />
       <div className="max-w-4xl mx-auto px-6 lg:px-8 bg-white p-10 rounded-3xl shadow-sm">
         <h1 className="text-4xl font-black text-slate-900 mb-4">Terms of Service</h1>
         <p className="text-slate-500 mb-8 italic">Last updated: 4 October 2026</p>
@@ -80,8 +80,7 @@ export default function TermsOfService() {
 
           <h2 className={h2}>9. Availability</h2>
           <p>
-            CampusCart is coursework. We do our best to keep it running and publish its current state on our{' '}
-            <Link to="/status" className="underline">status page</Link>, but we do not promise uninterrupted access, and features may change or be removed at any time. When the project is finished and evaluated, the service and all data in it will be shut down and deleted.
+            CampusCart is coursework. We do our best to keep it running, but we do not promise uninterrupted access, and features may change or be removed at any time. When the project is finished and evaluated, the service and all data in it will be shut down and deleted.
           </p>
 
           <h2 className={h2}>10. Disclaimer and limitation of liability</h2>
