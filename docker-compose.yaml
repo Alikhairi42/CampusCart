@@ -122,7 +122,7 @@ services:
     volumes:
       - /:/host:ro,rslave
     ports:
-      - "127.0.0.1:9100:9100"
+      - "127.0.0.1:9101:9100"
     restart: unless-stopped
 
   postgres-exporter: # exporti logs mn postgress 

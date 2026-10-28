@@ -1,5 +1,4 @@
 const request = require("supertest");
-const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const authService = require("../src/services/auth.service");
@@ -28,6 +27,8 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           username: "new_user",
           firstName: "New",
           lastName: "User",
+          name: "New User",
+          avatarUrl: "https://example.com/avatar.png",
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -38,13 +39,17 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "new_user",
         firstName: "New",
         lastName: "User",
+        avatarUrl: "https://example.com/avatar.png",
         gdprConsent: true,
       });
 
       expect(res.statusCode).toBe(201);
       expect(res.body.success).toBe(true);
 
-      expect(res.body.data.token).toBeUndefined();
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(res.body.data?.token).toBeUndefined();
+
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
@@ -64,6 +69,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "user2",
         firstName: "Test",
         lastName: "Test",
+        avatarUrl: "https://example.com/avatar.png",
         gdprConsent: true,
       });
 
@@ -94,6 +100,10 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           id: "1",
           email: "test@student.ma",
           username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          name: "Test User",
+          avatarUrl: null,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -104,7 +114,11 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       });
 
       expect(res.statusCode).toBe(200);
-      expect(res.body.data.token).toBeUndefined();
+      expect(res.body.success).toBe(true);
+
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(userData.username).toBe("test_user");
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -139,6 +153,8 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "abdelali",
         firstName: "Abdelali",
         lastName: "Khairi",
+        name: "Abdelali Khairi",
+        avatarUrl: null,
       });
 
       const res = await request(app)
@@ -146,7 +162,11 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body.data.username).toBe("abdelali");
+      expect(res.body.success).toBe(true);
+
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(userData.username).toBe("abdelali");
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {

@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 
 const userModel = require("../../prisma/models/user.model");
 
-const registerUser = async({email, username, password, firstName, lastName, gdprConsent}) =>{
+const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
 
   const existingUser = await userModel.findUserByEmail(email);
   if (existingUser) {
@@ -24,6 +24,7 @@ const registerUser = async({email, username, password, firstName, lastName, gdpr
     lastName,
     hashedPassword,
     gdprConsent,
+    avatarUrl
   });
 
   const token = jwt.sign(

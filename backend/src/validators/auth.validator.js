@@ -9,6 +9,7 @@ const registerSchema = z.object({
   username: z.string().min(3).max(30),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
+  avatarUrl: z.string().url("Invalid URL format"),
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
   }),
