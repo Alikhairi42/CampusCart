@@ -1,9 +1,10 @@
 const { json } = require("express");
 const authService = require("../services/auth.service");
+const { use } = require("react");
 
 const register = async(req, res) =>{
   try {
-    const {email, password, username, firstName, lastName, gdprConsent} = req.body;
+    const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
 
     const { user, token } = await authService.registerUser({
       email,
@@ -12,6 +13,7 @@ const register = async(req, res) =>{
       firstName,
       lastName,
       gdprConsent,
+      avatarUrl
     });
 
     res.cookie("token", token, {
@@ -29,6 +31,7 @@ const register = async(req, res) =>{
               username: user.username,
               firstName: user.firstName,
               lastName: user.lastName,
+              avatarUrl: user.avatarUrl
             },
           },
         });
@@ -68,6 +71,10 @@ const login = async(req,res)=>{
           id: user.id,
           email: user.email,
           username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          name: `${user.firstName} ${user.lastName}`,
+          avatarUrl: user.avatarUrl
         },
       },
     });
@@ -94,11 +101,14 @@ const getMe = async (req, res) => {
     return res.status(200).json({
       success: true,
       data: {
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl
+        },
       },
     });
   } catch (error) {

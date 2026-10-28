@@ -21,6 +21,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(metricsMiddleware);
+app.set('trust proxy', 1);
 
 // Routes
 app.use("/api/auth", authRoutes);

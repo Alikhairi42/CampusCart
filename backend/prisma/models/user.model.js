@@ -28,10 +28,11 @@ const createUser = async (userData) => {
     data: {
       email: userData.email,
       username: userData.username,
-      passwordHash: userData.hashedPassword, // kan mshkile hena
+      passwordHash: userData.hashedPassword,
       firstName: userData.firstName,
       lastName: userData.lastName,
       gdprConsentAt: userData.gdprConsent ? new Date() : null,
+      avatarUrl : userData.avatarUrl
     },
   });
 };
