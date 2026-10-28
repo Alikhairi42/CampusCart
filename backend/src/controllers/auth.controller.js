@@ -1,8 +1,7 @@
 const { json } = require("express");
 const authService = require("../services/auth.service");
-const { use } = require("react");
 
-const register = async(req, res) =>{
+const register = async(req, res, next) =>{
   try {
     const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
 
@@ -29,6 +28,7 @@ const register = async(req, res) =>{
               id: user.id,
               email: user.email,
               username: user.username,
+              name: `${user.firstName} ${user.lastName}`,
               firstName: user.firstName,
               lastName: user.lastName,
               avatarUrl: user.avatarUrl
@@ -37,22 +37,13 @@ const register = async(req, res) =>{
         });
 
   }catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        error: { code: error.code, message: error.message },
-      });
-    }
     console.error("Register error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 
 
-const login = async(req,res)=>{
+const login = async(req,res,next)=>{
   try{
     const {email, password} = req.body;
 
@@ -79,22 +70,12 @@ const login = async(req,res)=>{
       },
     });
   }catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        error: { code: error.code, message: error.message },
-      });
-    }
-
     console.error("Login error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 
-const getMe = async (req, res) => {
+const getMe = async (req, res,next) => {
   try {
     const user = await authService.getUserProfile(req.user.userId);
 
@@ -106,24 +87,15 @@ const getMe = async (req, res) => {
           email: user.email,
           username: user.username,
           firstName: user.firstName,
+          name: `${user.firstName} ${user.lastName}`,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl
         },
       },
     });
   } catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        error: { code: error.code, message: error.message },
-      });
-    }
-
     console.error("GetMe error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 
