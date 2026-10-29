@@ -1,20 +1,42 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context';
+import { Footer } from './components';
+import {
+  Home, Marketplace, Messages, Profile, PrivacyPolicy, TermsOfService, SignIn, SignUp
+} from './pages';
+
+function Layout() {
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
+      <main className="flex-grow">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 export default function App() {
-  const [health, setHealth] = useState(null);
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch(() => setHealth({ status: "unreachable" }));
-  }, []);
-
   return (
-    <div style={{ fontFamily: "sans-serif", padding: "2rem" }}>
-      <h1>Transcendence — pipeline check</h1>
-      <p>Frontend is up. Backend health check:</p>
-      <pre>{health ? JSON.stringify(health, null, 2) : "loading..."}</pre>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/messages" element={<Messages />} />
+            <Route path="/profile" element={<Profile />} />
+
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/signup" element={<SignUp />} />
+            
+            <Route path="/privacypolicy" element={<PrivacyPolicy />} />
+            <Route path="/termsofservice" element={<TermsOfService />} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

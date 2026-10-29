@@ -1,0 +1,197 @@
+const request = require("supertest");
+const jwt = require("jsonwebtoken");
+const app = require("../src/app");
+const authService = require("../src/services/auth.service");
+
+jest.mock("../src/services/auth.service");
+
+const COOKIE_NAME = "token";
+
+describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
+  beforeAll(() => {
+    process.env.JWT_SECRET = "test-secret";
+    process.env.JWT_EXPIRES_IN = "1h";
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  // ================= REGISTER TESTS =================
+  describe("POST /api/auth/register", () => {
+    it("✅ Should register a new user successfully (201) and set httpOnly cookie", async () => {
+      authService.registerUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "new@student.1337.ma",
+          username: "new_user",
+          firstName: "New",
+          lastName: "User",
+          name: "New User",
+          avatarUrl: "https://example.com/avatar.png",
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
+      });
+
+      const res = await request(app).post("/api/auth/register").send({
+        email: "new@student.1337.ma",
+        password: "StrongPassword123!",
+        username: "new_user",
+        firstName: "New",
+        lastName: "User",
+        avatarUrl: "https://example.com/avatar.png",
+        gdprConsent: true,
+      });
+
+      expect(res.statusCode).toBe(201);
+      expect(res.body.success).toBe(true);
+
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(res.body.data?.token).toBeUndefined();
+
+      const cookies = res.headers["set-cookie"];
+      expect(cookies).toBeDefined();
+      expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
+      expect(cookies[0]).toMatch(/HttpOnly/i);
+    });
+
+    it("❌ Should return 409 if email already exists (Service throws 409)", async () => {
+      authService.registerUser.mockRejectedValue({
+        statusCode: 409,
+        code: "EMAIL_EXISTS",
+        message: "Email already registered",
+      });
+
+      const res = await request(app).post("/api/auth/register").send({
+        email: "exist@student.1337.ma",
+        password: "StrongPassword123!",
+        username: "user2",
+        firstName: "Test",
+        lastName: "Test",
+        avatarUrl: "https://example.com/avatar.png",
+        gdprConsent: true,
+      });
+
+      expect(res.statusCode).toBe(409);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.message).toContain("Email");
+    });
+
+    it("❌ Should return 400 Validation Error from Zod middleware for weak password", async () => {
+      const res = await request(app).post("/api/auth/register").send({
+        email: "test@student.1337.ma",
+        password: "123", 
+        username: "test",
+        firstName: "Test",
+        lastName: "Test",
+        gdprConsent: true,
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+  });
+
+  // ================= LOGIN TESTS =================
+  describe("POST /api/auth/login", () => {
+    it("✅ Should login successfully (200) and set httpOnly cookie", async () => {
+      authService.loginUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          name: "Test User",
+          avatarUrl: null,
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
+      });
+
+      const res = await request(app).post("/api/auth/login").send({
+        email: "test@student.ma",
+        password: "MyPassword123!",
+      });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(userData.username).toBe("test_user");
+
+      const cookies = res.headers["set-cookie"];
+      expect(cookies).toBeDefined();
+      expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
+      expect(cookies[0]).toMatch(/HttpOnly/i);
+    });
+
+    it("❌ Should return 401 for wrong credentials thrown by service", async () => {
+      authService.loginUser.mockRejectedValue({
+        statusCode: 401,
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
+      });
+
+      const res = await request(app).post("/api/auth/login").send({
+        email: "test@student.ma",
+        password: "WrongPassword!!!",
+      });
+
+      expect(res.statusCode).toBe(401);
+      expect(res.headers["set-cookie"]).toBeUndefined();
+    });
+  });
+
+  // ================= GET ME TESTS =================
+  describe("GET /api/auth/me", () => {
+    it("✅ Should return user data if cookie token is valid (200)", async () => {
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+      authService.getUserProfile.mockResolvedValue({
+        id: "1",
+        email: "abdelali@student.1337.ma",
+        username: "abdelali",
+        firstName: "Abdelali",
+        lastName: "Khairi",
+        name: "Abdelali Khairi",
+        avatarUrl: null,
+      });
+
+      const res = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const userData = res.body.data?.user || res.body.data;
+      expect(userData).toBeDefined();
+      expect(userData.username).toBe("abdelali");
+    });
+
+    it("❌ Should return 401 if no cookie provided", async () => {
+      const res = await request(app).get("/api/auth/me");
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ Should return 401 if cookie token is invalid", async () => {
+      const res = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [`${COOKIE_NAME}=invalid.token.value`]);
+
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ Should return 401 if cookie token is expired", async () => {
+      const expiredToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET, {
+        expiresIn: -10,
+      });
+
+      const res = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [`${COOKIE_NAME}=${expiredToken}`]);
+
+      expect(res.statusCode).toBe(401);
+    });
+  });
+});

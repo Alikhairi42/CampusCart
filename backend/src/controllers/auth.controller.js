@@ -1,154 +1,101 @@
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const { json } = require("express");
 const authService = require("../services/auth.service");
 
-// ---------------- REGISTER ----------------
-const register = async (req, res) => {
+const register = async(req, res, next) =>{
   try {
-    const { email, password, username, firstName, lastName } = req.body;
+    const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
 
-    if (!email || !password || !username) {
-      return res.status(400).json({
-        success: false,
-        error: { code: "VALIDATION_ERROR", message: "Email, password and username are required" },
-      });
-    }
-
-    if (password.length < 8) {
-      return res.status(400).json({
-        success: false,
-        error: { code: "VALIDATION_ERROR", message: "Password must be at least 8 characters" },
-      });
-    }
-
-    const existingUser = await authService.findUserByEmail(email);
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        error: { code: "EMAIL_EXISTS", message: "Email already registered" },
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const newUser = await authService.createUser({
+    const { user, token } = await authService.registerUser({
       email,
+      password,
       username,
       firstName,
       lastName,
-      password: hashedPassword,
+      gdprConsent,
+      avatarUrl
     });
 
-    const token = jwt.sign(
-      { userId: newUser.id, email: newUser.email },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN}
-    );
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    });
 
     return res.status(201).json({
-      success: true,
-      data: {
-        token,
-        user: {
-          id: newUser.id,
-          email: newUser.email,
-          username: newUser.username,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-        },
-      },
-    });
-  } catch (error) {
+          success: true,
+          data: {
+            user: {
+              id: user.id,
+              email: user.email,
+              username: user.username,
+              name: `${user.firstName} ${user.lastName}`,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              avatarUrl: user.avatarUrl
+            },
+          },
+        });
+
+  }catch (error) {
     console.error("Register error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 
-// ---------------- LOGIN ----------------
-const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        error: { code: "VALIDATION_ERROR", message: "Email and password are required" },
-      });
-    }
+const login = async(req,res,next)=>{
+  try{
+    const {email, password} = req.body;
 
-    const user = await authService.findUserByEmail(email);
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" },
-      });
-    }
+   const { user, token } = await authService.loginUser(email, password);
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        success: false,
-        error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" },
-      });
-    }
-
-    const token = jwt.sign(
-      { userId: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
-    );
+   res.cookie("token", token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    });
 
     return res.status(200).json({
       success: true,
       data: {
-        token,
         user: {
           id: user.id,
           email: user.email,
           username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          name: `${user.firstName} ${user.lastName}`,
+          avatarUrl: user.avatarUrl
         },
       },
     });
-  } catch (error) {
+  }catch (error) {
     console.error("Login error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 
-const getMe = async (req, res) => {
+const getMe = async (req, res,next) => {
   try {
-    
-    const user = await authService.findUserById(req.user.userId);
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: { code: "USER_NOT_FOUND", message: "User not found" },
-      });
-    }
+    const user = await authService.getUserProfile(req.user.userId);
 
     return res.status(200).json({
       success: true,
       data: {
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          firstName: user.firstName,
+          name: `${user.firstName} ${user.lastName}`,
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl
+        },
       },
     });
   } catch (error) {
     console.error("GetMe error:", error);
-    return res.status(500).json({
-      success: false,
-      error: { code: "SERVER_ERROR", message: "Something went wrong" },
-    });
+    next(error);
   }
 };
 

@@ -1,30 +1,22 @@
+const { z } = require("zod")
+
 const validate = (schema) => (req, res, next) => {
   try {
     schema.parse(req.body);
     next();
   } catch (error) {
-    let formattedErrors = [];
-
-    if (error.errors) {
-      formattedErrors = error.errors.map(err => {
-        return {
-          field: err.path.join(".") || "root",
-          message: err.message
-        };
+    if(error instanceof z.ZodError){
+      return res.status(400).json({
+        success: false,
+        Error :{
+          code: "VALIDATION_ERROR",
+          message: "Invalid input",
+          details: error.flatten().fieldErrors,
+        },
       });
-    } else {
-      formattedErrors = [{ field: "root", message: error.message }];
     }
-
-    return res.status(400).json({
-      success: false,
-      error: {
-        code: "VALIDATION_ERROR",
-        message: "Invalid input",
-        details: formattedErrors,
-      },
-    });
-  }
-};
+    next(error);
+}
+}
 
 module.exports = validate;

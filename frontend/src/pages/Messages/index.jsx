@@ -1,0 +1,197 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Send, ArrowLeft } from 'lucide-react';
+import { Header } from '../../components';
+import { useAuth } from '../../context';
+import { useTranslation } from 'react-i18next';
+
+export default function Messages() {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+
+  const userKey = user ? (user.id || user._id || user.email) : null;
+  const storageKey = userKey ? `campus_cart_conversations_${userKey}` : null;
+
+  const [conversations, setConversations] = useState([]);
+  const [selectedConv, setSelectedConv] = useState(null);
+  const [input, setInput] = useState('');
+  const [isMobileChat, setIsMobileChat] = useState(false);
+
+  useEffect(() => {
+    if (!storageKey) {
+      setConversations([]);
+      setSelectedConv(null);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(storageKey);
+      const parsed = saved ? JSON.parse(saved) : [];
+      setConversations(parsed);
+      setSelectedConv(parsed[0] || null);
+    } catch {
+      setConversations([]);
+      setSelectedConv(null);
+    }
+  }, [storageKey]);
+
+  const saveConvs = (updated) => {
+    setConversations(updated);
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+    } catch {
+      // ignore storage error
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+        <Header />
+        <div className="flex-grow flex items-center justify-center p-6">
+          <Link
+            to="/signin"
+            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-colors shadow-sm"
+          >
+            {t('messages.signInButton')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!input.trim() || !selectedConv) return;
+
+    const newMsg = {
+      id: Date.now(),
+      from: 'me',
+      text: input.trim(),
+    };
+
+    const updated = conversations.map((c) =>
+      c.id === selectedConv.id
+        ? { ...c, messages: [...(c.messages || []), newMsg], unread: 0 }
+        : c
+    );
+
+    saveConvs(updated);
+    setSelectedConv((prev) => ({ ...prev, messages: [...(prev.messages || []), newMsg] }));
+    setInput('');
+  };
+
+  const selectConv = (conv) => {
+    setSelectedConv({ ...conv, unread: 0 });
+    saveConvs(conversations.map((c) => (c.id === conv.id ? { ...c, unread: 0 } : c)));
+    setIsMobileChat(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+      <Header />
+
+      <main className="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-grow flex flex-col">
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-grow h-[calc(100vh-140px)] min-h-[500px]">
+
+          {/* Conversations List */}
+          <div className={`w-full md:w-80 md:flex flex-col border-r border-slate-200 bg-white ${isMobileChat ? 'hidden md:flex' : 'flex'}`}>
+            <div className="p-3.5 border-b border-slate-200">
+              <h1 className="text-base font-bold text-slate-900">{t('messages.title')}</h1>
+            </div>
+
+            <div className="flex-grow overflow-y-auto divide-y divide-slate-100">
+              {conversations.map((conv) => {
+                const isSelected = selectedConv?.id === conv.id;
+
+                return (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    onClick={() => selectConv(conv)}
+                    className={`w-full text-left rtl:text-right p-3 flex items-center gap-3 transition-colors ${
+                      isSelected ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                      <div className="relative shrink-0">
+                        <img src={conv.avatar} alt={conv.name} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
+                        {conv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
+                      </div>
+
+                      <div className="flex-grow min-w-0">
+                        <span className="font-semibold text-slate-900 text-xs truncate">{conv.name}</span>
+                      </div>
+
+                      {conv.unread > 0 && (
+                        <span className="shrink-0 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">{conv.unread}</span>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+
+          {/* Chat Window */}
+          {selectedConv ? (
+            <div className={`flex-grow flex flex-col bg-white ${!isMobileChat ? 'hidden md:flex' : 'flex'}`}>
+              <div className="p-3 border-b border-slate-200 flex items-center gap-3">
+                <button type="button" onClick={() => setIsMobileChat(false)} className="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                  <ArrowLeft size={18} />
+                </button>
+                <div className="relative shrink-0">
+                  <img src={selectedConv.avatar} alt={selectedConv.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
+                  {selectedConv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 leading-tight">{selectedConv.name}</h2>
+                  <p className="text-[11px] text-slate-500">{selectedConv.online ? t('messages.online') : t('messages.offline')}</p>
+                </div>
+              </div>
+
+              {/* Chat Messages */}
+              <div className="flex-grow overflow-y-auto p-4 space-y-3 bg-slate-50/60">
+                {selectedConv.messages?.map((msg) => {
+                  const isMe = msg.from === 'me';
+                  const text = (i18n.language?.startsWith('ar') && msg.text_ar) ||
+                    (i18n.language?.startsWith('fr') && msg.text_fr) ||
+                    msg.text;
+
+                  return (
+                    <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                        isMe ? 'bg-indigo-600 text-white rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+                      }`}>
+                        <p className="whitespace-pre-wrap">{text}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Input Bar */}
+              <form onSubmit={handleSend} className="p-3 border-t border-slate-200 flex items-center gap-2 bg-white">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={t('messages.writeMessagePlaceholder')}
+                  className="flex-grow bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-indigo-500 transition-colors"
+                />
+                <button
+                  type="submit"
+                  className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Send size={15} />
+                  <span className="hidden sm:inline">{t('messages.send', 'Send')}</span>
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="hidden md:flex flex-grow items-center justify-center bg-white" />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
