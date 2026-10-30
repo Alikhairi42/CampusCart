@@ -4,8 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Header } from '../../components';
 import { Check } from 'lucide-react';
-import { AVATARS } from '../../constants/avatars';
-import { isValidEmail } from '../../utils/validation';
+
+export const AVAILABLE_AVATARS = [
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Felix&backgroundColor=b6e3f4',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Lily&backgroundColor=ffd5dc',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Marco&backgroundColor=c0aede',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Zara&backgroundColor=d1f4d1',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Omar&backgroundColor=fde68a',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Nour&backgroundColor=fed7aa',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Alex&backgroundColor=bfdbfe',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Mia&backgroundColor=fbcfe8',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Karim&backgroundColor=a7f3d0',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=Sara&backgroundColor=e9d5ff',
+];
 
 export default function SignUp() {
   const { t } = useTranslation();
@@ -14,35 +25,16 @@ export default function SignUp() {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState(AVATARS[0]);
-
-  const validateEmail = (val, isSubmit = false) => {
-    if (!val) {
-      setEmailError(isSubmit ? (t('auth.emailRequired') || 'Email is required') : '');
-      return false;
-    }
-    if (!isValidEmail(val)) {
-      setEmailError(t('auth.invalidEmail') || 'Please enter a valid email address');
-      return false;
-    }
-    setEmailError('');
-    return true;
-  };
+  const [selectedAvatar, setSelectedAvatar] = useState(AVAILABLE_AVATARS[0]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
-    if (!validateEmail(email, true)) return;
-
-    const baseUsername = email.split('@')[0].replace(/\W/g, '').slice(0, 20);
-    const randomSuffix = window.crypto?.getRandomValues
-      ? window.crypto.getRandomValues(new Uint16Array(1))[0]
-      : (Date.now() % 10000);
-    const username = baseUsername.length >= 3 ? baseUsername : `user_${randomSuffix}`;
 
     const res = await register({
       email,
@@ -52,6 +44,7 @@ export default function SignUp() {
       lastName,
       gdprConsent: true,
       avatar: selectedAvatar,
+      avatarUrl: selectedAvatar,
     });
 
     if (res?.success) {
@@ -89,16 +82,15 @@ export default function SignUp() {
                 {t('auth.chooseAvatar', 'Choose your avatar')}
               </label>
               <div className="grid grid-cols-5 gap-2">
-                {AVATARS.map((url, i) => (
+                {AVAILABLE_AVATARS.map((url, i) => (
                   <button
-                    key={url}
+                    key={i}
                     type="button"
                     onClick={() => setSelectedAvatar(url)}
-                    className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all duration-150 ${
-                      selectedAvatar === url
+                    className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all duration-150 ${selectedAvatar === url
                         ? 'border-indigo-500 shadow-md scale-105'
                         : 'border-slate-200 hover:border-indigo-300 hover:scale-105'
-                    }`}
+                      }`}
                   >
                     <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-cover" />
                     {selectedAvatar === url && (
@@ -143,6 +135,21 @@ export default function SignUp() {
               </div>
             </div>
 
+            {/* Username Input */}
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                {t('auth.username', 'Username')} <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                placeholder="johndoe123"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
+              />
+            </div>
+
             {/* Email */}
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">
@@ -152,7 +159,7 @@ export default function SignUp() {
                 type="email"
                 placeholder="name@example.com"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); validateEmail(e.target.value); }}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 className={`w-full px-4 py-3 rounded-xl border ${emailError ? 'border-red-500' : 'border-gray-200'} focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm`}
               />

@@ -17,11 +17,20 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
   const description = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
 
   const defaultImage = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop';
-  let images = [defaultImage];
+  let images = [];
   if (Array.isArray(product.images) && product.images.length > 0) {
-    images = product.images;
-  } else if (product.image) {
+    images = product.images
+      .map((img) => (typeof img === 'string' ? img : img?.url))
+      .filter(Boolean);
+  }
+  if (images.length === 0 && product.primaryImage) {
+    images = [product.primaryImage];
+  }
+  if (images.length === 0 && product.image) {
     images = [product.image];
+  }
+  if (images.length === 0) {
+    images = [defaultImage];
   }
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
