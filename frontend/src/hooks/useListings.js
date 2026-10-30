@@ -1,37 +1,90 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { apiGetProducts, apiCreateProduct, apiDeleteProduct } from '../api/client';
 
-const STORAGE_KEY = 'campus_cart_listings';
+export default function useListings(type = 'ALL') {
+  const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-function readListings() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
-  } catch {
-    return [];
-  }
-}
+  // Fetch listings from backend
+  const fetchListings = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await apiGetProducts(type);
 
-export function saveListings(listings) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
-    window.dispatchEvent(new Event('listings_updated'));
-  } catch (err) {
-    console.warn('Storage save error:', err);
-  }
-}
-
-export default function useListings() {
-  const [listings, setListings] = useState(readListings);
+      if (res.ok) {
+        const items = Array.isArray(res.data?.data?.items)
+          ? res.data.data.items
+          : Array.isArray(res.data?.data)
+          ? res.data.data
+          : Array.isArray(res.data)
+          ? res.data
+          : [];
+        setListings(items);
+      } else {
+        setError(res.data?.error?.message || 'Failed to fetch listings');
+      }
+    } catch (err) {
+      setError(err.message || 'Network error fetching listings');
+    } finally {
+      setLoading(false);
+    }
+  }, [type]);
 
   useEffect(() => {
-    const update = () => setListings(readListings());
-    window.addEventListener('listings_updated', update);
-    window.addEventListener('storage', update);
-    return () => {
-      window.removeEventListener('listings_updated', update);
-      window.removeEventListener('storage', update);
-    };
-  }, []);
+    fetchListings();
+  }, [fetchListings]);
 
-  return [listings, setListings];
+  // Create new listing via backend
+  const addListing = async (productData) => {
+    try {
+      const res = await apiCreateProduct(productData);
+      if (res.ok) {
+        const createdProduct = res.data?.data || res.data;
+        setListings((prev) => [createdProduct, ...prev]);
+        return { success: true, data: createdProduct };
+      }
+      return {
+        success: false,
+        error: res.data?.error?.message || 'Failed to create listing',
+      };
+    } catch (err) {
+      return { success: false, error: err.message || 'Network error' };
+    }
+  };
+
+  // Delete listing via backend
+  const deleteListing = async (productId) => {
+    try {
+      const res = await apiDeleteProduct(productId);
+      if (res.ok) {
+        setListings((prev) => prev.filter((item) => item.id !== productId));
+        return { success: true };
+      }
+      return {
+        success: false,
+        error: res.data?.error?.message || 'Failed to delete listing',
+      };
+    } catch (err) {
+      return { success: false, error: err.message || 'Network error' };
+    }
+  };
+
+  return [
+    listings,
+    setListings,
+    {
+      loading,
+      error,
+      refresh: fetchListings,
+      addListing,
+      deleteListing,
+    },
+  ];
+}
+
+// Deprecated fallback to avoid breaking any legacy references
+export function saveListings() {
+  console.warn('[useListings] saveListings is deprecated. Use backend API instead.');
 }

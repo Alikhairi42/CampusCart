@@ -7,22 +7,18 @@ import useListings from '../../hooks/useListings';
 // Allows filtering by Type (All / Items / Services)
 export default function Marketplace({ initialType = 'ALL' }) {
   const { t } = useTranslation();
-  const [listings] = useListings();
-
   // Filter states
   const [selectedType, setSelectedType] = useState(initialType); // 'ALL' | 'ITEM' | 'SERVICE'
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  // Backend controls filtering and distinguishes items vs services directly from database
+  const [listings, , { loading }] = useListings(selectedType);
 
   useEffect(() => {
     if (initialType) {
       setSelectedType(initialType);
     }
   }, [initialType]);
-
-  // Filter listings based on current selected type
-  const filteredListings = selectedType === 'ALL'
-    ? listings
-    : listings.filter((product) => product.type === selectedType);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
@@ -79,15 +75,24 @@ export default function Marketplace({ initialType = 'ALL' }) {
         </div>
 
         {/* Listings Grid */}
-        {filteredListings.length > 0 && (
+        {listings.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredListings.map((product) => (
+            {listings.map((product) => (
               <ProductCard
                 key={`${product.type}-${product.id}`}
                 product={product}
                 onSelect={(prod) => setSelectedProduct(prod)}
               />
             ))}
+          </div>
+        )}
+
+        {/* Empty state when no listings found */}
+        {!loading && listings.length === 0 && (
+          <div className="text-center py-16 bg-white rounded-3xl border border-slate-200">
+            <p className="text-slate-500 text-sm">
+              {t('marketplace.noProducts')}
+            </p>
           </div>
         )}
 

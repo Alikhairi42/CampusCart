@@ -25,22 +25,40 @@ async function request(path, options = {}) {
 export const getStatus = () => request("/status");
 
 // ==================== Auth API ====================
-export const registerUser = ({ email, password, username, firstName, lastName, gdprConsent }) =>
+export const apiregisterUser = ({ email, password, username, firstName, lastName, gdprConsent, avatarUrl, avatar }) =>
   request("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, username, firstName, lastName, gdprConsent }),
+    body: JSON.stringify({
+      email,
+      password,
+      username,
+      firstName,
+      lastName,
+      gdprConsent,
+      avatarUrl: avatarUrl || avatar,
+    }),
   });
 
-export const loginUser = ({ email, password }) =>
+export const apiloginUser = ({ email, password }) =>
   request("/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
 
-export const getMe = () => request("/auth/me");
+export const apigetMe = () => request("/auth/me");
+
+export const apiUpdatePassword = ({ currentPassword, newPassword }) =>
+  request("/auth/password", {
+    method: "PUT",
+    body: JSON.stringify({
+      currentPassword,
+      oldPassword: currentPassword,
+      newPassword,
+    }),
+  });
 
 // ==================== User Profile API ====================
-export const updateMyProfile = (profileData) =>
+export const apiUpdateProfile = (profileData) =>
   request("/users/me", {
     method: "PUT",
     body: JSON.stringify(profileData),
@@ -48,8 +66,31 @@ export const updateMyProfile = (profileData) =>
 
 // ==================== GDPR API ====================
 export const exportGdprData = () => request("/gdpr/export");
-export const deleteGdprAccount = (password) =>
+export const apideleteGdprAccount = (password) =>
   request("/gdpr/delete", {
     method: "DELETE",
     body: JSON.stringify({ password }),
+  });
+
+// ==================== Products API ====================
+export const apiGetProducts = (type) => {
+  let query = "";
+  if (type && type !== "ALL") {
+    const normalized = String(type).toUpperCase();
+    if (normalized === "ITEM" || normalized === "SERVICE") {
+      query = `?type=${encodeURIComponent(normalized)}`;
+    }
+  }
+  return request(`/products${query}`);
+};
+
+export const apiCreateProduct = (productData) =>
+  request("/products", {
+    method: "POST",
+    body: JSON.stringify(productData),
+  });
+
+export const apiDeleteProduct = (productId) =>
+  request(`/products/${productId}`, {
+    method: "DELETE",
   });
