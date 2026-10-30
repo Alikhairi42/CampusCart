@@ -120,7 +120,7 @@ export default function Header() {
               <div className="flex items-center gap-2">
                 <Link to="/profile" className="flex items-center">
                   <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-sm overflow-hidden">
-                    {user.avatar ? ( <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />) : ( <User size={16} />)}
+                    {(user.avatarUrl || user.avatar) ? ( <img src={user.avatarUrl || user.avatar} alt="Profile" className="w-full h-full object-cover" />) : ( <User size={16} />)}
                   </div>
                 </Link>
                 <button
@@ -175,9 +175,9 @@ export default function Header() {
           </NavLink>
 
           <NavLink to="/profile" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            {user?.avatar ? (
+            {(user?.avatarUrl || user?.avatar) ? (
               <div className="w-5 h-5 rounded-full overflow-hidden">
-                <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                <img src={user.avatarUrl || user.avatar} alt="Profile" className="w-full h-full object-cover" />
               </div>
             ) : (
               <User size={18} />
