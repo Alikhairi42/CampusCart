@@ -1,6 +1,6 @@
 const userService = require("../services/user.service");
 
-const getPublicProfile = async (req, res) => {
+const getPublicProfile = async (req, res, next) => {
   try {
     const user = await userService.getPublicProfile(req.params.id);
 
@@ -15,24 +15,22 @@ const getPublicProfile = async (req, res) => {
         bio: user.bio,
         campus: user.campus,
         isOnline: user.isOnline, 
-        createdAt: user.createdAt
+        createdAt: user.createdAt,
+        avatarUrl: user.avatarUrl
       } 
     });
   } catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({ success: false, error: { message: error.message } });
-    }
-    console.log(error);
-    res.status(500).json({ success: false, error: { message: "Server error" } });
+    console.error("getPublicProfile :",error);
+    next(error);
   }
 };
 
-const updateMyProfile = async (req, res) => {
+const updateMyProfile = async (req, res, next) => {
   try {
     const { firstName, lastName, bio, phone, campus, preferredLanguage } = req.body;
     
     const updatedUser = await userService.updateMyProfile(req.user.userId, {
-      firstName, lastName, bio, phone, campus, preferredLanguage
+      firstName, lastName, bio, phone, campus, preferredLanguage, avatarUrl
     });
 
     res.status(200).json({ 
@@ -46,15 +44,13 @@ const updateMyProfile = async (req, res) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        preferredLanguage: updatedUser.preferredLanguage
+        preferredLanguage: updatedUser.preferredLanguage,
+        avatarUrl: updatedUser.avatarUrl
       } 
     });
   } catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({ success: false, error: { message: error.message } });
-    }
-    console.log(error);
-    res.status(500).json({ success: false, error: { message: "Server error" } });
+    console.error("updateMyProfile",error)
+    next(error);
   }
 };
 
