@@ -1,29 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Camera, User } from 'lucide-react';
-import { useAuth, isDefaultAvatar } from '../../context';
+import { useAuth, isDefaultAvatar, readImageAsDataUrl } from '../../context';
 
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
   const fileInputRef = useRef(null);
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState('');
+  const [profileForm, setProfileForm] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    email: '',
+    avatar: '',
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   // Pre-fill input fields with current user's data from Sign Up
   useEffect(() => {
     if (isOpen && user) {
-      setFirstName(user.firstName || '');
-      setLastName(user.lastName || '');
-      setUsername(user.username || '');
-      setEmail(user.email || '');
-      setSelectedAvatar(user.avatarUrl || user.avatar || '');
+      setProfileForm({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        username: user.username || '',
+        email: user.email || '',
+        avatar: user.avatarUrl || user.avatar || '',
+      });
       setError('');
     }
   }, [isOpen, user]);
@@ -32,26 +36,16 @@ export default function EditProfileModal({ isOpen, onClose }) {
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const dataUrl = reader.result;
-      if (typeof dataUrl === 'string') {
-        setSelectedAvatar(dataUrl);
-      }
-    };
-    reader.readAsDataURL(file);
+    readImageAsDataUrl(file, {
+      onLoaded: (dataUrl) => setProfileForm((prev) => ({ ...prev, avatar: dataUrl })),
+      onError: (err) => {
+        alert(
+          err === 'invalid_type'
+            ? t('profile.uploadTypeError', 'Only image files are allowed.')
+            : t('profile.uploadSizeError', 'Image size must be under 5MB.')
+        );
+      },
+    });
     e.target.value = '';
   };
 
@@ -62,13 +56,13 @@ export default function EditProfileModal({ isOpen, onClose }) {
 
     try {
       const res = await updateProfile({
-        firstName,
-        lastName,
-        username,
-        avatarUrl: selectedAvatar,
-        avatar: selectedAvatar,
+        firstName: profileForm.firstName,
+        lastName: profileForm.lastName,
+        username: profileForm.username,
+        avatarUrl: profileForm.avatar,
+        avatar: profileForm.avatar,
       });
-      if (res && res.success === false) {
+      if (res?.success === false) {
         setError(res.error || 'Failed to update profile');
       } else {
         onClose();
@@ -102,8 +96,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
             className="hidden"
           />
           <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 shadow-md mx-auto mb-2 bg-slate-100 flex items-center justify-center">
-            {selectedAvatar && !isDefaultAvatar(selectedAvatar) ? (
-              <img src={selectedAvatar} alt="Your avatar" className="w-full h-full object-cover" />
+            {profileForm.avatar && !isDefaultAvatar(profileForm.avatar) ? (
+              <img src={profileForm.avatar} alt="Your avatar" className="w-full h-full object-cover" />
             ) : (
               <User size={50} className="text-slate-400" />
             )}
@@ -134,8 +128,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
               <input
                 type="text"
                 placeholder="John"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                value={profileForm.firstName}
+                onChange={(e) => setProfileForm({ ...profileForm, firstName: e.target.value })}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
               />
@@ -147,8 +141,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
               <input
                 type="text"
                 placeholder="Doe"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                value={profileForm.lastName}
+                onChange={(e) => setProfileForm({ ...profileForm, lastName: e.target.value })}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
               />
@@ -163,8 +157,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
             <input
               type="text"
               placeholder="johndoe123"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              value={profileForm.username}
+              onChange={(e) => setProfileForm({ ...profileForm, username: e.target.value })}
               required
               className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
             />
@@ -177,7 +171,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
             </label>
             <input
               type="email"
-              value={email}
+              value={profileForm.email}
               disabled
               className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 outline-none text-sm cursor-not-allowed"
             />

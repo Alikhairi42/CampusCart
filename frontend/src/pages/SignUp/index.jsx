@@ -5,28 +5,48 @@ import { User } from 'lucide-react';
 import { useAuth, DEFAULT_AVATAR_URL } from '../../context';
 import { Header } from '../../components';
 
+function SignUpInput({ label, type = 'text', value, onChange, placeholder }) {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-gray-700 mb-1">
+        {label} <span className="text-red-500">*</span>
+      </label>
+      <input
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        required
+        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
+      />
+    </div>
+  );
+}
+
 export default function SignUp() {
   const { t } = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    email: '',
+    password: '',
+  });
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const updateField = (field) => (e) => {
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoginError('');
+    setErrorMessage('');
 
     const res = await register({
-      email,
-      password,
-      username,
-      firstName,
-      lastName,
+      ...formData,
       gdprConsent: true,
       avatar: DEFAULT_AVATAR_URL,
       avatarUrl: DEFAULT_AVATAR_URL,
@@ -35,7 +55,9 @@ export default function SignUp() {
     if (res?.success) {
       navigate('/profile');
     } else {
-      setLoginError(res?.error || 'Registration failed. Check password rules (min 8 chars, 1 uppercase, 1 number).');
+      setErrorMessage(
+        res?.error || 'Registration failed. Check password rules (min 8 chars, 1 uppercase, 1 number).'
+      );
     }
   };
 
@@ -45,7 +67,6 @@ export default function SignUp() {
 
       <div className="flex-grow flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
-
           {/* Header */}
           <div className="text-center mb-6">
             <div className="w-16 h-16 rounded-full bg-slate-100 border-2 border-slate-200 mx-auto mb-3 flex items-center justify-center text-slate-400">
@@ -60,87 +81,54 @@ export default function SignUp() {
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
-
             {/* First & Last Name */}
             <div className="flex gap-4">
               <div className="w-1/2">
-                <label className="block text-xs font-medium text-gray-700 mb-1">
-                  {t('auth.firstName')} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
+                <SignUpInput
+                  label={t('auth.firstName')}
                   placeholder="John"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
+                  value={formData.firstName}
+                  onChange={updateField('firstName')}
                 />
               </div>
               <div className="w-1/2">
-                <label className="block text-xs font-medium text-gray-700 mb-1">
-                  {t('auth.lastName')} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
+                <SignUpInput
+                  label={t('auth.lastName')}
                   placeholder="Doe"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
+                  value={formData.lastName}
+                  onChange={updateField('lastName')}
                 />
               </div>
             </div>
 
-            {/* Username Input */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                {t('auth.username', 'Username')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="johndoe123"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-              />
-            </div>
+            <SignUpInput
+              label={t('auth.username', 'Username')}
+              placeholder="johndoe123"
+              value={formData.username}
+              onChange={updateField('username')}
+            />
 
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                {t('auth.emailAddress')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-              />
-            </div>
+            <SignUpInput
+              type="email"
+              label={t('auth.emailAddress')}
+              placeholder="name@example.com"
+              value={formData.email}
+              onChange={updateField('email')}
+            />
 
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                {t('auth.password')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-              />
-            </div>
+            <SignUpInput
+              type="password"
+              label={t('auth.password')}
+              placeholder="••••••••"
+              value={formData.password}
+              onChange={updateField('password')}
+            />
 
-            {loginError && <p className="text-red-500 text-xs text-center">{loginError}</p>}
+            {errorMessage && <p className="text-red-500 text-xs text-center">{errorMessage}</p>}
 
             <button
               type="submit"
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-indigo-200 text-sm mt-2"
+              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-indigo-200 text-sm mt-2 cursor-pointer"
             >
               {t('auth.createAccount')}
             </button>

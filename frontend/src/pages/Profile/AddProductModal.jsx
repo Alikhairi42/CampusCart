@@ -2,29 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
+import { readImageAsDataUrl } from '../../context';
+
+const INITIAL_PRODUCT_FORM = {
+  title: '',
+  price: '',
+  category: 'SMART_DEVICES',
+  type: 'ITEM',
+  description: '',
+  images: [],
+};
 
 export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
-  const [productForm, setProductForm] = useState({
-    title: '',
-    price: '',
-    category: 'SMART_DEVICES',
-    type: 'ITEM',
-    description: '',
-    images: [],
-  });
+  const [productForm, setProductForm] = useState(INITIAL_PRODUCT_FORM);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
-      setProductForm({
-        title: '',
-        price: '',
-        category: 'SMART_DEVICES',
-        type: 'ITEM',
-        description: '',
-        images: [],
-      });
+      setProductForm(INITIAL_PRODUCT_FORM);
       setError('');
     }
   }, [isOpen]);
@@ -50,35 +46,37 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     const files = rawFiles.slice(0, remainingSlots);
 
     files.forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        alert(t('profile.uploadTypeError', 'File must be an image'));
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        alert(t('profile.uploadSizeError', 'Image size must be under 5MB'));
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProductForm((prev) => {
-          if (prev.images.length >= 6) return prev;
-          return {
-            ...prev,
-            images: [...prev.images, reader.result].slice(0, 6),
-          };
-        });
-      };
-      reader.readAsDataURL(file);
+      readImageAsDataUrl(file, {
+        onLoaded: (dataUrl) => {
+          setProductForm((prev) => {
+            if (prev.images.length >= 6) return prev;
+            const newImage = {
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+              dataUrl,
+            };
+            return {
+              ...prev,
+              images: [...prev.images, newImage].slice(0, 6),
+            };
+          });
+        },
+        onError: (err) => {
+          alert(
+            err === 'invalid_type'
+              ? t('profile.uploadTypeError', 'File must be an image')
+              : t('profile.uploadSizeError', 'Image size must be under 5MB')
+          );
+        },
+      });
     });
 
     e.target.value = '';
   };
 
-  const handleRemoveImage = (indexToRemove) => {
+  const handleRemoveImage = (idToRemove) => {
     setProductForm((prev) => ({
       ...prev,
-      images: prev.images.filter((_, idx) => idx !== indexToRemove),
+      images: prev.images.filter((img) => img.id !== idToRemove),
     }));
   };
 
@@ -100,7 +98,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     if (onAdd) {
       onAdd({
         ...productForm,
-        images: productForm.images.slice(0, 6),
+        images: productForm.images.map((img) => img.dataUrl).slice(0, 6),
       });
     }
 
@@ -144,7 +142,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                {(t('profile.price') || 'Price').replace(/\s*\(\$\)/g, '')} <span className="text-red-500">*</span>
+                {(t('profile.price') || 'Price').replace('($)', '').trim()} <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -208,12 +206,12 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {productForm.images.map((img, idx) => (
-                <div key={`upload-img-${idx}`} className="relative w-16 h-16 rounded-lg border border-slate-200 overflow-hidden group bg-slate-50">
-                  <img src={img} alt={`Upload ${idx + 1}`} className="w-full h-full object-cover" />
+              {productForm.images.map((img) => (
+                <div key={img.id} className="relative w-16 h-16 rounded-lg border border-slate-200 overflow-hidden group bg-slate-50">
+                  <img src={img.dataUrl} alt="Product upload preview" className="w-full h-full object-cover" />
                   <button
                     type="button"
-                    onClick={() => handleRemoveImage(idx)}
+                    onClick={() => handleRemoveImage(img.id)}
                     className="absolute top-1 right-1 p-0.5 bg-black/60 text-white rounded hover:bg-black transition-colors cursor-pointer"
                   >
                     <X size={12} />

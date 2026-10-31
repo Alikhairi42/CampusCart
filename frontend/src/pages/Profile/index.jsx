@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { User, Mail, MapPin, Phone, Settings, LogOut, Pencil, Camera } from 'lucide-react';
 import { Header } from '../../components';
-import { useAuth, isDefaultAvatar } from '../../context';
+import { useAuth, isDefaultAvatar, readImageAsDataUrl } from '../../context';
 import useListings from '../../hooks/useListings';
 
 import ProfileListings from './ProfileListings';
@@ -22,26 +22,16 @@ export default function Profile() {
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const dataUrl = reader.result;
-      if (typeof dataUrl === 'string') {
-        updateProfile({ avatarUrl: dataUrl, avatar: dataUrl });
-      }
-    };
-    reader.readAsDataURL(file);
+    readImageAsDataUrl(file, {
+      onLoaded: (dataUrl) => updateProfile({ avatarUrl: dataUrl, avatar: dataUrl }),
+      onError: (err) => {
+        alert(
+          err === 'invalid_type'
+            ? t('profile.uploadTypeError', 'Only image files are allowed.')
+            : t('profile.uploadSizeError', 'Image size must be under 5MB.')
+        );
+      },
+    });
     e.target.value = '';
   };
 
@@ -121,10 +111,12 @@ export default function Profile() {
               accept="image/*"
               className="hidden"
             />
-            <div
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-slate-100 overflow-hidden bg-slate-100 flex items-center justify-center shadow-xs cursor-pointer"
+              className="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-slate-100 overflow-hidden bg-slate-100 flex items-center justify-center shadow-xs cursor-pointer p-0"
               title={t('profile.changeAvatar', 'Change Profile Photo')}
+              aria-label={t('profile.changeAvatar', 'Change Profile Photo')}
             >
               {(user?.avatarUrl || user?.avatar) && !isDefaultAvatar(user.avatarUrl || user.avatar) ? (
                 <img
@@ -142,7 +134,7 @@ export default function Profile() {
                   {t('profile.changeAvatar', 'Change Photo')}
                 </span>
               </div>
-            </div>
+            </button>
           </div>
 
           <div className="flex-grow text-center sm:text-left">

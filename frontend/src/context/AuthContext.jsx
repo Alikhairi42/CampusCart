@@ -32,14 +32,18 @@ export function AuthProvider({ children }) {
     return () => { isMounted = false; };
   }, []);
 
+  const handleAuthResult = (res, fallbackError) => {
+    if (res.ok && res.data?.success && res.data.data?.user) {
+      setUser(res.data.data.user);
+      return { success: true, data: res.data.data.user };
+    }
+    return { success: false, error: res.data?.error?.message || res.data?.message || fallbackError };
+  };
+
   const login = useCallback(async (credentials) => {
     try {
       const res = await apiloginUser(credentials);
-      if (res.ok && res.data?.success && res.data.data?.user) {
-        setUser(res.data.data.user);
-        return { success: true, data: res.data.data.user };
-      }
-      return { success: false, error: res.data?.error?.message || res.data?.message || 'Login failed' };
+      return handleAuthResult(res, 'Login failed');
     } catch (err) {
       return { success: false, error: err.message || 'Network error' };
     }
@@ -48,11 +52,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (regData) => {
     try {
       const res = await apiregisterUser(regData);
-      if (res.ok && res.data?.success && res.data.data?.user) {
-        setUser(res.data.data.user);
-        return { success: true, data: res.data.data.user };
-      }
-      return { success: false, error: res.data?.error?.message || res.data?.message || 'Registration failed' };
+      return handleAuthResult(res, 'Registration failed');
     } catch (err) {
       return { success: false, error: err.message || 'Network error' };
     }
