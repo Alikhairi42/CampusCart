@@ -1,34 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Check } from 'lucide-react';
-import { useAuth } from '../../context';
-import { AVAILABLE_AVATARS } from '../SignUp';
+import { X, Camera, User } from 'lucide-react';
+import { useAuth, isDefaultAvatar } from '../../context';
 
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
+  const fileInputRef = useRef(null);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState(AVAILABLE_AVATARS[0]);
+  const [selectedAvatar, setSelectedAvatar] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   // Pre-fill input fields with current user's data from Sign Up
   useEffect(() => {
     if (isOpen && user) {
-      setFirstName(user.firstName || (user.name ? user.name.split(' ')[0] : '') || '');
-      setLastName(user.lastName || (user.name ? user.name.split(' ').slice(1).join(' ') : '') || '');
+      setFirstName(user.firstName || '');
+      setLastName(user.lastName || '');
       setUsername(user.username || '');
       setEmail(user.email || '');
-      setSelectedAvatar(user.avatarUrl || user.avatar || AVAILABLE_AVATARS[0]);
+      setSelectedAvatar(user.avatarUrl || user.avatar || '');
       setError('');
     }
   }, [isOpen, user]);
 
   if (!isOpen) return null;
+
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = reader.result;
+      if (typeof dataUrl === 'string') {
+        setSelectedAvatar(dataUrl);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -36,15 +61,18 @@ export default function EditProfileModal({ isOpen, onClose }) {
     setError('');
 
     try {
-      await updateProfile({
+      const res = await updateProfile({
         firstName,
         lastName,
         username,
-        name: `${firstName} ${lastName}`.trim() || username,
         avatarUrl: selectedAvatar,
         avatar: selectedAvatar,
       });
-      onClose();
+      if (res && res.success === false) {
+        setError(res.error || 'Failed to update profile');
+      } else {
+        onClose();
+      }
     } catch (err) {
       setError(err?.message || 'Failed to update profile');
     } finally {
@@ -64,11 +92,30 @@ export default function EditProfileModal({ isOpen, onClose }) {
           <X size={18} />
         </button>
 
-        {/* Avatar preview & Header */}
+        {/* Avatar preview & Change Button */}
         <div className="text-center mb-6">
-          <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-indigo-100 shadow-md mx-auto mb-3">
-            <img src={selectedAvatar} alt="Your avatar" className="w-full h-full object-cover" />
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleAvatarUpload}
+            accept="image/*"
+            className="hidden"
+          />
+          <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 shadow-md mx-auto mb-2 bg-slate-100 flex items-center justify-center">
+            {selectedAvatar && !isDefaultAvatar(selectedAvatar) ? (
+              <img src={selectedAvatar} alt="Your avatar" className="w-full h-full object-cover" />
+            ) : (
+              <User size={50} className="text-slate-400" />
+            )}
           </div>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors cursor-pointer mb-2"
+          >
+            <Camera size={14} />
+            <span>{t('profile.changeAvatar', 'Change Profile Photo')}</span>
+          </button>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
             {t('profile.editProfile', 'Edit Profile')}
           </h1>
@@ -78,36 +125,6 @@ export default function EditProfileModal({ isOpen, onClose }) {
         </div>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
-          {/* Avatar Picker */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 mb-2">
-              {t('auth.chooseAvatar', 'Choose your avatar')}
-            </label>
-            <div className="grid grid-cols-5 gap-2">
-              {AVAILABLE_AVATARS.map((url, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setSelectedAvatar(url)}
-                  className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all duration-150 cursor-pointer ${
-                    selectedAvatar === url
-                      ? 'border-indigo-500 shadow-md scale-105'
-                      : 'border-slate-200 hover:border-indigo-300 hover:scale-105'
-                  }`}
-                >
-                  <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-cover" />
-                  {selectedAvatar === url && (
-                    <span className="absolute inset-0 bg-indigo-600/20 flex items-center justify-center">
-                      <span className="w-5 h-5 bg-indigo-600 rounded-full flex items-center justify-center shadow">
-                        <Check size={11} className="text-white" />
-                      </span>
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* First & Last Name */}
           <div className="flex gap-4">
             <div className="w-1/2">

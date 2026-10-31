@@ -1,22 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context';
+import { User } from 'lucide-react';
+import { useAuth, DEFAULT_AVATAR_URL } from '../../context';
 import { Header } from '../../components';
-import { Check } from 'lucide-react';
-
-export const AVAILABLE_AVATARS = [
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Felix&backgroundColor=b6e3f4',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Lily&backgroundColor=ffd5dc',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Marco&backgroundColor=c0aede',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Zara&backgroundColor=d1f4d1',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Omar&backgroundColor=fde68a',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Nour&backgroundColor=fed7aa',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Alex&backgroundColor=bfdbfe',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Mia&backgroundColor=fbcfe8',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Karim&backgroundColor=a7f3d0',
-  'https://api.dicebear.com/9.x/adventurer/svg?seed=Sara&backgroundColor=e9d5ff',
-];
 
 export default function SignUp() {
   const { t } = useTranslation();
@@ -27,10 +14,8 @@ export default function SignUp() {
   const [lastName, setLastName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState(AVAILABLE_AVATARS[0]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,8 +28,8 @@ export default function SignUp() {
       firstName,
       lastName,
       gdprConsent: true,
-      avatar: selectedAvatar,
-      avatarUrl: selectedAvatar,
+      avatar: DEFAULT_AVATAR_URL,
+      avatarUrl: DEFAULT_AVATAR_URL,
     });
 
     if (res?.success) {
@@ -61,10 +46,10 @@ export default function SignUp() {
       <div className="flex-grow flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
 
-          {/* Avatar preview */}
+          {/* Header */}
           <div className="text-center mb-6">
-            <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-indigo-100 shadow-md mx-auto mb-3">
-              <img src={selectedAvatar} alt="Your avatar" className="w-full h-full object-cover" />
+            <div className="w-16 h-16 rounded-full bg-slate-100 border-2 border-slate-200 mx-auto mb-3 flex items-center justify-center text-slate-400">
+              <User size={32} />
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-1">
               {t('auth.createAccount')}
@@ -75,35 +60,6 @@ export default function SignUp() {
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
-
-            {/* Avatar Picker */}
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-2">
-                {t('auth.chooseAvatar', 'Choose your avatar')}
-              </label>
-              <div className="grid grid-cols-5 gap-2">
-                {AVAILABLE_AVATARS.map((url, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setSelectedAvatar(url)}
-                    className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all duration-150 ${selectedAvatar === url
-                        ? 'border-indigo-500 shadow-md scale-105'
-                        : 'border-slate-200 hover:border-indigo-300 hover:scale-105'
-                      }`}
-                  >
-                    <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-cover" />
-                    {selectedAvatar === url && (
-                      <span className="absolute inset-0 bg-indigo-600/20 flex items-center justify-center">
-                        <span className="w-5 h-5 bg-indigo-600 rounded-full flex items-center justify-center shadow">
-                          <Check size={11} className="text-white" />
-                        </span>
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
 
             {/* First & Last Name */}
             <div className="flex gap-4">
@@ -161,9 +117,8 @@ export default function SignUp() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className={`w-full px-4 py-3 rounded-xl border ${emailError ? 'border-red-500' : 'border-gray-200'} focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm`}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
               />
-              {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
             </div>
 
             {/* Password */}

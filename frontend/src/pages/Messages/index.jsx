@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, ArrowLeft } from 'lucide-react';
+import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
 import { useTranslation } from 'react-i18next';
@@ -101,19 +101,28 @@ export default function Messages() {
               <h1 className="text-base font-bold text-slate-900">{t('messages.title')}</h1>
             </div>
 
-            <div className="flex-grow overflow-y-auto divide-y divide-slate-100">
-              {conversations.map((conv) => {
-                const isSelected = selectedConv?.id === conv.id;
+            <div className="flex-grow overflow-y-auto divide-y divide-slate-100 flex flex-col">
+              {conversations.length === 0 ? (
+                <div className="p-6 text-center text-slate-400 my-auto">
+                  <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-2">
+                    <MessageSquare size={22} />
+                  </div>
+                  <p className="text-xs font-semibold text-slate-700">{t('messages.noConversations')}</p>
+                  <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{t('messages.noConversationsDesc')}</p>
+                </div>
+              ) : (
+                conversations.map((conv) => {
+                  const isSelected = selectedConv?.id === conv.id;
 
-                return (
-                  <button
-                    key={conv.id}
-                    type="button"
-                    onClick={() => selectConv(conv)}
-                    className={`w-full text-left rtl:text-right p-3 flex items-center gap-3 transition-colors ${
-                      isSelected ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'
-                    }`}
-                  >
+                  return (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => selectConv(conv)}
+                      className={`w-full text-left rtl:text-right p-3 flex items-center gap-3 transition-colors ${
+                        isSelected ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'
+                      }`}
+                    >
                       <div className="relative shrink-0">
                         <img src={conv.avatar} alt={conv.name} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
                         {conv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
@@ -128,7 +137,8 @@ export default function Messages() {
                       )}
                     </button>
                   );
-                })}
+                })
+              )}
             </div>
           </div>
 
@@ -151,22 +161,32 @@ export default function Messages() {
 
               {/* Chat Messages */}
               <div className="flex-grow overflow-y-auto p-4 space-y-3 bg-slate-50/60">
-                {selectedConv.messages?.map((msg) => {
-                  const isMe = msg.from === 'me';
-                  const text = (i18n.language?.startsWith('ar') && msg.text_ar) ||
-                    (i18n.language?.startsWith('fr') && msg.text_fr) ||
-                    msg.text;
-
-                  return (
-                    <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
-                        isMe ? 'bg-indigo-600 text-white rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
-                      }`}>
-                        <p className="whitespace-pre-wrap">{text}</p>
-                      </div>
+                {(!selectedConv.messages || selectedConv.messages.length === 0) ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center text-slate-400 p-6 my-auto">
+                    <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-2 shadow-xs">
+                      <MessageSquare size={22} />
                     </div>
-                  );
-                })}
+                    <p className="text-xs font-semibold text-slate-700">{t('messages.startConversation')}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5 max-w-xs">{t('messages.sayHello')}</p>
+                  </div>
+                ) : (
+                  selectedConv.messages.map((msg) => {
+                    const isMe = msg.from === 'me';
+                    const text = (i18n.language?.startsWith('ar') && msg.text_ar) ||
+                      (i18n.language?.startsWith('fr') && msg.text_fr) ||
+                      msg.text;
+
+                    return (
+                      <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                          isMe ? 'bg-indigo-600 text-white rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+                        }`}>
+                          <p className="whitespace-pre-wrap">{text}</p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
 
               {/* Input Bar */}
@@ -188,7 +208,25 @@ export default function Messages() {
               </form>
             </div>
           ) : (
-            <div className="hidden md:flex flex-grow items-center justify-center bg-white" />
+            <div className="hidden md:flex flex-grow flex-col items-center justify-center bg-white p-6 text-center">
+              <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                <MessageSquare size={30} />
+              </div>
+              <h3 className="text-base font-bold text-slate-800 mb-1">
+                {conversations.length === 0 ? t('messages.noConversations') : t('messages.selectConversation')}
+              </h3>
+              <p className="text-xs text-slate-500 max-w-sm mb-4 leading-relaxed">
+                {conversations.length === 0 ? t('messages.noConversationsDesc') : t('messages.chooseChat')}
+              </p>
+              {conversations.length === 0 && (
+                <Link
+                  to="/marketplace"
+                  className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs"
+                >
+                  {t('header.marketplace', 'Explore Marketplace')}
+                </Link>
+              )}
+            </div>
           )}
         </div>
       </main>

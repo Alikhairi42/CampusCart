@@ -210,7 +210,9 @@
     "signInDesc": "تحتاج إلى تسجيل الدخول للوصول إلى صندوق الرسائل.",
     "signInButton": "تسجيل الدخول",
     "noConversations": "لا توجد محادثات بعد",
-    "noConversationsDesc": "عندما تتواصل مع بائع أو طالب، ستظهر محادثاتك هنا."
+    "noConversationsDesc": "عندما تتواصل مع بائع أو طالب، ستظهر محادثاتك هنا.",
+    "startConversation": "ابدأ المحادثة",
+    "sayHello": "قل مرحباً أو اطرح سؤالاً حول المنتج!"
   },
   "profile": {
     "signInTitle": "سجل الدخول لعرض ملفك الشخصي",
@@ -257,12 +259,13 @@
     "editListing": "تعديل الإعلان",
     "productTitle": "عنوان المنتج",
     "productTitlePlaceholder": "مثال: كتاب الخوارزميات أو شاحن حاسوب",
-    "price": "السعر ($)",
+    "price": "السعر",
     "description": "الوصف",
     "descriptionPlaceholder": "صف منتجك بدقة...",
     "productImages": "صور المنتج",
     "uploaded": "تم الرفع",
     "addPhoto": "إضافة صورة",
+    "maxPhotosAlert": "الحد الأقصى هو 6 صور فقط",
     "uploadHelp": "يمكنك رفع صور بصيغة JPG أو PNG أو WebP بحجم أقل من 5 ميغابايت.",
     "cancel": "إلغاء",
     "publishListing": "نشر الإعلان",
@@ -296,6 +299,17 @@
     "newMessageDesc": "وصلتك رسالة جديدة من سارة حول الجاكيت الكلاسيكي.",
     "saleSuccessful": "تمت عملية البيع بنجاح",
     "saleSuccessfulDesc": "تم تأكيد بيع لوحة المفاتيح الميكانيكية!"
+  },
+  "categories": {
+    "all": "الكل",
+    "vehicles": "سيارات ومركبات",
+    "smartDevices": "أجهزة ذكية",
+    "digitalServices": "خدمات إلكترونية",
+    "clothing": "ملابس وأزياء",
+    "books": "كتب ودراسة",
+    "realEstate": "سكن وغرف",
+    "homeFurniture": "أثاث ومنزل",
+    "sportsHobbies": "رياضة وهوايات"
   },
   "productModal": {
     "contactSeller": "مراسلة البائع في الدردشة",
