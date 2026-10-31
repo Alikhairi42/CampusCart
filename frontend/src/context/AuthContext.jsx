@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { apiloginUser, apiregisterUser, apigetMe, apiUpdateProfile, apideleteGdprAccount, apiUpdatePassword } from '../api/client';
+import { 
+  apiloginUser, 
+  apiregisterUser, 
+  apigetMe, 
+  apiUpdateProfile, 
+  apideleteGdprAccount, 
+  apiUpdatePassword 
+} from '../api/client';
 
 const AuthContext = createContext();
 
@@ -7,7 +14,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Rely on backend session (GET /api/auth/me) as single source of truth
   useEffect(() => {
     let isMounted = true;
     async function checkAuth() {
@@ -23,75 +29,53 @@ export function AuthProvider({ children }) {
       }
     }
     void checkAuth();
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, []);
+
+  const handleAuthResult = (res, fallbackError) => {
+    if (res.ok && res.data?.success && res.data.data?.user) {
+      setUser(res.data.data.user);
+      return { success: true, data: res.data.data.user };
+    }
+    return { success: false, error: res.data?.error?.message || res.data?.message || fallbackError };
+  };
 
   const login = useCallback(async (credentials) => {
     try {
-      const res = await apiloginUser({
-        email: credentials.email,
-        password: credentials.password,
-      });
-
-      if (res.ok && res.data?.success && res.data.data?.user) {
-        setUser(res.data.data.user);
-        return { success: true, data: res.data.data.user };
-      } else {
-        const errMsg = res.data?.error?.message || res.data?.message || 'Login failed';
-        return { success: false, error: errMsg };
-      }
+      const res = await apiloginUser(credentials);
+      return handleAuthResult(res, 'Login failed');
     } catch (err) {
-      console.error('Login error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
   }, []);
 
   const register = useCallback(async (regData) => {
     try {
-      const res = await apiregisterUser({
-        email: regData.email,
-        password: regData.password,
-        username: regData.username,
-        firstName: regData.firstName,
-        lastName: regData.lastName,
-        gdprConsent: regData.gdprConsent ?? true,
-        avatarUrl: regData.avatarUrl || regData.avatar,
-      });
-
-      if (res.ok && res.data?.success && res.data.data?.user) {
-        setUser(res.data.data.user);
-        return { success: true, data: res.data.data.user };
-      } else {
-        const errMsg = res.data?.error?.message || res.data?.message || 'Registration failed';
-        return { success: false, error: errMsg };
-      }
+      const res = await apiregisterUser(regData);
+      return handleAuthResult(res, 'Registration failed');
     } catch (err) {
-      console.error('Registration error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
+    localStorage.removeItem('user_avatar');
     document.cookie = 'token=; Max-Age=0; path=/;';
   }, []);
 
   const updateProfile = useCallback(async (updates) => {
-    setUser((prev) => (prev ? { ...prev, ...updates } : null));
     try {
-      await apiUpdateProfile({
-        firstName: updates.firstName,
-        lastName: updates.lastName,
-        bio: updates.bio,
-        phone: updates.phone,
-        campus: updates.campus || updates.location,
-        preferredLanguage: updates.preferredLanguage || 'en',
-        avatarUrl: updates.avatarUrl || updates.avatar,
-      });
+      const res = await apiUpdateProfile(updates);
+
+      if (res.ok && res.data?.success) {
+        const updatedUser = res.data.data?.user || res.data.data;
+        setUser((prev) => ({ ...prev, ...updatedUser }));
+        return { success: true, data: updatedUser };
+      }
+      return { success: false, error: res.data?.message || 'Failed to update profile' };
     } catch (err) {
-      console.warn('Could not persist profile updates to backend:', err);
+      return { success: false, error: err.message || 'Network error' };
     }
   }, []);
 
@@ -100,44 +84,28 @@ export function AuthProvider({ children }) {
       const res = await apideleteGdprAccount(password);
       if (res.ok && res.data?.success) {
         setUser(null);
-        document.cookie = 'token=; Max-Age=0; path=/;';
         return { success: true, data: res.data };
-      } else {
-        const errMsg = res.data?.message || res.data?.error?.message || 'Failed to delete account';
-        return { success: false, error: errMsg };
       }
+      return { success: false, error: res.data?.message || 'Failed to delete account' };
     } catch (err) {
-      console.error('Delete account error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
   }, []);
 
-  const updatePassword = useCallback(async ({ currentPassword, newPassword }) => {
+  const updatePassword = useCallback(async (passwordData) => {
     try {
-      const res = await apiUpdatePassword({ currentPassword, newPassword });
+      const res = await apiUpdatePassword(passwordData);
       if (res.ok && res.data?.success) {
         return { success: true, data: res.data };
-      } else {
-        const errMsg = res.data?.message || res.data?.error?.message || 'Failed to update password';
-        return { success: false, error: errMsg };
       }
+      return { success: false, error: res.data?.message || 'Failed to update password' };
     } catch (err) {
-      console.error('Update password error:', err);
       return { success: false, error: err.message || 'Network error' };
     }
   }, []);
 
   const contextValue = useMemo(
-    () => ({
-      user,
-      loading,
-      login,
-      register,
-      logout,
-      updateProfile,
-      deleteAccount,
-      updatePassword,
-    }),
+    () => ({ user, loading, login, register, logout, updateProfile, deleteAccount, updatePassword }),
     [user, loading, login, register, logout, updateProfile, deleteAccount, updatePassword]
   );
 
