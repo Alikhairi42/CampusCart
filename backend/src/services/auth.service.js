@@ -23,8 +23,8 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     firstName,
     lastName,
     hashedPassword,
-    gdprConsent,
-    avatarUrl
+    gdprConsent
+    // avatarUrl
   });
 
   const token = jwt.sign(
