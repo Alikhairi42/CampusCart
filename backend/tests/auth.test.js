@@ -27,7 +27,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           username: "new_user",
           firstName: "New",
           lastName: "User",
-          name: "New User",
           avatarUrl: "https://example.com/avatar.png",
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
@@ -102,7 +101,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           username: "test_user",
           firstName: "Test",
           lastName: "User",
-          name: "Test User",
           avatarUrl: null,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
@@ -153,7 +151,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "abdelali",
         firstName: "Abdelali",
         lastName: "Khairi",
-        name: "Abdelali Khairi",
         avatarUrl: null,
       });
 
