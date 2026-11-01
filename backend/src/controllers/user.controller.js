@@ -11,7 +11,7 @@ const getPublicProfile = async (req, res, next) => {
         username: user.username,
         firstName: user.firstName,
         lastName: user.lastName,
-        avatarUrl: user.avatarUrl, 
+        // avatarUrl: user.avatarUrl, 
         bio: user.bio,
         campus: user.campus,
         isOnline: user.isOnline, 
@@ -43,8 +43,8 @@ const updateMyProfile = async (req, res, next) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        preferredLanguage: updatedUser.preferredLanguage,
-        avatarUrl: updatedUser.avatarUrl
+        preferredLanguage: updatedUser.preferredLanguage
+        // avatarUrl: updatedUser.avatarUrl
       } 
     });
   } catch (error) {
