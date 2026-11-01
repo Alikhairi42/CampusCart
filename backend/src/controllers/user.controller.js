@@ -16,7 +16,6 @@ const getPublicProfile = async (req, res, next) => {
         campus: user.campus,
         isOnline: user.isOnline, 
         createdAt: user.createdAt,
-        avatarUrl: user.avatarUrl
       } 
     });
   } catch (error) {

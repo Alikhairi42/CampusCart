@@ -2,7 +2,6 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const recommendationService = require("../src/services/recommendation.service");
-const axios = require("axios");
 
 jest.mock("../src/services/recommendation.service");
 jest.mock("axios");

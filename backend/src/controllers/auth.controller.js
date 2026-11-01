@@ -1,4 +1,3 @@
-const { json } = require("express");
 const authService = require("../services/auth.service");
 
 const register = async(req, res, next) =>{
