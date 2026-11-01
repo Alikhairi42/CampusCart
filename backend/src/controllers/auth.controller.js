@@ -2,16 +2,16 @@ const authService = require("../services/auth.service");
 
 const register = async(req, res, next) =>{
   try {
-    // const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
-    const {email, password, username, firstName, lastName, gdprConsent} = req.body;
+    const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
+
     const { user, token } = await authService.registerUser({
       email,
       password,
       username,
       firstName,
       lastName,
-      gdprConsent
-      // avatarUrl
+      gdprConsent,
+      avatarUrl
     });
 
     res.cookie("token", token, {
@@ -28,8 +28,8 @@ const register = async(req, res, next) =>{
               email: user.email,
               username: user.username,
               firstName: user.firstName,
-              lastName: user.lastName
-              // avatarUrl: user.avatarUrl
+              lastName: user.lastName,
+              avatarUrl: user.avatarUrl
             },
           },
         });
@@ -60,8 +60,8 @@ const login = async(req,res,next)=>{
           email: user.email,
           username: user.username,
           firstName: user.firstName,
-          lastName: user.lastName
-          // avatarUrl: user.avatarUrl
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl
         },
       },
     });
@@ -83,8 +83,8 @@ const getMe = async (req, res,next) => {
           email: user.email,
           username: user.username,
           firstName: user.firstName,
-          lastName: user.lastName
-          // avatarUrl: user.avatarUrl
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl
         },
       },
     });

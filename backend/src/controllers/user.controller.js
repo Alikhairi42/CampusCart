@@ -11,11 +11,11 @@ const getPublicProfile = async (req, res, next) => {
         username: user.username,
         firstName: user.firstName,
         lastName: user.lastName,
-        // avatarUrl: user.avatarUrl, 
+        avatarUrl: user.avatarUrl, 
         bio: user.bio,
         campus: user.campus,
         isOnline: user.isOnline, 
-        createdAt: user.createdAt,
+        createdAt: user.createdAt
       } 
     });
   } catch (error) {
@@ -26,7 +26,7 @@ const getPublicProfile = async (req, res, next) => {
 
 const updateMyProfile = async (req, res, next) => {
   try {
-    const { firstName, lastName, bio, phone, campus, preferredLanguage } = req.body;
+    const { firstName, lastName, bio, phone, campus, avatarUrl, preferredLanguage } = req.body;
     
     const updatedUser = await userService.updateMyProfile(req.user.userId, {
       firstName, lastName, bio, phone, campus, preferredLanguage, avatarUrl
@@ -43,8 +43,8 @@ const updateMyProfile = async (req, res, next) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        preferredLanguage: updatedUser.preferredLanguage
-        // avatarUrl: updatedUser.avatarUrl
+        preferredLanguage: updatedUser.preferredLanguage,
+        avatarUrl: updatedUser.avatarUrl
       } 
     });
   } catch (error) {
