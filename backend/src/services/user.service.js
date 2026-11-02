@@ -9,10 +9,15 @@ const getPublicProfile = async (userId) => {
 };
 
 const updateMyProfile = async (userId, updateData) => {
-  const updatedUser = await userModel.updateUser(userId, updateData);
-  return updatedUser;
+  try {
+    return await userModel.updateUser(userId, updateData);
+  } catch (error) {
+    if (error.code === "P2025") {
+      throw new AppError("User not found", 404, "USER_NOT_FOUND");
+    }
+    throw error;
+  }
 };
-
 module.exports = {
   getPublicProfile,
   updateMyProfile,

@@ -23,8 +23,8 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     firstName,
     lastName,
     hashedPassword,
-    gdprConsent
-    // avatarUrl
+    gdprConsent,
+    avatarUrl
   });
 
   const token = jwt.sign(
@@ -39,12 +39,12 @@ const registerUser = async({email, username, password, firstName, lastName, avat
 const loginUser = async (email, password) => {
   const user = await userModel.findUserByEmail(email);
   if (!user) {
-    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email" };
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
   if (!isPasswordValid) {
-    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid password" };
   }
 
   const token = jwt.sign(
