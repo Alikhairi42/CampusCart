@@ -2,8 +2,10 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
+from prometheus_fastapi_instrumentator import Instrumentator #metrics for prometheus
 
 app = FastAPI()
+Instrumentator().instrument(app).expose(app,endpoint= "/metrics") # auto expose metrics 
 
 
 class Airequest(BaseModel):
