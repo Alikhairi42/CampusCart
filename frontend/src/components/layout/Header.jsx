@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Store, Globe, Menu, X, User, LogOut, MessageSquare, ChevronDown, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context';
+import { useAuth, isDefaultAvatar } from '../../context';
 
 export default function Header() {
   const { t, i18n } = useTranslation();
@@ -119,8 +119,12 @@ export default function Header() {
             {user ? (
               <div className="flex items-center gap-2">
                 <Link to="/profile" className="flex items-center">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-sm overflow-hidden">
-                    {(user.avatarUrl || user.avatar) ? ( <img src={user.avatarUrl || user.avatar} alt="Profile" className="w-full h-full object-cover" />) : ( <User size={16} />)}
+                  <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-sm overflow-hidden border border-slate-200">
+                    {(user.avatarUrl || user.avatar) && !isDefaultAvatar(user.avatarUrl || user.avatar) ? (
+                      <img src={user.avatarUrl || user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                    ) : (
+                      <User size={16} className="text-slate-500" />
+                    )}
                   </div>
                 </Link>
                 <button
@@ -175,7 +179,7 @@ export default function Header() {
           </NavLink>
 
           <NavLink to="/profile" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            {(user?.avatarUrl || user?.avatar) ? (
+            {(user?.avatarUrl || user?.avatar) && !isDefaultAvatar(user.avatarUrl || user.avatar) ? (
               <div className="w-5 h-5 rounded-full overflow-hidden">
                 <img src={user.avatarUrl || user.avatar} alt="Profile" className="w-full h-full object-cover" />
               </div>

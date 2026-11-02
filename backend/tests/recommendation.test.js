@@ -2,7 +2,6 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const recommendationService = require("../src/services/recommendation.service");
-const axios = require("axios");
 
 jest.mock("../src/services/recommendation.service");
 jest.mock("axios");
@@ -84,7 +83,7 @@ describe("🎯 Recommendation API Tests (Thin Controller + Service Layer)", () =
       );
 
       expect(res.statusCode).toBe(500);
-      expect(res.body.error.code).toBe("RECOMMENDATION_ERROR");
+      expect(res.body.error.code).toBe("SERVER_ERROR");
     });
   });
 
@@ -122,7 +121,7 @@ describe("🎯 Recommendation API Tests (Thin Controller + Service Layer)", () =
       const res = await request(app).get("/api/recommendations/trending");
 
       expect(res.statusCode).toBe(500);
-      expect(res.body.error.code).toBe("RECOMMENDATION_ERROR");
+      expect(res.body.error.code).toBe("SERVER_ERROR");
     });
   });
 
