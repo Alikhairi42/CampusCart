@@ -2,7 +2,7 @@
 
 **Base URL:** `http://localhost:3000/api`
 
-zid `credentials: "include"` (Fetch). // 3lsh hitash ana f backend kn sif token f cookies ou browzer par defaulth ma kaysjjel ta cookie jat mn backend ma kaysifet ta cookie m3a request hadshi khask include credentials bash iwli browzer save ou send 
+zid `credentials: "include"` (Fetch). // 3lsh hitash ana f backend kn sif token f cookies ou browzer par defaulth ma kaysjjel ta cookie jat mn backend ma kaysifet ta cookie m3a request hadshi 3lsh khask include credentials bash iwli browzer save ou send 
 
 ## POST /auth/register
 

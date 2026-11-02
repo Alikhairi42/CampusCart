@@ -1,6 +1,6 @@
 const { z } = require("zod")
 
-const validate = (schema) => (req, res, next) => {
+const validate = (schema, source="body") => (req, res, next) => {
   try {
     schema.parse(req.body);
     next();

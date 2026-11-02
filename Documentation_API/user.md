@@ -29,7 +29,7 @@ Mital: `GET /users/65a1b2c3`
 
 | Status | code | message | Imta |
 |--------|------|---------|------|
-| 404 | USER_NOT_FOUND | User not found | L-id ma kayn 3and ta user |
+| 404 | USER_NOT_FOUND | User not found | Lid ma kayn 3and ta user |
 
 **Example (404)**
 ```json
@@ -45,7 +45,7 @@ Mital: `GET /users/65a1b2c3`
 
 ## put /users/me
 
-Bddel profile dyal luser li mconnecti (khass cookie).
+update Bddel profile dyal luser li mconnecti (khass cookie).
 Sift ghir lfields li bghiti tbddel, kolhom optional.
 
 **Request**
@@ -73,7 +73,7 @@ Sift ghir lfields li bghiti tbddel, kolhom optional.
     "lastName": "Alami",
     "bio": "Etudiant en informatique",
     "phone": "0612345678",
-    "campus": "bengrire um6p",
+    "campus": "um6p",
     "preferredLanguage": "fr",
     "avatarUrl": "https://i.pravatar.cc/150?img=3"
   }

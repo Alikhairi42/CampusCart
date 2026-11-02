@@ -21,7 +21,7 @@ const fetchPersonalizedFeed = async (userId) => {
 
   if (userEvents.length === 0) {
     const trending = await recommendationModel.getTrendingProducts(10);
-    return { data: trending, fallback: true };
+    return { data: trending, new_trend: true };
   }
 
   const aiResponse = await axios.post(`${AI_SERVICE_URL}/recommend`, {
@@ -33,7 +33,7 @@ const fetchPersonalizedFeed = async (userId) => {
   const recommendedIds = aiResponse.data.recommended_ids;
   const recommendedProducts = await recommendationModel.recommendProduct(recommendedIds);
 
-  return { data: recommendedProducts, fallback: false };
+  return { data: recommendedProducts, new_trend: false };
 };
 
 const fetchSimilarProducts = async (productId) => {

@@ -35,4 +35,12 @@ const loginSchema = z.object({
   password: z.string().min(8, "Password is required"),
 });
 
+const similar_product_params = z.object({
+  productId: z.string.uuid("Invalid product id"),
+});
+
+const trending_query = z.object({
+  limit: z.coerce.number().int().min(1).max(30).default(10),
+});
+
 module.exports = { registerSchema, loginSchema };
