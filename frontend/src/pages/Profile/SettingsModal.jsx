@@ -1,28 +1,78 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+import { useAuth } from '../../context';
 
 export default function SettingsModal({ isOpen, onClose }) {
   const { t } = useTranslation();
+  const { deleteAccount, updatePassword } = useAuth();
+  const navigate = useNavigate();
+
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [msg, setMsg] = useState(null);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleUpdatePassword = (e) => {
+  const handleUpdatePassword = async (e) => {
     e.preventDefault();
     if (!currentPassword || !newPassword) {
       setMsg({ type: 'error', text: t('profile.fillBothPasswords', 'Please fill both password fields.') });
       return;
     }
-    setMsg({ type: 'success', text: t('profile.passwordUpdated', 'Password updated successfully!') });
-    setCurrentPassword('');
-    setNewPassword('');
-    setTimeout(() => {
-      setMsg(null);
+
+    if (newPassword.length < 8) {
+      setMsg({ type: 'error', text: t('profile.passwordMinLength', 'New password must be at least 8 characters long.') });
+      return;
+    }
+
+    setIsUpdating(true);
+    setMsg(null);
+
+    const res = await updatePassword({ currentPassword, newPassword });
+    setIsUpdating(false);
+
+    if (res.success) {
+      setMsg({ type: 'success', text: t('profile.passwordUpdated', 'Password updated successfully!') });
+      setCurrentPassword('');
+      setNewPassword('');
+      setTimeout(() => {
+        setMsg(null);
+        onClose();
+      }, 1500);
+    } else {
+      setMsg({ type: 'error', text: res.error || t('profile.passwordUpdateFailed', 'Failed to update password') });
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    let passwordToDelete = currentPassword.trim();
+    if (!passwordToDelete) {
+      passwordToDelete = window.prompt(
+        t('profile.confirmPasswordToDelete', 'Please enter your password to confirm account deletion:')
+      );
+      if (!passwordToDelete) return;
+    }
+
+    const confirmed = window.confirm(
+      t('profile.confirmDelete', 'Are you sure you want to delete your account? This action cannot be undone.')
+    );
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    setMsg(null);
+
+    const res = await deleteAccount(passwordToDelete);
+    if (res.success) {
       onClose();
-    }, 1200);
+      navigate('/signin');
+    } else {
+      setMsg({ type: 'error', text: res.error || t('profile.deleteFailed', 'Failed to delete account') });
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -69,19 +119,29 @@ export default function SettingsModal({ isOpen, onClose }) {
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
+            disabled={isUpdating}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
           >
-            {t('profile.updatePassword', 'Update Password')}
+            {isUpdating ? t('profile.updating', 'Updating...') : t('profile.updatePassword', 'Update Password')}
           </button>
         </form>
 
-        {/* Delete Account button (simple button, no backend logic for now) */}
-        <div className="mt-5 pt-4 border-t border-slate-100">
+        {/* Download Data & Delete Account */}
+        <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
           <button
             type="button"
-            className="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
+            className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
           >
-            {t('profile.deleteAccount', 'Delete Account')}
+            {t('profile.downloadData', 'Download My Data (JSON)')}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteAccount}
+            disabled={isDeleting}
+            className="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {isDeleting ? t('common.deleting', 'Deleting Account...') : t('profile.deleteAccount', 'Delete Account')}
           </button>
         </div>
       </div>

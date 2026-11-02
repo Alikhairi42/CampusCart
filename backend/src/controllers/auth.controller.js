@@ -1,4 +1,3 @@
-const { json } = require("express");
 const authService = require("../services/auth.service");
 
 const register = async(req, res, next) =>{
@@ -28,7 +27,6 @@ const register = async(req, res, next) =>{
               id: user.id,
               email: user.email,
               username: user.username,
-              name: `${user.firstName} ${user.lastName}`,
               firstName: user.firstName,
               lastName: user.lastName,
               avatarUrl: user.avatarUrl
@@ -41,7 +39,6 @@ const register = async(req, res, next) =>{
     next(error);
   }
 };
-
 
 const login = async(req,res,next)=>{
   try{
@@ -64,7 +61,6 @@ const login = async(req,res,next)=>{
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
-          name: `${user.firstName} ${user.lastName}`,
           avatarUrl: user.avatarUrl
         },
       },
@@ -87,7 +83,6 @@ const getMe = async (req, res,next) => {
           email: user.email,
           username: user.username,
           firstName: user.firstName,
-          name: `${user.firstName} ${user.lastName}`,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl
         },

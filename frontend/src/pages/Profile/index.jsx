@@ -1,24 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User, Mail, MapPin, Phone, Settings, LogOut } from 'lucide-react';
+import { User, Mail, MapPin, Phone, Settings, LogOut, Pencil, Camera } from 'lucide-react';
 import { Header } from '../../components';
-import { useAuth } from '../../context';
-import useListings, { saveListings } from '../../hooks/useListings';
+import { useAuth, isDefaultAvatar, readImageAsDataUrl } from '../../context';
+import useListings from '../../hooks/useListings';
 
 import ProfileListings from './ProfileListings';
 import SettingsModal from './SettingsModal';
 import AddProductModal from './AddProductModal';
+import EditProfileModal from './EditProfileModal';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
+  const fileInputRef = useRef(null);
 
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
 
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    readImageAsDataUrl(file, {
+      onLoaded: (dataUrl) => updateProfile({ avatarUrl: dataUrl, avatar: dataUrl }),
+      onError: (err) => {
+        alert(
+          err === 'invalid_type'
+            ? t('profile.uploadTypeError', 'Only image files are allowed.')
+            : t('profile.uploadSizeError', 'Image size must be under 5MB.')
+        );
+      },
+    });
+    e.target.value = '';
+  };
+
   // Load campus listings via shared hook
-  const [allListings, setAllListings] = useListings();
+  const [allListings, , { addListing, deleteListing }] = useListings();
 
   // Filter listings: show only listings posted by the current account
   const isMyListing = (item) => {
@@ -48,46 +66,34 @@ export default function Profile() {
     );
   }
 
-  const handleSaveProduct = (p) => {
+  const handleSaveProduct = async (p) => {
     const priceNum = Number.parseFloat(p.price || 0);
-    const created = {
-      id: 'LST-' + Date.now(),
+    const payload = {
       title: p.title,
-      price: `$${priceNum.toFixed(2)}`,
+      price: priceNum,
       type: p.type === 'SERVICE' ? 'SERVICE' : 'ITEM',
+      category: p.category,
       description: p.description || '',
-      views: 0,
-      likes: 0,
-      status: 'Active',
-      image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop',
-      images: (p.images && p.images.length > 0) ? p.images : ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop'],
-      seller: {
-        id: user?.id || null,
-        name: user?.name || user?.username || 'You',
-        username: user?.username || 'user',
-        email: user?.email || '',
-        avatar: user?.avatar || null,
-        location: user?.location || 'Campus Central',
-      },
-      createdAt: new Date().toISOString(),
+      images: p.images && p.images.length > 0 ? p.images : [],
+      location: user?.campus || user?.location || 'Campus Central',
     };
 
-    setAllListings((prev) => {
-      const next = [created, ...prev];
-      saveListings(next);
-      return next;
-    });
-
-    setIsAddProductOpen(false);
+    const res = await addListing(payload);
+    if (res.success) {
+      setIsAddProductOpen(false);
+    } else {
+      alert(res.error || 'Failed to create listing');
+    }
   };
 
-  const handleDeleteListing = (idOrItem) => {
+  const handleDeleteListing = async (idOrItem) => {
     const targetId = typeof idOrItem === 'object' ? idOrItem?.id : idOrItem;
-    setAllListings((prev) => {
-      const next = prev.filter((item) => item.id !== targetId);
-      saveListings(next);
-      return next;
-    });
+    if (!targetId) return;
+
+    const res = await deleteListing(targetId);
+    if (!res.success) {
+      alert(res.error || 'Failed to delete listing');
+    }
   };
 
   return (
@@ -98,17 +104,37 @@ export default function Profile() {
         {/* User Profile Card */}
         <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-xs border border-slate-200 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
           <div className="shrink-0 select-none">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-slate-100 overflow-hidden bg-indigo-50 flex items-center justify-center shadow-xs">
-              {user?.avatar ? (
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleAvatarUpload}
+              accept="image/*"
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-slate-100 overflow-hidden bg-slate-100 flex items-center justify-center shadow-xs cursor-pointer p-0"
+              title={t('profile.changeAvatar', 'Change Profile Photo')}
+              aria-label={t('profile.changeAvatar', 'Change Profile Photo')}
+            >
+              {(user?.avatarUrl || user?.avatar) && !isDefaultAvatar(user.avatarUrl || user.avatar) ? (
                 <img
-                  src={user.avatar}
+                  src={user.avatarUrl || user.avatar}
                   alt={user?.name || 'User'}
-                  className="w-full h-full object-cover pointer-events-none select-none"
+                  className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-200 group-hover:scale-105"
                 />
               ) : (
-                <User size={48} className="text-indigo-300 pointer-events-none select-none" />
+                <User size={54} className="text-slate-400 pointer-events-none select-none" />
               )}
-            </div>
+              {/* Hover overlay to change avatar */}
+              <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white p-1">
+                <Camera size={22} className="mb-0.5" />
+                <span className="text-[10px] font-bold text-center leading-tight">
+                  {t('profile.changeAvatar', 'Change Photo')}
+                </span>
+              </div>
+            </button>
           </div>
 
           <div className="flex-grow text-center sm:text-left">
@@ -135,6 +161,15 @@ export default function Profile() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => setIsEditProfileOpen(true)}
+              className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl transition-colors shadow-xs cursor-pointer flex items-center gap-1.5 font-bold text-xs"
+              title={t('profile.editProfile', 'Edit Profile')}
+            >
+              <Pencil size={15} />
+              <span>{t('profile.editProfile', 'Edit Profile')}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsSettingsOpen(true)}
               className="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-xl transition-colors shadow-xs cursor-pointer"
               title={t('profile.accountSettings')}
@@ -159,6 +194,12 @@ export default function Profile() {
           onDeleteListing={handleDeleteListing}
         />
       </main>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={isEditProfileOpen}
+        onClose={() => setIsEditProfileOpen(false)}
+      />
 
       {/* Settings Modal */}
       <SettingsModal

@@ -70,9 +70,6 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
-
-      # A fresh checkout has neither .env nor TLS certs (both gitignored), so
-      # recreate them exactly the way a new contributor would.
       - name: Create .env from the committed template
         run: cp .env.example .env    
       - name: Create .env from backend
@@ -84,9 +81,6 @@ jobs:
       - name: Bring the stack up
         run: docker compose up -d --build --wait
 
-      # --wait alone is not enough: it only proves containers reached a healthy
-      # or running state. These requests prove the app actually serves traffic
-      # end-to-end through nginx (TLS -> static SPA, and TLS -> proxy -> API).
       - name: Verify the app responds through nginx
         run: |
           curl -fk --retry 5 --retry-delay 3 --retry-all-errors https://localhost:8443/api/health

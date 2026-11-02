@@ -52,13 +52,15 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   const getItemTitle = (item) => (lang === 'ar' && item.title_ar) || (lang === 'fr' && item.title_fr) || item.title;
 
   const defaultSeller = {
-    name: product.seller?.name || product.seller?.username || 'Campus Student',
+    name: product.seller?.firstName && product.seller?.lastName
+      ? `${product.seller.firstName} ${product.seller.lastName}`
+      : product.seller?.name || product.seller?.username || 'Campus Student',
     role: product.seller?.campus || product.seller?.role || 'Verified Student',
-    avatar: product.seller?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop',
+    avatar: product.seller?.avatarUrl || product.seller?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop',
     hearts: 0,
     sales: 0,
     response: '< 30 min',
-    location: product.location || 'Campus Central',
+    location: product.location || product.seller?.campus || 'Campus Central',
   };
 
   // Determine seller for this product from product data or fallback
@@ -74,11 +76,20 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   });
 
   const defaultImg = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&auto=format&fit=crop';
-  let images = [defaultImg];
+  let images = [];
   if (Array.isArray(product?.images) && product.images.length > 0) {
-    images = product.images;
-  } else if (product?.image) {
+    images = product.images
+      .map((img) => (typeof img === 'string' ? img : img?.url))
+      .filter(Boolean);
+  }
+  if (images.length === 0 && product?.primaryImage) {
+    images = [product.primaryImage];
+  }
+  if (images.length === 0 && product?.image) {
     images = [product.image];
+  }
+  if (images.length === 0) {
+    images = [defaultImg];
   }
 
   const handlePrevImage = (e) => {

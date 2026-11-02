@@ -1,6 +1,6 @@
 const recommendationService = require("../services/recommendation.service");
 
-const getPersonalizedFeed = async (req, res) => {
+const getPersonalizedFeed = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     const result = await recommendationService.fetchPersonalizedFeed(userId);
@@ -12,36 +12,23 @@ const getPersonalizedFeed = async (req, res) => {
     });
   } catch (error) {
     console.error("Recommendation Error (foryou):", error.message);
-    return res.status(500).json({
-      success: false,
-      error: { code: "RECOMMENDATION_ERROR", message: "Unable to fetch personalized feed" }
-    });
+    next(error);
   }
 };
 
-const getSimilarProducts = async (req, res) => {
+const getSimilarProducts = async (req, res, next) => {
   try {
     const { productId } = req.params;
     const topScored = await recommendationService.fetchSimilarProducts(productId);
 
     return res.status(200).json({ success: true, data: topScored });
   } catch (error) {
-    if (error.statusCode) {
-      return res.status(error.statusCode).json({
-        success: false,
-        error: { code: error.code, message: error.message }
-      });
-    }
-
     console.error("Recommendation Error (similar):", error.message);
-    return res.status(500).json({
-      success: false,
-      error: { code: "RECOMMENDATION_ERROR", message: "Unable to fetch similar products" }
-    });
+    next(error);
   }
 };
 
-const getTrendingProducts = async (req, res) => {
+const getTrendingProducts = async (req, res,next) => {
   try {
     const limit = Number(req.query.limit) || 10;
     const products = await recommendationService.fetchTrendingProducts(limit);
@@ -49,10 +36,7 @@ const getTrendingProducts = async (req, res) => {
     return res.status(200).json({ success: true, data: products });
   } catch (error) {
     console.error("Recommendation Error (trending):", error.message);
-    return res.status(500).json({
-      success: false,
-      error: { code: "RECOMMENDATION_ERROR", message: "Unable to fetch trending products" },
-    });
+    next(error);
   }
 };
 

@@ -1,28 +1,77 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { 
+  LayoutGrid, 
+  Car, 
+  Smartphone, 
+  Sparkles, 
+  Shirt, 
+  BookOpen, 
+  Building2, 
+  Armchair, 
+  Dumbbell 
+} from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import useListings from '../../hooks/useListings';
+import { CATEGORIES } from '../../constants/categories';
+
+const CATEGORY_ICONS = {
+  LayoutGrid,
+  Car,
+  Smartphone,
+  Sparkles,
+  Shirt,
+  BookOpen,
+  Building2,
+  Armchair,
+  Dumbbell,
+};
 
 // Unified Marketplace Component
-// Allows filtering by Type (All / Items / Services)
+// Allows filtering by All + 8 Main Categories
 export default function Marketplace({ initialType = 'ALL' }) {
   const { t } = useTranslation();
-  const [listings] = useListings();
-
-  // Filter states
-  const [selectedType, setSelectedType] = useState(initialType); // 'ALL' | 'ITEM' | 'SERVICE'
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  // Fetch listings from backend
+  const [listings, , { loading }] = useListings('ALL');
+
   useEffect(() => {
-    if (initialType) {
-      setSelectedType(initialType);
+    if (initialType && initialType !== 'ALL') {
+      const match = CATEGORIES.find(
+        (c) => c.id === initialType || c.slug === initialType || c.type === initialType
+      );
+      if (match) setSelectedCategory(match.id);
     }
   }, [initialType]);
 
-  // Filter listings based on current selected type
-  const filteredListings = selectedType === 'ALL'
-    ? listings
-    : listings.filter((product) => product.type === selectedType);
+  // Filter listings strictly based on product category from backend
+  const filteredListings = useMemo(() => {
+    if (!selectedCategory || selectedCategory === 'ALL') {
+      return listings;
+    }
+
+    const catObj = CATEGORIES.find(
+      (c) => c.id === selectedCategory || c.slug === selectedCategory
+    );
+    if (!catObj) return listings;
+
+    return listings.filter((item) => {
+      // 1. Direct match on backend product.category (slug, name, or id)
+      const itemCat = (item.category?.slug || item.category?.name || item.category || '').toLowerCase();
+      if (itemCat && (itemCat === catObj.slug || itemCat === catObj.id.toLowerCase())) {
+        return true;
+      }
+
+      // 2. Type match if digital services
+      if (catObj.id === 'DIGITAL_SERVICES' && item.type === 'SERVICE') {
+        return true;
+      }
+
+      return false;
+    });
+  }, [listings, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
@@ -39,42 +88,29 @@ export default function Marketplace({ initialType = 'ALL' }) {
           </p>
         </div>
 
-        {/* Filter Controls Bar */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs mb-8">
-          <div className="flex items-center">
-            {/* Type Selector (All / Items / Services) */}
-            <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-bold text-slate-600 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setSelectedType('ALL')}
-                className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg transition-colors text-center ${selectedType === 'ALL'
-                  ? 'bg-white text-indigo-600 shadow-sm'
-                  : 'hover:text-slate-900'
+        {/* Categories Bar */}
+        <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-xs mb-8">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+            {CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              const IconComp = CATEGORY_ICONS[cat.iconName] || LayoutGrid;
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80'
                   }`}
-              >
-                {t('marketplace.all')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedType('ITEM')}
-                className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg transition-colors text-center ${selectedType === 'ITEM'
-                  ? 'bg-white text-indigo-600 shadow-sm'
-                  : 'hover:text-slate-900'
-                  }`}
-              >
-                {t('marketplace.items')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedType('SERVICE')}
-                className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg transition-colors text-center ${selectedType === 'SERVICE'
-                  ? 'bg-white text-indigo-600 shadow-sm'
-                  : 'hover:text-slate-900'
-                  }`}
-              >
-                {t('marketplace.services')}
-              </button>
-            </div>
+                >
+                  <IconComp size={15} className={isSelected ? 'text-white' : 'text-slate-500'} />
+                  <span>{t(cat.nameKey, cat.defaultName)}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -88,6 +124,15 @@ export default function Marketplace({ initialType = 'ALL' }) {
                 onSelect={(prod) => setSelectedProduct(prod)}
               />
             ))}
+          </div>
+        )}
+
+        {/* Empty state when no listings found */}
+        {!loading && filteredListings.length === 0 && (
+          <div className="text-center py-16 bg-white rounded-3xl border border-slate-200">
+            <p className="text-slate-500 text-sm">
+              {t('marketplace.noProducts')}
+            </p>
           </div>
         )}
 

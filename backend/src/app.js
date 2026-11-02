@@ -8,6 +8,7 @@ const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const recommendationRoutes = require("./routes/recommendation.routes");
+const productRoutes = require("./routes/products.routes");
 
 
 const app = express();
@@ -28,6 +29,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/gdpr", gdprRoutes);
 app.use("/api/recommendations", recommendationRoutes);
+app.use("/api/products", productRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 
 
