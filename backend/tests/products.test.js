@@ -9,14 +9,15 @@ beforeEach(() => {
 });
 
 describe("GET /api/products", () => {
-  it.each([undefined, "item", "service", "ITEM", "SERVICE"])("supports type %s without login", async (type) => {
+  it.each([undefined, "item", "service", "ITEM", "SERVICE"])("returns all active products without login, ignoring legacy type %s", async (type) => {
     const res = await request(app).get("/api/products").query(type ? { type } : {});
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ success: true, data: { items: [] } });
     const options = prisma.product.findMany.mock.calls[0][0];
-    expect(options.where).toEqual({ status: "ACTIVE", seller: { isDeleted: false }, ...(type ? { type: type.toUpperCase() } : {}) });
+    expect(options.where).toEqual({ status: "ACTIVE", seller: { isDeleted: false } });
     expect(options).not.toHaveProperty("skip");
     expect(options).not.toHaveProperty("take");
+    expect(options.select.id).toBe(true);
     expect(options.select.seller.select).not.toHaveProperty("passwordHash");
     expect(options.select.seller.select).not.toHaveProperty("email");
   });
@@ -31,10 +32,10 @@ describe("GET /api/products", () => {
     expect(res.body.data.items[1]).toMatchObject({ price: 0, primaryImage: null });
   });
 
-  it.each(["type=all", "type=", "type=item&type=service", "type[name]=item"])("rejects invalid type %s", async (query) => {
-    const res = await request(app).get(`/api/products?${query}`);
-    expect(res.statusCode).toBe(400);
-    expect(res.body.error.code).toBe("VALIDATION_ERROR");
-    expect(prisma.product.findMany).not.toHaveBeenCalled();
+  it("forwards database errors to the error handler", async () => {
+    prisma.product.findMany.mockRejectedValue(new Error("Database unavailable"));
+    const res = await request(app).get("/api/products");
+    expect(res.statusCode).toBe(500);
+    expect(res.body.error.message).toBe("Database unavailable");
   });
 });

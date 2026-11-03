@@ -8,7 +8,10 @@ const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const recommendationRoutes = require("./routes/recommendation.routes");
-const productRoutes = require("./routes/products.routes");
+const productRoutes =  require("./routes/products.routes");
+const categoryRoutes = require("./routes/category.routes");
+const path = require("path");
+
 
 
 const app = express();
@@ -29,14 +32,18 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/gdpr", gdprRoutes);
 app.use("/api/recommendations", recommendationRoutes);
-app.use("/api/products", productRoutes);
+
 // salah hena fih ghadi tbqa tzide ok;
-
-
+app.use("/api/products", productRoutes);
+app.use("/api/category", categoryRoutes);
 //Abdelilah
 //  wire  the  status to apps 
 
 app.get("/api/status", statusHandler);
+app.use("/uploads", express.static(
+  path.join(__dirname, "../uploads")
+));
+
 
  // hadi a sidi entrypoint  dyal l health li  kayn f __test__/healthtest
 app.get("/api/health", (req, res) => {
