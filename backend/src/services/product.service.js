@@ -57,19 +57,40 @@ const postProduct = async (sellerId, body = {}) => {
   if (!Array.isArray(images) || images.length > 6) throw invalid("At most 6 images are allowed");
   const fs = require("fs/promises");
   const path = require("path");
-  for (const url of images) {
+  const imageBuffers = new Map();
+  const imageUrls = images.map((image) => {
+    if (typeof image !== 'string' || !image.startsWith('data:')) return image;
+    const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(image);
+    if (!match) throw invalid('Only JPEG, PNG and WebP images are allowed');
+    if (match[2].length > Math.ceil(5 * 1024 * 1024 / 3) * 4) {
+      throw Object.assign(new Error('Image must be under 5 MB'), { statusCode: 413 });
+    }
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 5 * 1024 * 1024) throw Object.assign(new Error('Image must be under 5 MB'), { statusCode: 413 });
+    const extension = require('../middleware/upload').imageExtension(buffer);
+    if (!extension || extension !== { jpeg: '.jpg', png: '.png', webp: '.webp' }[match[1]]) throw invalid('Invalid image file');
+    const url = `/uploads/${sellerId}-${require('crypto').randomUUID()}${extension}`;
+    imageBuffers.set(url, buffer);
+    return url;
+  });
+  for (const url of imageUrls) {
     if (typeof url !== "string" || !url.startsWith(`/uploads/${sellerId}-`) || !/^\/uploads\/[a-f0-9-]+\.(jpg|png|webp)$/.test(url)) throw invalid("Use images uploaded by your account");
-    try { await fs.access(path.join(__dirname, "../../uploads", path.basename(url))); }
+    try { if (!imageBuffers.has(url)) await fs.access(path.join(__dirname, "../../uploads", path.basename(url))); }
     catch { throw invalid("An uploaded image no longer exists"); }
   }
   const seller = await prisma.user.findFirst({ where: { id: sellerId, isDeleted: false }, select: { id: true } });
   if (!seller) throw Object.assign(new Error("Seller account is unavailable"), { statusCode: 403 });
   if (!await prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } })) throw invalid("Category does not exist");
 
+  if (imageBuffers.size) await fs.mkdir(path.join(__dirname, '../../uploads'), { recursive: true });
+  for (const [url, buffer] of imageBuffers) {
+    await fs.writeFile(path.join(__dirname, '../../uploads', path.basename(url)), buffer, { flag: 'wx' });
+  }
+
   const product = await prisma.product.create({
     data: {
       sellerId, categoryId, title: title.trim(), price, type: "ITEM", description, location,
-      images: { create: images.map((url, index) => ({ url, isPrimary: index === 0 })) },
+      images: { create: imageUrls.map((url, index) => ({ url, isPrimary: index === 0 })) },
     },
     include: {
       category: { select: { id: true, name: true, slug: true } },
