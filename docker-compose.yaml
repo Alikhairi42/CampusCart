@@ -144,6 +144,24 @@ services:
     ports:
       - "127.0.0.1:9150:8080"
     restart: unless-stopped
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    environment:
+      discovery.type: single-node # katgol l elastic search  rah  solo matsnch ta node akhour
+      node.store.allow_mmap: "false" # matkhdemch b mmap la79ach aslan ma3ndnach  access l vm.max.map-count bach nbdlouh
+      xpack.security.enabled: "false" # deactivi tls  bach 
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m" # kansetiw  JVM heap 512  initial w max bach manresiziwch  resize kaydirna stopes
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
 
 volumes:
   db_data:
@@ -151,3 +169,4 @@ volumes:
   prometheus_data:
   grafana_data:
   alertmanager_data:
+  es_data:
