@@ -21,6 +21,8 @@ app.use(cors({
   origin: "http://localhost:5173",// front 
   credentials: true
 }));
+// Six 5 MB images expand to roughly 40 MB when encoded as base64.
+app.use('/api/products', express.json({ limit: '42mb' }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));

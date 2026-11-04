@@ -50,6 +50,25 @@ test("oversized uploads return 413", async () => {
   expect(res.status).toBe(413);
 });
 
+test('accepts product JSON with base64 photos larger than 100 KB', async () => {
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.alloc(120 * 1024)]);
+  prisma.product.create.mockResolvedValue({ id: 'product-id', price: '12.50', images: [] });
+  const res = await request(app).post('/api/products').set('Cookie', cookie)
+    .send({ title: 'Book', price: 12.5, categoryId: 5, images: [`data:image/png;base64,${png.toString('base64')}`] });
+  expect(res.status).toBe(201);
+  expect(prisma.category.findUnique).toHaveBeenCalledWith({ where: { id: 5 }, select: { id: true } });
+  expect(require('fs/promises').writeFile).toHaveBeenCalledWith(expect.stringMatching(/\.png$/), png, { flag: 'wx' });
+  expect(prisma.product.create.mock.calls[0][0].data.images.create[0].url).toMatch(/^\/uploads\/.*\.png$/);
+});
+
+test('rejects invalid base64 image content without saving it', async () => {
+  const res = await request(app).post('/api/products').set('Cookie', cookie)
+    .send({ title: 'Book', price: 1, categoryId: 5, images: ['data:image/jpeg;base64,bm90IGFuIGltYWdl'] });
+  expect(res.status).toBe(400);
+  expect(require('fs/promises').writeFile).not.toHaveBeenCalled();
+  expect(prisma.product.create).not.toHaveBeenCalled();
+});
+
 test.each([
   { title: "Book", price: -1, categoryId: 5 },
   { title: "Book", price: 1, categoryId: "5" },
