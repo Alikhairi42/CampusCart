@@ -24,7 +24,7 @@ const registerSchema = z.object({
       .trim()
       .min(2, "Min 2 characters")
       .max(50, "Max 50 characters"),
-  avatarUrl: z.string().url("Invalid URL format"),
+  avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default(""),
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
   }),
@@ -35,4 +35,12 @@ const loginSchema = z.object({
   password: z.string().min(8, "Password is required"),
 });
 
-module.exports = { registerSchema, loginSchema };
+const similar_product_params = z.object({
+  productId: z.string().uuid("Invalid product id"),
+});
+
+const trending_query = z.object({
+  limit: z.coerce.number().int().min(1).max(30).optional()
+});
+
+module.exports = { registerSchema, loginSchema ,similar_product_params, trending_query};

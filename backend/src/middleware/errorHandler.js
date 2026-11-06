@@ -1,16 +1,13 @@
 const errorHandler = (err, req, res, next) => {
+  
+  let statusCode = err.statusCode || 500;
+  let code = err.code || "SERVER_ERROR";
+  let message = err.message || "Something went wrong";
 
-  if (err.name === "MulterError") {
-    err.statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-    if (err.code === "LIMIT_FILE_SIZE") err.message = "Image must be under 5 MB";
-  }
 
-  res.status(err.statusCode || 500).json({
+  res.status(statusCode).json({
     success: false,
-    error: {
-      code: err.code || "SERVER_ERROR",
-      message: err.message || "Something went wrong",
-    },
+    error: { code, message },
   });
 };
 
