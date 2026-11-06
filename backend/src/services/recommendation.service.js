@@ -1,6 +1,7 @@
 const axios = require("axios");
 const _sort = require("lodash");
 const recommendationModel = require("../../prisma/models/ai.model");
+const AppError = require("../utils/AppError")
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL;
 
@@ -40,7 +41,7 @@ const fetchSimilarProducts = async (productId) => {
   const sourceProduct = await recommendationModel.getProductById(productId);
 
   if (!sourceProduct) {
-    throw { statusCode: 404, code: "PRODUCT_NOT_FOUND", message: "Product not found" };
+    throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
   }
 
   const similarByCategory = await recommendationModel.getProductsByCategory(

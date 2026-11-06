@@ -34,7 +34,7 @@ const getSimilarProducts = async (req, res, next) => {
 
 const getTrendingProducts = async (req, res,next) => {
   try {
-    const limit = Number(req.query.limit);
+    const limit = Number(req.query.limit) || 10;
     const products = await recommendationService.fetchTrendingProducts(limit);
     
     return res.status(200).json({ success: true, data: products });
