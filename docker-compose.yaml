@@ -146,6 +146,7 @@ services:
     restart: unless-stopped
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    profiles: ["elk"] 
     environment:
       discovery.type: single-node # katgol l elastic search  rah  solo matsnch ta node akhour
       node.store.allow_mmap: "false" # matkhdemch b mmap la79ach aslan ma3ndnach  access l vm.max.map-count bach nbdlouh
@@ -164,6 +165,7 @@ services:
     restart: unless-stopped
   kibana:
     image: docker.elastic.co/kibana/kibana:8.17.0
+    profiles: ["elk"] 
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
       XPACK_SECURITY_ENABLED: "false"
@@ -181,6 +183,7 @@ services:
     restart: unless-stopped
   logstash:
     image: docker.elastic.co/logstash/logstash:8.17.0
+    profiles: ["elk"] 
     environment:
       LS_JAVA_OPTS: "-Xms256m -Xmx256m"
     ports:
