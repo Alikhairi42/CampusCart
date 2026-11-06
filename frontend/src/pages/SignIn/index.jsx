@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Header } from '../../components';
-import { isValidEmail } from '../../utils/validation';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -11,29 +10,15 @@ export default function SignIn() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-
-  const validateEmail = (val, isSubmit = false) => {
-    if (!val) {
-      setEmailError(isSubmit ? (t('auth.emailRequired') || 'Email is required') : '');
-      return false;
-    }
-    if (!isValidEmail(val)) {
-      setEmailError(t('auth.invalidEmail') || 'Please enter a valid email address');
-      return false;
-    }
-    setEmailError('');
-    return true;
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
-    if (!validateEmail(email, true)) return;
 
     const res = await login({ email, password });
+    
     if (res?.success) {
       navigate('/profile');
     } else {
@@ -68,15 +53,10 @@ export default function SignIn() {
                 type="email"
                 placeholder="name@example.com"
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  validateEmail(e.target.value);
-                }}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                className={`w-full px-4 py-3 rounded-xl border ${emailError ? 'border-red-500' : 'border-gray-200'
-                  } focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm`}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
               />
-              {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
             </div>
 
             {/* Password */}

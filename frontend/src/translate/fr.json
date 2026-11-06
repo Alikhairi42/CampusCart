@@ -210,7 +210,9 @@
     "signInDesc": "Vous devez être connecté pour accéder à votre boîte de réception.",
     "signInButton": "Se connecter",
     "noConversations": "Aucune conversation",
-    "noConversationsDesc": "Lorsque vous écrivez à un vendeur ou un étudiant, vos messages apparaîtront ici."
+    "noConversationsDesc": "Lorsque vous écrivez à un vendeur ou un étudiant, vos messages apparaîtront ici.",
+    "startConversation": "Commencer la conversation",
+    "sayHello": "Dites bonjour ou posez une question sur le produit !"
   },
   "profile": {
     "signInTitle": "Connectez-vous pour voir votre profil",
@@ -253,12 +255,13 @@
     "editListing": "Modifier l'Annonce",
     "productTitle": "Titre du produit",
     "productTitlePlaceholder": "ex. Veste en cuir vintage",
-    "price": "Prix ($)",
+    "price": "Prix",
     "description": "Description",
     "descriptionPlaceholder": "Décrivez votre produit...",
     "productImages": "Images du produit",
     "uploaded": "téléchargées",
     "addPhoto": "Ajouter une photo",
+    "maxPhotosAlert": "6 photos maximum autorisées",
     "uploadHelp": "Vous pouvez télécharger jusqu'à 6 images de haute qualité. La première image sera la couverture.",
     "downloadData": "Télécharger mes données (JSON)",
     "downloadDataDesc": "Exportez une copie de vos données personnelles conformément au RGPD.",
@@ -296,6 +299,17 @@
     "newMessageDesc": "Sarah vous a envoyé un message pour la veste vintage.",
     "saleSuccessful": "Vente réussie",
     "saleSuccessfulDesc": "Vous avez vendu un clavier mécanique !"
+  },
+  "categories": {
+    "all": "Tout",
+    "vehicles": "Véhicules",
+    "smartDevices": "Appareils Intelligents",
+    "digitalServices": "Services Numériques",
+    "clothing": "Vêtements & Mode",
+    "books": "Livres & Études",
+    "realEstate": "Logement & Chambres",
+    "homeFurniture": "Maison & Mobilier",
+    "sportsHobbies": "Sports & Loisirs"
   },
   "productModal": {
     "contactSeller": "Contacter le vendeur en Chat",

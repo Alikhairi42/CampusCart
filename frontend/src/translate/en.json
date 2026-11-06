@@ -210,7 +210,9 @@
     "signInDesc": "You need to be logged in to access your inbox.",
     "signInButton": "Sign In",
     "noConversations": "No conversations yet",
-    "noConversationsDesc": "When you contact a seller or student, your chats will appear here."
+    "noConversationsDesc": "When you contact a seller or student, your chats will appear here.",
+    "startConversation": "Start the conversation",
+    "sayHello": "Say hello or ask a question about the product!"
   },
   "profile": {
     "signInTitle": "Sign in to view your Profile",
@@ -253,12 +255,13 @@
     "editListing": "Edit Listing",
     "productTitle": "Product Title",
     "productTitlePlaceholder": "e.g. Vintage Leather Jacket",
-    "price": "Price ($)",
+    "price": "Price",
     "description": "Description",
     "descriptionPlaceholder": "Describe your product...",
     "productImages": "Product Images",
     "uploaded": "uploaded",
     "addPhoto": "Add Photo",
+    "maxPhotosAlert": "Maximum 6 photos allowed",
     "uploadHelp": "You can upload up to 6 high-quality images. The first image will be the cover.",
     "downloadData": "Download My Data (JSON)",
     "downloadDataDesc": "Export a copy of your personal account data under GDPR compliance.",
@@ -296,6 +299,17 @@
     "newMessageDesc": "Sarah sent you a message about Vintage Jacket.",
     "saleSuccessful": "Sale Successful",
     "saleSuccessfulDesc": "You sold a Mechanical Keyboard!"
+  },
+  "categories": {
+    "all": "All",
+    "vehicles": "Vehicles",
+    "smartDevices": "Smart Devices",
+    "digitalServices": "Digital Services",
+    "clothing": "Clothing & Fashion",
+    "books": "Books & Study",
+    "realEstate": "Housing & Rooms",
+    "homeFurniture": "Home & Furniture",
+    "sportsHobbies": "Sports & Hobbies"
   },
   "productModal": {
     "contactSeller": "Contact Seller in Chat",
