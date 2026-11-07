@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
 import { useAuth } from '../../context';
+import { Modal, FormField, Button, FormError } from '../../components/ui';
 
 export default function SettingsModal({ isOpen, onClose }) {
   const { t } = useTranslation();
@@ -14,8 +14,6 @@ export default function SettingsModal({ isOpen, onClose }) {
   const [msg, setMsg] = useState(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  if (!isOpen) return null;
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
@@ -44,7 +42,8 @@ export default function SettingsModal({ isOpen, onClose }) {
         onClose();
       }, 1500);
     } else {
-      setMsg({ type: 'error', text: res.error || t('profile.passwordUpdateFailed', 'Failed to update password') });
+      // Dynamic error mapped via backend error.code
+      setMsg({ type: 'error', text: t(res.i18nKey || 'errors.updatePasswordFailed') });
     }
   };
 
@@ -70,81 +69,79 @@ export default function SettingsModal({ isOpen, onClose }) {
       onClose();
       navigate('/signin');
     } else {
-      setMsg({ type: 'error', text: res.error || t('profile.deleteFailed', 'Failed to delete account') });
+      // Dynamic error mapped via backend error.code
+      setMsg({ type: 'error', text: t(res.i18nKey || 'errors.deleteAccountFailed') });
       setIsDeleting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl relative border border-slate-100">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t('profile.accountSettings', 'Settings')}
+    >
+      {/* Change Password Form */}
+      <form onSubmit={handleUpdatePassword} className="space-y-3.5">
+        <FormField
+          size="sm"
+          type="password"
+          label={t('profile.currentPassword', 'Current Password')}
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          placeholder="••••••••"
+          showPasswordToggle
+        />
+
+        <FormField
+          size="sm"
+          type="password"
+          label={t('profile.newPassword', 'New Password')}
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          placeholder="••••••••"
+          showPasswordToggle
+        />
+
+        {msg?.type === 'success' ? (
+          <p className="text-xs font-medium text-green-600 text-center">{msg.text}</p>
+        ) : (
+          <FormError message={msg?.text} align="center" />
+        )}
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          fullWidth
+          isLoading={isUpdating}
         >
-          <X size={18} />
-        </button>
+          {isUpdating ? t('profile.updating', 'Updating...') : t('profile.updatePassword', 'Update Password')}
+        </Button>
+      </form>
 
-        <h2 className="text-xl font-bold text-slate-900 mb-5">{t('profile.accountSettings', 'Settings')}</h2>
+      {/* Download Data & Delete Account */}
+      <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          fullWidth
+        >
+          {t('profile.downloadData', 'Download My Data (JSON)')}
+        </Button>
 
-        {/* Change Password Form */}
-        <form onSubmit={handleUpdatePassword} className="space-y-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">{t('profile.currentPassword', 'Current Password')}</label>
-            <input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">{t('profile.newPassword', 'New Password')}</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          {msg && (
-            <p className={`text-xs font-bold ${msg.type === 'error' ? 'text-rose-500' : 'text-emerald-500'}`}>
-              {msg.text}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isUpdating}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {isUpdating ? t('profile.updating', 'Updating...') : t('profile.updatePassword', 'Update Password')}
-          </button>
-        </form>
-
-        {/* Download Data & Delete Account */}
-        <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
-          <button
-            type="button"
-            className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
-          >
-            {t('profile.downloadData', 'Download My Data (JSON)')}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDeleteAccount}
-            disabled={isDeleting}
-            className="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {isDeleting ? t('common.deleting', 'Deleting Account...') : t('profile.deleteAccount', 'Delete Account')}
-          </button>
-        </div>
+        <Button
+          type="button"
+          variant="danger"
+          size="sm"
+          fullWidth
+          isLoading={isDeleting}
+          onClick={handleDeleteAccount}
+        >
+          {isDeleting ? t('common.deleting', 'Deleting Account...') : t('profile.deleteAccount', 'Delete Account')}
+        </Button>
       </div>
-    </div>
+    </Modal>
   );
 }

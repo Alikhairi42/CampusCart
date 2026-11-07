@@ -1,17 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGetProducts, apiCreateProduct, apiDeleteProduct } from '../api/client';
+import { parseApiError } from '../context';
 
-export default function useListings(type = 'ALL') {
+export default function useListings(filters = {}) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const filterKey = typeof filters === 'object' && filters !== null
+    ? JSON.stringify(filters)
+    : String(filters);
 
   // Fetch listings from backend
   const fetchListings = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const res = await apiGetProducts(type);
+      const filterParams = typeof filters === 'object' && filters !== null ? filters : {};
+      const res = await apiGetProducts(filterParams);
 
       if (res.ok) {
         const items = Array.isArray(res.data?.data?.items)
@@ -23,14 +29,16 @@ export default function useListings(type = 'ALL') {
           : [];
         setListings(items);
       } else {
-        setError(res.data?.error?.message || 'Failed to fetch listings');
+        const parsed = parseApiError(res.data, 'errors.generic');
+        setError(parsed.i18nKey);
       }
-    } catch (err) {
-      setError(err.message || 'Network error fetching listings');
+    } catch {
+      setError('errors.networkError');
     } finally {
       setLoading(false);
     }
-  }, [type]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey]);
 
   useEffect(() => {
     fetchListings();
@@ -45,12 +53,15 @@ export default function useListings(type = 'ALL') {
         setListings((prev) => [createdProduct, ...prev]);
         return { success: true, data: createdProduct };
       }
+      const parsed = parseApiError(res.data, 'errors.generic');
       return {
         success: false,
-        error: res.data?.error?.message || 'Failed to create listing',
+        code: parsed.code,
+        i18nKey: parsed.i18nKey,
+        message: res.data?.error?.message || null,
       };
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
+    } catch {
+      return { success: false, code: null, i18nKey: 'errors.networkError' };
     }
   };
 
@@ -62,12 +73,15 @@ export default function useListings(type = 'ALL') {
         setListings((prev) => prev.filter((item) => item.id !== productId));
         return { success: true };
       }
+      const parsed = parseApiError(res.data, 'errors.generic');
       return {
         success: false,
-        error: res.data?.error?.message || 'Failed to delete listing',
+        code: parsed.code,
+        i18nKey: parsed.i18nKey,
+        message: res.data?.error?.message || null,
       };
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
+    } catch {
+      return { success: false, code: null, i18nKey: 'errors.networkError' };
     }
   };
 
@@ -82,9 +96,4 @@ export default function useListings(type = 'ALL') {
       deleteListing,
     },
   ];
-}
-
-// Deprecated fallback to avoid breaking any legacy references
-export function saveListings() {
-  console.warn('[useListings] saveListings is deprecated. Use backend API instead.');
 }

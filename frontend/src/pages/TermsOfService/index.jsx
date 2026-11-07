@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../../components';
+import { Card } from '../../components/ui';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const ul = "list-disc pl-6 space-y-2";
@@ -9,7 +10,7 @@ export default function TermsOfService() {
   return (
     <div className="font-sans min-h-screen bg-slate-50 pb-20">
       <Header />
-      <div className="max-w-4xl mx-auto px-6 lg:px-8 bg-white p-10 rounded-3xl shadow-sm">
+      <Card padding="lg" className="max-w-4xl mx-auto">
         <h1 className="text-4xl font-black text-slate-900 mb-4">Terms of Service</h1>
         <p className="text-slate-500 mb-8 italic">Last updated: 4 October 2026</p>
 
@@ -96,7 +97,7 @@ export default function TermsOfService() {
           <h2 className={h2}>12. Contact</h2>
           <p>Questions about these terms: privacy@campuscart.local.</p>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

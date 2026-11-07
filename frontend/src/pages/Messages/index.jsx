@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
 import { useTranslation } from 'react-i18next';
+import { Avatar, Button, EmptyState, Badge } from '../../components/ui';
 
 function getMessageText(msg, lang) {
   if (lang?.startsWith('ar') && msg.text_ar) return msg.text_ar;
@@ -12,6 +13,8 @@ function getMessageText(msg, lang) {
 }
 
 function ConversationItem({ conv, isSelected, onSelect }) {
+  const avatarUrl = conv.avatarUrl || conv.avatar;
+
   return (
     <button
       type="button"
@@ -20,17 +23,21 @@ function ConversationItem({ conv, isSelected, onSelect }) {
         isSelected ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'
       }`}
     >
-      <div className="relative shrink-0">
-        <img src={conv.avatar} alt={conv.name} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
-        {conv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
-      </div>
+      <Avatar
+        size="md"
+        src={avatarUrl}
+        alt={conv.name}
+        isOnline={conv.online}
+      />
 
       <div className="flex-grow min-w-0">
-        <span className="font-semibold text-slate-900 text-xs truncate">{conv.name}</span>
+        <span className="font-semibold text-slate-900 text-xs truncate block">{conv.name}</span>
       </div>
 
       {conv.unread > 0 && (
-        <span className="shrink-0 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">{conv.unread}</span>
+        <Badge variant="primarySolid" size="sm" pill>
+          {conv.unread}
+        </Badge>
       )}
     </button>
   );
@@ -42,59 +49,15 @@ function ChatMessageBubble({ msg, lang }) {
 
   return (
     <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
-        isMe ? 'bg-indigo-600 text-white rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
-      }`}>
+      <div
+        className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
+          isMe
+            ? 'bg-indigo-600 text-white rounded-br-xs'
+            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+        }`}
+      >
         <p className="whitespace-pre-wrap">{text}</p>
       </div>
-    </div>
-  );
-}
-
-function EmptyChatView({ t }) {
-  return (
-    <div className="flex flex-col items-center justify-center h-full text-center text-slate-400 p-6 my-auto">
-      <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-2 shadow-xs">
-        <MessageSquare size={22} />
-      </div>
-      <p className="text-xs font-semibold text-slate-700">{t('messages.startConversation')}</p>
-      <p className="text-[11px] text-slate-400 mt-0.5 max-w-xs">{t('messages.sayHello')}</p>
-    </div>
-  );
-}
-
-function NoConversationsPlaceholder({ t }) {
-  return (
-    <div className="p-6 text-center text-slate-400 my-auto">
-      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-2">
-        <MessageSquare size={22} />
-      </div>
-      <p className="text-xs font-semibold text-slate-700">{t('messages.noConversations')}</p>
-      <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{t('messages.noConversationsDesc')}</p>
-    </div>
-  );
-}
-
-function EmptySelectPlaceholder({ t, hasConversations }) {
-  return (
-    <div className="hidden md:flex flex-grow flex-col items-center justify-center bg-white p-6 text-center">
-      <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-        <MessageSquare size={30} />
-      </div>
-      <h3 className="text-base font-bold text-slate-800 mb-1">
-        {!hasConversations ? t('messages.noConversations') : t('messages.selectConversation')}
-      </h3>
-      <p className="text-xs text-slate-500 max-w-sm mb-4 leading-relaxed">
-        {!hasConversations ? t('messages.noConversationsDesc') : t('messages.chooseChat')}
-      </p>
-      {!hasConversations && (
-        <Link
-          to="/marketplace"
-          className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs"
-        >
-          {t('header.marketplace', 'Explore Marketplace')}
-        </Link>
-      )}
     </div>
   );
 }
@@ -139,19 +102,7 @@ export default function Messages() {
   };
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-        <Header />
-        <div className="flex-grow flex items-center justify-center p-6">
-          <Link
-            to="/signin"
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-colors shadow-sm"
-          >
-            {t('messages.signInButton')}
-          </Link>
-        </div>
-      </div>
-    );
+    return <Navigate to="/signin" replace />;
   }
 
   const handleSend = (e) => {
@@ -196,7 +147,10 @@ export default function Messages() {
 
             <div className="flex-grow overflow-y-auto divide-y divide-slate-100 flex flex-col">
               {conversations.length === 0 ? (
-                <NoConversationsPlaceholder t={t} />
+                <EmptyState
+                  card={false}
+                  className="my-auto"
+                />
               ) : (
                 conversations.map((conv) => (
                   <ConversationItem
@@ -214,23 +168,41 @@ export default function Messages() {
           {selectedConv ? (
             <div className={`flex-grow flex flex-col bg-white ${!isMobileChat ? 'hidden md:flex' : 'flex'}`}>
               <div className="p-3 border-b border-slate-200 flex items-center gap-3">
-                <button type="button" onClick={() => setIsMobileChat(false)} className="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsMobileChat(false)}
+                  className="md:hidden text-slate-600"
+                >
                   <ArrowLeft size={18} />
-                </button>
-                <div className="relative shrink-0">
-                  <img src={selectedConv.avatar} alt={selectedConv.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
-                  {selectedConv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
-                </div>
+                </Button>
+
+                <Avatar
+                  size="sm"
+                  src={selectedConv.avatarUrl || selectedConv.avatar}
+                  alt={selectedConv.name}
+                  isOnline={selectedConv.online}
+                />
+
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 leading-tight">{selectedConv.name}</h2>
-                  <p className="text-[11px] text-slate-500">{selectedConv.online ? t('messages.online') : t('messages.offline')}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {selectedConv.online ? t('messages.online') : t('messages.offline')}
+                  </p>
                 </div>
               </div>
 
               {/* Chat Messages */}
               <div className="flex-grow overflow-y-auto p-4 space-y-3 bg-slate-50/60">
                 {(!selectedConv.messages || selectedConv.messages.length === 0) ? (
-                  <EmptyChatView t={t} />
+                  <EmptyState
+                    card={false}
+                    size="sm"
+                    icon={MessageSquare}
+                    title={t('messages.startConversation')}
+                    description={t('messages.sayHello')}
+                    className="h-full my-auto"
+                  />
                 ) : (
                   selectedConv.messages.map((msg) => (
                     <ChatMessageBubble
@@ -249,19 +221,25 @@ export default function Messages() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={t('messages.writeMessagePlaceholder')}
-                  className="flex-grow bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-indigo-500 transition-colors"
+                  className="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-indigo-500 transition-colors"
                 />
-                <button
+                <Button
                   type="submit"
-                  className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  variant="primary"
+                  size="sm"
+                  icon={<Send size={15} />}
+                  className="gap-1.5"
                 >
-                  <Send size={15} />
                   <span className="hidden sm:inline">{t('messages.send', 'Send')}</span>
-                </button>
+                </Button>
               </form>
             </div>
           ) : (
-            <EmptySelectPlaceholder t={t} hasConversations={conversations.length > 0} />
+            <div className="hidden md:flex flex-grow flex-col items-center justify-center bg-white p-6">
+              <EmptyState
+                card={false}
+              />
+            </div>
           )}
         </div>
       </main>

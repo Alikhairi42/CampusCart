@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default function Footer() {
@@ -13,9 +14,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <Link to="/" className="flex items-center gap-2 text-white font-bold text-xl mb-4">
-              <span className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white text-sm">
-                C
-              </span>
+              <Store className="w-6 h-6 text-indigo-500" />
               <span>CampusCart</span>
             </Link>
             <p className="text-sm">
