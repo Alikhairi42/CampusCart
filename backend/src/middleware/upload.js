@@ -25,6 +25,7 @@ function imageExtension(buffer) {
 }
 
 module.exports = {
+  imageExtension,
   single: (field) => [
     parser.single(field),
     async (req, res, next) => {

@@ -1,13 +1,10 @@
 const jwt = require("jsonwebtoken");
-
+const AppError = require("../utils/AppError");
 const verifyToken = (req, res, next) => {
   const token = req.cookies.token;
 
   if (!token) {
-    return res.status(401).json({
-      success: false,
-      error: { code: "UNAUTHORIZED", message: "No token provided" },
-    });
+    return next(new AppError("No token provided", 401, "NO_TOKEN"));  
   }
 
   try {
@@ -17,11 +14,8 @@ const verifyToken = (req, res, next) => {
     next();
 
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      error: { code: "INVALID_TOKEN", message: "Token is invalid or expired" },
-    });
-  }
-};
+    return next(new AppError("Invalid or expired token", 401, "INVALID_TOKEN"));
+  };
+}
 
 module.exports = {verifyToken};
