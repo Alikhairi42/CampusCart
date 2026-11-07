@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
-import { Header } from '../../components';
+import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -12,93 +12,79 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
+    setIsSubmitting(true);
 
-    const res = await login({ email, password });
-    
-    if (res?.success) {
-      navigate('/profile');
-    } else {
-      setLoginError(res?.error || 'Invalid email or password');
+    try {
+      const res = await login({ email, password });
+      if (res?.success) {
+        navigate('/profile');
+      } else {
+        // Dynamic error mapped via backend error.code
+        setLoginError(t(res?.i18nKey || 'errors.loginFailed'));
+      }
+    } catch {
+      setLoginError(t('errors.generic'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
+  const footerContent = (
+    <p className="text-sm text-slate-500">
+      {t('auth.dontHaveAccount')}{' '}
+      <Link
+        to="/signup"
+        className="text-indigo-600 font-semibold hover:underline"
+      >
+        {t('auth.signUp')}
+      </Link>
+    </p>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      <Header />
+    <AuthCardLayout
+      title={t('auth.welcomeBack')}
+      subtitle={t('auth.enterDetails')}
+      footer={footerContent}
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <FormField
+          type="email"
+          label={t('auth.emailAddress')}
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-      <div className="flex-grow flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              {t('auth.welcomeBack')}
-            </h1>
-            <p className="text-sm text-gray-500">
-              {t('auth.enterDetails')}
-            </p>
-          </div>
+        <FormField
+          type="password"
+          label={t('auth.password')}
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          showPasswordToggle
+          required
+        />
 
-          {/* Form */}
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                {t('auth.emailAddress')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-              />
-            </div>
+        <FormError message={loginError} align="center" />
 
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                {t('auth.password')} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-              />
-            </div>
-
-            {loginError && <p className="text-red-500 text-xs text-center">{loginError}</p>}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-indigo-200 text-sm mt-2"
-            >
-              {t('auth.signIn')}
-            </button>
-          </form>
-
-          {/* Link to Sign Up */}
-          <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500">
-              {t('auth.dontHaveAccount')}{' '}
-              <Link
-                to="/signup"
-                className="text-indigo-600 font-semibold hover:underline"
-              >
-                {t('auth.signUp')}
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          isLoading={isSubmitting}
+          className="mt-2"
+        >
+          {t('auth.signIn')}
+        </Button>
+      </form>
+    </AuthCardLayout>
   );
 }

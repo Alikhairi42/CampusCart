@@ -16,6 +16,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/uploads': {
+        target: 'https://localhost:8443',
+        changeOrigin: true,
+        secure: false,
+      },
       '/socket.io': {
         target: 'https://localhost:8443',
         ws: true,
