@@ -1,6 +1,7 @@
 const axios = require("axios");
 const _sort = require("lodash");
 const recommendationModel = require("../../prisma/models/ai.model");
+const AppError = require("../utils/AppError")
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL;
 
@@ -21,7 +22,7 @@ const fetchPersonalizedFeed = async (userId) => {
 
   if (userEvents.length === 0) {
     const trending = await recommendationModel.getTrendingProducts(10);
-    return { data: trending, fallback: true };
+    return { data: trending, new_trend: true };
   }
 
   const aiResponse = await axios.post(`${AI_SERVICE_URL}/recommend`, {
@@ -33,14 +34,14 @@ const fetchPersonalizedFeed = async (userId) => {
   const recommendedIds = aiResponse.data.recommended_ids;
   const recommendedProducts = await recommendationModel.recommendProduct(recommendedIds);
 
-  return { data: recommendedProducts, fallback: false };
+  return { data: recommendedProducts, new_trend: false };
 };
 
 const fetchSimilarProducts = async (productId) => {
   const sourceProduct = await recommendationModel.getProductById(productId);
 
   if (!sourceProduct) {
-    throw { statusCode: 404, code: "PRODUCT_NOT_FOUND", message: "Product not found" };
+    throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
   }
 
   const similarByCategory = await recommendationModel.getProductsByCategory(

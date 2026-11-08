@@ -75,6 +75,16 @@
     "noProducts": "No listings found matching your filters.",
     "resetFilters": "Reset Filters"
   },
+  "campuses": {
+    "title": "Campus",
+    "all": "All Campuses",
+    "allSubtitle": "Showing listings from all campuses",
+    "filterSubtitle": "Filtered by",
+    "rabat": "Rabat",
+    "khouribga": "Khouribga",
+    "tetouan": "Tetouan",
+    "benguerir": "Benguerir"
+  },
   "auth": {
     "welcomeBack": "Welcome Back",
     "createAccount": "Create Account",
@@ -91,7 +101,11 @@
     "signUpNow": "Sign up now",
     "signUp": "Sign Up",
     "emailRequired": "Email is required",
-    "invalidEmail": "Please enter a valid email address (e.g. name@example.com)"
+    "invalidEmail": "Please enter a valid email address (e.g. name@example.com)",
+    "agreeToPolicies": "I agree to the",
+    "privacyPolicy": "Privacy Policy",
+    "passwordRequirements": "Password must be at least 8 characters and contain an uppercase letter and a number.",
+    "gdprConsentRequired": "You must agree to the privacy policy to continue."
   },
   "cart": {
     "tabTitle": "Cart",
@@ -279,7 +293,16 @@
     "itemsListed": "items listed for sale on campus",
     "noListings": "No active listings yet",
     "noListingsDesc": "Click \"+ New Listing\" to post an item for other students to see.",
-    "activeStatus": "Active"
+    "activeStatus": "Active",
+    "bio": "Bio",
+    "bioPlaceholder": "Tell others a bit about yourself...",
+    "campus": "Campus",
+    "phone": "Phone",
+    "preferredLanguage": "Preferred Language",
+    "selectLanguage": "Select language...",
+    "editProfileDesc": "Update your personal details and avatar",
+    "titleRequired": "Title is required",
+    "priceRequired": "Please enter a valid price"
   },
   "productCard": {
     "contact": "Contact"
@@ -290,7 +313,31 @@
     "item": "Item",
     "service": "Service",
     "justNow": "Just now",
-    "all": "All"
+    "all": "All",
+    "save": "Save",
+    "saving": "Saving...",
+    "emptyTitle": "No content available",
+    "emptyDesc": "There is nothing to display here right now."
+  },
+  "errors": {
+    "emailExists": "An account with this email already exists.",
+    "usernameExists": "This username is already taken. Please choose another.",
+    "invalidCredentials": "Invalid email or password. Please try again.",
+    "userNotFound": "No account found with that email address.",
+    "productNotFound": "Product not found.",
+    "validationError": "Please check your input data.",
+    "unauthorized": "You must be signed in to perform this action.",
+    "invalidToken": "Session expired. Please sign in again.",
+    "tooManyAttempts": "Too many attempts. Please try again later.",
+    "notFound": "Requested resource not found.",
+    "serverError": "A server error occurred. Please try again later.",
+    "networkError": "Network error. Please check your connection.",
+    "loginFailed": "Login failed. Please try again.",
+    "registrationFailed": "Registration failed. Please check your details.",
+    "updateProfileFailed": "Failed to update profile. Please try again.",
+    "updatePasswordFailed": "Failed to update password. Please try again.",
+    "deleteAccountFailed": "Failed to delete account. Please try again.",
+    "generic": "An unexpected error occurred. Please try again."
   },
   "notifications": {
     "orderShipped": "Order Shipped",

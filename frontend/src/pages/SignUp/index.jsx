@@ -1,27 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User } from 'lucide-react';
-import { useAuth, DEFAULT_AVATAR_URL } from '../../context';
-import { Header } from '../../components';
-
-function SignUpInput({ label, type = 'text', value, onChange, placeholder }) {
-  return (
-    <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
-        {label} <span className="text-red-500">*</span>
-      </label>
-      <input
-        type={type}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        required
-        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none transition-all text-sm"
-      />
-    </div>
-  );
-}
+import { useAuth } from '../../context';
+import { AuthCardLayout, FormField, Button, FormError, Checkbox } from '../../components/ui';
 
 export default function SignUp() {
   const { t } = useTranslation();
@@ -35,7 +16,9 @@ export default function SignUp() {
     email: '',
     password: '',
   });
+  const [gdprConsent, setGdprConsent] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateField = (field) => (e) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
@@ -45,105 +28,156 @@ export default function SignUp() {
     e.preventDefault();
     setErrorMessage('');
 
-    const res = await register({
-      ...formData,
-      gdprConsent: true,
-      avatar: DEFAULT_AVATAR_URL,
-      avatarUrl: DEFAULT_AVATAR_URL,
-    });
-
-    if (res?.success) {
-      navigate('/profile');
-    } else {
+    // Client-side password validation matching backend Zod schema
+    const password = formData.password || '';
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
       setErrorMessage(
-        res?.error || 'Registration failed. Check password rules (min 8 chars, 1 uppercase, 1 number).'
+        t(
+          'auth.passwordRequirements',
+          'Password must be at least 8 characters and contain an uppercase letter and a number.'
+        )
       );
+      return;
+    }
+
+    if (!gdprConsent) {
+      setErrorMessage(
+        t('auth.gdprConsentRequired', 'You must agree to the privacy policy to continue.')
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const defaultAvatar = typeof window !== 'undefined'
+        ? `${window.location.origin}/default-avatar.svg`
+        : 'https://campuscart.local/default-avatar.svg';
+
+      const res = await register({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        username: formData.username.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        gdprConsent: true,
+        avatarUrl: defaultAvatar,
+      });
+
+      if (res?.success) {
+        navigate('/profile');
+      } else {
+        const displayErr = res?.message || t(res?.i18nKey || 'errors.registrationFailed');
+        setErrorMessage(displayErr);
+      }
+    } catch {
+      setErrorMessage(t('errors.generic'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
+  const footerContent = (
+    <p className="text-sm text-slate-500">
+      {t('auth.alreadyHaveAccount')}{' '}
+      <Link to="/signin" className="text-indigo-600 font-semibold hover:underline">
+        {t('auth.signIn')}
+      </Link>
+    </p>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      <Header />
-
-      <div className="flex-grow flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
-          {/* Header */}
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 rounded-full bg-slate-100 border-2 border-slate-200 mx-auto mb-3 flex items-center justify-center text-slate-400">
-              <User size={32} />
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-1">
-              {t('auth.createAccount')}
-            </h1>
-            <p className="text-sm text-gray-500">
-              {t('auth.signUpToGetStarted')}
-            </p>
+    <AuthCardLayout
+      title={t('auth.createAccount')}
+      subtitle={t('auth.signUpToGetStarted')}
+      footer={footerContent}
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        {/* First & Last Name side by side */}
+        <div className="flex gap-4">
+          <div className="w-1/2">
+            <FormField
+              label={t('auth.firstName')}
+              placeholder="John"
+              value={formData.firstName}
+              onChange={updateField('firstName')}
+              required
+            />
           </div>
-
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {/* First & Last Name */}
-            <div className="flex gap-4">
-              <div className="w-1/2">
-                <SignUpInput
-                  label={t('auth.firstName')}
-                  placeholder="John"
-                  value={formData.firstName}
-                  onChange={updateField('firstName')}
-                />
-              </div>
-              <div className="w-1/2">
-                <SignUpInput
-                  label={t('auth.lastName')}
-                  placeholder="Doe"
-                  value={formData.lastName}
-                  onChange={updateField('lastName')}
-                />
-              </div>
-            </div>
-
-            <SignUpInput
-              label={t('auth.username', 'Username')}
-              placeholder="johndoe123"
-              value={formData.username}
-              onChange={updateField('username')}
+          <div className="w-1/2">
+            <FormField
+              label={t('auth.lastName')}
+              placeholder="Doe"
+              value={formData.lastName}
+              onChange={updateField('lastName')}
+              required
             />
-
-            <SignUpInput
-              type="email"
-              label={t('auth.emailAddress')}
-              placeholder="name@example.com"
-              value={formData.email}
-              onChange={updateField('email')}
-            />
-
-            <SignUpInput
-              type="password"
-              label={t('auth.password')}
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={updateField('password')}
-            />
-
-            {errorMessage && <p className="text-red-500 text-xs text-center">{errorMessage}</p>}
-
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-indigo-200 text-sm mt-2 cursor-pointer"
-            >
-              {t('auth.createAccount')}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-gray-500">
-              {t('auth.alreadyHaveAccount')}{' '}
-              <Link to="/signin" className="text-indigo-600 font-semibold hover:underline">
-                {t('auth.signIn')}
-              </Link>
-            </p>
           </div>
         </div>
-      </div>
-    </div>
+
+        <FormField
+          label={t('auth.username', 'Username')}
+          placeholder="johndoe123"
+          value={formData.username}
+          onChange={updateField('username')}
+          required
+        />
+
+        <FormField
+          type="email"
+          label={t('auth.emailAddress')}
+          placeholder="name@example.com"
+          value={formData.email}
+          onChange={updateField('email')}
+          required
+        />
+
+        <FormField
+          type="password"
+          label={t('auth.password')}
+          placeholder="••••••••"
+          value={formData.password}
+          onChange={updateField('password')}
+          helperText={t(
+            'auth.passwordRequirements',
+            'Must be at least 8 characters with 1 uppercase letter and 1 number.'
+          )}
+          showPasswordToggle
+          required
+        />
+
+        {/* GDPR & Privacy Policy Checkbox */}
+        <Checkbox
+          id="gdprConsentCheckbox"
+          checked={gdprConsent}
+          onChange={(e) => setGdprConsent(e.target.checked)}
+          required
+          className="pt-1"
+        >
+          {t('auth.agreeToPolicies', 'I agree to the')}{' '}
+          <Link
+            to="/privacypolicy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-indigo-600 font-semibold hover:underline"
+          >
+            {t('auth.privacyPolicy', 'Privacy Policy')}
+          </Link>
+        </Checkbox>
+
+        <FormError message={errorMessage} align="center" />
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          isLoading={isSubmitting}
+          className="mt-2"
+        >
+          {t('auth.createAccount')}
+        </Button>
+      </form>
+    </AuthCardLayout>
   );
 }

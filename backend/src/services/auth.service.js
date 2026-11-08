@@ -1,18 +1,18 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-
+const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
 
 const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
 
   const existingUser = await userModel.findUserByEmail(email);
   if (existingUser) {
-    throw { statusCode: 409, code: "EMAIL_EXISTS", message: "Email already registered" };
+    throw new AppError("Email already registered", 409, "EMAIL_EXISTS");
   }
 
   const existingUsername = await userModel.findUserByUsername(username);
   if (existingUsername) {
-    throw { statusCode: 409, code: "USERNAME_EXISTS", message: "Username already taken" };
+    throw new AppError("Username already taken", 409, "USERNAME_EXISTS");
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -23,8 +23,8 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     firstName,
     lastName,
     hashedPassword,
-    gdprConsent
-    // avatarUrl
+    gdprConsent,
+    avatarUrl
   });
 
   const token = jwt.sign(
@@ -39,12 +39,12 @@ const registerUser = async({email, username, password, firstName, lastName, avat
 const loginUser = async (email, password) => {
   const user = await userModel.findUserByEmail(email);
   if (!user) {
-    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+    throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
   if (!isPasswordValid) {
-    throw { statusCode: 401, code: "INVALID_CREDENTIALS", message: "Invalid email or password" };
+    throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
   }
 
   const token = jwt.sign(
@@ -59,7 +59,7 @@ const loginUser = async (email, password) => {
 const getUserProfile = async (userId) => {
   const user = await userModel.findUserById(userId);
   if (!user) {
-    throw { statusCode: 404, code: "USER_NOT_FOUND", message: "User not found" };
+    throw new AppError("User not found", 404, "USER_NOT_FOUND") ;
   }
   return user;
 };

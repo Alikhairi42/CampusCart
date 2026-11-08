@@ -1,11 +1,29 @@
-const DEFAULT_AVATAR_KEYWORDS = ['default', 'dicebear.com', 'default-avatar', 'ui-avatars.com'];
+/**
+ * The fallback avatar local asset path shown in the UI when a user has no custom avatar.
+ */
+export const DEFAULT_AVATAR_URL = '/default-avatar.svg';
 
-export const DEFAULT_AVATAR_URL = 'https://ui-avatars.com/api/?name=User&background=f1f5f9&color=94a3b8';
-
+/**
+ * Returns true if the given URL should fall back to our default avatar asset.
+ */
 export function isDefaultAvatar(url) {
-  if (!url || typeof url !== 'string') return true;
-  const clean = url.trim().toLowerCase();
-  return DEFAULT_AVATAR_KEYWORDS.some((kw) => clean.includes(kw));
+  if (!url || typeof url !== 'string' || url.trim() === '') return true;
+  if (url === DEFAULT_AVATAR_URL || url.endsWith('/default-avatar.svg')) return true;
+  return false;
+}
+
+/**
+ * Resolves a valid absolute URL for registration / API payloads if avatarUrl is empty.
+ * Backend's registration validator strictly requires a valid URL format (z.string().url()).
+ */
+export function getValidAvatarUrl(avatarUrl) {
+  if (avatarUrl && typeof avatarUrl === 'string' && (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://'))) {
+    return avatarUrl;
+  }
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/default-avatar.svg`;
+  }
+  return 'https://compuscart.local/default-avatar.svg';
 }
 
 export function readImageAsDataUrl(file, { onLoaded, onError }) {

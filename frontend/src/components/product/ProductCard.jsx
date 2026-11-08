@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Trash2, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button, Badge } from '../ui';
 
 export default function ProductCard({ product, onSelect, onQuickView, onDelete }) {
   const { t, i18n } = useTranslation();
@@ -16,7 +17,7 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
   const title = (lang === 'ar' && product.title_ar) || (lang === 'fr' && product.title_fr) || product.title;
   const description = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
 
-  const defaultImage = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop';
+  // Resolve images strictly from backend data — no external placeholder URLs
   let images = [];
   if (Array.isArray(product.images) && product.images.length > 0) {
     images = product.images
@@ -29,9 +30,7 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
   if (images.length === 0 && product.image) {
     images = [product.image];
   }
-  if (images.length === 0) {
-    images = [defaultImage];
-  }
+  // If still empty, images stays [] — the UI will render a neutral icon tile
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -67,11 +66,18 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
       className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col cursor-pointer group/card"
     >
       <div className="w-full h-44 relative overflow-hidden bg-slate-100 block group select-none">
-        <img
-          src={images[currentImageIndex] || images[0]}
-          alt={title || 'Product'}
-          className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
-        />
+        {images.length > 0 ? (
+          <img
+            src={images[currentImageIndex] || images[0]}
+            alt={title || 'Product'}
+            className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
+          />
+        ) : (
+          /* No image from backend — render a neutral icon tile */
+          <div className="w-full h-full flex items-center justify-center text-slate-300">
+            <ImageOff size={40} />
+          </div>
+        )}
 
         {images.length > 1 && (
           <>
@@ -122,25 +128,28 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
             {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : (product.price || '$0.00')}
           </span>
           {product.type && (
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <Badge variant="neutral" size="sm">
               {product.type === 'SERVICE' ? t('marketplace.services') : t('marketplace.items')}
-            </span>
+            </Badge>
           )}
         </div>
 
         {onDelete && (
           <div className="mt-3 pt-3 border-t border-slate-100">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              fullWidth
+              icon={<Trash2 size={14} />}
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(product);
               }}
-              className="w-full flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
             >
-              <Trash2 size={14} />
-              <span>{t('profile.delete')}</span>
-            </button>
+              {t('profile.delete')}
+            </Button>
           </div>
         )}
       </div>

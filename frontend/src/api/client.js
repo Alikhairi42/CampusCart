@@ -58,30 +58,57 @@ export const apiUpdatePassword = ({ currentPassword, newPassword }) =>
   });
 
 // ==================== User Profile API ====================
-export const apiUpdateProfile = (profileData) =>
-  request("/users/me", {
+export const apiGetPublicProfile = (userId) =>
+  request(`/users/${userId}`);
+
+export const apiUpdateProfile = (profileData) => {
+  return request("/users/me", {
     method: "PUT",
     body: JSON.stringify(profileData),
   });
+};
 
 // ==================== GDPR API ====================
 export const exportGdprData = () => request("/gdpr/export");
+
 export const apideleteGdprAccount = (password) =>
   request("/gdpr/delete", {
     method: "DELETE",
     body: JSON.stringify({ password }),
   });
 
+// ==================== Categories API ====================
+export const apiGetCategories = () => request("/category");
+
 // ==================== Products API ====================
-export const apiGetProducts = (type) => {
-  let query = "";
-  if (type && type !== "ALL") {
-    const normalized = String(type).toUpperCase();
-    if (normalized === "ITEM" || normalized === "SERVICE") {
-      query = `?type=${encodeURIComponent(normalized)}`;
-    }
-  }
-  return request(`/products${query}`);
+
+export const apiGetProducts = ({ campus, category } = {}) => {
+  const params = new URLSearchParams();
+
+  if (campus !== "ALL") params.append("campus", campus);
+  if (category !== "ALL") params.append("category", category);
+
+  const query = params.toString();
+  return request(`/products${query ? `?${query}` : ""}`);
+};
+
+export const apiGetProductsByCampus = (campus) =>
+  apiGetProducts({ campus });
+
+export const apiGetProductsByCategory = (category, campus = null) =>
+  apiGetProducts({ category, campus });
+
+export const apiUploadProductImage = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await fetch(getBaseUrl() + "/products/upload", {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+  const data = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, data };
 };
 
 export const apiCreateProduct = (productData) =>

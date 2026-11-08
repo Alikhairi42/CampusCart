@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Header, ProductCard, ProductModal } from '../../components';
+import { EmptyState, Button, Badge } from '../../components/ui';
 import useListings from '../../hooks/useListings';
 
 // Home component: clean and lightweight landing page
@@ -9,11 +10,10 @@ import useListings from '../../hooks/useListings';
 export default function Home() {
   const { t } = useTranslation();
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [allProducts] = useListings();
+  const [allProducts, , { loading }] = useListings();
 
   // Show the first 8 products for a clean preview
   const featuredProducts = allProducts.slice(0, 8);
-
 
   return (
     <div className="font-sans min-h-screen bg-slate-50">
@@ -22,9 +22,13 @@ export default function Home() {
       {/* Simple, clean hero header without heavy animations */}
       <div className="w-full bg-slate-900 text-white pt-24 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-12 text-center">
         <div className="max-w-4xl mx-auto">
-          <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 rounded-full mb-4">
+          <Badge
+            variant="primary"
+            pill
+            className="bg-indigo-500/20 text-indigo-300 border-indigo-500/30 mb-4 px-3 py-1 text-xs"
+          >
             {t('home.badge')}
-          </span>
+          </Badge>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4">
             {t('home.title')}
           </h1>
@@ -32,17 +36,15 @@ export default function Home() {
             {t('home.subtitle')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/marketplace"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl transition-colors text-sm"
-            >
-              {t('home.browse')}
+            <Link to="/marketplace">
+              <Button variant="primary" size="lg" className="px-7 py-3.5 shadow-md shadow-indigo-600/30">
+                {t('home.browse')}
+              </Button>
             </Link>
-            <Link
-              to="/profile"
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-6 py-3 rounded-xl transition-colors text-sm"
-            >
-              {t('home.sell')}
+            <Link to="/profile">
+              <Button variant="secondary" size="lg" className="px-7 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
+                {t('home.sell')}
+              </Button>
             </Link>
           </div>
         </div>
@@ -55,16 +57,15 @@ export default function Home() {
             <h2 className="text-2xl font-black text-slate-900">{t('home.featuredTitle')}</h2>
             <p className="text-sm text-slate-500">{t('home.featuredSubtitle')}</p>
           </div>
-          <Link
-            to="/marketplace"
-            className="text-sm font-bold text-indigo-600 hover:text-indigo-500 transition-colors"
-          >
-            {t('home.viewAll')}
+          <Link to="/marketplace">
+            <Button variant="link" size="sm" className="font-bold text-indigo-600 hover:text-indigo-500 p-0">
+              {t('home.viewAll')}
+            </Button>
           </Link>
         </div>
 
         {/* Product Grid */}
-        {featuredProducts.length > 0 && (
+        {featuredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product) => (
               <ProductCard
@@ -74,7 +75,9 @@ export default function Home() {
               />
             ))}
           </div>
-        )}
+        ) : !loading ? (
+          <EmptyState />
+        ) : null}
       </div>
 
       {/* Product Details & Seller Modal Popup */}

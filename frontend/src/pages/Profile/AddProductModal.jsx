@@ -3,11 +3,13 @@ import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
 import { readImageAsDataUrl } from '../../context';
+import { apiGetCategories, apiUploadProductImage } from '../../api';
+import { Modal, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
 
 const INITIAL_PRODUCT_FORM = {
   title: '',
   price: '',
-  category: 'SMART_DEVICES',
+  categoryId: 1,
   type: 'ITEM',
   description: '',
   images: [],
@@ -16,16 +18,39 @@ const INITIAL_PRODUCT_FORM = {
 export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
   const [productForm, setProductForm] = useState(INITIAL_PRODUCT_FORM);
+  const [backendCategories, setBackendCategories] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  // Fetch real categories from backend database when modal opens
   useEffect(() => {
+    let isMounted = true;
     if (isOpen) {
-      setProductForm(INITIAL_PRODUCT_FORM);
       setError('');
-    }
-  }, [isOpen]);
+      setIsSubmitting(false);
 
-  if (!isOpen) return null;
+      apiGetCategories()
+        .then((res) => {
+          if (!isMounted) return;
+          const cats = res.ok && Array.isArray(res.data?.data?.category)
+            ? res.data.data.category
+            : [];
+          setBackendCategories(cats);
+          setProductForm((prev) => ({
+            ...INITIAL_PRODUCT_FORM,
+            categoryId: cats[0]?.id || 1,
+          }));
+        })
+        .catch(() => {
+          if (isMounted) {
+            setProductForm({ ...INITIAL_PRODUCT_FORM, categoryId: 1 });
+          }
+        });
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
 
   const handleImageUpload = (e) => {
     const rawFiles = e.target.files ? Array.from(e.target.files) : [];
@@ -53,6 +78,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             const newImage = {
               id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
               dataUrl,
+              file, // Keep raw File object to upload to backend on submit
             };
             return {
               ...prev,
@@ -80,184 +106,208 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!productForm.title.trim()) {
+    const titleTrimmed = productForm.title.trim();
+    if (!titleTrimmed) {
       setError(t('profile.titleRequired', 'Title is required'));
       return;
     }
 
     const numPrice = Number.parseFloat(productForm.price);
     if (Number.isNaN(numPrice) || numPrice < 0) {
-      setError(t('profile.priceRequired', 'Please enter a valid price'));
+      setError(t('profile.priceRequired', 'Valid price is required'));
       return;
     }
 
-    if (onAdd) {
-      onAdd({
-        ...productForm,
-        images: productForm.images.map((img) => img.dataUrl).slice(0, 6),
-      });
-    }
+    setIsSubmitting(true);
 
-    onClose();
+    try {
+      // 1. Upload any pending image files to /api/products/upload per backend requirement
+      const uploadedUrls = [];
+      for (const img of productForm.images) {
+        if (img.url) {
+          uploadedUrls.push(img.url);
+        } else if (img.file) {
+          const upRes = await apiUploadProductImage(img.file);
+          if (upRes.ok && upRes.data?.url) {
+            uploadedUrls.push(upRes.data.url);
+          } else {
+            const uploadError = upRes.data?.error?.message || t('errors.imageUploadFailed', 'Failed to upload image. Please try again.');
+            setError(uploadError);
+            setIsSubmitting(false);
+            return;
+          }
+        }
+      }
+
+      // 2. Resolve categoryId as positive integer
+      let resolvedCategoryId = Number.parseInt(productForm.categoryId, 10);
+      if (!Number.isInteger(resolvedCategoryId) || resolvedCategoryId <= 0) {
+        resolvedCategoryId = backendCategories[0]?.id || 1;
+      }
+
+      const payload = {
+        title: titleTrimmed,
+        price: Math.round(numPrice * 100) / 100,
+        categoryId: resolvedCategoryId,
+        description: productForm.description.trim(),
+        images: uploadedUrls,
+      };
+
+      if (onAdd) {
+        const res = await onAdd(payload);
+        if (res && res.success === false) {
+          setError(res.message || t(res.i18nKey || 'errors.generic'));
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      onClose();
+    } catch {
+      setError(t('errors.generic'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  // Build options from backend database categories when available, or fallback gracefully
+  const categoryOptions = backendCategories.length > 0
+    ? backendCategories.map((c) => ({
+        value: c.id,
+        label: c.name ? (c.name.charAt(0).toUpperCase() + c.name.slice(1)) : `Category ${c.id}`,
+      }))
+    : CATEGORIES.filter((c) => c.id !== 'ALL').map((c, idx) => ({
+        value: idx + 1,
+        label: t(c.nameKey, c.defaultName),
+      }));
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative my-8 border border-slate-200">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <h2 className="text-base font-bold text-slate-900">
-            {t('profile.addNewListing')}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t('profile.addNewListing')}
+      className="max-h-[90vh] overflow-y-auto"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Title */}
+        <FormField
+          size="sm"
+          label={t('profile.productTitle')}
+          placeholder={t('profile.productTitlePlaceholder') || 'Title'}
+          value={productForm.title}
+          onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
+          required
+        />
+
+        {/* Price & Category side by side */}
+        <div className="grid grid-cols-2 gap-3">
+          <FormField
+            type="number"
+            step="0.01"
+            min="0"
+            label={(t('profile.price') || 'Price').replace('($)', '').trim()}
+            placeholder="0.00"
+            value={productForm.price}
+            onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+            className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            required
+          />
+
+          <Select
+            label={t('marketplace.categories', 'Category')}
+            options={categoryOptions}
+            value={productForm.categoryId}
+            onChange={(e) => {
+              const catId = Number.parseInt(e.target.value, 10);
+              setProductForm({
+                ...productForm,
+                categoryId: catId,
+              });
+            }}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Title */}
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              {t('profile.productTitle')} <span className="text-red-500">*</span>
+        {/* Description */}
+        <Textarea
+          rows={3}
+          label={t('profile.description')}
+          placeholder={t('profile.descriptionPlaceholder') || 'Description...'}
+          value={productForm.description}
+          onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
+        />
+
+        {/* Images Upload & Previews */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-slate-700">
+              {t('profile.productImages')}
             </label>
-            <input
-              type="text"
-              value={productForm.title}
-              onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
-              placeholder={t('profile.productTitlePlaceholder') || 'Title'}
-              required
-              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
-            />
+            <span className="text-xs font-semibold text-slate-400">
+              {productForm.images.length}/6
+            </span>
           </div>
 
-          {/* Price & Type */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                {(t('profile.price') || 'Price').replace('($)', '').trim()} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={productForm.price}
-                onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
-                placeholder="0.00"
-                required
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                {t('marketplace.categories', 'Category')}
-              </label>
-              <select
-                value={productForm.category || 'SMART_DEVICES'}
-                onChange={(e) => {
-                  const catId = e.target.value;
-                  const isService = catId === 'DIGITAL_SERVICES';
-                  setProductForm({ 
-                    ...productForm, 
-                    category: catId, 
-                    type: isService ? 'SERVICE' : 'ITEM' 
-                  });
-                }}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer"
+          <div className="flex flex-wrap gap-2">
+            {productForm.images.map((img) => (
+              <div
+                key={img.id}
+                className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden group bg-slate-50 shadow-2xs"
               >
-                {CATEGORIES.filter((c) => c.id !== 'ALL').map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {t(c.nameKey, c.defaultName)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+                <img src={img.dataUrl} alt="Product upload preview" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage(img.id)}
+                  className="absolute top-1 right-1 p-0.5 bg-black/60 text-white rounded hover:bg-black transition-colors cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
 
-          {/* Description */}
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              {t('profile.description')}
-            </label>
-            <textarea
-              rows="3"
-              value={productForm.description}
-              onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-              placeholder={t('profile.descriptionPlaceholder') || 'Description...'}
-              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
-            />
-          </div>
-
-          {/* Images */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-medium text-slate-700">
-                {t('profile.productImages')}
+            {productForm.images.length < 6 && (
+              <label className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/20 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 cursor-pointer transition-colors bg-slate-50/50">
+                <Camera size={16} />
+                <span className="text-[10px] mt-0.5 font-bold">{t('profile.addPhoto', 'Add')}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
               </label>
-              <span className="text-xs font-medium text-slate-400">
-                {productForm.images.length}/6
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {productForm.images.map((img) => (
-                <div key={img.id} className="relative w-16 h-16 rounded-lg border border-slate-200 overflow-hidden group bg-slate-50">
-                  <img src={img.dataUrl} alt="Product upload preview" className="w-full h-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveImage(img.id)}
-                    className="absolute top-1 right-1 p-0.5 bg-black/60 text-white rounded hover:bg-black transition-colors cursor-pointer"
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-
-              {productForm.images.length < 6 && (
-                <label className="w-16 h-16 rounded-lg border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:text-slate-600 hover:border-slate-400 cursor-pointer transition-colors bg-slate-50">
-                  <Camera size={16} />
-                  <span className="text-[9px] mt-0.5 font-medium">{t('profile.addPhoto', 'Add')}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={handleImageUpload}
-                  />
-                </label>
-              )}
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* Error Message */}
-          {error && (
-            <p className="text-xs text-red-500">{error}</p>
-          )}
+        <FormError message={error} />
 
-          {/* Action Buttons */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-            >
-              {t('profile.cancel')}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors cursor-pointer"
-            >
-              {t('profile.publishListing')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* Action Buttons */}
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            {t('profile.cancel')}
+          </Button>
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            isLoading={isSubmitting}
+          >
+            {isSubmitting ? t('common.saving', 'Publishing...') : t('profile.publishListing')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

@@ -75,6 +75,16 @@
     "noProducts": "Aucun article trouvé correspondant à vos filtres.",
     "resetFilters": "Réinitialiser les filtres"
   },
+  "campuses": {
+    "title": "Campus",
+    "all": "Tous les Campus",
+    "allSubtitle": "Affichage des annonces de tous les campus",
+    "filterSubtitle": "Filtré par",
+    "rabat": "Rabat",
+    "khouribga": "Khouribga",
+    "tetouan": "Tétouan",
+    "benguerir": "Benguerir"
+  },
   "auth": {
     "welcomeBack": "Bienvenue",
     "createAccount": "Créer un Compte",
@@ -91,7 +101,11 @@
     "signUpNow": "S'inscrire maintenant",
     "signUp": "S'inscrire",
     "emailRequired": "L'email est requis",
-    "invalidEmail": "Veuillez entrer une adresse e-mail valide (ex. nom@exemple.com)"
+    "invalidEmail": "Veuillez entrer une adresse e-mail valide (ex. nom@exemple.com)",
+    "agreeToPolicies": "J'accepte la",
+    "privacyPolicy": "Politique de confidentialité",
+    "passwordRequirements": "Le mot de passe doit comporter au moins 8 caractères, une majuscule et un chiffre.",
+    "gdprConsentRequired": "Vous devez accepter la politique de confidentialité pour continuer."
   },
   "cart": {
     "tabTitle": "Panier",
@@ -279,7 +293,9 @@
     "itemsListed": "articles mis en vente sur le campus",
     "noListings": "Aucune annonce active pour le moment",
     "noListingsDesc": "Cliquez sur \"+ Nouvelle Annonce\" pour publier un article.",
-    "activeStatus": "Actif"
+    "activeStatus": "Actif",
+    "titleRequired": "Le titre est requis",
+    "priceRequired": "Veuillez entrer un prix valide"
   },
   "productCard": {
     "contact": "Contacter"
@@ -290,7 +306,31 @@
     "item": "Article",
     "service": "Service",
     "justNow": "À l'instant",
-    "all": "Tous"
+    "all": "Tous",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "emptyTitle": "Aucun contenu disponible",
+    "emptyDesc": "Il n'y a rien à afficher ici pour le moment."
+  },
+  "errors": {
+    "emailExists": "Un compte avec cet e-mail existe déjà.",
+    "usernameExists": "Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre.",
+    "invalidCredentials": "E-mail ou mot de passe invalide. Veuillez réessayer.",
+    "userNotFound": "Aucun compte trouvé avec cette adresse e-mail.",
+    "productNotFound": "Produit introuvable.",
+    "validationError": "Veuillez vérifier les informations saisies.",
+    "unauthorized": "Vous devez être connecté pour effectuer cette action.",
+    "invalidToken": "Session expirée. Veuillez vous reconnecter.",
+    "tooManyAttempts": "Trop de tentatives. Veuillez réessayer plus tard.",
+    "notFound": "Ressource demandée introuvable.",
+    "serverError": "Une erreur serveur s'est produite. Veuillez réessayer plus tard.",
+    "networkError": "Erreur réseau. Vérifiez votre connexion.",
+    "loginFailed": "Échec de la connexion. Veuillez réessayer.",
+    "registrationFailed": "Échec de l'inscription. Vérifiez vos informations.",
+    "updateProfileFailed": "Échec de la mise à jour du profil. Veuillez réessayer.",
+    "updatePasswordFailed": "Échec de la mise à jour du mot de passe. Veuillez réessayer.",
+    "deleteAccountFailed": "Échec de la suppression du compte. Veuillez réessayer.",
+    "generic": "Une erreur inattendue s'est produite. Veuillez réessayer."
   },
   "notifications": {
     "orderShipped": "Commande expédiée",
