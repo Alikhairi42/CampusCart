@@ -4,7 +4,7 @@ import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
 import { useTranslation } from 'react-i18next';
-import { send } from "./chat"; // yassin add this about chat 
+// import { send } from "./chat"; // yassin add this about chat 
 function getMessageText(msg, lang) {
   if (lang?.startsWith('ar') && msg.text_ar) return msg.text_ar;
   if (lang?.startsWith('fr') && msg.text_fr) return msg.text_fr;
@@ -163,7 +163,7 @@ export default function Messages() {
       from: 'me',
       text: input.trim(),
     };
-    send(newMsg.text); // yassin add this about call send function about send event and messarge content 
+    // send(newMsg.text); // yassin add this about call send function about send event and messarge content 
     const updated = conversations.map((c) =>
       c.id === selectedConv.id
         ? { ...c, messages: [...(c.messages || []), newMsg], unread: 0 }
