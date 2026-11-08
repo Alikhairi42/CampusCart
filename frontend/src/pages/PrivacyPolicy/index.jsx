@@ -1,5 +1,6 @@
 import React from 'react';
 import { Header } from '../../components';
+import { Card } from '../../components/ui';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const h3 = "text-xl font-semibold text-slate-800 mt-6 mb-3";
@@ -9,7 +10,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="font-sans min-h-screen bg-slate-50 pb-20">
       <Header />
-      <div className="max-w-4xl mx-auto px-6 lg:px-8 bg-white p-10 rounded-3xl shadow-sm">
+      <Card padding="lg" className="max-w-4xl mx-auto">
         <h1 className="text-4xl font-black text-slate-900 mb-4">Privacy Policy</h1>
         <p className="text-slate-500 mb-8 italic">Last updated: 26 September 2026</p>
 
@@ -187,7 +188,7 @@ export default function PrivacyPolicy() {
           <h2 className={h2}>11. Contact</h2>
           <p>Questions, requests or complaints about your data: privacy@campuscart.local.</p>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
   LayoutGrid, 
@@ -9,11 +10,14 @@ import {
   BookOpen, 
   Building2, 
   Armchair, 
-  Dumbbell 
+  Dumbbell,
+  MapPin
 } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import useListings from '../../hooks/useListings';
 import { CATEGORIES } from '../../constants/categories';
+import { CAMPUSES } from '../../constants/campuses';
+import { FilterPill, EmptyState, Button, Card } from '../../components/ui';
 
 const CATEGORY_ICONS = {
   LayoutGrid,
@@ -28,14 +32,34 @@ const CATEGORY_ICONS = {
 };
 
 // Unified Marketplace Component
-// Allows filtering by All + 8 Main Categories
+// Allows filtering by Campus (Rabat, Khouribga, Tetouan, Benguerir) + Categories
 export default function Marketplace({ initialType = 'ALL' }) {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const campusFromUrl = searchParams.get('campus') || 'ALL';
+  const [selectedCampus, setSelectedCampus] = useState(campusFromUrl);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  // Memoize filters sent to API (backend query params)
+  const listingFilters = useMemo(() => ({
+    campus: selectedCampus,
+    category: selectedCategory,
+  }), [selectedCampus, selectedCategory]);
+
   // Fetch listings from backend
-  const [listings, , { loading }] = useListings('ALL');
+  const [listings, , { loading }] = useListings(listingFilters);
+
+  useEffect(() => {
+    const urlCampus = searchParams.get('campus');
+    if (urlCampus && CAMPUSES.some((c) => c.id.toLowerCase() === urlCampus.toLowerCase())) {
+      const match = CAMPUSES.find((c) => c.id.toLowerCase() === urlCampus.toLowerCase());
+      setSelectedCampus(match.id);
+    } else if (!urlCampus) {
+      setSelectedCampus('ALL');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (initialType && initialType !== 'ALL') {
@@ -46,32 +70,73 @@ export default function Marketplace({ initialType = 'ALL' }) {
     }
   }, [initialType]);
 
-  // Filter listings strictly based on product category from backend
+  const handleCampusChange = (campusId) => {
+    setSelectedCampus(campusId);
+    setSelectedCategory('ALL');
+    const newParams = new URLSearchParams(searchParams);
+    if (campusId && campusId !== 'ALL') {
+      newParams.set('campus', campusId);
+    } else {
+      newParams.delete('campus');
+    }
+    setSearchParams(newParams);
+  };
+
+  // Filter listings based on selected campus and category
   const filteredListings = useMemo(() => {
-    if (!selectedCategory || selectedCategory === 'ALL') {
-      return listings;
+    let result = listings;
+
+    // 1. Campus filter (matches location or seller.campus from backend)
+    if (selectedCampus && selectedCampus !== 'ALL') {
+      const target = selectedCampus.toLowerCase();
+      result = result.filter((item) => {
+        const itemLocation = (item.location || '').toLowerCase();
+        const sellerCampus = (item.seller?.campus || '').toLowerCase();
+        const itemCampus = (item.campus || '').toLowerCase();
+
+        return (
+          itemLocation.includes(target) ||
+          sellerCampus.includes(target) ||
+          itemCampus.includes(target)
+        );
+      });
     }
 
-    const catObj = CATEGORIES.find(
-      (c) => c.id === selectedCategory || c.slug === selectedCategory
-    );
-    if (!catObj) return listings;
+    // 2. Category filter
+    if (selectedCategory && selectedCategory !== 'ALL') {
+      const catObj = CATEGORIES.find(
+        (c) => c.id === selectedCategory || c.slug === selectedCategory
+      );
+      if (catObj) {
+        result = result.filter((item) => {
+          // Direct match on backend product.category (slug, name, or id)
+          const itemCat = (item.category?.slug || item.category?.name || item.category || '').toLowerCase();
+          const targetSlug = catObj.slug.toLowerCase();
+          const targetId = catObj.id.toLowerCase();
 
-    return listings.filter((item) => {
-      // 1. Direct match on backend product.category (slug, name, or id)
-      const itemCat = (item.category?.slug || item.category?.name || item.category || '').toLowerCase();
-      if (itemCat && (itemCat === catObj.slug || itemCat === catObj.id.toLowerCase())) {
-        return true;
+          if (itemCat && (itemCat === targetSlug || itemCat === targetId)) {
+            return true;
+          }
+
+          // Semantic matching between frontend category constants and backend category names
+          if (catObj.id === 'CLOTHING' && (itemCat.includes('cloth') || itemCat.includes('fashion'))) return true;
+          if (catObj.id === 'SMART_DEVICES' && (itemCat.includes('electr') || itemCat.includes('device') || itemCat.includes('tech'))) return true;
+          if (catObj.id === 'BOOKS' && itemCat.includes('book')) return true;
+          if (catObj.id === 'VEHICLES' && (itemCat.includes('car') || itemCat.includes('vehic'))) return true;
+          if (catObj.id === 'HOME_FURNITURE' && (itemCat.includes('furnit') || itemCat.includes('home'))) return true;
+
+          // Type match if digital services
+          if (catObj.id === 'DIGITAL_SERVICES' && item.type === 'SERVICE') {
+            return true;
+          }
+
+          return false;
+        });
       }
+    }
 
-      // 2. Type match if digital services
-      if (catObj.id === 'DIGITAL_SERVICES' && item.type === 'SERVICE') {
-        return true;
-      }
-
-      return false;
-    });
-  }, [listings, selectedCategory]);
+    return result;
+  }, [listings, selectedCampus, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
@@ -88,31 +153,50 @@ export default function Marketplace({ initialType = 'ALL' }) {
           </p>
         </div>
 
-        {/* Categories Bar */}
-        <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-xs mb-8">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
-            {CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
-              const IconComp = CATEGORY_ICONS[cat.iconName] || LayoutGrid;
+        {/* Mini Card: Campus Selector (Rabat, Khouribga, Tetouan, Benguerir) */}
+        <Card rounded="2xl" padding="sm" className="mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <MapPin size={18} className="text-indigo-600 shrink-0" />
+              <div>
+                <span className="text-xs font-bold text-slate-900 block leading-tight">
+                  {t('campuses.title', 'Campus')}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {selectedCampus === 'ALL'
+                    ? t('campuses.allSubtitle', 'Showing listings from all campuses')
+                    : `${t('campuses.filterSubtitle', 'Campus')}: ${selectedCampus}`}
+                </span>
+              </div>
+            </div>
 
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                    isSelected
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80'
-                  }`}
-                >
-                  <IconComp size={15} className={isSelected ? 'text-white' : 'text-slate-500'} />
-                  <span>{t(cat.nameKey, cat.defaultName)}</span>
-                </button>
-              );
-            })}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+              {CAMPUSES.map((campus) => (
+                <FilterPill
+                  key={campus.id}
+                  label={t(campus.nameKey, campus.defaultName)}
+                  isSelected={selectedCampus === campus.id}
+                  onClick={() => handleCampusChange(campus.id)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        </Card>
+
+        {/* Categories Bar */}
+        <Card rounded="2xl" padding="sm" className="mb-8">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+            {CATEGORIES.map((cat) => (
+              <FilterPill
+                key={cat.id}
+                icon={CATEGORY_ICONS[cat.iconName] || LayoutGrid}
+                label={t(cat.nameKey, cat.defaultName)}
+                isSelected={selectedCategory === cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+              />
+            ))}
+          </div>
+        </Card>
 
         {/* Listings Grid */}
         {filteredListings.length > 0 && (
@@ -129,11 +213,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
 
         {/* Empty state when no listings found */}
         {!loading && filteredListings.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-3xl border border-slate-200">
-            <p className="text-slate-500 text-sm">
-              {t('marketplace.noProducts')}
-            </p>
-          </div>
+          <EmptyState />
         )}
 
         {/* Product Details & Seller Modal Popup */}

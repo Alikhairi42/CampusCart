@@ -1,116 +1,122 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  apiloginUser, 
-  apiregisterUser, 
-  apigetMe, 
-  apiUpdateProfile, 
-  apideleteGdprAccount, 
-  apiUpdatePassword 
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import {
+  apiloginUser,
+  apiregisterUser,
+  apigetMe,
+  apiUpdateProfile,
+  apideleteGdprAccount,
+  apiUpdatePassword,
 } from '../api/client';
 
 const AuthContext = createContext();
+
+export const ERROR_CODE_TO_I18N = {};
+
+export function getErrorI18nKey(code, fallbackKey = 'errors.generic') {
+  if (!code) return fallbackKey;
+  return `errors.${code.toLowerCase().replace(/_([a-z])/g, (_, l) => l.toUpperCase())}`;
+}
+
+export function parseApiError(data, fallbackKey = 'errors.generic') {
+  const err = data?.error;
+  const code = err?.code;
+
+  return {
+    code,
+    i18nKey: getErrorI18nKey(code, fallbackKey),
+    message: err?.message || null,
+  };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let isMounted = true;
-    async function checkAuth() {
-      try {
-        const res = await apigetMe();
-        if (isMounted && res.ok && res.data?.success && res.data?.data?.user) {
+    apigetMe()
+      .then((res) => {
+        if (res.ok && res.data?.data?.user) {
           setUser(res.data.data.user);
         }
-      } catch (err) {
-        console.warn('Backend auth session check:', err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    }
-    void checkAuth();
-    return () => { isMounted = false; };
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  const handleAuthResult = (res, fallbackError) => {
-    if (res.ok && res.data?.success && res.data.data?.user) {
-      setUser(res.data.data.user);
-      return { success: true, data: res.data.data.user };
+  const handleAuth = async (apiCall, fallbackKey) => {
+    try {
+      const res = await apiCall();
+      if (res.ok && res.data?.data?.user) {
+        const authUser = res.data.data.user;
+        setUser(authUser);
+        return { success: true, data: authUser };
+      }
+      return { success: false, ...parseApiError(res.data, fallbackKey) };
+    } catch {
+      return { success: false, i18nKey: 'errors.networkError' };
     }
-    return { success: false, error: res.data?.error?.message || res.data?.message || fallbackError };
   };
 
-  const login = useCallback(async (credentials) => {
-    try {
-      const res = await apiloginUser(credentials);
-      return handleAuthResult(res, 'Login failed');
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
-    }
-  }, []);
+  const login = (credentials) => handleAuth(() => apiloginUser(credentials), 'errors.loginFailed');
+  const register = (regData) => handleAuth(() => apiregisterUser(regData), 'errors.registrationFailed');
 
-  const register = useCallback(async (regData) => {
-    try {
-      const res = await apiregisterUser(regData);
-      return handleAuthResult(res, 'Registration failed');
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
-    }
-  }, []);
-
-  const logout = useCallback(() => {
+  const logout = () => {
     setUser(null);
-    localStorage.removeItem('user_avatar');
     document.cookie = 'token=; Max-Age=0; path=/;';
-  }, []);
+  };
 
-  const updateProfile = useCallback(async (updates) => {
+  const updateProfile = async (updates) => {
     try {
       const res = await apiUpdateProfile(updates);
-
-      if (res.ok && res.data?.success) {
-        const updatedUser = res.data.data?.user || res.data.data;
+      if (res.ok && res.data?.data) {
+        const updatedUser = res.data.data;
         setUser((prev) => ({ ...prev, ...updatedUser }));
         return { success: true, data: updatedUser };
       }
-      return { success: false, error: res.data?.message || 'Failed to update profile' };
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
+      return { success: false, ...parseApiError(res.data, 'errors.updateProfileFailed') };
+    } catch {
+      return { success: false, i18nKey: 'errors.networkError' };
     }
-  }, []);
+  };
 
-  const deleteAccount = useCallback(async (password) => {
+  const updatePassword = async (passwordData) => {
+    try {
+      const res = await apiUpdatePassword(passwordData);
+      if (res.ok && res.data?.success) {
+        return { success: true, data: res.data };
+      }
+      return { success: false, ...parseApiError(res.data, 'errors.updatePasswordFailed') };
+    } catch {
+      return { success: false, i18nKey: 'errors.networkError' };
+    }
+  };
+
+  const deleteAccount = async (password) => {
     try {
       const res = await apideleteGdprAccount(password);
       if (res.ok && res.data?.success) {
         setUser(null);
         return { success: true, data: res.data };
       }
-      return { success: false, error: res.data?.message || 'Failed to delete account' };
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
+      return { success: false, ...parseApiError(res.data, 'errors.deleteAccountFailed') };
+    } catch {
+      return { success: false, i18nKey: 'errors.networkError' };
     }
-  }, []);
-
-  const updatePassword = useCallback(async (passwordData) => {
-    try {
-      const res = await apiUpdatePassword(passwordData);
-      if (res.ok && res.data?.success) {
-        return { success: true, data: res.data };
-      }
-      return { success: false, error: res.data?.message || 'Failed to update password' };
-    } catch (err) {
-      return { success: false, error: err.message || 'Network error' };
-    }
-  }, []);
-
-  const contextValue = useMemo(
-    () => ({ user, loading, login, register, logout, updateProfile, deleteAccount, updatePassword }),
-    [user, loading, login, register, logout, updateProfile, deleteAccount, updatePassword]
-  );
+  };
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        updateProfile,
+        updatePassword,
+        deleteAccount,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

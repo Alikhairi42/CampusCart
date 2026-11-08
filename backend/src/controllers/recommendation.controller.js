@@ -5,11 +5,15 @@ const getPersonalizedFeed = async (req, res, next) => {
     const userId = req.user.userId;
     const result = await recommendationService.fetchPersonalizedFeed(userId);
 
-    return res.status(200).json({ 
-      success: true, 
-      data: result.data, 
-      ...(result.fallback && { fallback: true }) 
-    });
+    const response = {
+      success: true,
+      data: result.data
+    };
+
+    if (result.new_trend) {
+      response.new_trend = true;
+    }
+    return res.status(200).json(response);
   } catch (error) {
     console.error("Recommendation Error (foryou):", error.message);
     next(error);
