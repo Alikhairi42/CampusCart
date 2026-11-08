@@ -36,10 +36,10 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             ? res.data.data.category
             : [];
           setBackendCategories(cats);
-          setProductForm((prev) => ({
+          setProductForm({
             ...INITIAL_PRODUCT_FORM,
             categoryId: cats[0]?.id || 1,
-          }));
+          });
         })
         .catch(() => {
           if (isMounted) {
@@ -174,16 +174,31 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     }
   };
 
-  // Build options from backend database categories when available, or fallback gracefully
-  const categoryOptions = backendCategories.length > 0
-    ? backendCategories.map((c) => ({
-        value: c.id,
-        label: c.name ? (c.name.charAt(0).toUpperCase() + c.name.slice(1)) : `Category ${c.id}`,
-      }))
-    : CATEGORIES.filter((c) => c.id !== 'ALL').map((c, idx) => ({
-        value: idx + 1,
-        label: t(c.nameKey, c.defaultName),
-      }));
+  // Build options matching marketplace categories and mapping to real backend category IDs
+  const categoryOptions = CATEGORIES.filter((c) => c.id !== 'ALL').map((cat, idx) => {
+    // 1. Direct match by slug or name
+    const directMatch = backendCategories.find(
+      (b) =>
+        (b.slug && b.slug.toLowerCase() === cat.slug.toLowerCase()) ||
+        (b.name && b.name.toLowerCase() === cat.defaultName.toLowerCase())
+    );
+
+    // 2. Semantic fallback if backend still only has the 3 initial categories
+    let mappedId = directMatch?.id;
+    if (!mappedId && backendCategories.length > 0) {
+      if (cat.id === 'CLOTHING') {
+        mappedId = backendCategories.find((b) => b.slug === 'clothes' || b.name === 'clothes')?.id;
+      } else if (cat.id === 'SMART_DEVICES') {
+        mappedId = backendCategories.find((b) => b.slug === 'electronics' || b.name === 'electronics')?.id;
+      }
+      mappedId = mappedId || backendCategories[0]?.id || idx + 1;
+    }
+
+    return {
+      value: mappedId || idx + 1,
+      label: t(cat.nameKey, cat.defaultName),
+    };
+  });
 
   return (
     <Modal

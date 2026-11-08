@@ -7,30 +7,18 @@ export default function useListings(filters = {}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const filterKey = typeof filters === 'object' && filters !== null
-    ? JSON.stringify(filters)
-    : String(filters);
+  const filterKey = JSON.stringify(filters);
 
-  // Fetch listings from backend
   const fetchListings = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const filterParams = typeof filters === 'object' && filters !== null ? filters : {};
-      const res = await apiGetProducts(filterParams);
+      const res = await apiGetProducts(filters);
 
       if (res.ok) {
-        const items = Array.isArray(res.data?.data?.items)
-          ? res.data.data.items
-          : Array.isArray(res.data?.data)
-          ? res.data.data
-          : Array.isArray(res.data)
-          ? res.data
-          : [];
-        setListings(items);
+        setListings(res.data?.data?.items || []);
       } else {
-        const parsed = parseApiError(res.data, 'errors.generic');
-        setError(parsed.i18nKey);
+        setError(parseApiError(res.data).i18nKey);
       }
     } catch {
       setError('errors.networkError');
@@ -44,28 +32,20 @@ export default function useListings(filters = {}) {
     fetchListings();
   }, [fetchListings]);
 
-  // Create new listing via backend
   const addListing = async (productData) => {
     try {
       const res = await apiCreateProduct(productData);
       if (res.ok) {
-        const createdProduct = res.data?.data || res.data;
-        setListings((prev) => [createdProduct, ...prev]);
-        return { success: true, data: createdProduct };
+        const item = res.data?.data;
+        setListings((prev) => [item, ...prev]);
+        return { success: true, data: item };
       }
-      const parsed = parseApiError(res.data, 'errors.generic');
-      return {
-        success: false,
-        code: parsed.code,
-        i18nKey: parsed.i18nKey,
-        message: res.data?.error?.message || null,
-      };
+      return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, code: null, i18nKey: 'errors.networkError' };
+      return { success: false, i18nKey: 'errors.networkError' };
     }
   };
 
-  // Delete listing via backend
   const deleteListing = async (productId) => {
     try {
       const res = await apiDeleteProduct(productId);
@@ -73,15 +53,9 @@ export default function useListings(filters = {}) {
         setListings((prev) => prev.filter((item) => item.id !== productId));
         return { success: true };
       }
-      const parsed = parseApiError(res.data, 'errors.generic');
-      return {
-        success: false,
-        code: parsed.code,
-        i18nKey: parsed.i18nKey,
-        message: res.data?.error?.message || null,
-      };
+      return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, code: null, i18nKey: 'errors.networkError' };
+      return { success: false, i18nKey: 'errors.networkError' };
     }
   };
 

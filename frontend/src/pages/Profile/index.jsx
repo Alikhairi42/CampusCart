@@ -14,7 +14,7 @@ import EditProfileModal from './EditProfileModal';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user, logout, updateProfile } = useAuth();
+  const { user, loading, logout, updateProfile } = useAuth();
   const fileInputRef = useRef(null);
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
@@ -49,6 +49,11 @@ export default function Profile() {
   };
 
   const myListings = allListings.filter(isMyListing);
+
+  // Wait until auth check finishes before redirecting
+  if (loading) {
+    return null;
+  }
 
   // Unauthenticated view
   if (!user) {
