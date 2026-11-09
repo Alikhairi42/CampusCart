@@ -37,6 +37,13 @@ kibana-import:
 	curl -s -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
 	  -H "kbn-xsrf: true" \
 	  --form file=@monitoring/kibana/dashboards.ndjson
+elk-ilm:
+	curl -sf -X PUT "http://127.0.0.1:9200/_ilm/policy/logstash-policy" \
+	  -H 'Content-Type: application/json' \
+	  -d @monitoring/elasticsearch/ilm-policy.json
+	curl -sf -X PUT "http://127.0.0.1:9200/_index_template/logstash" \
+	  -H 'Content-Type: application/json' \
+	  -d @monitoring/elasticsearch/index-template.json
 
 backup:
 	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
