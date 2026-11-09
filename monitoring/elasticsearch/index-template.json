@@ -1,0 +1,9 @@
+{
+    "index_patterns": ["logstash-*"],
+    "template": {
+        "settings":{
+            "index.lifecycle.name": "logstash-policy",
+            "number_of_replicas": 0
+        }
+    }
+}
