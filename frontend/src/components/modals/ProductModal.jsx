@@ -6,6 +6,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Modal, Avatar, Button, Badge } from '../ui';
+import { openConversation } from "../../pages/Messages/chat"; // yassin i add this for call function inside chat
 
 export default function ProductModal({ isOpen, product, onClose, onSelectProduct, allProducts = [] }) {
   const { t, i18n } = useTranslation();
@@ -101,7 +102,10 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
       navigate('/signin');
       return;
     }
-
+    const targetUserId = product.seller?.id;
+    if (targetUserId) {
+      openConversation(targetUserId);
+    }
     try {
       const userKey = user.id || user._id || user.email;
       const storageKey = `campus_cart_conversations_${userKey}`;
