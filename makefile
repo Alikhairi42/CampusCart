@@ -33,7 +33,10 @@ fclean:
 
 re: clean up
 
-
+kibana-import:
+	curl -s -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
+	  -H "kbn-xsrf: true" \
+	  --form file=@monitoring/kibana/dashboards.ndjson
 
 backup:
 	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
