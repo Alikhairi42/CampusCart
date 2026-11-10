@@ -65,9 +65,11 @@ export default function Profile() {
       title: p.title,
       price: p.price,
       categoryId: p.categoryId,
+      category: p.category || p.categoryId,
+      campus: p.campus || p.location || user?.campus || user?.location || null,
+      location: p.location || p.campus || user?.campus || user?.location || null,
       description: p.description || '',
       images: p.images || [],
-      location: user?.campus || user?.location || null,
     };
 
     const res = await addListing(payload);

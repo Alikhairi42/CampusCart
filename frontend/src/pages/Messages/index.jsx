@@ -43,7 +43,9 @@ export default function Messages() {
     if (storageKey) {
       try {
         localStorage.setItem(storageKey, JSON.stringify(updated));
-      } catch {}
+      } catch {
+        /* ignore storage error */
+      }
     }
   };
 

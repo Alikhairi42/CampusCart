@@ -50,12 +50,15 @@ export function AuthProvider({ children }) {
           try {
             localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
           } catch {
+            /* ignore storage error */
           }
         } else if (res.status === 401) {
           setUser(null);
           try {
             localStorage.removeItem(STORAGE_USER_KEY);
-          } catch {}
+          } catch {
+            /* ignore storage error */
+          }
         }
       })
       .catch(() => {})
@@ -70,7 +73,9 @@ export function AuthProvider({ children }) {
         setUser(authUser);
         try {
           localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
-        } catch {}
+        } catch {
+          /* ignore storage error */
+        }
         return { success: true, data: authUser };
       }
       return { success: false, ...parseApiError(res.data, fallbackKey) };
@@ -86,7 +91,9 @@ export function AuthProvider({ children }) {
     setUser(null);
     try {
       localStorage.removeItem(STORAGE_USER_KEY);
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
     document.cookie = 'token=; Max-Age=0; path=/;';
   };
 
@@ -99,7 +106,9 @@ export function AuthProvider({ children }) {
           const next = { ...prev, ...updatedUser };
           try {
             localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(next));
-          } catch {}
+          } catch {
+            /* ignore storage error */
+          }
           return next;
         });
         return { success: true, data: updatedUser };
@@ -129,7 +138,9 @@ export function AuthProvider({ children }) {
         setUser(null);
         try {
           localStorage.removeItem(STORAGE_USER_KEY);
-        } catch {}
+        } catch {
+          /* ignore storage error */
+        }
         return { success: true, data: res.data };
       }
       return { success: false, ...parseApiError(res.data, 'errors.deleteAccountFailed') };
