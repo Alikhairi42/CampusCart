@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
 import { readImageAsDataUrl, useAuth } from '../../context';
-import { apiUploadProductImage, apiGetCategories } from '../../api';
+import { apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
 
 const availableCategories = CATEGORIES.filter((c) => c.id !== 'ALL');
@@ -150,39 +150,35 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     setIsSubmitting(true);
 
     try {
-      // 1. Upload files to /api/products/upload using FormData in parallel
-      const uploadPromises = productForm.images.map(async (img) => {
-        if (img.url && !img.url.startsWith('data:')) {
-          return img.url;
-        }
-        if (img.file) {
-          const upRes = await apiUploadProductImage(img.file);
-          if (upRes.ok && upRes.data?.url) {
-            return upRes.data.url;
-          }
-          throw new Error(upRes.data?.error?.message || t('errors.imageUploadFailed', 'Failed to upload image. Please try again.'));
-        }
-        return null;
-      });
-
-      const uploadedUrls = (await Promise.all(uploadPromises)).filter(Boolean);
-
       const numericCatId = Number.parseInt(productForm.categoryId, 10);
       const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
 
-      const payload = {
-        title: titleTrimmed,
-        price: Math.round(numPrice * 100) / 100,
-        categoryId: resolvedCategoryId,
-        category: resolvedCategoryId,
-        campus: productForm.campus,
-        location: productForm.campus,
-        description: productForm.description.trim(),
-        images: uploadedUrls,
-      };
+      // Send all fields and actual image files together as FormData to /api/products
+      // without separate /products/upload calls
+      const formData = new FormData();
+      formData.append('title', titleTrimmed);
+      formData.append('price', String(Math.round(numPrice * 100) / 100));
+      formData.append('categoryId', String(resolvedCategoryId));
+      formData.append('category', String(resolvedCategoryId));
+      formData.append('campus', productForm.campus);
+      formData.append('location', productForm.campus);
+      if (productForm.description?.trim()) {
+        formData.append('description', productForm.description.trim());
+      }
+
+      // Append actual image files (or fallback strings) to 'images' for upload.array("images", 6)
+      productForm.images.forEach((img) => {
+        if (img.file) {
+          formData.append('images', img.file);
+        } else if (img.dataUrl) {
+          formData.append('images', img.dataUrl);
+        } else if (img.url) {
+          formData.append('images', img.url);
+        }
+      });
 
       if (onAdd) {
-        const res = await onAdd(payload);
+        const res = await onAdd(formData);
         if (res && res.success === false) {
           setError(res.message || t(res.i18nKey || 'errors.generic'));
           setIsSubmitting(false);
