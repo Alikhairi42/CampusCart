@@ -1,7 +1,8 @@
 include .env
 export
 
-.PHONY: certs up down logs build seed clean ps re
+.PHONY: certs up down logs build seed clean fclean ps re install \
+        kibana-import elk-ilm elk-users backup restore
 
 certs:
 	sh nginx/certs/generate-certs.sh
@@ -32,6 +33,14 @@ fclean:
 	docker compose down -v
 
 re: clean up
+
+install: certs
+	docker compose --profile elk up -d --build --wait elasticsearch
+	$(MAKE) elk-users
+	docker compose --profile elk up -d --build
+	sleep 45
+	$(MAKE) elk-ilm
+	$(MAKE) kibana-import
 
 kibana-import:
 	curl -s -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
