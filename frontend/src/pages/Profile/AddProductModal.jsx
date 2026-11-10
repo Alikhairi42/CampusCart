@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
 import { readImageAsDataUrl, useAuth } from '../../context';
-import { apiUploadProductImage, apiGetCategories } from '../../api';
+import { apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
 
 const availableCategories = CATEGORIES.filter((c) => c.id !== 'ALL');
@@ -150,23 +150,10 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     setIsSubmitting(true);
 
     try {
-      // 1. Upload any pending image files to /api/products/upload per backend requirement
-      const uploadedUrls = [];
-      for (const img of productForm.images) {
-        if (img.url) {
-          uploadedUrls.push(img.url);
-        } else if (img.file) {
-          const upRes = await apiUploadProductImage(img.file);
-          if (upRes.ok && upRes.data?.url) {
-            uploadedUrls.push(upRes.data.url);
-          } else {
-            const uploadError = upRes.data?.error?.message || t('errors.imageUploadFailed', 'Failed to upload image. Please try again.');
-            setError(uploadError);
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      }
+      // Direct single request: pass images (base64 dataUrls or uploaded urls) directly to backend
+      const rawImages = productForm.images
+        .map((img) => img.dataUrl || img.url)
+        .filter(Boolean);
 
       const numericCatId = Number.parseInt(productForm.categoryId, 10);
       const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
@@ -179,7 +166,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
         campus: productForm.campus,
         location: productForm.campus,
         description: productForm.description.trim(),
-        images: uploadedUrls,
+        images: rawImages,
       };
 
       if (onAdd) {

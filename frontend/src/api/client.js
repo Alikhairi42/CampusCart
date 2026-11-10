@@ -7,10 +7,12 @@ const getBaseUrl = () => {
 
 // One helper that every API call goes through
 async function request(path, options = {}) {
-  const headers = Object.assign(
-    { "Content-Type": "application/json" },
-    options.headers
-  );
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  const headers = { ...options.headers };
+
+  if (!isFormData && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
   const res = await fetch(getBaseUrl() + path, {
     credentials: "include", // essential for cookies set by backend
@@ -118,11 +120,13 @@ export const apiUploadProductImage = async (file) => {
   return { ok: res.ok, status: res.status, data };
 };
 
-export const apiCreateProduct = (productData) =>
-  request("/products", {
+export const apiCreateProduct = (productData) => {
+  const isFormData = typeof FormData !== "undefined" && productData instanceof FormData;
+  return request("/products", {
     method: "POST",
-    body: JSON.stringify(productData),
+    body: isFormData ? productData : JSON.stringify(productData),
   });
+};
 
 export const apiDeleteProduct = (productId) =>
   request(`/products/${productId}`, {
