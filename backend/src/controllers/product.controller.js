@@ -30,7 +30,7 @@ const uploadImage = (req, res) => {
 
 const getProducts = async (req, res, next) => {
   try {
-    const campusInput = req.query.campus;
+    const campusInput = req.query.campus || "ALL";
     const categoryId = req.query.categoryId;
 
     const allowedCampuses = [
@@ -41,8 +41,8 @@ const getProducts = async (req, res, next) => {
     ];
 
     // Validate campus (required)
-    console.log("categoryId= " + categoryId);
-    console.log(typeof categoryId);
+    // console.log("categoryId= " + categoryId);
+    // console.log(typeof categoryId);
 
     if (typeof campusInput !== "string" ||
     (campusInput.toUpperCase() !== "ALL" &&

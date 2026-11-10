@@ -61,7 +61,7 @@ const postProduct = async (sellerId, body, files = []) => {
   const imageUrls = files.map((file) => {
     return "/uploads/" + file.filename;
   });
-    console.log(typeof body.categoryId);
+  // console.log("id is " + body.categoryId);
   const product = await prisma.product.create({
     data: {
       sellerId: sellerId,
