@@ -61,6 +61,11 @@ export default function Profile() {
   }
 
   const handleSaveProduct = async (p) => {
+    if (typeof FormData !== 'undefined' && p instanceof FormData) {
+      const res = await addListing(p);
+      return res;
+    }
+
     const payload = {
       title: p.title,
       price: p.price,
