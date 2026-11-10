@@ -45,6 +45,13 @@ elk-ilm:
 	  -H 'Content-Type: application/json' \
 	  -d @monitoring/elasticsearch/index-template.json
 
+elk-users:
+	curl -sf -X PUT "http://127.0.0.1:9200/_security/role/logstash_writer" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
+	  -d '{"cluster":["manage_index_templates","monitor"],"indices":[{"names":["logstash-*"],"privileges":["write","create","create_index","view_index_metadata"]}]}'
+	curl -sf -X POST "http://127.0.0.1:9200/_security/user/logstash_internal" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
+	  -d '{"password":"$(LOGSTASH_PASSWORD)","roles":["logstash_writer"]}'
 backup:
 	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
 
