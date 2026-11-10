@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
 import { readImageAsDataUrl, useAuth } from '../../context';
-import { apiGetCategories } from '../../api';
+import { apiUploadProductImage, apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
 
 const availableCategories = CATEGORIES.filter((c) => c.id !== 'ALL');
@@ -150,10 +150,22 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     setIsSubmitting(true);
 
     try {
-      // Direct single request: pass images (base64 dataUrls or uploaded urls) directly to backend
-      const rawImages = productForm.images
-        .map((img) => img.dataUrl || img.url)
-        .filter(Boolean);
+      // 1. Upload files to /api/products/upload using FormData in parallel
+      const uploadPromises = productForm.images.map(async (img) => {
+        if (img.url && !img.url.startsWith('data:')) {
+          return img.url;
+        }
+        if (img.file) {
+          const upRes = await apiUploadProductImage(img.file);
+          if (upRes.ok && upRes.data?.url) {
+            return upRes.data.url;
+          }
+          throw new Error(upRes.data?.error?.message || t('errors.imageUploadFailed', 'Failed to upload image. Please try again.'));
+        }
+        return null;
+      });
+
+      const uploadedUrls = (await Promise.all(uploadPromises)).filter(Boolean);
 
       const numericCatId = Number.parseInt(productForm.categoryId, 10);
       const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
@@ -166,7 +178,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
         campus: productForm.campus,
         location: productForm.campus,
         description: productForm.description.trim(),
-        images: rawImages,
+        images: uploadedUrls,
       };
 
       if (onAdd) {
@@ -179,8 +191,8 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       }
 
       onClose();
-    } catch {
-      setError(t('errors.generic'));
+    } catch (err) {
+      setError(err?.message || t('errors.generic'));
     } finally {
       setIsSubmitting(false);
     }
