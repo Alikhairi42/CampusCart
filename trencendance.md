@@ -1138,3 +1138,14 @@ lint and tests for the backend and the frontend, then builds the Docker stack an
 ### Secrets
 
 `.env` is never committed. `.env.example` lists every variable with a safe placeholder.
+
+### Log retention
+
+Logs are kept 7 days, then the daily index is deleted — an ILM policy
+(`monitoring/elasticsearch/ilm-policy.json`) bound to `logstash-*` by an
+index template, both applied with `make elk-ilm`.
+
+Archiving to cold storage was not implemented: there is no external
+storage in this project and the logs carry no compliance requirement
+that would justify keeping them longer. Retention is the enforced half
+of the policy; archiving is a documented decision not to.
