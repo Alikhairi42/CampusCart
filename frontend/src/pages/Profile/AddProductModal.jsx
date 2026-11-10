@@ -153,32 +153,25 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       const numericCatId = Number.parseInt(productForm.categoryId, 10);
       const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
 
-      // Send all fields and actual image files together as FormData to /api/products
-      // without separate /products/upload calls
-      const formData = new FormData();
-      formData.append('title', titleTrimmed);
-      formData.append('price', String(Math.round(numPrice * 100) / 100));
-      formData.append('categoryId', String(resolvedCategoryId));
-      formData.append('category', String(resolvedCategoryId));
-      formData.append('campus', productForm.campus);
-      formData.append('location', productForm.campus);
-      if (productForm.description?.trim()) {
-        formData.append('description', productForm.description.trim());
-      }
+      // Extract images as dataUrls (or urls) to send in a single JSON request
+      // Backend automatically decodes base64 into /uploads/ files (configured with express.json 42mb limit)
+      const rawImages = productForm.images
+        .map((img) => img.dataUrl || img.url)
+        .filter(Boolean);
 
-      // Append actual image files (or fallback strings) to 'images' for upload.array("images", 6)
-      productForm.images.forEach((img) => {
-        if (img.file) {
-          formData.append('images', img.file);
-        } else if (img.dataUrl) {
-          formData.append('images', img.dataUrl);
-        } else if (img.url) {
-          formData.append('images', img.url);
-        }
-      });
+      const payload = {
+        title: titleTrimmed,
+        price: Math.round(numPrice * 100) / 100,
+        categoryId: resolvedCategoryId,
+        category: resolvedCategoryId,
+        campus: productForm.campus,
+        location: productForm.campus,
+        description: productForm.description.trim(),
+        images: rawImages,
+      };
 
       if (onAdd) {
-        const res = await onAdd(formData);
+        const res = await onAdd(payload);
         if (res && res.success === false) {
           setError(res.message || t(res.i18nKey || 'errors.generic'));
           setIsSubmitting(false);
