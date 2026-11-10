@@ -1,55 +1,105 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { 
-  LayoutGrid, 
-  Car, 
-  Smartphone, 
-  Sparkles, 
-  Shirt, 
-  BookOpen, 
-  Building2, 
-  Armchair, 
-  Dumbbell,
-  MapPin
-} from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
+import { LayoutGrid, MapPin } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import useListings from '../../hooks/useListings';
+import { apiGetCategories } from '../../api';
 import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
-import { FilterPill, EmptyState, Button, Card } from '../../components/ui';
-
-const CATEGORY_ICONS = {
-  LayoutGrid,
-  Car,
-  Smartphone,
-  Sparkles,
-  Shirt,
-  BookOpen,
-  Building2,
-  Armchair,
-  Dumbbell,
-};
+import { FilterPill, EmptyState, Card } from '../../components/ui';
 
 // Unified Marketplace Component
 // Allows filtering by Campus (Rabat, Khouribga, Tetouan, Benguerir) + Categories
 export default function Marketplace({ initialType = 'ALL' }) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [dbCategories, setDbCategories] = useState([]);
 
-  const campusFromUrl = searchParams.get('campus') || 'ALL';
-  const [selectedCampus, setSelectedCampus] = useState(campusFromUrl);
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  useEffect(() => {
+    let isMounted = true;
+    apiGetCategories()
+      .then((res) => {
+        if (!isMounted) return;
+        if (res.ok && Array.isArray(res.data?.data?.category)) {
+          setDbCategories(res.data.data.category);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const categoriesList = useMemo(() => {
+    const list = [
+      {
+        id: 'ALL',
+        name: t('categories.all', 'All'),
+        slug: 'all',
+        icon: LayoutGrid,
+      },
+    ];
+
+    const source = dbCategories.length > 0 ? dbCategories : CATEGORIES.filter((c) => c.id !== 'ALL');
+
+    source.forEach((cat) => {
+      const rawName = cat.name || cat.defaultName || '';
+      // Only resolve icon if backend sends a valid icon string, otherwise null (no icon)
+      let Icon = null;
+      if (cat.icon && typeof cat.icon === 'string' && LucideIcons[cat.icon]) {
+        Icon = LucideIcons[cat.icon];
+      }
+
+      list.push({
+        id: cat.id,
+        name: rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : `Category ${cat.id}`,
+        slug: cat.slug,
+        icon: Icon,
+      });
+    });
+
+    return list;
+  }, [dbCategories, t]);
+
+  const campusParam = searchParams.get('campus');
+  const initialCampus = campusParam
+    ? (CAMPUSES.find((c) => c.id.toLowerCase() === campusParam.toLowerCase())?.id || 'ALL')
+    : 'ALL';
+  const catParam = searchParams.get('categoryId') || searchParams.get('category');
+  const initialCategory = catParam
+    ? (catParam.toLowerCase() === 'all'
+        ? 'ALL'
+        : (CATEGORIES.find(
+            (c) =>
+              String(c.id) === String(catParam) ||
+              c.key === catParam ||
+              c.slug.toLowerCase() === catParam.toLowerCase()
+          )?.id || 'ALL'))
+    : 'ALL';
+
+  const [selectedCampus, setSelectedCampus] = useState(initialCampus);
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Memoize filters sent to API (backend query params)
   const listingFilters = useMemo(() => ({
     campus: selectedCampus,
     category: selectedCategory,
+    categoryId: selectedCategory,
   }), [selectedCampus, selectedCategory]);
 
   // Fetch listings from backend
   const [listings, , { loading }] = useListings(listingFilters);
+
+  useEffect(() => {
+    if (!searchParams.get('campus')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('campus', 'all');
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     const urlCampus = searchParams.get('campus');
@@ -59,26 +109,58 @@ export default function Marketplace({ initialType = 'ALL' }) {
     } else if (!urlCampus) {
       setSelectedCampus('ALL');
     }
-  }, [searchParams]);
+
+    const urlCategory = searchParams.get('categoryId') || searchParams.get('category');
+    if (urlCategory) {
+      if (urlCategory.toLowerCase() === 'all') {
+        setSelectedCategory('ALL');
+      } else {
+        const match = categoriesList.find(
+          (c) =>
+            String(c.id) === String(urlCategory) ||
+            c.slug.toLowerCase() === urlCategory.toLowerCase()
+        );
+        if (match) setSelectedCategory(match.id);
+      }
+    } else if (!urlCategory) {
+      setSelectedCategory('ALL');
+    }
+  }, [searchParams, categoriesList]);
 
   useEffect(() => {
-    if (initialType && initialType !== 'ALL') {
-      const match = CATEGORIES.find(
-        (c) => c.id === initialType || c.slug === initialType || c.type === initialType
+    if (initialType && String(initialType).toUpperCase() !== 'ALL') {
+      const match = categoriesList.find(
+        (c) =>
+          String(c.id) === String(initialType) ||
+          c.slug === initialType
       );
       if (match) setSelectedCategory(match.id);
     }
-  }, [initialType]);
+  }, [initialType, categoriesList]);
 
   const handleCampusChange = (campusId) => {
     setSelectedCampus(campusId);
     setSelectedCategory('ALL');
     const newParams = new URLSearchParams(searchParams);
-    if (campusId && campusId !== 'ALL') {
-      newParams.set('campus', campusId);
+    if (campusId) {
+      newParams.set('campus', campusId.toLowerCase() === 'all' ? 'all' : campusId);
     } else {
       newParams.delete('campus');
     }
+    newParams.set('categoryId', 'all');
+    newParams.delete('category');
+    setSearchParams(newParams);
+  };
+
+  const handleCategoryChange = (catId) => {
+    setSelectedCategory(catId);
+    const newParams = new URLSearchParams(searchParams);
+    if (catId && String(catId).toUpperCase() !== 'ALL') {
+      newParams.set('categoryId', catId);
+    } else {
+      newParams.set('categoryId', 'all');
+    }
+    newParams.delete('category');
     setSearchParams(newParams);
   };
 
@@ -87,7 +169,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
     let result = listings;
 
     // 1. Campus filter (matches location or seller.campus from backend)
-    if (selectedCampus && selectedCampus !== 'ALL') {
+    if (selectedCampus && selectedCampus.toUpperCase() !== 'ALL') {
       const target = selectedCampus.toLowerCase();
       result = result.filter((item) => {
         const itemLocation = (item.location || '').toLowerCase();
@@ -103,40 +185,31 @@ export default function Marketplace({ initialType = 'ALL' }) {
     }
 
     // 2. Category filter
-    if (selectedCategory && selectedCategory !== 'ALL') {
-      const catObj = CATEGORIES.find(
-        (c) => c.id === selectedCategory || c.slug === selectedCategory
-      );
-      if (catObj) {
-        result = result.filter((item) => {
-          // Direct match on backend product.category (slug, name, or id)
-          const itemCat = (item.category?.slug || item.category?.name || item.category || '').toLowerCase();
-          const targetSlug = catObj.slug.toLowerCase();
-          const targetId = catObj.id.toLowerCase();
+    if (selectedCategory && String(selectedCategory).toUpperCase() !== 'ALL') {
+      const targetCatId = String(selectedCategory);
+      result = result.filter((item) => {
+        // Direct match on backend product.categoryId or category.id
+        const itemCatId = item.categoryId ?? item.category_id ?? item.category?.id;
+        if (itemCatId !== undefined && itemCatId !== null && String(itemCatId) === targetCatId) {
+          return true;
+        }
 
-          if (itemCat && (itemCat === targetSlug || itemCat === targetId)) {
+        const itemCat = (item.category?.name || item.category?.slug || (typeof item.category === 'string' ? item.category : '')).toLowerCase();
+        const matched = categoriesList.find((c) => String(c.id) === targetCatId);
+        if (matched) {
+          const matchName = (matched.name || '').toLowerCase();
+          const matchSlug = (matched.slug || '').toLowerCase();
+          if (itemCat && (itemCat === matchName || itemCat === matchSlug)) {
             return true;
           }
+        }
 
-          // Semantic matching between frontend category constants and backend category names
-          if (catObj.id === 'CLOTHING' && (itemCat.includes('cloth') || itemCat.includes('fashion'))) return true;
-          if (catObj.id === 'SMART_DEVICES' && (itemCat.includes('electr') || itemCat.includes('device') || itemCat.includes('tech'))) return true;
-          if (catObj.id === 'BOOKS' && itemCat.includes('book')) return true;
-          if (catObj.id === 'VEHICLES' && (itemCat.includes('car') || itemCat.includes('vehic'))) return true;
-          if (catObj.id === 'HOME_FURNITURE' && (itemCat.includes('furnit') || itemCat.includes('home'))) return true;
-
-          // Type match if digital services
-          if (catObj.id === 'DIGITAL_SERVICES' && item.type === 'SERVICE') {
-            return true;
-          }
-
-          return false;
-        });
-      }
+        return false;
+      });
     }
 
     return result;
-  }, [listings, selectedCampus, selectedCategory]);
+  }, [listings, selectedCampus, selectedCategory, categoriesList]);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
@@ -186,13 +259,13 @@ export default function Marketplace({ initialType = 'ALL' }) {
         {/* Categories Bar */}
         <Card rounded="2xl" padding="sm" className="mb-8">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
-            {CATEGORIES.map((cat) => (
+            {categoriesList.map((cat) => (
               <FilterPill
                 key={cat.id}
-                icon={CATEGORY_ICONS[cat.iconName] || LayoutGrid}
-                label={t(cat.nameKey, cat.defaultName)}
-                isSelected={selectedCategory === cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
+                icon={cat.icon || null}
+                label={cat.name}
+                isSelected={String(selectedCategory) === String(cat.id)}
+                onClick={() => handleCategoryChange(cat.id)}
               />
             ))}
           </div>

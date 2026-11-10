@@ -82,21 +82,30 @@ export const apiGetCategories = () => request("/category");
 
 // ==================== Products API ====================
 
-export const apiGetProducts = ({ campus, category } = {}) => {
+export const apiGetProducts = ({ campus = "all", category, categoryId } = {}) => {
   const params = new URLSearchParams();
 
-  if (campus !== "ALL") params.append("campus", campus);
-  if (category !== "ALL") params.append("category", category);
+  const campusValue = (campus && campus.toLowerCase() !== "all") ? campus : "all";
+  params.append("campus", campusValue);
+
+  const selectedCat = categoryId !== undefined ? categoryId : category;
+  if (selectedCat !== undefined && selectedCat !== null) {
+    if (String(selectedCat).toLowerCase() === "all") {
+      params.append("categoryId", "all");
+    } else {
+      params.append("categoryId", String(selectedCat));
+    }
+  }
 
   const query = params.toString();
   return request(`/products${query ? `?${query}` : ""}`);
 };
 
-export const apiGetProductsByCampus = (campus) =>
+export const apiGetProductsByCampus = (campus = "all") =>
   apiGetProducts({ campus });
 
-export const apiGetProductsByCategory = (category, campus = null) =>
-  apiGetProducts({ category, campus });
+export const apiGetProductsByCategory = (category, campus = "all") =>
+  apiGetProducts({ category, categoryId: category, campus });
 
 export const apiUploadProductImage = async (file) => {
   const formData = new FormData();

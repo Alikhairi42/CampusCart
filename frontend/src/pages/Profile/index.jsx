@@ -14,7 +14,7 @@ import EditProfileModal from './EditProfileModal';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user, logout, updateProfile } = useAuth();
+  const { user, loading, logout, updateProfile } = useAuth();
   const fileInputRef = useRef(null);
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
@@ -50,6 +50,11 @@ export default function Profile() {
 
   const myListings = allListings.filter(isMyListing);
 
+  // Wait until auth check finishes before redirecting
+  if (loading) {
+    return null;
+  }
+
   // Unauthenticated view
   if (!user) {
     return <Navigate to="/signin" replace />;
@@ -60,9 +65,11 @@ export default function Profile() {
       title: p.title,
       price: p.price,
       categoryId: p.categoryId,
+      category: p.category || p.categoryId,
+      campus: p.campus || p.location || user?.campus || user?.location || null,
+      location: p.location || p.campus || user?.campus || user?.location || null,
       description: p.description || '',
       images: p.images || [],
-      location: user?.campus || user?.location || null,
     };
 
     const res = await addListing(payload);

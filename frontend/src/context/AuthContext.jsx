@@ -10,6 +10,8 @@ import {
 
 const AuthContext = createContext();
 
+const STORAGE_USER_KEY = 'campus_cart_user';
+
 export const ERROR_CODE_TO_I18N = {};
 
 export function getErrorI18nKey(code, fallbackKey = 'errors.generic') {
@@ -29,14 +31,34 @@ export function parseApiError(data, fallbackKey = 'errors.generic') {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem(STORAGE_USER_KEY);
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     apigetMe()
       .then((res) => {
         if (res.ok && res.data?.data?.user) {
-          setUser(res.data.data.user);
+          const authUser = res.data.data.user;
+          setUser(authUser);
+          try {
+            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
+          } catch {
+            /* ignore storage error */
+          }
+        } else if (res.status === 401) {
+          setUser(null);
+          try {
+            localStorage.removeItem(STORAGE_USER_KEY);
+          } catch {
+            /* ignore storage error */
+          }
         }
       })
       .catch(() => {})
@@ -49,6 +71,11 @@ export function AuthProvider({ children }) {
       if (res.ok && res.data?.data?.user) {
         const authUser = res.data.data.user;
         setUser(authUser);
+        try {
+          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
+        } catch {
+          /* ignore storage error */
+        }
         return { success: true, data: authUser };
       }
       return { success: false, ...parseApiError(res.data, fallbackKey) };
@@ -62,6 +89,11 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     setUser(null);
+    try {
+      localStorage.removeItem(STORAGE_USER_KEY);
+    } catch {
+      /* ignore storage error */
+    }
     document.cookie = 'token=; Max-Age=0; path=/;';
   };
 
@@ -70,7 +102,15 @@ export function AuthProvider({ children }) {
       const res = await apiUpdateProfile(updates);
       if (res.ok && res.data?.data) {
         const updatedUser = res.data.data;
-        setUser((prev) => ({ ...prev, ...updatedUser }));
+        setUser((prev) => {
+          const next = { ...prev, ...updatedUser };
+          try {
+            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(next));
+          } catch {
+            /* ignore storage error */
+          }
+          return next;
+        });
         return { success: true, data: updatedUser };
       }
       return { success: false, ...parseApiError(res.data, 'errors.updateProfileFailed') };
@@ -96,6 +136,11 @@ export function AuthProvider({ children }) {
       const res = await apideleteGdprAccount(password);
       if (res.ok && res.data?.success) {
         setUser(null);
+        try {
+          localStorage.removeItem(STORAGE_USER_KEY);
+        } catch {
+          /* ignore storage error */
+        }
         return { success: true, data: res.data };
       }
       return { success: false, ...parseApiError(res.data, 'errors.deleteAccountFailed') };

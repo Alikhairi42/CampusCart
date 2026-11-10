@@ -103,8 +103,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     }
 
     try {
-      const userKey = user.id || user._id || user.email;
-      const storageKey = `campus_cart_conversations_${userKey}`;
+      const storageKey = `campus_cart_conversations_${user.id}`;
       const existingConv = JSON.parse(localStorage.getItem(storageKey) || '[]');
       const autoMessage = t('checkout.autoMessageSample');
 
