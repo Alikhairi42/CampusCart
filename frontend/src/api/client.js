@@ -82,29 +82,27 @@ export const apiGetCategories = () => request("/category");
 
 // ==================== Products API ====================
 
-export const apiGetProducts = ({ campus = "all", category, categoryId } = {}) => {
+export const apiGetProducts = ({ campus = "ALL", category, categoryId } = {}) => {
   const params = new URLSearchParams();
 
-  const campusValue = (campus && campus.toLowerCase() !== "all") ? campus : "all";
+  const campusValue = (campus && campus.toUpperCase() !== "ALL") ? campus : "ALL";
   params.append("campus", campusValue);
 
   const selectedCat = categoryId !== undefined ? categoryId : category;
-  if (selectedCat !== undefined && selectedCat !== null) {
-    if (String(selectedCat).toLowerCase() === "all") {
-      params.append("categoryId", "all");
-    } else {
-      params.append("categoryId", String(selectedCat));
-    }
+  if (selectedCat !== undefined && selectedCat !== null && String(selectedCat).toUpperCase() !== "ALL") {
+    params.append("categoryId", String(selectedCat));
+  } else {
+    params.append("categoryId", "ALL");
   }
 
   const query = params.toString();
   return request(`/products${query ? `?${query}` : ""}`);
 };
 
-export const apiGetProductsByCampus = (campus = "all") =>
+export const apiGetProductsByCampus = (campus = "ALL") =>
   apiGetProducts({ campus });
 
-export const apiGetProductsByCategory = (category, campus = "all") =>
+export const apiGetProductsByCategory = (category, campus = "ALL") =>
   apiGetProducts({ category, categoryId: category, campus });
 
 export const apiUploadProductImage = async (file) => {

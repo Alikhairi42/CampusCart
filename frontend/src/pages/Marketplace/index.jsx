@@ -37,7 +37,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
       {
         id: 'ALL',
         name: t('categories.all', 'All'),
-        slug: 'all',
+        slug: 'ALL',
         icon: LayoutGrid,
       },
     ];
@@ -96,15 +96,15 @@ export default function Marketplace({ initialType = 'ALL' }) {
   useEffect(() => {
     if (!searchParams.get('campus')) {
       const nextParams = new URLSearchParams(searchParams);
-      nextParams.set('campus', 'all');
+      nextParams.set('campus', 'ALL');
       setSearchParams(nextParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     const urlCampus = searchParams.get('campus');
-    if (urlCampus && CAMPUSES.some((c) => c.id.toLowerCase() === urlCampus.toLowerCase())) {
-      const match = CAMPUSES.find((c) => c.id.toLowerCase() === urlCampus.toLowerCase());
+    if (urlCampus && CAMPUSES.some((c) => c.id.toUpperCase() === urlCampus.toUpperCase())) {
+      const match = CAMPUSES.find((c) => c.id.toUpperCase() === urlCampus.toUpperCase());
       setSelectedCampus(match.id);
     } else if (!urlCampus) {
       setSelectedCampus('ALL');
@@ -112,13 +112,13 @@ export default function Marketplace({ initialType = 'ALL' }) {
 
     const urlCategory = searchParams.get('categoryId') || searchParams.get('category');
     if (urlCategory) {
-      if (urlCategory.toLowerCase() === 'all') {
+      if (urlCategory.toUpperCase() === 'ALL') {
         setSelectedCategory('ALL');
       } else {
         const match = categoriesList.find(
           (c) =>
             String(c.id) === String(urlCategory) ||
-            c.slug.toLowerCase() === urlCategory.toLowerCase()
+            c.slug.toUpperCase() === urlCategory.toUpperCase()
         );
         if (match) setSelectedCategory(match.id);
       }
@@ -143,11 +143,11 @@ export default function Marketplace({ initialType = 'ALL' }) {
     setSelectedCategory('ALL');
     const newParams = new URLSearchParams(searchParams);
     if (campusId) {
-      newParams.set('campus', campusId.toLowerCase() === 'all' ? 'all' : campusId);
+      newParams.set('campus', campusId.toUpperCase() === 'ALL' ? 'ALL' : campusId);
     } else {
       newParams.delete('campus');
     }
-    newParams.set('categoryId', 'all');
+    newParams.set('categoryId', 'ALL');
     newParams.delete('category');
     setSearchParams(newParams);
   };
@@ -158,7 +158,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
     if (catId && String(catId).toUpperCase() !== 'ALL') {
       newParams.set('categoryId', catId);
     } else {
-      newParams.set('categoryId', 'all');
+      newParams.set('categoryId', 'ALL');
     }
     newParams.delete('category');
     setSearchParams(newParams);

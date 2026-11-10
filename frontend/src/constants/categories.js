@@ -2,7 +2,7 @@ export const CATEGORIES = [
   {
     id: 'ALL',
     key: 'ALL',
-    slug: 'all',
+    slug: 'ALL',
     nameKey: 'categories.all',
     defaultName: 'All',
     icon: 'LayoutGrid',
