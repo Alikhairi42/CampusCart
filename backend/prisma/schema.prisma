@@ -55,6 +55,13 @@ enum GdprRequestStatus {
   FAILED
 }
 
+enum Campus {
+  KHOURIBGA
+  BENGUERIR
+  TETOUAN
+  RABAT
+}
+
 // ----------------------------------------------------------------------------
 // MODELS
 // ----------------------------------------------------------------------------
@@ -69,7 +76,7 @@ model User {
   avatarUrl         String?   @map("avatar_url") @db.VarChar(500)
   bio               String?
   phone             String?   @db.VarChar(20)
-  campus            String?   @db.VarChar(100)
+  campus            Campus?
   preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(5)
   oauthProvider     String?   @map("oauth_provider") @db.VarChar(20)
   oauthProviderId   String?   @map("oauth_provider_id") @db.VarChar(255)
@@ -117,7 +124,7 @@ model Product {
   price       Decimal       @db.Decimal(10, 2)
   condition   String?       @db.VarChar(20)
   status      ProductStatus @default(ACTIVE)
-  location    String?       @db.VarChar(100)
+  location    Campus?
   viewsCount  Int           @default(0) @map("views_count")
   tags        String[]      @default([])
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz

@@ -14,7 +14,7 @@ import EditProfileModal from './EditProfileModal';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user, logout, updateProfile } = useAuth();
+  const { user, loading, logout, updateProfile } = useAuth();
   const fileInputRef = useRef(null);
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
@@ -50,23 +50,42 @@ export default function Profile() {
 
   const myListings = allListings.filter(isMyListing);
 
+  // Wait until auth check finishes before redirecting
+  if (loading) {
+    return null;
+  }
+
   // Unauthenticated view
   if (!user) {
     return <Navigate to="/signin" replace />;
   }
 
   const handleSaveProduct = async (p) => {
-    const payload = {
-      title: p.title,
-      price: p.price,
-      categoryId: p.categoryId,
-      description: p.description || '',
-      images: p.images || [],
-      location: user?.campus || user?.location || null,
-    };
+    if (typeof FormData !== 'undefined' && p instanceof FormData) {
+      return await addListing(p);
+    }
 
-    const res = await addListing(payload);
-    return res;
+    const formData = new FormData();
+    formData.append('title', p.title || '');
+    formData.append('price', String(p.price || 0));
+    formData.append('categoryId', String(p.categoryId || p.category || 1));
+    const campusVal = String(p.campus || p.location || user?.campus || user?.location || 'RABAT').toUpperCase();
+    formData.append('location', campusVal);
+    formData.append('campus', campusVal);
+    if (p.description) {
+      formData.append('description', p.description);
+    }
+    if (Array.isArray(p.images)) {
+      p.images.forEach((img) => {
+        if (img instanceof File || img instanceof Blob) {
+          formData.append('images', img);
+        } else if (img?.file instanceof File || img?.file instanceof Blob) {
+          formData.append('images', img.file);
+        }
+      });
+    }
+
+    return await addListing(formData);
   };
 
   const handleDeleteListing = async (idOrItem) => {

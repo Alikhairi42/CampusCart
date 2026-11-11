@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
 
 export default function SignIn() {
   const { t } = useTranslation();
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  if (user) return <Navigate to="/profile" replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();

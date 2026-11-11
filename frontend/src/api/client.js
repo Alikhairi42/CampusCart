@@ -7,10 +7,12 @@ const getBaseUrl = () => {
 
 // One helper that every API call goes through
 async function request(path, options = {}) {
-  const headers = Object.assign(
-    { "Content-Type": "application/json" },
-    options.headers
-  );
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  const headers = { ...options.headers };
+
+  if (!isFormData && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
   const res = await fetch(getBaseUrl() + path, {
     credentials: "include", // essential for cookies set by backend
@@ -82,21 +84,28 @@ export const apiGetCategories = () => request("/category");
 
 // ==================== Products API ====================
 
-export const apiGetProducts = ({ campus, category } = {}) => {
+export const apiGetProducts = ({ campus = "ALL", category, categoryId } = {}) => {
   const params = new URLSearchParams();
 
-  if (campus !== "ALL") params.append("campus", campus);
-  if (category !== "ALL") params.append("category", category);
+  const campusValue = (campus && campus.toUpperCase() !== "ALL") ? campus : "ALL";
+  params.append("campus", campusValue);
+
+  const selectedCat = categoryId !== undefined ? categoryId : category;
+  if (selectedCat !== undefined && selectedCat !== null && String(selectedCat).toUpperCase() !== "ALL") {
+    params.append("categoryId", String(selectedCat));
+  } else {
+    params.append("categoryId", "ALL");
+  }
 
   const query = params.toString();
   return request(`/products${query ? `?${query}` : ""}`);
 };
 
-export const apiGetProductsByCampus = (campus) =>
+export const apiGetProductsByCampus = (campus = "ALL") =>
   apiGetProducts({ campus });
 
-export const apiGetProductsByCategory = (category, campus = null) =>
-  apiGetProducts({ category, campus });
+export const apiGetProductsByCategory = (category, campus = "ALL") =>
+  apiGetProducts({ category, categoryId: category, campus });
 
 export const apiUploadProductImage = async (file) => {
   const formData = new FormData();
@@ -111,11 +120,13 @@ export const apiUploadProductImage = async (file) => {
   return { ok: res.ok, status: res.status, data };
 };
 
-export const apiCreateProduct = (productData) =>
-  request("/products", {
+export const apiCreateProduct = (productData) => {
+  const isFormData = typeof FormData !== "undefined" && productData instanceof FormData;
+  return request("/products", {
     method: "POST",
-    body: JSON.stringify(productData),
+    body: isFormData ? productData : JSON.stringify(productData),
   });
+};
 
 export const apiDeleteProduct = (productId) =>
   request(`/products/${productId}`, {

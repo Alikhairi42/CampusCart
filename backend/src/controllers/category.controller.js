@@ -1,6 +1,4 @@
-const { success } = require("zod");
 const {getCategory} = require("../services/category.service");
-const { da } = require("zod/v4/locales");
 
 const categories = async (req, res, next)=>
 {

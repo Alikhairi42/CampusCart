@@ -33,16 +33,19 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
   // If still empty, images stays [] — the UI will render a neutral icon tile
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageError, setImageError] = useState(false);
 
   const handlePrev = (e) => {
     e.stopPropagation();
     e.preventDefault();
+    setImageError(false);
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
   const handleNext = (e) => {
     e.stopPropagation();
     e.preventDefault();
+    setImageError(false);
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
   };
 
@@ -52,6 +55,8 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
       selectHandler(product);
     }
   };
+
+  const currentImg = images[currentImageIndex] || images[0];
 
   return (
     <div
@@ -66,20 +71,21 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
       className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col cursor-pointer group/card"
     >
       <div className="w-full h-44 relative overflow-hidden bg-slate-100 block group select-none">
-        {images.length > 0 ? (
+        {currentImg && !imageError ? (
           <img
-            src={images[currentImageIndex] || images[0]}
+            src={currentImg}
             alt={title || 'Product'}
+            onError={() => setImageError(true)}
             className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
           />
         ) : (
-          /* No image from backend — render a neutral icon tile */
+          /* No image from backend or error loading image — render a neutral icon tile */
           <div className="w-full h-full flex items-center justify-center text-slate-300">
             <ImageOff size={40} />
           </div>
         )}
 
-        {images.length > 1 && (
+        {images.length > 1 && !imageError && (
           <>
             <button
               type="button"

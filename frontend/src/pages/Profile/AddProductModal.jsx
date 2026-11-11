@@ -2,14 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../constants/categories';
-import { readImageAsDataUrl } from '../../context';
-import { apiGetCategories, apiUploadProductImage } from '../../api';
-import { Modal, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
+import { CAMPUSES } from '../../constants/campuses';
+import { readImageAsDataUrl, useAuth } from '../../context';
+import { apiGetCategories } from '../../api';
+import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
+
+const availableCategories = CATEGORIES.filter((c) => c.id !== 'ALL');
+const availableCampuses = CAMPUSES.filter((c) => c.id !== 'ALL');
 
 const INITIAL_PRODUCT_FORM = {
   title: '',
   price: '',
-  categoryId: 1,
+  categoryId: availableCategories[0]?.id || 1,
+  campus: availableCampuses[0]?.id || 'Rabat',
+  location: availableCampuses[0]?.id || 'Rabat',
   type: 'ITEM',
   description: '',
   images: [],
@@ -17,40 +23,59 @@ const INITIAL_PRODUCT_FORM = {
 
 export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [productForm, setProductForm] = useState(INITIAL_PRODUCT_FORM);
-  const [backendCategories, setBackendCategories] = useState([]);
+  const [backendCategories, setBackendCategories] = useState(availableCategories);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Fetch real categories from backend database when modal opens
   useEffect(() => {
     let isMounted = true;
     if (isOpen) {
       setError('');
       setIsSubmitting(false);
 
+      const userCampusMatch = availableCampuses.find(
+        (c) => c.id.toLowerCase() === (user?.campus || '').toLowerCase()
+      )?.id;
+      const defaultCampus = userCampusMatch || availableCampuses[0]?.id || 'Rabat';
+
       apiGetCategories()
         .then((res) => {
           if (!isMounted) return;
           const cats = res.ok && Array.isArray(res.data?.data?.category)
             ? res.data.data.category
-            : [];
+            : availableCategories;
           setBackendCategories(cats);
           setProductForm((prev) => ({
-            ...INITIAL_PRODUCT_FORM,
+            ...prev,
+            title: '',
+            price: '',
+            description: '',
+            images: [],
+            campus: defaultCampus,
+            location: defaultCampus,
             categoryId: cats[0]?.id || 1,
           }));
         })
         .catch(() => {
-          if (isMounted) {
-            setProductForm({ ...INITIAL_PRODUCT_FORM, categoryId: 1 });
-          }
+          if (!isMounted) return;
+          setProductForm((prev) => ({
+            ...prev,
+            title: '',
+            price: '',
+            description: '',
+            images: [],
+            campus: defaultCampus,
+            location: defaultCampus,
+            categoryId: availableCategories[0]?.id || 1,
+          }));
         });
     }
     return () => {
       isMounted = false;
     };
-  }, [isOpen]);
+  }, [isOpen, user?.campus]);
 
   const handleImageUpload = (e) => {
     const rawFiles = e.target.files ? Array.from(e.target.files) : [];
@@ -125,40 +150,46 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     setIsSubmitting(true);
 
     try {
-      // 1. Upload any pending image files to /api/products/upload per backend requirement
-      const uploadedUrls = [];
-      for (const img of productForm.images) {
-        if (img.url) {
-          uploadedUrls.push(img.url);
-        } else if (img.file) {
-          const upRes = await apiUploadProductImage(img.file);
-          if (upRes.ok && upRes.data?.url) {
-            uploadedUrls.push(upRes.data.url);
-          } else {
-            const uploadError = upRes.data?.error?.message || t('errors.imageUploadFailed', 'Failed to upload image. Please try again.');
-            setError(uploadError);
-            setIsSubmitting(false);
-            return;
+      const numericCatId = Number.parseInt(productForm.categoryId, 10);
+      const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
+
+      // Send product fields and actual image files together as FormData to /api/products
+      const formData = new FormData();
+      formData.append('title', titleTrimmed);
+      formData.append('price', String(Math.round(numPrice * 100) / 100));
+      formData.append('categoryId', String(resolvedCategoryId));
+      const campusUpper = String(productForm.campus || 'RABAT').toUpperCase();
+      formData.append('location', campusUpper);
+      formData.append('campus', campusUpper);
+      if (productForm.description?.trim()) {
+        formData.append('description', productForm.description.trim());
+      }
+
+      productForm.images.forEach((img) => {
+        if (img.file instanceof File || img.file instanceof Blob) {
+          formData.append('images', img.file);
+        } else if (img instanceof File || img instanceof Blob) {
+          formData.append('images', img);
+        } else if (typeof img.dataUrl === 'string' && img.dataUrl.startsWith('data:')) {
+          try {
+            const arr = img.dataUrl.split(',');
+            const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/png';
+            const bstr = atob(arr[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            while (n--) {
+              u8arr[n] = bstr.charCodeAt(n);
+            }
+            const blob = new Blob([u8arr], { type: mime });
+            formData.append('images', blob, 'image.png');
+          } catch {
+            // ignore malformed dataUrl
           }
         }
-      }
-
-      // 2. Resolve categoryId as positive integer
-      let resolvedCategoryId = Number.parseInt(productForm.categoryId, 10);
-      if (!Number.isInteger(resolvedCategoryId) || resolvedCategoryId <= 0) {
-        resolvedCategoryId = backendCategories[0]?.id || 1;
-      }
-
-      const payload = {
-        title: titleTrimmed,
-        price: Math.round(numPrice * 100) / 100,
-        categoryId: resolvedCategoryId,
-        description: productForm.description.trim(),
-        images: uploadedUrls,
-      };
+      });
 
       if (onAdd) {
-        const res = await onAdd(payload);
+        const res = await onAdd(formData);
         if (res && res.success === false) {
           setError(res.message || t(res.i18nKey || 'errors.generic'));
           setIsSubmitting(false);
@@ -167,23 +198,20 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       }
 
       onClose();
-    } catch {
-      setError(t('errors.generic'));
+    } catch (err) {
+      setError(err?.message || t('errors.generic'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Build options from backend database categories when available, or fallback gracefully
-  const categoryOptions = backendCategories.length > 0
-    ? backendCategories.map((c) => ({
-        value: c.id,
-        label: c.name ? (c.name.charAt(0).toUpperCase() + c.name.slice(1)) : `Category ${c.id}`,
-      }))
-    : CATEGORIES.filter((c) => c.id !== 'ALL').map((c, idx) => ({
-        value: idx + 1,
-        label: t(c.nameKey, c.defaultName),
-      }));
+  // Build options directly from backend categories with their IDs
+  const categoryOptions = backendCategories.map((cat) => ({
+    value: cat.id,
+    label: cat.name
+      ? (cat.name.charAt(0).toUpperCase() + cat.name.slice(1))
+      : (cat.defaultName || `Category ${cat.id}`),
+  }));
 
   return (
     <Modal
@@ -202,6 +230,34 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
           onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
           required
         />
+
+        {/* Campuses Selection (Rabat, Khouribga, Benguerir, Tetouan) */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-slate-700">
+              {t('campuses.title', 'Campus')}
+            </label>
+            <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+              {productForm.campus}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {availableCampuses.map((campus) => (
+              <FilterPill
+                key={campus.id}
+                label={t(campus.nameKey, campus.defaultName)}
+                isSelected={productForm.campus === campus.id}
+                onClick={() =>
+                  setProductForm((prev) => ({
+                    ...prev,
+                    campus: campus.id,
+                    location: campus.id,
+                  }))
+                }
+              />
+            ))}
+          </div>
+        </div>
 
         {/* Price & Category side by side */}
         <div className="grid grid-cols-2 gap-3">
@@ -222,10 +278,9 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             options={categoryOptions}
             value={productForm.categoryId}
             onChange={(e) => {
-              const catId = Number.parseInt(e.target.value, 10);
               setProductForm({
                 ...productForm,
-                categoryId: catId,
+                categoryId: e.target.value,
               });
             }}
           />

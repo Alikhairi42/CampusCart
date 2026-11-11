@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Button, EmptyState, Badge } from '../../components/ui'; 
-// import { send } from "./chat"; // yassin add this about chat 
+import { Avatar } from '../../components/ui';
+
+// import { send } from "./chat"; // yassin add this about chat
+
 function getMessageText(msg, lang) {
   if (lang?.startsWith('ar') && msg.text_ar) return msg.text_ar;
   if (lang?.startsWith('fr') && msg.text_fr) return msg.text_fr;
-  return msg.text;
+  return msg.text || msg.content || '';
 }
 
 function ConversationItem({ conv, isSelected, onSelect }) {
@@ -21,31 +23,39 @@ function ConversationItem({ conv, isSelected, onSelect }) {
         isSelected ? 'bg-indigo-50 font-semibold' : 'hover:bg-slate-50'
       }`}
     >
-      <div className="relative shrink-0">
-        <img src={conv.avatar} alt={conv.name} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
-        {conv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
-      </div>
+      <Avatar
+        size="md"
+        src={conv.avatarUrl || conv.avatar}
+        alt={conv.name}
+        isOnline={conv.isOnline ?? conv.online}
+      />
 
       <div className="flex-grow min-w-0">
-        <span className="font-semibold text-slate-900 text-xs truncate">{conv.name}</span>
+        <span className="font-semibold text-slate-900 text-xs truncate block">{conv.name}</span>
       </div>
 
       {conv.unread > 0 && (
-        <span className="shrink-0 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">{conv.unread}</span>
+        <span className="shrink-0 px-1.5 py-0.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full">
+          {conv.unread}
+        </span>
       )}
     </button>
   );
 }
 
-function ChatMessageBubble({ msg, lang }) {
-  const isMe = msg.from === 'me';
+function ChatMessageBubble({ msg, lang, currentUserId }) {
+  const isMe = msg.from === 'me' || (currentUserId && msg.senderId === currentUserId);
   const text = getMessageText(msg, lang);
 
   return (
     <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
-        isMe ? 'bg-indigo-600 text-white rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
-      }`}>
+      <div
+        className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
+          isMe
+            ? 'bg-indigo-600 text-white rounded-br-xs'
+            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+        }`}
+      >
         <p className="whitespace-pre-wrap">{text}</p>
       </div>
     </div>
@@ -102,42 +112,45 @@ function EmptySelectPlaceholder({ t, hasConversations }) {
 
 export default function Messages() {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const messagesEndRef = useRef(null);
 
   const userKey = user ? (user.id || user._id || user.email) : null;
   const storageKey = userKey ? `campus_cart_conversations_${userKey}` : null;
 
   const [conversations, setConversations] = useState([]);
-  const [selectedConv, setSelectedConv] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
   const [input, setInput] = useState('');
   const [isMobileChat, setIsMobileChat] = useState(false);
+
+  const selectedConv = conversations.find((c) => c.id === selectedId) || conversations[0] || null;
 
   useEffect(() => {
     if (!storageKey) {
       setConversations([]);
-      setSelectedConv(null);
+      setSelectedId(null);
       return;
     }
+
     try {
-      const saved = localStorage.getItem(storageKey);
-      const parsed = saved ? JSON.parse(saved) : [];
-      setConversations(parsed);
-      setSelectedConv(parsed[0] || null);
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      setConversations(saved);
+      if (saved.length > 0) {
+        setSelectedId(saved[0].id);
+      } else {
+        setSelectedId(null);
+      }
     } catch {
       setConversations([]);
-      setSelectedConv(null);
+      setSelectedId(null);
     }
   }, [storageKey]);
 
-  const saveConvs = (updated) => {
-    setConversations(updated);
-    if (!storageKey) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch {
-      // ignore storage error
-    }
-  };
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [selectedConv?.messages?.length]);
+
+  if (loading) return null;
 
   if (!user) {
     return (
@@ -155,16 +168,30 @@ export default function Messages() {
     );
   }
 
+  const saveConvs = (updated) => {
+    setConversations(updated);
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+      } catch {
+        /* ignore storage error */
+      }
+    }
+  };
+
   const handleSend = (e) => {
     e.preventDefault();
     if (!input.trim() || !selectedConv) return;
 
     const newMsg = {
-      id: Date.now(),
+      id: Date.now().toString(),
+      senderId: user.id || user._id,
       from: 'me',
       text: input.trim(),
     };
-    // send(newMsg.text); // yassin add this about call send function about send event and messarge content 
+
+    // send(newMsg.text); // yassin add this about call send function about send event and messarge content
+
     const updated = conversations.map((c) =>
       c.id === selectedConv.id
         ? { ...c, messages: [...(c.messages || []), newMsg], unread: 0 }
@@ -172,15 +199,15 @@ export default function Messages() {
     );
 
     saveConvs(updated);
-    setSelectedConv((prev) => ({ ...prev, messages: [...(prev.messages || []), newMsg] }));
     setInput('');
-
   };
 
   const selectConv = (conv) => {
-    setSelectedConv({ ...conv, unread: 0 });
-    saveConvs(conversations.map((c) => (c.id === conv.id ? { ...c, unread: 0 } : c)));
+    setSelectedId(conv.id);
     setIsMobileChat(true);
+    if (conv.unread > 0) {
+      saveConvs(conversations.map((c) => (c.id === conv.id ? { ...c, unread: 0 } : c)));
+    }
   };
 
   return (
@@ -216,16 +243,24 @@ export default function Messages() {
           {selectedConv ? (
             <div className={`flex-grow flex flex-col bg-white ${!isMobileChat ? 'hidden md:flex' : 'flex'}`}>
               <div className="p-3 border-b border-slate-200 flex items-center gap-3">
-                <button type="button" onClick={() => setIsMobileChat(false)} className="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setIsMobileChat(false)}
+                  className="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                >
                   <ArrowLeft size={18} />
                 </button>
-                <div className="relative shrink-0">
-                  <img src={selectedConv.avatar} alt={selectedConv.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
-                  {selectedConv.online && <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full" />}
-                </div>
+                <Avatar
+                  size="sm"
+                  src={selectedConv.avatarUrl || selectedConv.avatar}
+                  alt={selectedConv.name}
+                  isOnline={selectedConv.isOnline ?? selectedConv.online}
+                />
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 leading-tight">{selectedConv.name}</h2>
-                  <p className="text-[11px] text-slate-500">{selectedConv.online ? t('messages.online') : t('messages.offline')}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {(selectedConv.isOnline ?? selectedConv.online) ? t('messages.online') : t('messages.offline')}
+                  </p>
                 </div>
               </div>
 
@@ -239,9 +274,11 @@ export default function Messages() {
                       key={msg.id}
                       msg={msg}
                       lang={i18n.language}
+                      currentUserId={user?.id || user?._id}
                     />
                   ))
                 )}
+                <div ref={messagesEndRef} />
               </div>
 
               {/* Input Bar */}
