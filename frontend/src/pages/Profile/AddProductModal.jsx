@@ -153,25 +153,43 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       const numericCatId = Number.parseInt(productForm.categoryId, 10);
       const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
 
-      // Extract images as dataUrls (or urls) to send in a single JSON request
-      // Backend automatically decodes base64 into /uploads/ files (configured with express.json 42mb limit)
-      const rawImages = productForm.images
-        .map((img) => img.dataUrl || img.url)
-        .filter(Boolean);
+      // Send product fields and actual image files together as FormData to /api/products
+      const formData = new FormData();
+      formData.append('title', titleTrimmed);
+      formData.append('price', String(Math.round(numPrice * 100) / 100));
+      formData.append('categoryId', String(resolvedCategoryId));
+      const campusUpper = String(productForm.campus || 'RABAT').toUpperCase();
+      formData.append('location', campusUpper);
+      formData.append('campus', campusUpper);
+      if (productForm.description?.trim()) {
+        formData.append('description', productForm.description.trim());
+      }
 
-      const payload = {
-        title: titleTrimmed,
-        price: Math.round(numPrice * 100) / 100,
-        categoryId: resolvedCategoryId,
-        category: resolvedCategoryId,
-        campus: productForm.campus,
-        location: productForm.campus,
-        description: productForm.description.trim(),
-        images: rawImages,
-      };
+      productForm.images.forEach((img) => {
+        if (img.file instanceof File || img.file instanceof Blob) {
+          formData.append('images', img.file);
+        } else if (img instanceof File || img instanceof Blob) {
+          formData.append('images', img);
+        } else if (typeof img.dataUrl === 'string' && img.dataUrl.startsWith('data:')) {
+          try {
+            const arr = img.dataUrl.split(',');
+            const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/png';
+            const bstr = atob(arr[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            while (n--) {
+              u8arr[n] = bstr.charCodeAt(n);
+            }
+            const blob = new Blob([u8arr], { type: mime });
+            formData.append('images', blob, 'image.png');
+          } catch {
+            // ignore malformed dataUrl
+          }
+        }
+      });
 
       if (onAdd) {
-        const res = await onAdd(payload);
+        const res = await onAdd(formData);
         if (res && res.success === false) {
           setError(res.message || t(res.i18nKey || 'errors.generic'));
           setIsSubmitting(false);

@@ -36,9 +36,8 @@ export default function useListings(filters = {}) {
     try {
       const res = await apiCreateProduct(productData);
       if (res.ok) {
-        const item = res.data?.data;
-        setListings((prev) => [item, ...prev]);
-        return { success: true, data: item };
+        await fetchListings();
+        return { success: true, data: res.data?.data };
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {

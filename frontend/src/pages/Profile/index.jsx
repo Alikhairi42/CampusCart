@@ -62,23 +62,30 @@ export default function Profile() {
 
   const handleSaveProduct = async (p) => {
     if (typeof FormData !== 'undefined' && p instanceof FormData) {
-      const res = await addListing(p);
-      return res;
+      return await addListing(p);
     }
 
-    const payload = {
-      title: p.title,
-      price: p.price,
-      categoryId: p.categoryId,
-      category: p.category || p.categoryId,
-      campus: p.campus || p.location || user?.campus || user?.location || null,
-      location: p.location || p.campus || user?.campus || user?.location || null,
-      description: p.description || '',
-      images: p.images || [],
-    };
+    const formData = new FormData();
+    formData.append('title', p.title || '');
+    formData.append('price', String(p.price || 0));
+    formData.append('categoryId', String(p.categoryId || p.category || 1));
+    const campusVal = String(p.campus || p.location || user?.campus || user?.location || 'RABAT').toUpperCase();
+    formData.append('location', campusVal);
+    formData.append('campus', campusVal);
+    if (p.description) {
+      formData.append('description', p.description);
+    }
+    if (Array.isArray(p.images)) {
+      p.images.forEach((img) => {
+        if (img instanceof File || img instanceof Blob) {
+          formData.append('images', img);
+        } else if (img?.file instanceof File || img?.file instanceof Blob) {
+          formData.append('images', img.file);
+        }
+      });
+    }
 
-    const res = await addListing(payload);
-    return res;
+    return await addListing(formData);
   };
 
   const handleDeleteListing = async (idOrItem) => {

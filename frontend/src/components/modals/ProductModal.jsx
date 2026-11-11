@@ -13,11 +13,13 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   const navigate = useNavigate();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [imageError, setImageError] = useState(false);
 
   // Reset active photo on product change
   useEffect(() => {
     if (!product) return;
     setActiveImageIndex(0);
+    setImageError(false);
   }, [product]);
 
   if (!isOpen || !product) return null;
@@ -67,7 +69,6 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     return p.type === product.type;
   });
 
-  const defaultImg = null; // No external placeholder — render a neutral icon tile instead
   let images = [];
   if (Array.isArray(product?.images) && product.images.length > 0) {
     images = product.images
@@ -80,17 +81,16 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   if (images.length === 0 && product?.image) {
     images = [product.image];
   }
-  if (images.length === 0) {
-    images = [defaultImg];
-  }
 
   const handlePrevImage = (e) => {
     e?.stopPropagation();
+    setImageError(false);
     setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
   const handleNextImage = (e) => {
     e?.stopPropagation();
+    setImageError(false);
     setActiveImageIndex((prev) => (prev + 1) % images.length);
   };
 
@@ -177,14 +177,15 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
             {/* Product Images with Carousel & Navigation */}
             <div className="flex flex-col gap-3">
               <div className="w-full aspect-square sm:aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 relative group select-none">
-                {images.length > 0 ? (
+                {images.length > 0 && !imageError ? (
                   <img
                     src={images[activeImageIndex] || images[0]}
                     alt={product.title}
+                    onError={() => setImageError(true)}
                     className="w-full h-full object-cover transition-all duration-200"
                   />
                 ) : (
-                  /* No product image from backend — render a neutral icon tile */
+                  /* No product image from backend or error loading image — render a neutral icon tile */
                   <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
                     <ImageOff size={48} />
                   </div>
@@ -196,7 +197,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
                   {product.type === 'SERVICE' ? t('marketplace.services') : t('marketplace.items')}
                 </Badge>
 
-                {images.length > 1 && (
+                {images.length > 1 && !imageError && (
                   <>
                     <button
                       type="button"
@@ -230,14 +231,24 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
                     <button
                       key={`thumb-${idx}-${img}`}
                       type="button"
-                      onClick={() => setActiveImageIndex(idx)}
+                      onClick={() => {
+                        setImageError(false);
+                        setActiveImageIndex(idx);
+                      }}
                       className={`w-14 h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                         idx === activeImageIndex
                           ? 'border-indigo-600 ring-2 ring-indigo-400 scale-105 shadow-xs'
                           : 'border-slate-200 opacity-60 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                      <img
+                        src={img}
+                        alt={`Thumbnail ${idx + 1}`}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>
@@ -324,6 +335,9 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
                           <img
                             src={itemThumb}
                             alt={item.title}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (

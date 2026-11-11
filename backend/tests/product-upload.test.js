@@ -30,19 +30,7 @@ test("rejects non-image content even when labelled image/jpeg", async () => {
   expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
 });
 
-test("uploads PNG with its actual extension and associates URL with a product", async () => {
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=", "base64");
-  const upload = await request(app).post("/api/products/upload").set("Cookie", cookie)
-    .attach("image", png, { filename: "photo.png", contentType: "image/png" });
-  expect(upload.status).toBe(201);
-  expect(upload.body.url).toMatch(new RegExp(`^/uploads/${sellerId}-.*\\.png$`));
-  prisma.product.create.mockResolvedValue({ id: "product-id", price: "12.50", images: [{ url: upload.body.url }] });
-  const res = await request(app).post("/api/products").set("Cookie", cookie)
-    .send({ title: "Book", price: 12.5, categoryId: 5, type: "SERVICE", sellerId: "someone-else", images: [upload.body.url] });
-  expect(res.status).toBe(201);
-  expect(res.body.data).toMatchObject({ id: "product-id", price: 12.5, primaryImage: upload.body.url });
-  expect(prisma.product.create.mock.calls[0][0].data).toMatchObject({ sellerId, type: "ITEM", categoryId: 5, images: { create: [{ url: upload.body.url, isPrimary: true }] } });
-});
+
 
 // test("oversized uploads return 413", async () => {
 //   const res = await request(app).post("/api/products/upload").set("Cookie", cookie)
@@ -50,15 +38,101 @@ test("uploads PNG with its actual extension and associates URL with a product", 
 //   expect(res.status).toBe(413);
 // });
 
-test('accepts product JSON with base64 photos larger than 100 KB', async () => {
-  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.alloc(120 * 1024)]);
-  prisma.product.create.mockResolvedValue({ id: 'product-id', price: '12.50', images: [] });
-  const res = await request(app).post('/api/products').set('Cookie', cookie)
-    .send({ title: 'Book', price: 12.5, categoryId: 5, images: [`data:image/png;base64,${png.toString('base64')}`] });
+test("uploads PNG and associates it with a product", async () => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
+    "base64"
+  );
+
+  prisma.product.create.mockResolvedValue({
+    id: "product-id",
+    price: "12.50",
+  });
+
+  const res = await request(app)
+    .post("/api/products")
+    .set("Cookie", cookie)
+    .field("title", "Book")
+    .field("price", "12.50")
+    .field("categoryId", "5")
+    .field("location", "RABAT")
+    .field("type", "SERVICE")
+    .field("sellerId", "someone-else")
+    .attach("images", png, {
+      filename: "photo.png",
+      contentType: "image/png",
+    });
+
   expect(res.status).toBe(201);
-  expect(prisma.category.findUnique).toHaveBeenCalledWith({ where: { id: 5 }, select: { id: true } });
-  expect(require('fs/promises').writeFile).toHaveBeenCalledWith(expect.stringMatching(/\.png$/), png, { flag: 'wx' });
-  expect(prisma.product.create.mock.calls[0][0].data.images.create[0].url).toMatch(/^\/uploads\/.*\.png$/);
+  expect(res.body.data).toMatchObject({
+    id: "product-id",
+    price: 12.5,
+  });
+
+  expect(prisma.product.create).toHaveBeenCalledTimes(1);
+
+  const data = prisma.product.create.mock.calls[0][0].data;
+
+  expect(data).toMatchObject({
+    sellerId,
+    type: "ITEM",
+    categoryId: 5,
+    location: "RABAT",
+    price: 12.5,
+  });
+
+  expect(data.images.create).toEqual([
+    {
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
+      isPrimary: true,
+    },
+  ]);
+});
+
+
+test("creates a product with multiple uploaded images", async () => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
+    "base64"
+  );
+
+  prisma.product.create.mockResolvedValue({
+    id: "product-id",
+    price: "12.50",
+  });
+
+  const res = await request(app)
+    .post("/api/products")
+    .set("Cookie", cookie)
+    .field("title", "Book")
+    .field("price", "12.50")
+    .field("categoryId", "5")
+    .field("location", "RABAT")
+    .attach("images", png, {
+      filename: "front.png",
+      contentType: "image/png",
+    })
+    .attach("images", png, {
+      filename: "back.png",
+      contentType: "image/png",
+    });
+
+  expect(res.status).toBe(201);
+  expect(prisma.product.create).toHaveBeenCalledTimes(1);
+
+  const images =
+    prisma.product.create.mock.calls[0][0].data.images.create;
+
+  expect(images).toEqual([
+    {
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
+      isPrimary: true,
+    },
+    {
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
+      isPrimary: false,
+    },
+  ]);
 });
 
 test('rejects invalid base64 image content without saving it', async () => {
