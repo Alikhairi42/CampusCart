@@ -69,9 +69,12 @@
     "maxPrice": "Max ($)",
     "categories": "Categories",
     "sortBy": "Sort By",
+    "defaultSort": "Default",
     "mostPopular": "Most Popular",
     "priceLowHigh": "Price: Low to High",
     "priceHighLow": "Price: High to Low",
+    "searchPlaceholder": "Search products...",
+    "clearSearch": "Clear search",
     "noProducts": "No listings found matching your filters.",
     "resetFilters": "Reset Filters"
   },

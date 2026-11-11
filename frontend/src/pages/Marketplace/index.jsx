@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as LucideIcons from 'lucide-react';
 import { LayoutGrid, MapPin } from 'lucide-react';
-import { Header, ProductCard, ProductModal } from '../../components';
+import { Header, ProductCard, ProductModal, ProductSearchSort } from '../../components';
 import useListings from '../../hooks/useListings';
 import { apiGetCategories } from '../../api';
 import { CATEGORIES } from '../../constants/categories';
@@ -26,7 +26,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
           setDbCategories(res.data.data.category);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       isMounted = false;
     };
@@ -70,25 +70,30 @@ export default function Marketplace({ initialType = 'ALL' }) {
   const catParam = searchParams.get('categoryId') || searchParams.get('category');
   const initialCategory = catParam
     ? (catParam.toLowerCase() === 'all'
-        ? 'ALL'
-        : (CATEGORIES.find(
-            (c) =>
-              String(c.id) === String(catParam) ||
-              c.key === catParam ||
-              c.slug.toLowerCase() === catParam.toLowerCase()
-          )?.id || 'ALL'))
+      ? 'ALL'
+      : (CATEGORIES.find(
+        (c) =>
+          String(c.id) === String(catParam) ||
+          c.key === catParam ||
+          c.slug.toLowerCase() === catParam.toLowerCase()
+      )?.id || 'ALL'))
     : 'ALL';
 
   const [selectedCampus, setSelectedCampus] = useState(initialCampus);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  const searchParam = searchParams.get('search') || '';
+  const sortParam = searchParams.get('sort') || 'default';
+
   // Memoize filters sent to API (backend query params)
   const listingFilters = useMemo(() => ({
     campus: selectedCampus,
     category: selectedCategory,
     categoryId: selectedCategory,
-  }), [selectedCampus, selectedCategory]);
+    search: searchParam,
+    sort: sortParam,
+  }), [selectedCampus, selectedCategory, searchParam, sortParam]);
 
   // Fetch listings from backend
   const [listings, , { loading }] = useListings(listingFilters);
@@ -164,6 +169,26 @@ export default function Marketplace({ initialType = 'ALL' }) {
     setSearchParams(newParams);
   };
 
+  const handleSearchChange = (query) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (query && query.trim()) {
+      newParams.set('search', query.trim());
+    } else {
+      newParams.delete('search');
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleSortChange = (sortType) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (sortType && sortType !== 'default') {
+      newParams.set('sort', sortType);
+    } else {
+      newParams.delete('sort');
+    }
+    setSearchParams(newParams);
+  };
+
   // Filter listings based on selected campus and category
   const filteredListings = useMemo(() => {
     let result = listings;
@@ -225,6 +250,14 @@ export default function Marketplace({ initialType = 'ALL' }) {
             {t('marketplace.subtitle')}
           </p>
         </div>
+
+        {/* Product Search Bar & Price Sort Filter (Delegated to backend) */}
+        <ProductSearchSort
+          searchValue={searchParam}
+          onSearchChange={handleSearchChange}
+          sortValue={sortParam}
+          onSortChange={handleSortChange}
+        />
 
         {/* Mini Card: Campus Selector (Rabat, Khouribga, Tetouan, Benguerir) */}
         <Card rounded="2xl" padding="sm" className="mb-4">

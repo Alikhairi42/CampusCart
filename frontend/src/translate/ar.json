@@ -69,9 +69,12 @@
     "maxPrice": "الأقصى ($)",
     "categories": "التصنيفات",
     "sortBy": "ترتيب حسب",
+    "defaultSort": "افتراضي",
     "mostPopular": "الأكثر شعبية",
     "priceLowHigh": "السعر: من الأقل إلى الأعلى",
     "priceHighLow": "السعر: من الأعلى إلى الأقل",
+    "searchPlaceholder": "ابحث في المنتجات...",
+    "clearSearch": "مسح البحث",
     "noProducts": "لم يتم العثور على أي منتجات مطابقة لخيارات البحث.",
     "resetFilters": "إعادة ضبط الفلاتر"
   },

@@ -69,9 +69,12 @@
     "maxPrice": "Max ($)",
     "categories": "Catégories",
     "sortBy": "Trier par",
+    "defaultSort": "Par défaut",
     "mostPopular": "Plus populaires",
     "priceLowHigh": "Prix : Croissant",
     "priceHighLow": "Prix : Décroissant",
+    "searchPlaceholder": "Rechercher des produits...",
+    "clearSearch": "Effacer la recherche",
     "noProducts": "Aucun article trouvé correspondant à vos filtres.",
     "resetFilters": "Réinitialiser les filtres"
   },
