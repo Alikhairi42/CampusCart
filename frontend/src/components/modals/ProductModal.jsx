@@ -106,6 +106,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     if (targetUserId) {
       openConversation(targetUserId);
     }
+    
     try {
       const userKey = user.id || user._id || user.email;
       const storageKey = `campus_cart_conversations_${userKey}`;

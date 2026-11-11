@@ -89,7 +89,7 @@ io.on("connection", (socket) => {
             // 2. Report whether a conversation was found.
             if (!conversation) {
                // 1. Create Conversation
-               const  new_conversation= await prisma.conversation.create({
+               const  new_conversation = await prisma.conversation.create({
                   data: {}
                });
 
@@ -112,7 +112,10 @@ io.on("connection", (socket) => {
             }
             // now i have i have conversation new or old so what next 
             socket.join(`conv:${conversation.id}`);
-            io.to(`conv:${conversation.id}`).emit("chat:send", "hello yassine");
+            // io.to(`conv:${conversation.id}`).emit("chat:send", "hello yassine");
+            socket.emit("conversation:opened", {
+               conversationId: conversation.id,
+            });
          
          } catch (error) {
             console.error("Error handling conversation:open:", error);

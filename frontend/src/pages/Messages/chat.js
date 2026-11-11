@@ -7,8 +7,8 @@ export function openConversation(targetUserId)
     socket.emit("conversation:open", {targetUserId});
 }
 
-socket.on("chat:send", (text) => {
-  console.log("Reply from backend:", text);
+socket.on("conversation:opened", ({ conversationId }) => {
+  console.log("Opened conversation ID:", conversationId);
 });
 
 // export function send(text) {
