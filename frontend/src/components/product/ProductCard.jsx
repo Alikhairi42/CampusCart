@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Trash2, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Badge, Avatar } from '../ui';
+import { Button, Avatar } from '../ui';
 
 export default function ProductCard({ product, onSelect, onQuickView, onDelete }) {
   const { t, i18n } = useTranslation();
@@ -171,11 +171,6 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
           <span className="text-lg font-black text-indigo-600">
             {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : (product.price || '$0.00')}
           </span>
-          {product.type && (
-            <Badge variant="neutral" size="sm">
-              {product.type === 'SERVICE' ? t('marketplace.services') : t('marketplace.items')}
-            </Badge>
-          )}
         </div>
 
         {onDelete && (
