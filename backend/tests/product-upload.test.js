@@ -89,6 +89,7 @@ test("uploads PNG and associates it with a product", async () => {
   ]);
 });
 
+
 test("creates a product with multiple uploaded images", async () => {
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
