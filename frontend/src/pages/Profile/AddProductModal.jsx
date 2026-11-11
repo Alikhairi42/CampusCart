@@ -158,9 +158,8 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       formData.append('title', titleTrimmed);
       formData.append('price', String(Math.round(numPrice * 100) / 100));
       formData.append('categoryId', String(resolvedCategoryId));
-      const campusUpper = String(productForm.campus || 'RABAT').toUpperCase();
-      formData.append('location', campusUpper);
-      formData.append('campus', campusUpper);
+      const locationUpper = String(productForm.location || productForm.campus || 'RABAT').toUpperCase();
+      formData.append('location', locationUpper);
       if (productForm.description?.trim()) {
         formData.append('description', productForm.description.trim());
       }

@@ -69,9 +69,8 @@ export default function Profile() {
     formData.append('title', p.title || '');
     formData.append('price', String(p.price || 0));
     formData.append('categoryId', String(p.categoryId || p.category || 1));
-    const campusVal = String(p.campus || p.location || user?.campus || user?.location || 'RABAT').toUpperCase();
-    formData.append('location', campusVal);
-    formData.append('campus', campusVal);
+    const locationVal = String(p.location || p.campus || user?.location || user?.campus || 'RABAT').toUpperCase();
+    formData.append('location', locationVal);
     if (p.description) {
       formData.append('description', p.description);
     }
