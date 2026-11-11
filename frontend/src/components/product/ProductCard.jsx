@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Trash2, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Badge } from '../ui';
+import { Button, Badge, Avatar } from '../ui';
 
 export default function ProductCard({ product, onSelect, onQuickView, onDelete }) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const selectHandler = onSelect || onQuickView;
+
+  const seller = product.seller || product.sellerInfo;
+  const sellerId = seller?.id || product.sellerId || product.seller_id;
+  const sellerName = seller
+    ? (seller.firstName && seller.lastName
+        ? `${seller.firstName} ${seller.lastName}`
+        : seller.name || seller.username || '')
+    : '';
 
   let lang = 'en';
   if (i18n.language?.startsWith('ar')) {
@@ -124,10 +134,38 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
           <h3 className="text-base font-bold text-slate-900 leading-tight mb-1.5 line-clamp-1 group-hover/card:text-indigo-600 transition-colors">
             {title}
           </h3>
-          <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-4 flex-grow">
+          <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-3 flex-grow">
             {description}
           </p>
         </div>
+
+        {sellerName && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (sellerId) {
+                navigate(`/profile/${sellerId}`);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+                if (sellerId) {
+                  navigate(`/profile/${sellerId}`);
+                }
+              }
+            }}
+            className="flex items-center gap-1.5 mb-2.5 text-xs text-slate-500 hover:text-indigo-600 transition-colors w-fit cursor-pointer group/seller"
+            title={sellerName}
+          >
+            <Avatar size="xs" src={seller.avatarUrl} alt={sellerName} />
+            <span className="font-semibold truncate max-w-[150px] group-hover/seller:text-indigo-600 transition-colors">
+              {sellerName}
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-100">
           <span className="text-lg font-black text-indigo-600">

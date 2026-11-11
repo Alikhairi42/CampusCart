@@ -141,6 +141,16 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     navigate('/messages');
   };
 
+  const sellerId = product.seller?.id || product.sellerId || product.seller_id || product.sellerInfo?.id;
+
+  const handleViewSellerProfile = (e) => {
+    e?.stopPropagation();
+    if (sellerId) {
+      onClose();
+      navigate(`/profile/${sellerId}`);
+    }
+  };
+
   const sellerFirstName = seller?.name?.split(' ')[0] || t('profile.defaultName');
 
   return (
@@ -154,7 +164,19 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
       <div className="overflow-y-auto pr-1 -mr-1 space-y-6">
 
           {/* 1. Seller Information Card (Mol dak product) */}
-          <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
+          <div
+            role={sellerId ? "button" : undefined}
+            tabIndex={sellerId ? 0 : undefined}
+            onClick={handleViewSellerProfile}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                handleViewSellerProfile(e);
+              }
+            }}
+            className={`flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 transition-all ${
+              sellerId ? 'hover:bg-indigo-50/50 hover:border-indigo-300 cursor-pointer group' : ''
+            }`}
+          >
             <div className="flex items-center gap-3">
               <Avatar
                 size="lg"
@@ -164,12 +186,21 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
               />
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900">{seller.name}</h3>
+                  <h3 className={`text-sm font-bold text-slate-900 ${sellerId ? 'group-hover:text-indigo-600' : ''} transition-colors`}>
+                    {seller.name}
+                  </h3>
                   <CheckCircle size={14} className="text-indigo-600 shrink-0" title={t('productModal.verifiedStudent')} />
                 </div>
                 <p className="text-xs text-slate-500">{seller.role}</p>
               </div>
             </div>
+
+            {sellerId && (
+              <div className="flex items-center gap-1 text-xs font-bold text-indigo-600 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform">
+                <span>{t('productModal.viewProfile', 'View Profile')}</span>
+                <ChevronRight size={14} className="rtl:rotate-180" />
+              </div>
+            )}
           </div>
 
           {/* 2. Main Product Details (Image + Info + Action Buttons) */}

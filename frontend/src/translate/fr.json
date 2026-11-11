@@ -254,6 +254,9 @@
     "myListings": "Mes Annonces",
     "recentPurchases": "Achats Récents",
     "myProducts": "Mes Produits à Vendre",
+    "productsOnSale": "Produits en vente",
+    "noUserProducts": "Cet utilisateur n'a aucun article en vente.",
+    "memberSince": "Membre depuis",
     "newListing": "Nouvelle Annonce",
     "views": "vues",
     "edit": "Modifier",
@@ -360,6 +363,7 @@
     "verifiedStudent": "Étudiant Vérifié",
     "campusMeetup": "Échange sur le campus",
     "scrollTip": "Défiler vers la droite pour plus →",
+    "viewProfile": "Voir le profil",
     "save": "Ajouter aux favoris",
     "saved": "Ajouté aux favoris"
   }
