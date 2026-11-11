@@ -1,6 +1,6 @@
 const {getCategory} = require("../services/category.service");
 
-const categories = async (req, res, next)=>
+const category = async (req, res, next)=>
 {
     try
     {
@@ -18,4 +18,4 @@ const categories = async (req, res, next)=>
     }
 }
 
-module.exports = categories;
+module.exports = category;
