@@ -43,14 +43,17 @@ install: certs
 	$(MAKE) kibana-import
 
 kibana-import:
-	curl -s -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
+	curl -sf -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H "kbn-xsrf: true" \
 	  --form file=@monitoring/kibana/dashboards.ndjson
 elk-ilm:
 	curl -sf -X PUT "http://127.0.0.1:9200/_ilm/policy/logstash-policy" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H 'Content-Type: application/json' \
 	  -d @monitoring/elasticsearch/ilm-policy.json
 	curl -sf -X PUT "http://127.0.0.1:9200/_index_template/logstash" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H 'Content-Type: application/json' \
 	  -d @monitoring/elasticsearch/index-template.json
 
