@@ -189,52 +189,8 @@ export default function Marketplace({ initialType = 'ALL' }) {
     setSearchParams(newParams);
   };
 
-  // Filter listings based on selected campus and category
-  const filteredListings = useMemo(() => {
-    let result = listings;
-
-    // 1. Campus filter (matches location or seller.campus from backend)
-    if (selectedCampus && selectedCampus.toUpperCase() !== 'ALL') {
-      const target = selectedCampus.toLowerCase();
-      result = result.filter((item) => {
-        const itemLocation = (item.location || '').toLowerCase();
-        const sellerCampus = (item.seller?.campus || '').toLowerCase();
-        const itemCampus = (item.campus || '').toLowerCase();
-
-        return (
-          itemLocation.includes(target) ||
-          sellerCampus.includes(target) ||
-          itemCampus.includes(target)
-        );
-      });
-    }
-
-    // 2. Category filter
-    if (selectedCategory && String(selectedCategory).toUpperCase() !== 'ALL') {
-      const targetCatId = String(selectedCategory);
-      result = result.filter((item) => {
-        // Direct match on backend product.categoryId or category.id
-        const itemCatId = item.categoryId ?? item.category_id ?? item.category?.id;
-        if (itemCatId !== undefined && itemCatId !== null && String(itemCatId) === targetCatId) {
-          return true;
-        }
-
-        const itemCat = (item.category?.name || item.category?.slug || (typeof item.category === 'string' ? item.category : '')).toLowerCase();
-        const matched = categoriesList.find((c) => String(c.id) === targetCatId);
-        if (matched) {
-          const matchName = (matched.name || '').toLowerCase();
-          const matchSlug = (matched.slug || '').toLowerCase();
-          if (itemCat && (itemCat === matchName || itemCat === matchSlug)) {
-            return true;
-          }
-        }
-
-        return false;
-      });
-    }
-
-    return result;
-  }, [listings, selectedCampus, selectedCategory, categoriesList]);
+  // Products are filtered and sorted directly by the backend via listingFilters (campus, categoryId, search, sort)
+  const filteredListings = listings;
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
