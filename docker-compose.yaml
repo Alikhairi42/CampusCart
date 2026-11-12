@@ -257,3 +257,4 @@ volumes:
   grafana_data:
   alertmanager_data:
   es_data:
+  db_backups:
