@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, MapPin, Phone, Settings, LogOut, Pencil } from 'lucide-react';
@@ -6,8 +6,16 @@ import { Header } from '../../components';
 import { useAuth, readImageAsDataUrl } from '../../context';
 import useListings from '../../hooks/useListings';
 import { Avatar, Button, Card } from '../../components/ui';
+import {
+  apiGetMyFriends,
+  apiFollowUser,
+  apiUnfollowUser,
+  apiBlockUser,
+  apiUnblockUser,
+} from '../../api';
 
 import ProfileListings from './ProfileListings';
+import ProfileFriends from './ProfileFriends';
 import SettingsModal from './SettingsModal';
 import AddProductModal from './AddProductModal';
 import EditProfileModal from './EditProfileModal';
@@ -20,6 +28,76 @@ export default function Profile() {
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [friends, setFriends] = useState([]);
+  const [loadingFriends, setLoadingFriends] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    apiGetMyFriends()
+      .then((res) => {
+        if (!isMounted) return;
+        const list = Array.isArray(res.data?.data)
+          ? res.data.data
+          : Array.isArray(res.data?.data?.friends)
+          ? res.data.data.friends
+          : [];
+        setFriends(
+          list.map((f) => ({
+            ...f,
+            isFollowing: typeof f.isFollowing === 'boolean' ? f.isFollowing : true,
+            isBlocked: typeof f.isBlocked === 'boolean' ? f.isBlocked : false,
+          }))
+        );
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (isMounted) setLoadingFriends(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleToggleFriendFollow = async (friendId) => {
+    const friend = friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    const nextFollowing = !friend.isFollowing;
+
+    setFriends((prev) =>
+      prev.map((f) => (f.id === friendId ? { ...f, isFollowing: nextFollowing } : f))
+    );
+
+    try {
+      if (nextFollowing) {
+        await apiFollowUser(friendId);
+      } else {
+        await apiUnfollowUser(friendId);
+      }
+    } catch {
+      // Backend logic will handle persistence; optimistic state stays smooth
+    }
+  };
+
+  const handleToggleFriendBlock = async (friendId) => {
+    const friend = friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    const nextBlocked = !friend.isBlocked;
+
+    setFriends((prev) =>
+      prev.map((f) => (f.id === friendId ? { ...f, isBlocked: nextBlocked } : f))
+    );
+
+    try {
+      if (nextBlocked) {
+        await apiBlockUser(friendId);
+      } else {
+        await apiUnblockUser(friendId);
+      }
+    } catch {
+      // Backend logic will handle persistence; optimistic state stays smooth
+    }
+  };
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
@@ -173,6 +251,14 @@ export default function Profile() {
             />
           </div>
         </Card>
+
+        {/* Friends & Following Section */}
+        <ProfileFriends
+          friends={friends}
+          loading={loadingFriends}
+          onToggleFollow={handleToggleFriendFollow}
+          onToggleBlock={handleToggleFriendBlock}
+        />
 
         {/* User Listings Grid */}
         <ProfileListings

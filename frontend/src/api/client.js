@@ -70,6 +70,10 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
+export const apiGetMyFriends = () => request("/users/me/friends");
+
+export const apiGetFriends = (userId) => request(`/users/${userId}/friends`);
+
 export const apiFollowUser = (userId) =>
   request(`/users/${userId}/follow`, {
     method: "POST",
