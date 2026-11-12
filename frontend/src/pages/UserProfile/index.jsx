@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, MapPin, Store, CheckCircle, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MapPin, Store, CheckCircle, MessageSquare, UserPlus, UserCheck, Ban } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
-import { apiGetPublicProfile } from '../../api';
+import {
+  apiGetPublicProfile,
+  apiFollowUser,
+  apiUnfollowUser,
+  apiBlockUser,
+  apiUnblockUser,
+} from '../../api';
 import useListings from '../../hooks/useListings';
 import { useAuth } from '../../context';
 
@@ -23,6 +29,21 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
+  const [blockLoading, setBlockLoading] = useState(false);
+
+  useEffect(() => {
+    if (profileData) {
+      if (typeof profileData.isFollowing === 'boolean') {
+        setIsFollowing(profileData.isFollowing);
+      }
+      if (typeof profileData.isBlocked === 'boolean') {
+        setIsBlocked(profileData.isBlocked);
+      }
+    }
+  }, [profileData]);
 
   // Fetch public profile details from backend
   useEffect(() => {
@@ -119,6 +140,54 @@ export default function UserProfile() {
     navigate('/messages');
   };
 
+  // Toggle follow/unfollow user
+  const handleToggleFollow = async () => {
+    if (!currentUser) {
+      navigate('/signin');
+      return;
+    }
+    const targetUserId = profileData?.id || id;
+    const nextState = !isFollowing;
+    setIsFollowing(nextState);
+    setFollowLoading(true);
+
+    try {
+      if (nextState) {
+        await apiFollowUser(targetUserId);
+      } else {
+        await apiUnfollowUser(targetUserId);
+      }
+    } catch {
+      // Backend logic will be handled by backend developer; keep optimistic state
+    } finally {
+      setFollowLoading(false);
+    }
+  };
+
+  // Toggle block/unblock user
+  const handleToggleBlock = async () => {
+    if (!currentUser) {
+      navigate('/signin');
+      return;
+    }
+    const targetUserId = profileData?.id || id;
+    const nextState = !isBlocked;
+    setIsBlocked(nextState);
+    setBlockLoading(true);
+
+    try {
+      if (nextState) {
+        await apiBlockUser(targetUserId);
+      } else {
+        await apiUnblockUser(targetUserId);
+      }
+    } catch {
+      // Backend logic will be handled by backend developer; keep optimistic state
+    } finally {
+      setBlockLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
       <Header />
@@ -180,17 +249,44 @@ export default function UserProfile() {
                       )}
                     </div>
 
-                    {/* Contact Button (only if not viewing self) */}
+                    {/* Action Buttons (only if not viewing self) */}
                     {currentUser?.id !== profileData.id && (
-                      <Button
-                        variant="primary"
-                        size="md"
-                        icon={<MessageSquare size={16} />}
-                        onClick={handleContact}
-                        className="self-center sm:self-auto"
-                      >
-                        {t('productModal.contactSeller', 'Contact Seller')}
-                      </Button>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start lg:justify-end gap-2 self-center sm:self-auto">
+                        {/* 1. Follow / Unfollow Button */}
+                        <Button
+                          variant={isFollowing ? 'secondary' : 'primary'}
+                          size="sm"
+                          icon={isFollowing ? <UserCheck size={15} /> : <UserPlus size={15} />}
+                          onClick={handleToggleFollow}
+                          disabled={followLoading}
+                          className="font-bold cursor-pointer"
+                        >
+                          {isFollowing ? t('profile.unfollow', 'Unfollow') : t('profile.follow', 'Follow')}
+                        </Button>
+
+                        {/* Contact Button */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={<MessageSquare size={15} />}
+                          onClick={handleContact}
+                          className="cursor-pointer"
+                        >
+                          {t('productModal.contactSeller', 'Contact Seller')}
+                        </Button>
+
+                        {/* 2. Block Button */}
+                        <Button
+                          variant={isBlocked ? 'secondary' : 'danger'}
+                          size="sm"
+                          icon={<Ban size={15} />}
+                          onClick={handleToggleBlock}
+                          disabled={blockLoading}
+                          className="cursor-pointer"
+                        >
+                          {isBlocked ? t('profile.unblock', 'Unblock') : t('profile.block', 'Block')}
+                        </Button>
+                      </div>
                     )}
                   </div>
 

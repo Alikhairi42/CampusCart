@@ -70,6 +70,26 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
+export const apiFollowUser = (userId) =>
+  request(`/users/${userId}/follow`, {
+    method: "POST",
+  });
+
+export const apiUnfollowUser = (userId) =>
+  request(`/users/${userId}/follow`, {
+    method: "DELETE",
+  });
+
+export const apiBlockUser = (userId) =>
+  request(`/users/${userId}/block`, {
+    method: "POST",
+  });
+
+export const apiUnblockUser = (userId) =>
+  request(`/users/${userId}/block`, {
+    method: "DELETE",
+  });
+
 // ==================== GDPR API ====================
 export const exportGdprData = () => request("/gdpr/export");
 
