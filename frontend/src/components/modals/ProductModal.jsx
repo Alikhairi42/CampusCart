@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  MessageSquare, CheckCircle, MapPin, Store, ChevronLeft, ChevronRight, ImageOff
+  MessageSquare, CheckCircle, MapPin, ChevronLeft, ChevronRight, ImageOff
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
-import { Modal, Avatar, Button, Badge } from '../ui';
+import { Modal, Avatar, Button } from '../ui';
 
 export default function ProductModal({ isOpen, product, onClose, onSelectProduct, allProducts = [] }) {
   const { t, i18n } = useTranslation();
@@ -35,12 +35,8 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   const productTitle = (lang === 'ar' && product.title_ar) || (lang === 'fr' && product.title_fr) || product.title;
   const productDescription = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
 
-  const getItemTitle = (item) => (lang === 'ar' && item.title_ar) || (lang === 'fr' && item.title_fr) || item.title;
-
   const defaultSeller = {
-    name: product.seller?.firstName && product.seller?.lastName
-      ? `${product.seller.firstName} ${product.seller.lastName}`
-      : product.seller?.name || product.seller?.username || t('profile.defaultName'),
+    name: product.seller ? `${product.seller.firstName} ${product.seller.lastName}` : '',
     role: product.seller?.campus || t('productModal.verifiedStudent'),
     // avatarUrl: "" means use icon fallback per contract; never use an external placeholder URL
     avatarUrl: product.seller?.avatarUrl || '',
@@ -59,15 +55,6 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     isOnline: defaultSeller.isOnline,
     location: defaultSeller.location,
   };
-
-  // Find other items listed by this seller or related products
-  const sellerItems = allProducts.filter((p) => {
-    if (p.id === product.id) return false;
-    if (product.seller?.id && p.seller?.id) {
-      return p.seller.id === product.seller.id;
-    }
-    return p.type === product.type;
-  });
 
   let images = [];
   if (Array.isArray(product?.images) && product.images.length > 0) {
@@ -141,7 +128,15 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     navigate('/messages');
   };
 
-  const sellerFirstName = seller?.name?.split(' ')[0] || t('profile.defaultName');
+  const sellerId = product.seller?.id || product.sellerId || product.seller_id || product.sellerInfo?.id;
+
+  const handleViewSellerProfile = (e) => {
+    e?.stopPropagation();
+    if (sellerId) {
+      onClose();
+      navigate(`/profile/${sellerId}`);
+    }
+  };
 
   return (
     <Modal
@@ -154,7 +149,19 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
       <div className="overflow-y-auto pr-1 -mr-1 space-y-6">
 
           {/* 1. Seller Information Card (Mol dak product) */}
-          <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
+          <div
+            role={sellerId ? "button" : undefined}
+            tabIndex={sellerId ? 0 : undefined}
+            onClick={handleViewSellerProfile}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                handleViewSellerProfile(e);
+              }
+            }}
+            className={`flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 transition-all ${
+              sellerId ? 'hover:bg-indigo-50/50 hover:border-indigo-300 cursor-pointer group' : ''
+            }`}
+          >
             <div className="flex items-center gap-3">
               <Avatar
                 size="lg"
@@ -164,12 +171,21 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
               />
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900">{seller.name}</h3>
+                  <h3 className={`text-sm font-bold text-slate-900 ${sellerId ? 'group-hover:text-indigo-600' : ''} transition-colors`}>
+                    {seller.name}
+                  </h3>
                   <CheckCircle size={14} className="text-indigo-600 shrink-0" title={t('productModal.verifiedStudent')} />
                 </div>
                 <p className="text-xs text-slate-500">{seller.role}</p>
               </div>
             </div>
+
+            {sellerId && (
+              <div className="flex items-center gap-1 text-xs font-bold text-indigo-600 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform">
+                <span>{t('productModal.viewProfile', 'View Profile')}</span>
+                <ChevronRight size={14} className="rtl:rotate-180" />
+              </div>
+            )}
           </div>
 
           {/* 2. Main Product Details (Image + Info + Action Buttons) */}
@@ -190,12 +206,6 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
                     <ImageOff size={48} />
                   </div>
                 )}
-                <Badge
-                  variant="dark"
-                  className="absolute top-3 left-3 rtl:left-auto rtl:right-3 z-10 pointer-events-none"
-                >
-                  {product.type === 'SERVICE' ? t('marketplace.services') : t('marketplace.items')}
-                </Badge>
 
                 {images.length > 1 && !imageError && (
                   <>
@@ -292,72 +302,6 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
               </div>
             </div>
           </div>
-
-          {/* 3. Horizontal Carousel: More Items From This Seller (Scroll to right) */}
-          {sellerItems.length > 0 && (
-            <div className="pt-4 border-t border-slate-100">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Store size={16} className="text-indigo-600" />
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                    {t('productModal.moreFromSeller')} ({sellerFirstName})
-                  </h4>
-                </div>
-                <span className="text-[11px] text-slate-400 font-semibold hidden sm:inline">
-                  {t('productModal.scrollTip')}
-                </span>
-              </div>
-
-              {/* Horizontal scrollable row */}
-              <div className="flex gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
-                {sellerItems.map((item) => {
-                  // Resolve the first available image from backend shape
-                  const itemImages = Array.isArray(item.images) && item.images.length > 0
-                    ? item.images.map((img) => (typeof img === 'string' ? img : img?.url)).filter(Boolean)
-                    : item.primaryImage ? [item.primaryImage] : [];
-                  const itemThumb = itemImages[0] || null;
-
-                  return (
-                    <div
-                      key={`${item.type || 'p'}-${item.id}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onSelectProduct && onSelectProduct(item)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          onSelectProduct && onSelectProduct(item);
-                        }
-                      }}
-                      className="w-36 sm:w-44 shrink-0 bg-slate-50 hover:bg-indigo-50/40 p-2.5 rounded-2xl border border-slate-200/80 hover:border-indigo-300 transition-all cursor-pointer group flex flex-col"
-                    >
-                      <div className="w-full h-24 rounded-xl overflow-hidden mb-2 bg-slate-200 flex items-center justify-center">
-                        {itemThumb ? (
-                          <img
-                            src={itemThumb}
-                            alt={item.title}
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <ImageOff size={24} className="text-slate-300" />
-                        )}
-                      </div>
-                      <h5 className="text-xs font-bold text-slate-800 truncate mb-1 group-hover:text-indigo-600 transition-colors">
-                        {getItemTitle(item)}
-                      </h5>
-                      <div className="mt-auto flex items-center justify-between">
-                        <span className="text-xs font-black text-indigo-600">
-                          {typeof item.price === 'number' ? `$${item.price.toFixed(2)}` : item.price}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
     </Modal>
   );

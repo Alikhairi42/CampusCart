@@ -1,19 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
 import { readImageAsDataUrl, useAuth } from '../../context';
 import { apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
 
-const availableCategories = CATEGORIES.filter((c) => c.id !== 'ALL');
 const availableCampuses = CAMPUSES.filter((c) => c.id !== 'ALL');
 
 const INITIAL_PRODUCT_FORM = {
   title: '',
   price: '',
-  categoryId: availableCategories[0]?.id || 1,
+  categoryId: '',
   campus: availableCampuses[0]?.id || 'Rabat',
   location: availableCampuses[0]?.id || 'Rabat',
   type: 'ITEM',
@@ -25,7 +23,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [productForm, setProductForm] = useState(INITIAL_PRODUCT_FORM);
-  const [backendCategories, setBackendCategories] = useState(availableCategories);
+  const [backendCategories, setBackendCategories] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,7 +43,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
           if (!isMounted) return;
           const cats = res.ok && Array.isArray(res.data?.data?.category)
             ? res.data.data.category
-            : availableCategories;
+            : [];
           setBackendCategories(cats);
           setProductForm((prev) => ({
             ...prev,
@@ -55,11 +53,12 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             images: [],
             campus: defaultCampus,
             location: defaultCampus,
-            categoryId: cats[0]?.id || 1,
+            categoryId: cats[0]?.id ? String(cats[0].id) : '',
           }));
         })
         .catch(() => {
           if (!isMounted) return;
+          setBackendCategories([]);
           setProductForm((prev) => ({
             ...prev,
             title: '',
@@ -68,7 +67,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             images: [],
             campus: defaultCampus,
             location: defaultCampus,
-            categoryId: availableCategories[0]?.id || 1,
+            categoryId: '',
           }));
         });
     }
@@ -147,20 +146,24 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       return;
     }
 
+    const numericCatId = Number.parseInt(productForm.categoryId, 10);
+    if (!numericCatId || Number.isNaN(numericCatId)) {
+      setError(t('profile.categoryRequired', 'Valid category is required'));
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const numericCatId = Number.parseInt(productForm.categoryId, 10);
-      const resolvedCategoryId = !Number.isNaN(numericCatId) ? numericCatId : productForm.categoryId;
+      const resolvedCategoryId = numericCatId;
 
       // Send product fields and actual image files together as FormData to /api/products
       const formData = new FormData();
       formData.append('title', titleTrimmed);
       formData.append('price', String(Math.round(numPrice * 100) / 100));
       formData.append('categoryId', String(resolvedCategoryId));
-      const campusUpper = String(productForm.campus || 'RABAT').toUpperCase();
-      formData.append('location', campusUpper);
-      formData.append('campus', campusUpper);
+      const locationUpper = String(productForm.location || productForm.campus || 'RABAT').toUpperCase();
+      formData.append('location', locationUpper);
       if (productForm.description?.trim()) {
         formData.append('description', productForm.description.trim());
       }
@@ -210,7 +213,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     value: cat.id,
     label: cat.name
       ? (cat.name.charAt(0).toUpperCase() + cat.name.slice(1))
-      : (cat.defaultName || `Category ${cat.id}`),
+      : `Category ${cat.id}`,
   }));
 
   return (

@@ -84,7 +84,7 @@ export const apiGetCategories = () => request("/category");
 
 // ==================== Products API ====================
 
-export const apiGetProducts = ({ campus = "ALL", category, categoryId } = {}) => {
+export const apiGetProducts = ({ campus = "ALL", category, categoryId, search, sort } = {}) => {
   const params = new URLSearchParams();
 
   const campusValue = (campus && campus.toUpperCase() !== "ALL") ? campus : "ALL";
@@ -95,6 +95,16 @@ export const apiGetProducts = ({ campus = "ALL", category, categoryId } = {}) =>
     params.append("categoryId", String(selectedCat));
   } else {
     params.append("categoryId", "ALL");
+  }
+
+  // Optional search query passed to backend (e.g. ?search=laptop)
+  if (search && typeof search === "string" && search.trim()) {
+    params.append("search", search.trim());
+  }
+
+  // Optional sort option passed to backend (e.g. ?sort=price_asc or ?sort=price_desc)
+  if (sort && typeof sort === "string" && sort !== "default") {
+    params.append("sort", sort);
   }
 
   const query = params.toString();

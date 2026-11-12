@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom
 import { AuthProvider } from './context';
 import { Footer } from './components';
 import {
-  Home, Marketplace, Messages, Profile, PrivacyPolicy, TermsOfService, SignIn, SignUp
+  Home, Marketplace, Messages, Profile, UserProfile, PrivacyPolicy, TermsOfService, SignIn, SignUp
 } from './pages';
 
 function Layout() {
@@ -26,6 +26,9 @@ export default function App() {
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/:id" element={<UserProfile />} />
+            <Route path="/profil_user/:id" element={<UserProfile />} />
+            <Route path="/user/:id" element={<UserProfile />} />
 
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
