@@ -179,7 +179,7 @@ export default function Profile() {
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         {/* User Profile Card */}
         <Card className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
           <div className="shrink-0 select-none">
@@ -252,20 +252,27 @@ export default function Profile() {
           </div>
         </Card>
 
-        {/* Friends & Following Section */}
-        <ProfileFriends
-          friends={friends}
-          loading={loadingFriends}
-          onToggleFollow={handleToggleFriendFollow}
-          onToggleBlock={handleToggleFriendBlock}
-        />
+        {/* 2-Column Section: Followers & Following on Left, User Listings on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Followers & Following list */}
+          <div className="lg:col-span-5 xl:col-span-4">
+            <ProfileFriends
+              friends={friends}
+              loading={loadingFriends}
+              onToggleFollow={handleToggleFriendFollow}
+              onToggleBlock={handleToggleFriendBlock}
+            />
+          </div>
 
-        {/* User Listings Grid */}
-        <ProfileListings
-          listings={myListings}
-          onNewListing={() => setIsAddProductOpen(true)}
-          onDeleteListing={handleDeleteListing}
-        />
+          {/* Right Column: User Listings Grid */}
+          <div className="lg:col-span-7 xl:col-span-8">
+            <ProfileListings
+              listings={myListings}
+              onNewListing={() => setIsAddProductOpen(true)}
+              onDeleteListing={handleDeleteListing}
+            />
+          </div>
+        </div>
       </main>
 
       {/* Edit Profile Modal */}
