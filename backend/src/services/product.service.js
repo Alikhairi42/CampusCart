@@ -15,8 +15,10 @@ if (search)
   console.log("Search is" + search);
   where.OR = [
     {
-      title : { contains :search, mode: "insensitive" },
-      description : { contains :search, mode: "insensitive" }
+       title : { contains :search, mode: "insensitive" }
+      },
+    { 
+       description : { contains :search, mode: "insensitive" }
     }
   ];
 }
@@ -30,7 +32,7 @@ switch (sort)
     orderBy = [{price : "asc"}, {id : "asc"}];
     break;
   case "Default":
-    orderBy = [{id: "desc"}];
+    orderBy = [{createdAt: "desc"}, {id: "desc"}];
     break;
   default:
     throw new AppError("invalid sort2 ", 400, "INVALID_sort");

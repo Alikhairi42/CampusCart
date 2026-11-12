@@ -78,7 +78,7 @@ const getProducts = async (req, res, next) => {
         });
     }
     const search = req.query.search;
-    if (search && typeof search !== "string")
+    if (search!== undefined && typeof search !== "string")
     {
          return res.status(400).json({
         success: false,
