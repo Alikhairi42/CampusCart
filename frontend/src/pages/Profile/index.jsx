@@ -69,9 +69,8 @@ export default function Profile() {
     formData.append('title', p.title || '');
     formData.append('price', String(p.price || 0));
     formData.append('categoryId', String(p.categoryId || p.category || 1));
-    const campusVal = String(p.campus || p.location || user?.campus || user?.location || 'RABAT').toUpperCase();
-    formData.append('location', campusVal);
-    formData.append('campus', campusVal);
+    const locationVal = String(p.location || p.campus || user?.location || user?.campus || 'RABAT').toUpperCase();
+    formData.append('location', locationVal);
     if (p.description) {
       formData.append('description', p.description);
     }
@@ -125,9 +124,7 @@ export default function Profile() {
 
           <div className="flex-grow text-center sm:text-left">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-              {user?.firstName && user?.lastName
-                ? `${user.firstName} ${user.lastName}`
-                : user?.username || t('profile.defaultName')}
+              {user ? `${user.firstName} ${user.lastName}` : ''}
             </h1>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs text-slate-500 mt-2">
               <span className="flex items-center gap-1.5">

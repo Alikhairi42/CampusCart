@@ -7,3 +7,4 @@ export { default as ProductModal } from './modals/ProductModal';
 
 // Product components
 export { default as ProductCard } from './product/ProductCard';
+export { default as ProductSearchSort } from './product/ProductSearchSort';

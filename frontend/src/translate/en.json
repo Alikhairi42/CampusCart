@@ -69,9 +69,12 @@
     "maxPrice": "Max ($)",
     "categories": "Categories",
     "sortBy": "Sort By",
+    "defaultSort": "Default",
     "mostPopular": "Most Popular",
     "priceLowHigh": "Price: Low to High",
     "priceHighLow": "Price: High to Low",
+    "searchPlaceholder": "Search products...",
+    "clearSearch": "Clear search",
     "noProducts": "No listings found matching your filters.",
     "resetFilters": "Reset Filters"
   },
@@ -251,6 +254,9 @@
     "myListings": "My Listings",
     "recentPurchases": "Recent Purchases",
     "myProducts": "My Products for Sale",
+    "productsOnSale": "Products for Sale",
+    "noUserProducts": "This user has no active listings.",
+    "memberSince": "Member since",
     "newListing": "New Listing",
     "views": "views",
     "edit": "Edit",
@@ -364,6 +370,7 @@
     "verifiedStudent": "Verified Student",
     "campusMeetup": "Campus Meetup & Exchange",
     "scrollTip": "Scroll right for more →",
+    "viewProfile": "View Profile",
     "save": "Save to Favorites",
     "saved": "Saved to Favorites"
   }

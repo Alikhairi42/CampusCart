@@ -25,7 +25,7 @@ export default function Avatar({
   const imageSrc = !isDefaultAvatar(src) && !hasError ? src : DEFAULT_AVATAR_URL;
 
   return (
-    <div className={`relative inline-block shrink-0 ${className}`}>
+    <div className={`relative inline-block shrink-0 rounded-full ${className}`}>
       <div
         className={`relative rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200 ${
           sizeClasses[size] || 'w-10 h-10'
@@ -35,13 +35,13 @@ export default function Avatar({
           src={imageSrc}
           alt={alt}
           onError={() => setHasError(true)}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover rounded-full"
         />
 
         {editable && (
           <div
             onClick={onEdit}
-            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer"
+            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full"
           >
             <Camera
               size={size === 'xl' || size === '2xl' ? 28 : 18}
@@ -53,7 +53,7 @@ export default function Avatar({
 
       {typeof isOnline === 'boolean' && (
         <span
-          className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${
+          className={`absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-white ${
             isOnline ? 'bg-green-500' : 'bg-gray-400'
           }`}
         />
