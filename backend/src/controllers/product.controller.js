@@ -1,4 +1,5 @@
 const productService = require("../services/product.service");
+const isDigit = require("../utils/isDigit.js");
 
 const createProduct = async (req, res, next) => {
   try {
@@ -22,47 +23,52 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-const uploadImage = (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, error: { code: "VALIDATION_ERROR", message: "No image uploaded" } });
-  return res.status(201).json({ success: true, url: `/uploads/${req.file.filename}` });
-};
 
 
 const getProducts = async (req, res, next) => {
   try {
     const campusInput = req.query.campus || "ALL";
-    const categoryId = req.query.categoryId;
-
+    const categoryIdInput = req.query.categoryId || "ALL";
     const allowedCampuses = [
       "KHOURIBGA",
       "BENGUERIR",
       "TETOUAN",
       "RABAT"
     ];
-
     // Validate campus (required)
-    // console.log("categoryId= " + categoryId);
-    // console.log(typeof categoryId);
-
-    if (typeof campusInput !== "string" ||
-    (campusInput.toUpperCase() !== "ALL" &&
-     !allowedCampuses.includes(campusInput.toUpperCase()))) {
-  return res.status(400).json({
-    success: false,
-    error: {
-      code: "VALIDATION_ERROR",
-      message: "Invalid campus 2"
+    if (typeof campusInput !== "string")
+    {
+         return res.status(400).json({
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid campus 2"
+            }
+  });
     }
+    const campus = campusInput.toUpperCase();
+    if (campus !== "ALL" && !allowedCampuses.includes(campus)) {
+        return res.status(400).json({
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid campus 3"
+            }
   });
 }
-
-const campus = campusInput.toUpperCase();
-
     // Validate category (optional)
-    if (categoryId !== undefined && categoryId !== "ALL") {
-      if (typeof categoryId !== "string" ||
-          !/^[1-9]\d*$/.test(categoryId) ||
-          !Number.isSafeInteger(Number(categoryId))) {
+     if (typeof categoryIdInput !== "string")
+    {
+         return res.status(400).json({
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid category 2"
+            }
+  });
+    }
+    const categoryId = categoryIdInput.toUpperCase();
+    if (categoryId !== "ALL" && (!isDigit(categoryId) || Number(categoryId) <= 0 || Number(categoryId) > 2147483647)) {
         return res.status(400).json({
           success: false,
           error: {
@@ -70,13 +76,37 @@ const campus = campusInput.toUpperCase();
             message: "Invalid category2"
           }
         });
-      }
     }
-    
+    const search = req.query.search;
+    if (search && typeof search !== "string")
+    {
+         return res.status(400).json({
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid search "
+            }
+  });
+    }
+
+    const sort = req.query.sort || "Default";
+    if (typeof sort !== "string")
+    {
+         return res.status(400).json({
+        success: false,
+        error: {
+            code: "VALIDATION_ERROR",
+            message: "Invalid sort"
+            }
+  });
+    }
+
     // Get products from service
     const data = await productService.getProducts(
       campus,
-      categoryId
+      categoryId,
+      search,
+      sort
     );
 
     return res.status(200).json({
@@ -89,4 +119,4 @@ const campus = campusInput.toUpperCase();
   }
 };
 
-module.exports = { getProducts, createProduct, uploadImage };
+module.exports = { getProducts, createProduct };

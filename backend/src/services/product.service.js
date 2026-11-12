@@ -1,47 +1,72 @@
+// const { orderBy } = require("lodash");
 const prisma = require("../config/prisma");
-const getProducts = async (campus, categoryId) => {
+const AppError = require("../utils/AppError")
+
+
+const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
     status: "ACTIVE",
     seller: {
       isDeleted: false
     }
   };
+if (search)
+{
+  console.log("Search is" + search);
+  where.OR = [
+    {
+      title : { contains :search, mode: "insensitive" },
+      description : { contains :search, mode: "insensitive" }
+    }
+  ];
+}
+let orderBy;
+switch (sort)
+{
+  case "price_desc":
+    orderBy = [{price : "desc"}, {id : "desc"}];
+    break;
+  case "price_asc":
+    orderBy = [{price : "asc"}, {id : "asc"}];
+    break;
+  case "Default":
+    orderBy = [{id: "desc"}];
+    break;
+  default:
+    throw new AppError("invalid sort2 ", 400, "INVALID_sort");
+    
+    
+}
+  if (campus !== "ALL") 
+      where.location = campus;
 
-  if (campus !== "ALL") where.location = campus;
-
-  if (categoryId !== undefined && categoryId !== "ALL") {
+  if (categoryId !== "ALL") 
     where.categoryId = Number(categoryId);
-  }
 
   const products = await prisma.product.findMany({
     where: where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    orderBy,
     select: {
       id: true,
       title: true,
       description: true,
       price: true,
       location: true,
-      categoryId: true,
-      category: {
-        select: { id: true, name: true },
-      },
       images: {
         orderBy: [
           { isPrimary: "desc" },
           { createdAt: "asc" },
           { id: "asc" },
         ],
-        select: { id: true, url: true, isPrimary: true },
+        select: {url: true},
       },
       seller: {
         select: {
           id: true,
-          username: true,
           firstName: true,
           lastName: true,
           avatarUrl: true,
-          campus: true,
+          isOnline: true
         },
       },
     },
@@ -58,10 +83,18 @@ const getProducts = async (campus, categoryId) => {
 
 const postProduct = async (sellerId, body, files = []) => {
 
+  const category = await prisma.category.findUnique({
+    where: { id: body.categoryId },
+    select: { id: true },
+  });
+
+  if (!category) {
+    throw new AppError("Category does not exist", 400, "INVALID_CATEGORY");
+  }
   const imageUrls = files.map((file) => {
     return "/uploads/" + file.filename;
   });
-  // console.log("id is " + body.categoryId);
+  // console.log("user is " + sellerId);
   const product = await prisma.product.create({
     data: {
       sellerId: sellerId,

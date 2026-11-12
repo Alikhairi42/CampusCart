@@ -1,6 +1,7 @@
 const validateProduct = (req, res, next) => {
   const body = req.body;
 
+  console.log('PRODUCT BODY:', JSON.stringify(req.body));
   const allowedCampuses = [
     "KHOURIBGA",
     "BENGUERIR",
@@ -12,11 +13,11 @@ const validateProduct = (req, res, next) => {
   const price = Number(body.price);
   const categoryId = Number(body.categoryId);
   const location = body.location;
-
+  const title = body.title;
   // Validate title
-  if (typeof body.title !== "string" ||
-      !body.title.trim() ||
-      body.title.trim().length > 120) {
+  if (typeof title !== "string" ||
+      !title.trim() ||
+      title.trim().length > 120) {
     return res.status(400).json({
       success: false,
       message: "Invalid title"
