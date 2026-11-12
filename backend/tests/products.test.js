@@ -30,15 +30,15 @@ describe("GET /api/products", () => {
     });
   });
 
-  it("accepts ALL categories", async () => {
-    const res = await request(app).get("/api/products").query({ categoryId: "ALL" });
+  it.each(["ALL", ""])("returns all categories for categoryId %j", async (categoryId) => {
+    const res = await request(app).get("/api/products").query({ categoryId });
     expect(res.statusCode).toBe(200);
     expect(prisma.product.findMany.mock.calls[0][0].where).not.toHaveProperty("categoryId");
   });
 
   it.each([
     { campus: "INVALID" }, { campus: ["RABAT", "TETOUAN"] },
-    { categoryId: "" }, { categoryId: "0" }, { categoryId: "-1" },
+    { categoryId: "0" }, { categoryId: "-1" },
     { categoryId: "1.5" }, { categoryId: "1e2" },
     { categoryId: "9007199254740992" }, { categoryId: ["1", "2"] },
   ])("rejects invalid filters %j before querying the database", async (query) => {
