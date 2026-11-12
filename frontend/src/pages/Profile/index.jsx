@@ -124,9 +124,7 @@ export default function Profile() {
 
           <div className="flex-grow text-center sm:text-left">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-              {user?.firstName && user?.lastName
-                ? `${user.firstName} ${user.lastName}`
-                : user?.username || t('profile.defaultName')}
+              {user ? `${user.firstName} ${user.lastName}` : ''}
             </h1>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs text-slate-500 mt-2">
               <span className="flex items-center gap-1.5">

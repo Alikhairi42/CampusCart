@@ -36,9 +36,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
   const productDescription = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
 
   const defaultSeller = {
-    name: product.seller?.firstName && product.seller?.lastName
-      ? `${product.seller.firstName} ${product.seller.lastName}`
-      : product.seller?.name || product.seller?.username || t('profile.defaultName'),
+    name: product.seller ? `${product.seller.firstName} ${product.seller.lastName}` : '',
     role: product.seller?.campus || t('productModal.verifiedStudent'),
     // avatarUrl: "" means use icon fallback per contract; never use an external placeholder URL
     avatarUrl: product.seller?.avatarUrl || '',

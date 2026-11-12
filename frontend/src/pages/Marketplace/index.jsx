@@ -6,7 +6,6 @@ import { LayoutGrid, MapPin } from 'lucide-react';
 import { Header, ProductCard, ProductModal, ProductSearchSort } from '../../components';
 import useListings from '../../hooks/useListings';
 import { apiGetCategories } from '../../api';
-import { CATEGORIES } from '../../constants/categories';
 import { CAMPUSES } from '../../constants/campuses';
 import { FilterPill, EmptyState, Card } from '../../components/ui';
 
@@ -42,9 +41,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
       },
     ];
 
-    const source = dbCategories.length > 0 ? dbCategories : CATEGORIES.filter((c) => c.id !== 'ALL');
-
-    source.forEach((cat) => {
+    dbCategories.forEach((cat) => {
       const rawName = cat.name || cat.defaultName || '';
       // Only resolve icon if backend sends a valid icon string, otherwise null (no icon)
       let Icon = null;
@@ -68,16 +65,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
     ? (CAMPUSES.find((c) => c.id.toLowerCase() === campusParam.toLowerCase())?.id || 'ALL')
     : 'ALL';
   const catParam = searchParams.get('categoryId') || searchParams.get('category');
-  const initialCategory = catParam
-    ? (catParam.toLowerCase() === 'all'
-      ? 'ALL'
-      : (CATEGORIES.find(
-        (c) =>
-          String(c.id) === String(catParam) ||
-          c.key === catParam ||
-          c.slug.toLowerCase() === catParam.toLowerCase()
-      )?.id || 'ALL'))
-    : 'ALL';
+  const initialCategory = catParam && catParam.toLowerCase() !== 'all' ? catParam : 'ALL';
 
   const [selectedCampus, setSelectedCampus] = useState(initialCampus);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
@@ -117,31 +105,17 @@ export default function Marketplace({ initialType = 'ALL' }) {
 
     const urlCategory = searchParams.get('categoryId') || searchParams.get('category');
     if (urlCategory) {
-      if (urlCategory.toUpperCase() === 'ALL') {
-        setSelectedCategory('ALL');
-      } else {
-        const match = categoriesList.find(
-          (c) =>
-            String(c.id) === String(urlCategory) ||
-            c.slug.toUpperCase() === urlCategory.toUpperCase()
-        );
-        if (match) setSelectedCategory(match.id);
-      }
-    } else if (!urlCategory) {
+      setSelectedCategory(urlCategory.toUpperCase() === 'ALL' ? 'ALL' : urlCategory);
+    } else {
       setSelectedCategory('ALL');
     }
-  }, [searchParams, categoriesList]);
+  }, [searchParams]);
 
   useEffect(() => {
     if (initialType && String(initialType).toUpperCase() !== 'ALL') {
-      const match = categoriesList.find(
-        (c) =>
-          String(c.id) === String(initialType) ||
-          c.slug === initialType
-      );
-      if (match) setSelectedCategory(match.id);
+      setSelectedCategory(initialType);
     }
-  }, [initialType, categoriesList]);
+  }, [initialType]);
 
   const handleCampusChange = (campusId) => {
     setSelectedCampus(campusId);

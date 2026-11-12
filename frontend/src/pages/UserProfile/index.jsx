@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, MapPin, Store, CheckCircle, Calendar, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MapPin, Store, CheckCircle, MessageSquare } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
 import { apiGetPublicProfile } from '../../api';
@@ -67,10 +67,13 @@ export default function UserProfile() {
     return String(seller.id) === String(id) || String(item.sellerId) === String(id);
   });
 
+  const userCampus = profileData?.campus ||
+    userProducts.find((p) => p.location || p.seller?.campus)?.location ||
+    userProducts.find((p) => p.seller?.campus)?.seller?.campus ||
+    null;
+
   const displayName = profileData
-    ? (profileData.firstName && profileData.lastName
-        ? `${profileData.firstName} ${profileData.lastName}`
-        : profileData.username || t('profile.defaultName', 'Student'))
+    ? `${profileData.firstName} ${profileData.lastName}`
     : '';
 
   // Contact seller in chat
@@ -96,7 +99,7 @@ export default function UserProfile() {
         const newConv = {
           id: Date.now(),
           name: displayName,
-          role: profileData?.campus || 'Student',
+          role: userCampus || 'Student',
           avatarUrl: profileData?.avatarUrl || '',
           unread: 0,
           messages: [
@@ -151,13 +154,15 @@ export default function UserProfile() {
             {/* User Profile Summary Card */}
             <Card rounded="2xl" padding="lg" className="mb-8">
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                <Avatar
-                  size="2xl"
-                  src={profileData.avatarUrl}
-                  alt={displayName}
-                  isOnline={profileData.isOnline}
-                  className="shadow-sm"
-                />
+                <div className="relative shrink-0 rounded-full">
+                  <Avatar
+                    size="2xl"
+                    src={profileData.avatarUrl}
+                    alt={displayName}
+                    isOnline={profileData.isOnline}
+                    className="rounded-full shadow-md ring-4 ring-white"
+                  />
+                </div>
 
                 <div className="flex-1 text-center sm:text-left rtl:sm:text-right">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
@@ -191,20 +196,10 @@ export default function UserProfile() {
 
                   {/* Badges / Location / Date */}
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
-                    {profileData.campus && (
-                      <Badge variant="primary" size="sm" className="flex items-center gap-1.5 py-1 px-2.5">
+                    {userCampus && (
+                      <Badge variant="primary" size="sm" className="flex items-center gap-1.5 py-1 px-2.5 font-bold">
                         <MapPin size={13} />
-                        <span>{profileData.campus}</span>
-                      </Badge>
-                    )}
-
-                    {profileData.createdAt && (
-                      <Badge variant="neutral" size="sm" className="flex items-center gap-1.5 py-1 px-2.5">
-                        <Calendar size={13} />
-                        <span>
-                          {t('profile.memberSince', 'Member since')}{' '}
-                          {new Date(profileData.createdAt).toLocaleDateString()}
-                        </span>
+                        <span>{userCampus}</span>
                       </Badge>
                     )}
 

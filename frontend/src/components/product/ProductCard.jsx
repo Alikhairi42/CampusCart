@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Trash2, ImageOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Trash2, ImageOff, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, Avatar } from '../ui';
 
@@ -11,11 +11,8 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
 
   const seller = product.seller || product.sellerInfo;
   const sellerId = seller?.id || product.sellerId || product.seller_id;
-  const sellerName = seller
-    ? (seller.firstName && seller.lastName
-        ? `${seller.firstName} ${seller.lastName}`
-        : seller.name || seller.username || '')
-    : '';
+  const sellerName = seller ? `${seller.firstName} ${seller.lastName}` : '';
+  const itemCampus = product.location || seller?.campus;
 
   let lang = 'en';
   if (i18n.language?.startsWith('ar')) {
@@ -171,6 +168,12 @@ export default function ProductCard({ product, onSelect, onQuickView, onDelete }
           <span className="text-lg font-black text-indigo-600">
             {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : (product.price || '$0.00')}
           </span>
+          {itemCampus && (
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200/60 px-2 py-0.5 rounded-md">
+              <MapPin size={11} className="text-indigo-600 shrink-0" />
+              <span>{itemCampus}</span>
+            </span>
+          )}
         </div>
 
         {onDelete && (
