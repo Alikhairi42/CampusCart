@@ -17,6 +17,25 @@ services:
       driver: gelf
       options:
         gelf-address: "udp://127.0.0.1:12201"
+#
+  db-backup:
+    image: postgres:16-alpine
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    env_file: .env
+    volumes:
+      - db_backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: >
+      sh -c 'while true; do
+        pg_dump -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c
+          -f /backups/campuscart-$$(date +%F-%H%M).dump &&
+        find /backups -name "*.dump" -mtime +7 -delete;
+        sleep 86400; done'
+    restart: unless-stopped
+#
   backend:
     build:
       context: ./backend
@@ -41,6 +60,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+#
   studio:
     build:
       context: ./backend
@@ -54,6 +74,7 @@ services:
     command: sh -c "npx prisma studio --port 5555 --browser none & socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555"
     ports:
       - "127.0.0.1:5555:5556"
+#
   nginx:
     build:
       context: .
@@ -77,7 +98,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-  #  our prometheus container  mission : monitoring by scraping data  from the api metric ect.
+#  our prometheus container  mission : monitoring by scraping data  from the api metric ect.
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:
@@ -89,6 +110,7 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+#
   alertmanager:
     image: prom/alertmanager:v0.28.1
     volumes:
@@ -97,7 +119,7 @@ services:
     ports:
       - "127.0.0.1:9093:9093"
     restart: unless-stopped
-    
+#
   grafana:
     image: grafana/grafana:11.6.0
     restart: unless-stopped
@@ -106,15 +128,14 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
-      GF_AUTH_ANONYMOUS_ENABLED: "false" # vars to secure the graphana  bach maymklkch dkhl ila mn  host 
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false" # vars to secure the graphana  bach maymklkch dkhl ila mn  host  
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3001:3000"
+#
   ai-engine:
     build: ./ai_service
     restart: unless-stopped
@@ -130,7 +151,7 @@ services:
       driver: gelf
       options:
         gelf-address: "udp://127.0.0.1:12201"
-
+#
   node-exporter:
     image: prom/node-exporter:v1.9.1
     command: 
@@ -141,7 +162,7 @@ services:
     ports:
       - "127.0.0.1:9101:9100"
     restart: unless-stopped
-
+#
   postgres-exporter: # exporti logs mn postgress 
     image: prometheuscommunity/postgres-exporter:v0.17.1
     environment:
@@ -151,6 +172,7 @@ services:
     depends_on:
       - db
     restart: unless-stopped
+#
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
     volumes:
@@ -161,6 +183,7 @@ services:
     ports:
       - "127.0.0.1:9150:8080"
     restart: unless-stopped
+#
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
     profiles: ["elk"] 
@@ -182,6 +205,7 @@ services:
       retries: 10
       start_period: 60s
     restart: unless-stopped
+#
   kibana:
     image: docker.elastic.co/kibana/kibana:8.17.0
     profiles: ["elk"] 
@@ -202,6 +226,7 @@ services:
       retries: 10
       start_period: 90s
     restart: unless-stopped
+#
   logstash:
     image: docker.elastic.co/logstash/logstash:8.17.0
     profiles: ["elk"] 
@@ -224,9 +249,7 @@ services:
       retries:  10
       start_period: 90s
     restart: unless-stopped
-    
 
-    #docker.elastic.co/logstash/logstash:9.5.6
 volumes:
   db_data:
   uploads_data:
