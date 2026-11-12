@@ -112,10 +112,13 @@ io.on("connection", (socket) => {
             }
             // now i have i have conversation new or old so what next 
             socket.join(`conv:${conversation.id}`);
-            // io.to(`conv:${conversation.id}`).emit("chat:send", "hello yassine");
             socket.emit("conversation:opened", {
                conversationId: conversation.id,
             });
+
+            // socket.on("chat:send", (data) =>{
+            //    io.to(data.convid).emit("msg:room", data.text);
+            // })
          
          } catch (error) {
             console.error("Error handling conversation:open:", error);

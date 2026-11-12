@@ -95,56 +95,26 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
     setActiveImageIndex((prev) => (prev + 1) % images.length);
   };
 
-  // Contact seller in chat
   const handleContact = () => {
-    if (!user) {
-      onClose();
-      navigate('/signin');
-      return;
-    }
-    const targetUserId = product.seller?.id;
-    if (targetUserId) {
-      openConversation(targetUserId);
-    }
-    
-    try {
-      const storageKey = `campus_cart_conversations_${user.id}`;
-      const existingConv = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      const autoMessage = t('checkout.autoMessageSample');
-
-      const existingIndex = existingConv.findIndex((c) => c.name === seller.name);
-      if (existingIndex >= 0) {
-        existingConv[existingIndex].messages.push({
-          id: Date.now(),
-          from: 'me',
-          text: autoMessage,
-        });
-        localStorage.setItem(storageKey, JSON.stringify(existingConv));
-      } else {
-        const newConv = {
-          id: Date.now(),
-          name: seller.name,
-          avatarUrl: seller.avatarUrl || '',
-          unread: 0,
-          // Use the real online status from the API if available
-          online: seller.isOnline ?? false,
-          messages: [
-            {
-              id: 1,
-              from: 'me',
-              text: autoMessage,
-            },
-          ],
-        };
-        localStorage.setItem(storageKey, JSON.stringify([newConv, ...existingConv]));
-      }
-    } catch {
-      // ignore storage errors
-    }
-
+  if (!user) {
     onClose();
-    navigate('/messages');
-  };
+    navigate('/signin');
+    return;
+  }
+
+  const targetUserId = product.seller?.id;
+  if (!targetUserId) return;
+
+  function receiveConversationId(conversationId) {
+    console.log("ProductModal received the ID:", conversationId);
+    onClose();
+    navigate('/messages', {
+    state: { conversationId },
+  });
+  }
+
+  openConversation(targetUserId, receiveConversationId);
+};
 
   const sellerFirstName = seller?.name?.split(' ')[0] || t('profile.defaultName');
 
