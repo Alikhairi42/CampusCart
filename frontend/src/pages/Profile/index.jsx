@@ -10,8 +10,6 @@ import {
   apiGetMyFriends,
   apiSendFriendRequest,
   apiRemoveFriend,
-  apiBlockUser,
-  apiUnblockUser,
 } from '../../api';
 
 import ProfileListings from './ProfileListings';
@@ -46,7 +44,6 @@ export default function Profile() {
             ...f,
             isFriend: typeof f.isFriend === 'boolean' ? f.isFriend : true,
             isFollowing: typeof f.isFollowing === 'boolean' ? f.isFollowing : true,
-            isBlocked: typeof f.isBlocked === 'boolean' ? f.isBlocked : false,
           }))
         );
       })
@@ -74,26 +71,6 @@ export default function Profile() {
         await apiSendFriendRequest(friendId);
       } else {
         await apiRemoveFriend(friendId);
-      }
-    } catch {
-      // Backend logic will handle persistence; optimistic state stays smooth
-    }
-  };
-
-  const handleToggleFriendBlock = async (friendId) => {
-    const friend = friends.find((f) => f.id === friendId);
-    if (!friend) return;
-    const nextBlocked = !friend.isBlocked;
-
-    setFriends((prev) =>
-      prev.map((f) => (f.id === friendId ? { ...f, isBlocked: nextBlocked } : f))
-    );
-
-    try {
-      if (nextBlocked) {
-        await apiBlockUser(friendId);
-      } else {
-        await apiUnblockUser(friendId);
       }
     } catch {
       // Backend logic will handle persistence; optimistic state stays smooth
@@ -257,7 +234,6 @@ export default function Profile() {
               loading={loadingFriends}
               onToggleFriend={handleToggleFriend}
               onToggleFollow={handleToggleFriend}
-              onToggleBlock={handleToggleFriendBlock}
             />
           </div>
 

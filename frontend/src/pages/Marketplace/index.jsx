@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as LucideIcons from 'lucide-react';
 import { LayoutGrid, MapPin } from 'lucide-react';
-import { Header, ProductCard, ProductModal, ProductSearchSort } from '../../components';
+import { Header, ProductCard, ProductModal, ProductSearch } from '../../components';
 import useListings from '../../hooks/useListings';
 import { apiGetCategories } from '../../api';
 import { CAMPUSES } from '../../constants/campuses';
@@ -181,12 +181,12 @@ export default function Marketplace({ initialType = 'ALL' }) {
           </p>
         </div>
 
-        {/* Product Search Bar & Price Sort Filter (Delegated to backend) */}
-        <ProductSearchSort
+        {/* Product Search Bar & Filter Section (Front-end UI only, backend handles query logic) */}
+        <ProductSearch
           searchValue={searchParam}
           onSearchChange={handleSearchChange}
-          sortValue={sortParam}
-          onSortChange={handleSortChange}
+          filterValue={sortParam}
+          onFilterChange={handleSortChange}
         />
 
         {/* Mini Card: Campus Selector (Rabat, Khouribga, Tetouan, Benguerir) */}

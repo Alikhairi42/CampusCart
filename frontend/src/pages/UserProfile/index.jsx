@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Store, CheckCircle, MessageSquare, UserPlus, UserCheck, UserX, Ban } from 'lucide-react';
+import { ArrowLeft, Store, CheckCircle, MessageSquare, UserPlus, UserCheck, UserX } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
 import {
@@ -9,8 +9,6 @@ import {
   apiSendFriendRequest,
   apiCancelFriendRequest,
   apiRemoveFriend,
-  apiBlockUser,
-  apiUnblockUser,
 } from '../../api';
 import useListings from '../../hooks/useListings';
 import { useAuth } from '../../context';
@@ -32,8 +30,6 @@ export default function UserProfile() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'friend'
   const [friendLoading, setFriendLoading] = useState(false);
-  const [isBlocked, setIsBlocked] = useState(false);
-  const [blockLoading, setBlockLoading] = useState(false);
 
   useEffect(() => {
     if (profileData) {
@@ -64,10 +60,6 @@ export default function UserProfile() {
         setFriendStatus('friend');
       } else {
         setFriendStatus('none');
-      }
-
-      if (typeof profileData.isBlocked === 'boolean') {
-        setIsBlocked(profileData.isBlocked);
       }
     }
   }, [profileData]);
@@ -204,30 +196,6 @@ export default function UserProfile() {
     }
   };
 
-  // Toggle block/unblock user
-  const handleToggleBlock = async () => {
-    if (!currentUser) {
-      navigate('/signin');
-      return;
-    }
-    const targetUserId = profileData?.id || id;
-    const nextState = !isBlocked;
-    setIsBlocked(nextState);
-    setBlockLoading(true);
-
-    try {
-      if (nextState) {
-        await apiBlockUser(targetUserId);
-      } else {
-        await apiUnblockUser(targetUserId);
-      }
-    } catch {
-      // Backend logic will be handled by backend developer; keep optimistic state
-    } finally {
-      setBlockLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
       <Header />
@@ -331,18 +299,6 @@ export default function UserProfile() {
                           className="cursor-pointer"
                         >
                           {t('productModal.contactSeller', 'Contact Seller')}
-                        </Button>
-
-                        {/* 2. Block Button */}
-                        <Button
-                          variant={isBlocked ? 'secondary' : 'danger'}
-                          size="sm"
-                          icon={<Ban size={15} />}
-                          onClick={handleToggleBlock}
-                          disabled={blockLoading}
-                          className="cursor-pointer"
-                        >
-                          {isBlocked ? t('profile.unblock', 'Unblock') : t('profile.block', 'Block')}
                         </Button>
                       </div>
                     )}

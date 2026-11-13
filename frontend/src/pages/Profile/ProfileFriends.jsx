@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, UserPlus, UserCheck, Ban } from 'lucide-react';
+import { Users, UserPlus, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Button, Card, EmptyState } from '../../components/ui';
 
@@ -9,7 +9,6 @@ export default function ProfileFriends({
   loading = false,
   onToggleFriend,
   onToggleFollow,
-  onToggleBlock,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -47,7 +46,6 @@ export default function ProfileFriends({
                 ? `${friend.firstName} ${friend.lastName}`
                 : friend.username || 'Student';
             const isFriend = friend.isFriend !== false;
-            const isBlocked = friend.isBlocked === true;
 
             return (
               <div
@@ -83,7 +81,7 @@ export default function ProfileFriends({
                   </div>
                 </div>
 
-                {/* Action Buttons: Friend/Add Friend & Block/Unblock */}
+                {/* Action Buttons: Friend/Add Friend */}
                 <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto lg:self-end xl:self-auto">
                   {/* Friend / Add Friend Toggle */}
                   <Button
@@ -95,18 +93,6 @@ export default function ProfileFriends({
                     className="text-xs font-bold cursor-pointer px-2.5 py-1"
                   >
                     {isFriend ? t('profile.friend', 'Friend') : t('profile.addFriend', 'Add Friend')}
-                  </Button>
-
-                  {/* Block / Unblock Toggle */}
-                  <Button
-                    type="button"
-                    variant={isBlocked ? 'secondary' : 'danger'}
-                    size="sm"
-                    icon={<Ban size={13} />}
-                    onClick={() => onToggleBlock && onToggleBlock(friend.id)}
-                    className="text-xs font-bold cursor-pointer px-2.5 py-1"
-                  >
-                    {isBlocked ? t('profile.unblock', 'Unblock') : t('profile.block', 'Block')}
                   </Button>
                 </div>
               </div>
