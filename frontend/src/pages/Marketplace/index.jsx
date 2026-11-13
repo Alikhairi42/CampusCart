@@ -8,30 +8,19 @@ import { apiGetCategories } from '../../api';
 import { CAMPUSES } from '../../constants/campuses';
 import { FilterPill, EmptyState, Card } from '../../components/ui';
 
-// Safely resolve any Lucide icon name sent by the backend (PascalCase, kebab-case, or lowercase)
-const resolveIcon = (name) => {
-  if (!name || typeof name !== 'string') return null;
-  if (icons[name]) return icons[name];
-  const pascal = name
-    .split(/[-_ ]+/)
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase())
-    .join('');
-  return icons[pascal] || null;
-};
+const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
 
-export default function Marketplace({ initialType = 'ALL' }) {
+export default function Marketplace() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Active filters derived directly from URL search parameters (single source of truth)
   const campus = searchParams.get('campus') || 'ALL';
-  const categoryId = searchParams.get('categoryId') || searchParams.get('category') || (initialType !== 'ALL' ? initialType : 'ALL');
+  const categoryId = searchParams.get('categoryId') || 'ALL';
   const search = searchParams.get('search') || '';
   const sort = searchParams.get('sort') || '';
 
-  // Fetch categories from backend database on mount
   useEffect(() => {
     let isMounted = true;
     apiGetCategories()
@@ -40,23 +29,21 @@ export default function Marketplace({ initialType = 'ALL' }) {
           setCategories(res.data.data.category);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Format categories list with default 'All' option and dynamic icon resolution
   const categoriesList = useMemo(() => [
-    { id: 'ALL', name: t('categories.all', 'All'), icon: LayoutGrid },
+    { id: 'ALL', name: t('categories.all'), icon: LayoutGrid },
     ...categories.map((cat) => ({
       id: String(cat.id),
-      name: cat.name ? cat.name.charAt(0).toUpperCase() + cat.name.slice(1) : `Category ${cat.id}`,
+      name: cat.name,
       icon: resolveIcon(cat.icon),
     })),
   ], [categories, t]);
 
-  // Filters passed to useListings hook (sent to backend API)
   const listingFilters = useMemo(() => ({
     campus,
     categoryId,
@@ -66,41 +53,12 @@ export default function Marketplace({ initialType = 'ALL' }) {
 
   const [listings, , { loading }] = useListings(listingFilters);
 
-  // Client-side search and sort (ensures instant responsiveness while backend completes search/sort query params)
-  const displayedListings = useMemo(() => {
-    let items = listings;
 
-    if (search && search.trim()) {
-      const q = search.trim().toLowerCase();
-      items = items.filter((p) =>
-        (p.title && p.title.toLowerCase().includes(q)) ||
-        (p.description && p.description.toLowerCase().includes(q))
-      );
-    }
-
-    if (sort === 'price_asc') {
-      items = [...items].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
-    } else if (sort === 'price_desc') {
-      items = [...items].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
-    }
-
-    return items;
-  }, [listings, search, sort]);
-
-  // Unified filter updater function updating URL params
   const updateFilter = (updates) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      Object.entries(updates).forEach(([key, val]) => {
-        if (val && String(val).toUpperCase() !== 'ALL' && val !== 'default') {
-          next.set(key, val);
-        } else {
-          next.delete(key);
-        }
-      });
-      next.delete('category'); // Clean up any deprecated param alias
-      return next;
-    });
+    setSearchParams((prev) => ({
+      ...Object.fromEntries(prev),
+      ...updates,
+    }));
   };
 
   return (
@@ -172,9 +130,9 @@ export default function Marketplace({ initialType = 'ALL' }) {
         </Card>
 
         {/* Listings Grid */}
-        {displayedListings.length > 0 && (
+        {listings.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {displayedListings.map((product) => (
+            {listings.map((product) => (
               <ProductCard
                 key={`${product.type || 'prod'}-${product.id}`}
                 product={product}
@@ -185,7 +143,7 @@ export default function Marketplace({ initialType = 'ALL' }) {
         )}
 
         {/* Empty State */}
-        {!loading && displayedListings.length === 0 && <EmptyState />}
+        {!loading && listings.length === 0 && <EmptyState />}
 
         {/* Product Details Modal */}
         <ProductModal
