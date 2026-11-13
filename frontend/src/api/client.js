@@ -70,6 +70,53 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
+export const apiGetMyFriends = () => request("/users/me/friends");
+
+export const apiGetFriends = (userId) => request(`/users/${userId}/friends`);
+
+export const apiSendFriendRequest = (userId) =>
+  request(`/users/${userId}/friend`, {
+    method: "POST",
+  });
+
+export const apiCancelFriendRequest = (userId) =>
+  request(`/users/${userId}/friend-request`, {
+    method: "DELETE",
+  });
+
+export const apiRemoveFriend = (userId) =>
+  request(`/users/${userId}/friend`, {
+    method: "DELETE",
+  });
+
+export const apiAcceptFriendRequest = (userId) =>
+  request(`/users/${userId}/friend/accept`, {
+    method: "POST",
+  });
+
+export const apiAddFriend = apiSendFriendRequest;
+export const apiUnfriendUser = apiRemoveFriend;
+
+export const apiFollowUser = (userId) =>
+  request(`/users/${userId}/follow`, {
+    method: "POST",
+  });
+
+export const apiUnfollowUser = (userId) =>
+  request(`/users/${userId}/follow`, {
+    method: "DELETE",
+  });
+
+export const apiBlockUser = (userId) =>
+  request(`/users/${userId}/block`, {
+    method: "POST",
+  });
+
+export const apiUnblockUser = (userId) =>
+  request(`/users/${userId}/block`, {
+    method: "DELETE",
+  });
+
 // ==================== GDPR API ====================
 export const exportGdprData = () => request("/gdpr/export");
 

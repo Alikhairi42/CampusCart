@@ -1,13 +1,21 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, MapPin, Phone, Settings, LogOut, Pencil } from 'lucide-react';
+import { Mail, Phone, Settings, LogOut, Pencil } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth, readImageAsDataUrl } from '../../context';
 import useListings from '../../hooks/useListings';
 import { Avatar, Button, Card } from '../../components/ui';
+import {
+  apiGetMyFriends,
+  apiSendFriendRequest,
+  apiRemoveFriend,
+  apiBlockUser,
+  apiUnblockUser,
+} from '../../api';
 
 import ProfileListings from './ProfileListings';
+import ProfileFriends from './ProfileFriends';
 import SettingsModal from './SettingsModal';
 import AddProductModal from './AddProductModal';
 import EditProfileModal from './EditProfileModal';
@@ -20,6 +28,77 @@ export default function Profile() {
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [friends, setFriends] = useState([]);
+  const [loadingFriends, setLoadingFriends] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    apiGetMyFriends()
+      .then((res) => {
+        if (!isMounted) return;
+        const list = Array.isArray(res.data?.data)
+          ? res.data.data
+          : Array.isArray(res.data?.data?.friends)
+          ? res.data.data.friends
+          : [];
+        setFriends(
+          list.map((f) => ({
+            ...f,
+            isFriend: typeof f.isFriend === 'boolean' ? f.isFriend : true,
+            isFollowing: typeof f.isFollowing === 'boolean' ? f.isFollowing : true,
+            isBlocked: typeof f.isBlocked === 'boolean' ? f.isBlocked : false,
+          }))
+        );
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (isMounted) setLoadingFriends(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleToggleFriend = async (friendId) => {
+    const friend = friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    const nextIsFriend = !(friend.isFriend !== false);
+
+    setFriends((prev) =>
+      prev.map((f) => (f.id === friendId ? { ...f, isFriend: nextIsFriend, isFollowing: nextIsFriend } : f))
+    );
+
+    try {
+      if (nextIsFriend) {
+        await apiSendFriendRequest(friendId);
+      } else {
+        await apiRemoveFriend(friendId);
+      }
+    } catch {
+      // Backend logic will handle persistence; optimistic state stays smooth
+    }
+  };
+
+  const handleToggleFriendBlock = async (friendId) => {
+    const friend = friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    const nextBlocked = !friend.isBlocked;
+
+    setFriends((prev) =>
+      prev.map((f) => (f.id === friendId ? { ...f, isBlocked: nextBlocked } : f))
+    );
+
+    try {
+      if (nextBlocked) {
+        await apiBlockUser(friendId);
+      } else {
+        await apiUnblockUser(friendId);
+      }
+    } catch {
+      // Backend logic will handle persistence; optimistic state stays smooth
+    }
+  };
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
@@ -101,7 +180,7 @@ export default function Profile() {
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         {/* User Profile Card */}
         <Card className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
           <div className="shrink-0 select-none">
@@ -122,7 +201,7 @@ export default function Profile() {
             />
           </div>
 
-          <div className="flex-grow text-center sm:text-left">
+          <div className="flex-grow text-center sm:text-left rtl:sm:text-right">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
               {user ? `${user.firstName} ${user.lastName}` : ''}
             </h1>
@@ -130,11 +209,6 @@ export default function Profile() {
               <span className="flex items-center gap-1.5">
                 <Mail size={14} className="text-slate-400" /> {user?.email}
               </span>
-              {(user?.campus || user?.location) && (
-                <span className="flex items-center gap-1.5">
-                  <MapPin size={14} className="text-slate-400" /> {user.campus || user.location}
-                </span>
-              )}
               {user?.phone && (
                 <span className="flex items-center gap-1.5">
                   <Phone size={14} className="text-slate-400" /> {user.phone}
@@ -174,12 +248,28 @@ export default function Profile() {
           </div>
         </Card>
 
-        {/* User Listings Grid */}
-        <ProfileListings
-          listings={myListings}
-          onNewListing={() => setIsAddProductOpen(true)}
-          onDeleteListing={handleDeleteListing}
-        />
+        {/* 2-Column Section: Followers & Following on Left, User Listings on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Followers & Following list */}
+          <div className="lg:col-span-5 xl:col-span-4">
+            <ProfileFriends
+              friends={friends}
+              loading={loadingFriends}
+              onToggleFriend={handleToggleFriend}
+              onToggleFollow={handleToggleFriend}
+              onToggleBlock={handleToggleFriendBlock}
+            />
+          </div>
+
+          {/* Right Column: User Listings Grid */}
+          <div className="lg:col-span-7 xl:col-span-8">
+            <ProfileListings
+              listings={myListings}
+              onNewListing={() => setIsAddProductOpen(true)}
+              onDeleteListing={handleDeleteListing}
+            />
+          </div>
+        </div>
       </main>
 
       {/* Edit Profile Modal */}

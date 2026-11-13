@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, MapPin, Store, CheckCircle, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Store, CheckCircle, MessageSquare, UserPlus, UserCheck, UserX, Ban } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
-import { apiGetPublicProfile } from '../../api';
+import {
+  apiGetPublicProfile,
+  apiSendFriendRequest,
+  apiCancelFriendRequest,
+  apiRemoveFriend,
+  apiBlockUser,
+  apiUnblockUser,
+} from '../../api';
 import useListings from '../../hooks/useListings';
 import { useAuth } from '../../context';
 
@@ -23,6 +30,47 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'friend'
+  const [friendLoading, setFriendLoading] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockLoading, setBlockLoading] = useState(false);
+
+  useEffect(() => {
+    if (profileData) {
+      const status = (
+        profileData.friendshipStatus ||
+        profileData.friendStatus ||
+        profileData.status ||
+        ''
+      ).toUpperCase();
+
+      if (
+        status === 'ACCEPTED' ||
+        status === 'FRIENDS' ||
+        status === 'FRIEND' ||
+        profileData.isFriend === true
+      ) {
+        setFriendStatus('friend');
+      } else if (
+        status === 'PENDING' ||
+        status === 'REQUESTED' ||
+        status === 'REQUEST_SENT' ||
+        profileData.isPending === true ||
+        profileData.hasPendingFriendRequest === true ||
+        profileData.isFriendRequestSent === true
+      ) {
+        setFriendStatus('pending');
+      } else if (profileData.isFollowing === true) {
+        setFriendStatus('friend');
+      } else {
+        setFriendStatus('none');
+      }
+
+      if (typeof profileData.isBlocked === 'boolean') {
+        setIsBlocked(profileData.isBlocked);
+      }
+    }
+  }, [profileData]);
 
   // Fetch public profile details from backend
   useEffect(() => {
@@ -67,11 +115,6 @@ export default function UserProfile() {
     return String(seller.id) === String(id) || String(item.sellerId) === String(id);
   });
 
-  const userCampus = profileData?.campus ||
-    userProducts.find((p) => p.location || p.seller?.campus)?.location ||
-    userProducts.find((p) => p.seller?.campus)?.seller?.campus ||
-    null;
-
   const displayName = profileData
     ? `${profileData.firstName} ${profileData.lastName}`
     : '';
@@ -99,7 +142,7 @@ export default function UserProfile() {
         const newConv = {
           id: Date.now(),
           name: displayName,
-          role: userCampus || 'Student',
+          role: 'Student',
           avatarUrl: profileData?.avatarUrl || '',
           unread: 0,
           messages: [
@@ -119,6 +162,72 @@ export default function UserProfile() {
     navigate('/messages');
   };
 
+  // Handle Add Friend / Cancel Request / Unfriend action
+  const handleToggleFriend = async () => {
+    if (!currentUser) {
+      navigate('/signin');
+      return;
+    }
+    const targetUserId = profileData?.id || id;
+    setFriendLoading(true);
+
+    if (friendStatus === 'none') {
+      // 1. None -> Click "Add Friend" -> becomes "Cancel Request" (pending)
+      setFriendStatus('pending');
+      try {
+        await apiSendFriendRequest(targetUserId);
+      } catch {
+        // Backend logic will be handled by backend developer; keep optimistic state
+      } finally {
+        setFriendLoading(false);
+      }
+    } else if (friendStatus === 'pending') {
+      // 2. Pending -> Click "Cancel Request" -> reverts to "Add Friend" (none)
+      setFriendStatus('none');
+      try {
+        await apiCancelFriendRequest(targetUserId);
+      } catch {
+        // Backend logic will be handled by backend developer; keep optimistic state
+      } finally {
+        setFriendLoading(false);
+      }
+    } else if (friendStatus === 'friend') {
+      // 3. Friend -> Click "Friend" -> unfriend, reverts to "Add Friend" (none)
+      setFriendStatus('none');
+      try {
+        await apiRemoveFriend(targetUserId);
+      } catch {
+        // Backend logic will be handled by backend developer; keep optimistic state
+      } finally {
+        setFriendLoading(false);
+      }
+    }
+  };
+
+  // Toggle block/unblock user
+  const handleToggleBlock = async () => {
+    if (!currentUser) {
+      navigate('/signin');
+      return;
+    }
+    const targetUserId = profileData?.id || id;
+    const nextState = !isBlocked;
+    setIsBlocked(nextState);
+    setBlockLoading(true);
+
+    try {
+      if (nextState) {
+        await apiBlockUser(targetUserId);
+      } else {
+        await apiUnblockUser(targetUserId);
+      }
+    } catch {
+      // Backend logic will be handled by backend developer; keep optimistic state
+    } finally {
+      setBlockLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20">
       <Header />
@@ -130,7 +239,7 @@ export default function UserProfile() {
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-indigo-600 mb-6 cursor-pointer transition-colors"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16} className="rtl:rotate-180" />
           <span>{t('common.back', 'Back')}</span>
         </button>
 
@@ -180,29 +289,67 @@ export default function UserProfile() {
                       )}
                     </div>
 
-                    {/* Contact Button (only if not viewing self) */}
+                    {/* Action Buttons (only if not viewing self) */}
                     {currentUser?.id !== profileData.id && (
-                      <Button
-                        variant="primary"
-                        size="md"
-                        icon={<MessageSquare size={16} />}
-                        onClick={handleContact}
-                        className="self-center sm:self-auto"
-                      >
-                        {t('productModal.contactSeller', 'Contact Seller')}
-                      </Button>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start lg:justify-end gap-2 self-center sm:self-auto">
+                        {/* 1. Add Friend / Cancel Request / Friend Button */}
+                        <Button
+                          variant={
+                            friendStatus === 'friend'
+                              ? 'secondary'
+                              : friendStatus === 'pending'
+                              ? 'outline'
+                              : 'primary'
+                          }
+                          size="sm"
+                          icon={
+                            friendStatus === 'friend' ? (
+                              <UserCheck size={15} />
+                            ) : friendStatus === 'pending' ? (
+                              <UserX size={15} />
+                            ) : (
+                              <UserPlus size={15} />
+                            )
+                          }
+                          onClick={handleToggleFriend}
+                          disabled={friendLoading}
+                          className="font-bold cursor-pointer"
+                        >
+                          {friendStatus === 'friend'
+                            ? t('profile.friend', 'Friend')
+                            : friendStatus === 'pending'
+                            ? t('profile.cancelRequest', 'Cancel Request')
+                            : t('profile.addFriend', 'Add Friend')}
+                        </Button>
+
+                        {/* Contact Button */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={<MessageSquare size={15} />}
+                          onClick={handleContact}
+                          className="cursor-pointer"
+                        >
+                          {t('productModal.contactSeller', 'Contact Seller')}
+                        </Button>
+
+                        {/* 2. Block Button */}
+                        <Button
+                          variant={isBlocked ? 'secondary' : 'danger'}
+                          size="sm"
+                          icon={<Ban size={15} />}
+                          onClick={handleToggleBlock}
+                          disabled={blockLoading}
+                          className="cursor-pointer"
+                        >
+                          {isBlocked ? t('profile.unblock', 'Unblock') : t('profile.block', 'Block')}
+                        </Button>
+                      </div>
                     )}
                   </div>
 
-                  {/* Badges / Location / Date */}
+                  {/* Badges / Online Status */}
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
-                    {userCampus && (
-                      <Badge variant="primary" size="sm" className="flex items-center gap-1.5 py-1 px-2.5 font-bold">
-                        <MapPin size={13} />
-                        <span>{userCampus}</span>
-                      </Badge>
-                    )}
-
                     {typeof profileData.isOnline === 'boolean' && (
                       <Badge
                         variant={profileData.isOnline ? 'success' : 'neutral'}

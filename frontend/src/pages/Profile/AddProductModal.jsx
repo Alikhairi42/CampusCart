@@ -319,7 +319,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(img.id)}
-                  className="absolute top-1 right-1 p-0.5 bg-black/60 text-white rounded hover:bg-black transition-colors cursor-pointer"
+                  className="absolute top-1 right-1 rtl:right-auto rtl:left-1 p-0.5 bg-black/60 text-white rounded hover:bg-black transition-colors cursor-pointer"
                 >
                   <X size={12} />
                 </button>
