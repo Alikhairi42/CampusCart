@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, MapPin, Phone, Settings, LogOut, Pencil } from 'lucide-react';
+import { Mail, Phone, Settings, LogOut, Pencil } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth, readImageAsDataUrl } from '../../context';
 import useListings from '../../hooks/useListings';
 import { Avatar, Button, Card } from '../../components/ui';
 import {
   apiGetMyFriends,
-  apiFollowUser,
-  apiUnfollowUser,
+  apiSendFriendRequest,
+  apiRemoveFriend,
   apiBlockUser,
   apiUnblockUser,
 } from '../../api';
@@ -44,6 +44,7 @@ export default function Profile() {
         setFriends(
           list.map((f) => ({
             ...f,
+            isFriend: typeof f.isFriend === 'boolean' ? f.isFriend : true,
             isFollowing: typeof f.isFollowing === 'boolean' ? f.isFollowing : true,
             isBlocked: typeof f.isBlocked === 'boolean' ? f.isBlocked : false,
           }))
@@ -59,20 +60,20 @@ export default function Profile() {
     };
   }, []);
 
-  const handleToggleFriendFollow = async (friendId) => {
+  const handleToggleFriend = async (friendId) => {
     const friend = friends.find((f) => f.id === friendId);
     if (!friend) return;
-    const nextFollowing = !friend.isFollowing;
+    const nextIsFriend = !(friend.isFriend !== false);
 
     setFriends((prev) =>
-      prev.map((f) => (f.id === friendId ? { ...f, isFollowing: nextFollowing } : f))
+      prev.map((f) => (f.id === friendId ? { ...f, isFriend: nextIsFriend, isFollowing: nextIsFriend } : f))
     );
 
     try {
-      if (nextFollowing) {
-        await apiFollowUser(friendId);
+      if (nextIsFriend) {
+        await apiSendFriendRequest(friendId);
       } else {
-        await apiUnfollowUser(friendId);
+        await apiRemoveFriend(friendId);
       }
     } catch {
       // Backend logic will handle persistence; optimistic state stays smooth
@@ -200,7 +201,7 @@ export default function Profile() {
             />
           </div>
 
-          <div className="flex-grow text-center sm:text-left">
+          <div className="flex-grow text-center sm:text-left rtl:sm:text-right">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900">
               {user ? `${user.firstName} ${user.lastName}` : ''}
             </h1>
@@ -208,11 +209,6 @@ export default function Profile() {
               <span className="flex items-center gap-1.5">
                 <Mail size={14} className="text-slate-400" /> {user?.email}
               </span>
-              {(user?.campus || user?.location) && (
-                <span className="flex items-center gap-1.5">
-                  <MapPin size={14} className="text-slate-400" /> {user.campus || user.location}
-                </span>
-              )}
               {user?.phone && (
                 <span className="flex items-center gap-1.5">
                   <Phone size={14} className="text-slate-400" /> {user.phone}
@@ -259,7 +255,8 @@ export default function Profile() {
             <ProfileFriends
               friends={friends}
               loading={loadingFriends}
-              onToggleFollow={handleToggleFriendFollow}
+              onToggleFriend={handleToggleFriend}
+              onToggleFollow={handleToggleFriend}
               onToggleBlock={handleToggleFriendBlock}
             />
           </div>
