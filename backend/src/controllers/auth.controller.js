@@ -1,3 +1,4 @@
+const { success } = require("zod");
 const authService = require("../services/auth.service");
 
 const register = async(req, res, next) =>{
@@ -17,7 +18,7 @@ const register = async(req, res, next) =>{
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
-      sameSite: "none",
+      path: "/",
     });
 
     return res.status(201).json({
@@ -49,7 +50,7 @@ const login = async(req,res,next)=>{
    res.cookie("token", token, {
       httpOnly: true,
       secure: true,
-      sameSite: "none",
+      path: "/",
     });
 
     return res.status(200).json({
@@ -94,4 +95,20 @@ const getMe = async (req, res,next) => {
   }
 };
 
-module.exports = { register, login, getMe };
+const logout = async (req, res, next)=> {
+  try{
+      res.clearCookie("token",{
+        httpOnly: true,
+        secure: true,
+        path: "/",
+    });
+    return res.status(200).json({
+      succes: true,
+    });
+    }catch(error){
+      console.error("Logout error:",error);
+      next(error)
+    }
+}
+
+module.exports = { register, login, getMe ,logout};

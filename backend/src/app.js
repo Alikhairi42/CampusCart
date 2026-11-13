@@ -1,5 +1,4 @@
 const express = require("express");
-const cors = require("cors");
 const cookieParser = require('cookie-parser');
 const authRoutes = require("./routes/auth.routes");
 const errorHandler = require("./middleware/errorHandler");
@@ -16,10 +15,7 @@ const path = require("path");
 const app = express();
 
 // middlewares
-app.use(cors({
-  origin: "http://localhost:5173",// front 
-  credentials: true
-}));
+
 // Six 5 MB images expand to roughly 40 MB when encoded as base64.
 app.use('/api/products', express.json({ limit: '42mb' }));
 app.use(express.json());
