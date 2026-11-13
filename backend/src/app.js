@@ -7,7 +7,6 @@ const userRoutes = require("./routes/user.routes");
 const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
-const recommendationRoutes = require("./routes/recommendation.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
 const path = require("path");
@@ -33,7 +32,6 @@ app.set('trust proxy', 1);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/gdpr", gdprRoutes);
-app.use("/api/recommendations", recommendationRoutes);
 
 // salah hena fih ghadi tbqa tzide ok;
 app.use("/api/products", productRoutes);
