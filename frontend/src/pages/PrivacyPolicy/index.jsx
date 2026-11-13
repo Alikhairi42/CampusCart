@@ -4,7 +4,7 @@ import { Card } from '../../components/ui';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
 const h3 = "text-xl font-semibold text-slate-800 mt-6 mb-3";
-const ul = "list-disc pl-6 space-y-2";
+const ul = "list-disc pl-6 rtl:pl-0 rtl:pr-6 space-y-2";
 
 export default function PrivacyPolicy() {
   return (
