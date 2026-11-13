@@ -157,17 +157,6 @@ services:
       - db
     restart: unless-stopped
 #
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.52.1
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-    ports:
-      - "127.0.0.1:9150:8080"
-    restart: unless-stopped
-#
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
     profiles: ["elk"] 
