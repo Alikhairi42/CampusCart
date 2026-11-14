@@ -123,3 +123,8 @@ ana kn khode id mn jwt kon hani
 {
   "success": true,
 }
+
+```
+## GET /auth/2fa/generate
+
+note: fash user ki register nta ghadi zide f paramatre wahd boton active ou discative f lwwl ghadi tkon a

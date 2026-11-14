@@ -19,6 +19,7 @@ const updateMyProfile = async (userId, updateData) => {
     throw error;
   }
 };
+
 module.exports = {
   getPublicProfile,
   updateMyProfile,

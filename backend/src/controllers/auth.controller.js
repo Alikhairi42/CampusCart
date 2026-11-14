@@ -1,5 +1,7 @@
 const { success } = require("zod");
 const authService = require("../services/auth.service");
+const { authenticator } = require("otplib");
+const  QRcode  = require("qrcode");
 
 const register = async(req, res, next) =>{
   try {
@@ -17,11 +19,11 @@ const register = async(req, res, next) =>{
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: true,
+      secure: false, // 3la wd test
       path: "/",
     });
 
-    return res.status(201).json({
+    res.status(201).json({
           success: true,
           data: {
             user: {
@@ -49,11 +51,11 @@ const login = async(req,res,next)=>{
 
    res.cookie("token", token, {
       httpOnly: true,
-      secure: true,
+      secure: false,
       path: "/",
     });
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
       data: {
         user: {
@@ -76,7 +78,7 @@ const getMe = async (req, res,next) => {
   try {
     const user = await authService.getUserProfile(req.user.userId);
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
       data: {
         user: {
@@ -102,7 +104,7 @@ const logout = async (req, res, next)=> {
         secure: true,
         path: "/",
     });
-    return res.status(200).json({
+    res.status(200).json({
       succes: true,
     });
     }catch(error){
@@ -111,4 +113,25 @@ const logout = async (req, res, next)=> {
     }
 }
 
-module.exports = { register, login, getMe ,logout};
+const generate2FA = async(req, res, next)=>{
+  try{
+      
+      const userId = req.user.userId;
+      const secret = authenticator.generateSecret();
+      console.log(secret);
+
+      await authService.setUp2FA(userId, secret);
+
+      const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
+
+      const qrcode = await QRcode.toDataURL(otpauth);
+      
+      res.json({ success: true, data: { qrcode, secret }});
+
+  }catch(error){
+    console.error("generate2FA :",error);
+    next(error);
+  }
+}
+
+module.exports = { register, login, getMe ,logout ,generate2FA };

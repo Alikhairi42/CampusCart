@@ -6,7 +6,6 @@ const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({
     where:{
       email
-      // isDeleted: false,// soft delet fash ghadi tsyb delete user ghadi trdha ghir true safi
     }
   });
 };

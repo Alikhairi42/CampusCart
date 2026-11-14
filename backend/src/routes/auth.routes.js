@@ -9,5 +9,6 @@ router.post("/register", validate(registerSchema, "body"), authController.regist
 router.post("/login", validate(loginSchema, "body"), authController.login);
 router.get("/me", verifyToken, authController.getMe);
 router.post("/logout", verifyToken,authController.logout)
+router.get("/2fa/generate", verifyToken, authController.generate2FA)
 
 module.exports = router;

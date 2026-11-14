@@ -64,8 +64,20 @@ const getUserProfile = async (userId) => {
   return user;
 };
 
+const setUp2FA = async(id,screat)=>{
+  try{
+
+    await userModel.updateUser(id,{twoFactorSecret : secret});
+    await userModel.updateUser(id,{istwofactore: false});
+  }catch(error){
+    if(error.code === "P2025")
+      throw new AppError("User not found", 404,"USER)NOT_FOUND")
+  }
+}
+
 module.exports = {
   registerUser,
   loginUser,
   getUserProfile,
+  setUp2FA,
 };
