@@ -9,8 +9,8 @@ const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
+const friendsRoutes  = require("./routes/friends.routes");
 const path = require("path");
-const friendsRoutes = require("./routes/friends.routes");
 
 
 const app = express();
