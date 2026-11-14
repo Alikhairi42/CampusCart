@@ -105,7 +105,7 @@ export default function Marketplace() {
               {CAMPUSES.map((c) => (
                 <FilterPill
                   key={c.id}
-                  label={t(c.nameKey, c.defaultName)}
+                  label={t(c.nameKey)}
                   isSelected={campus.toUpperCase() === c.id.toUpperCase()}
                   onClick={() => updateFilter({ campus: c.id, categoryId: 'ALL' })}
                 />
@@ -134,7 +134,7 @@ export default function Marketplace() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {listings.map((product) => (
               <ProductCard
-                key={`${product.type || 'prod'}-${product.id}`}
+                key={product.id}
                 product={product}
                 onSelect={setSelectedProduct}
               />
@@ -150,8 +150,6 @@ export default function Marketplace() {
           isOpen={!!selectedProduct}
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
-          onSelectProduct={setSelectedProduct}
-          allProducts={listings}
         />
       </main>
     </div>
