@@ -35,8 +35,6 @@ switch (sort)
     break;
   default:
     throw new AppError("invalid sort2 ", 400, "INVALID_sort");
-    
-    
 }
   if (campus !== "ALL") 
       where.location = campus;
