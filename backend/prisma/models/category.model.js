@@ -9,4 +9,17 @@ const getCategory = async() => {
  return categories;
 }
 
-module.exports =  {getCategory};
+const getCategoryById = async(id) => {
+    const categories = await prisma.category.findUnique({
+        where :{
+            id : id
+        },
+        select :
+        {
+            id : true
+        }
+    });
+ return categories;
+}
+
+module.exports =  {getCategory, getCategoryById};

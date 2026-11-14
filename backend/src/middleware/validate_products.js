@@ -20,7 +20,7 @@ const validategetProduct = (req, res, next) =>
         "BENGUERIR",
         "TETOUAN"
       ];
-      // Validate campus (required)
+      // Validate campus 
       if (typeof campusInput !== "string")
       {
       throw new AppError("invalid campus 2 ", 400, "VALIDATION_ERROR");
@@ -30,7 +30,7 @@ const validategetProduct = (req, res, next) =>
       throw new AppError("invalid campus 3 ", 400, "VALIDATION_ERROR");
   
   }
-      // Validate category (optional)
+      // Validate category 
        if (typeof categoryIdInput !== "string")
       {
 
@@ -42,12 +42,18 @@ const validategetProduct = (req, res, next) =>
         {
       throw new AppError("invalid category 3 ", 400, "VALIDATION_ERROR");
       }
+
+      // Validate search 
+
       const search = req.query.search;
       if (search!== undefined && typeof search !== "string")
       {
       throw new AppError("invalid search ", 400, "VALIDATION_ERROR");
   
       }
+
+      // Validate sort
+
       const sort = req.query.sort ?? "Default";
       const sortValue = ["Default", "price_asc", "price_desc"];
       if (typeof sort !== "string" || !sortValue.includes(sort))
