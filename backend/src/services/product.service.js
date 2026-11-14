@@ -1,6 +1,6 @@
 const prisma = require("../config/prisma");
 const AppError = require("../utils/AppError");
-
+const productModel = require("../../prisma/models/product.model");
 
 const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
@@ -42,10 +42,7 @@ switch (sort)
   if (categoryId !== "ALL") 
     where.categoryId = Number(categoryId);
 
-  const products = await prisma.product.findMany({
-    where: where,
-    orderBy,
-    select: {
+  const select = {  
       id: true,
       title: true,
       description: true,
@@ -68,9 +65,10 @@ switch (sort)
           isOnline: true
         },
       },
-    },
-  });
+  };
 
+  const products = await productModel.getProducts({where, orderBy, select});
+  console.log(products);
   return {
     items: products.map((product) => ({
       ...product,
