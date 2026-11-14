@@ -100,10 +100,10 @@ const postProduct = async (sellerId, body, files = []) => {
     const product = productModel.createProduct({data : options});
   
 
-  return product;
-  // return {
-  //   ...product,
-  //   price: Number(product.price),
-  // };
+  // return product;
+  return {
+    ...product,
+    price: Number(product.price),
+  };
 };
 module.exports = { getProducts, postProduct };
