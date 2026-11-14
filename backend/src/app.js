@@ -9,7 +9,7 @@ const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
-const friendsRoutes  = require("./routes/friends.routes");
+// const friendsRoutes  = require("./routes/friends.routes");
 const path = require("path");
 
 
@@ -36,7 +36,7 @@ app.use("/api/gdpr", gdprRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 app.use("/api/products", productRoutes);
 app.use("/api/category", categoryRoutes);
-app.use("/api/users", friendsRoutes);
+// app.use("/api/users", friendsRoutes);
 //Abdelilah
 //  wire  the  status to apps 
 
