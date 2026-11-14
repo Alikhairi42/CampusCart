@@ -36,7 +36,7 @@ app.use("/api/gdpr", gdprRoutes);
 // salah hena fih ghadi tbqa tzide ok;
 app.use("/api/products", productRoutes);
 app.use("/api/category", categoryRoutes);
-app.use("/api/users/", friendsRoutes);
+app.use("/api/users", friendsRoutes);
 //Abdelilah
 //  wire  the  status to apps 
 
