@@ -53,7 +53,7 @@ export default function Avatar({
 
       {typeof isOnline === 'boolean' && (
         <span
-          className={`absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-white ${
+          className={`absolute bottom-0.5 right-0.5 rtl:right-auto rtl:left-0.5 w-3 h-3 rounded-full border-2 border-white ${
             isOnline ? 'bg-green-500' : 'bg-gray-400'
           }`}
         />

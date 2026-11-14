@@ -80,6 +80,8 @@ model User {
   preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(5)
   oauthProvider     String?   @map("oauth_provider") @db.VarChar(20)
   oauthProviderId   String?   @map("oauth_provider_id") @db.VarChar(255)
+  twoFactorSecret   String?   @map("two_factor_secret") @db.VarChar(255)
+  istwofactore      Boolean   @default(false)
   isOnline          Boolean   @default(false) @map("is_online")
   lastSeenAt        DateTime? @map("last_seen_at") @db.Timestamptz
   gdprConsentAt     DateTime? @map("gdpr_consent_at") @db.Timestamptz

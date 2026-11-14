@@ -4,7 +4,7 @@ import { Header } from '../../components';
 import { Card } from '../../components/ui';
 
 const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
-const ul = "list-disc pl-6 space-y-2";
+const ul = "list-disc pl-6 rtl:pl-0 rtl:pr-6 space-y-2";
 
 export default function TermsOfService() {
   return (

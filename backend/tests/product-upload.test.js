@@ -19,24 +19,25 @@ beforeEach(() => {
 });
 
 test("upload and product creation require authentication", async () => {
-  expect((await request(app).post("/api/products/upload")).status).toBe(401);
+  const uploadRes = await request(app).post("/api/products")
+    .attach("images", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
+  expect(uploadRes.status).toBe(401);
+  expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
+  expect(prisma.product.create).not.toHaveBeenCalled();
   expect((await request(app).post("/api/products").send({})).status).toBe(401);
 });
 
 test("rejects non-image content even when labelled image/jpeg", async () => {
-  const res = await request(app).post("/api/products/upload").set("Cookie", cookie)
-    .attach("image", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
+  const res = await request(app).post("/api/products").set("Cookie", cookie)
+    .field("title", "Book")
+    .field("price", "12.50")
+    .field("categoryId", "5")
+    .field("location", "RABAT")
+    .attach("images", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
   expect(res.status).toBe(400);
   expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
+  expect(prisma.product.create).not.toHaveBeenCalled();
 });
-
-
-
-// test("oversized uploads return 413", async () => {
-//   const res = await request(app).post("/api/products/upload").set("Cookie", cookie)
-//     .attach("image", Buffer.alloc(5 * 1024 * 1024 + 1), { filename: "big.jpg", contentType: "image/jpeg" });
-//   expect(res.status).toBe(413);
-// });
 
 test("uploads PNG and associates it with a product", async () => {
   const png = Buffer.from(

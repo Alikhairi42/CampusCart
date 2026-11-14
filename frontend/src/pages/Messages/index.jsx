@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
@@ -52,8 +52,8 @@ function ChatMessageBubble({ msg, lang, currentUserId }) {
       <div
         className={`max-w-[78%] px-3.5 py-2 rounded-xl text-xs sm:text-sm leading-relaxed ${
           isMe
-            ? 'bg-indigo-600 text-white rounded-br-xs'
-            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+            ? 'bg-indigo-600 text-white rounded-br-xs rtl:rounded-br-xl rtl:rounded-bl-xs'
+            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs rtl:rounded-bl-xl rtl:rounded-br-xs'
         }`}
       >
         <p className="whitespace-pre-wrap">{text}</p>
@@ -150,22 +150,12 @@ export default function Messages() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [selectedConv?.messages?.length]);
 
+  // Wait until auth check finishes before redirecting
   if (loading) return null;
 
+  // Unauthenticated view - redirect to sign in like profile page
   if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-        <Header />
-        <div className="flex-grow flex items-center justify-center p-6">
-          <Link
-            to="/signin"
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-colors shadow-sm"
-          >
-            {t('messages.signInButton')}
-          </Link>
-        </div>
-      </div>
-    );
+    return <Navigate to="/signin" replace />;
   }
 
   const saveConvs = (updated) => {
@@ -218,7 +208,7 @@ export default function Messages() {
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-grow h-[calc(100vh-140px)] min-h-[500px]">
 
           {/* Conversations List */}
-          <div className={`w-full md:w-80 md:flex flex-col border-r border-slate-200 bg-white ${isMobileChat ? 'hidden md:flex' : 'flex'}`}>
+          <div className={`w-full md:w-80 md:flex flex-col border-r border-slate-200 rtl:border-r-0 rtl:border-l bg-white ${isMobileChat ? 'hidden md:flex' : 'flex'}`}>
             <div className="p-3.5 border-b border-slate-200">
               <h1 className="text-base font-bold text-slate-900">{t('messages.title')}</h1>
             </div>
@@ -248,7 +238,7 @@ export default function Messages() {
                   onClick={() => setIsMobileChat(false)}
                   className="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                 >
-                  <ArrowLeft size={18} />
+                  <ArrowLeft size={18} className="rtl:rotate-180" />
                 </button>
                 <Avatar
                   size="sm"
@@ -294,7 +284,7 @@ export default function Messages() {
                   type="submit"
                   className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Send size={15} />
+                  <Send size={15} className="rtl:-scale-x-100" />
                   <span className="hidden sm:inline">{t('messages.send', 'Send')}</span>
                 </button>
               </form>

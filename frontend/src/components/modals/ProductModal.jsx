@@ -146,7 +146,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
       className="max-h-[90vh] overflow-y-auto"
     >
       {/* Scrollable Modal Content */}
-      <div className="overflow-y-auto pr-1 -mr-1 space-y-6">
+      <div className="overflow-y-auto pr-1 -mr-1 rtl:pr-0 rtl:-mr-0 rtl:pl-1 rtl:-ml-1 space-y-6">
 
           {/* 1. Seller Information Card (Mol dak product) */}
           <div
@@ -227,7 +227,7 @@ export default function ProductModal({ isOpen, product, onClose, onSelectProduct
                     </button>
 
                     {/* Pill with count */}
-                    <div className="absolute bottom-3 right-3 z-10 bg-black/60 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-lg pointer-events-none">
+                    <div className="absolute bottom-3 right-3 rtl:right-auto rtl:left-3 z-10 bg-black/60 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-lg pointer-events-none">
                       {activeImageIndex + 1} / {images.length}
                     </div>
                   </>

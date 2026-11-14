@@ -1,17 +1,19 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, UserPlus, UserMinus, Ban, MapPin } from 'lucide-react';
+import { Users, UserPlus, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Button, Card, EmptyState } from '../../components/ui';
 
 export default function ProfileFriends({
   friends = [],
   loading = false,
+  onToggleFriend,
   onToggleFollow,
-  onToggleBlock,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const handleFriendAction = onToggleFriend || onToggleFollow;
 
   return (
     <Card className="h-full">
@@ -20,10 +22,10 @@ export default function ProfileFriends({
         <div>
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Users className="text-indigo-600" size={18} />
-            <span>{t('profile.friends', 'Following')}</span>
+            <span>{t('profile.friends', 'Friends')}</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            {friends.length} {t('profile.friendsCount', 'following')}
+            {friends.length} {t('profile.friendsCount', 'friends')}
           </p>
         </div>
       </div>
@@ -37,14 +39,13 @@ export default function ProfileFriends({
 
       {/* Friends list or Empty state */}
       {!loading && friends.length > 0 ? (
-        <div className="flex flex-col gap-2.5 max-h-[620px] overflow-y-auto pr-1 scrollbar-thin">
+        <div className="flex flex-col gap-2.5 max-h-[620px] overflow-y-auto pr-1 rtl:pr-0 rtl:pl-1 scrollbar-thin">
           {friends.map((friend) => {
             const friendName =
               friend.firstName && friend.lastName
                 ? `${friend.firstName} ${friend.lastName}`
                 : friend.username || 'Student';
-            const isFollowing = friend.isFollowing !== false;
-            const isBlocked = friend.isBlocked === true;
+            const isFriend = friend.isFriend !== false;
 
             return (
               <div
@@ -76,40 +77,22 @@ export default function ProfileFriends({
                     </h3>
                     <div className="flex items-center gap-2 text-xs text-slate-400">
                       {friend.username && <span className="truncate">@{friend.username}</span>}
-                      {friend.campus && (
-                        <span className="flex items-center gap-0.5 text-indigo-600 font-semibold shrink-0">
-                          <MapPin size={10} />
-                          {friend.campus}
-                        </span>
-                      )}
                     </div>
                   </div>
                 </div>
 
-                {/* Action Buttons: Follow/Unfollow & Block/Unblock */}
+                {/* Action Buttons: Friend/Add Friend */}
                 <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto lg:self-end xl:self-auto">
-                  {/* Unfollow / Follow Toggle */}
+                  {/* Friend / Add Friend Toggle */}
                   <Button
                     type="button"
-                    variant={isFollowing ? 'outline' : 'primary'}
+                    variant={isFriend ? 'outline' : 'primary'}
                     size="sm"
-                    icon={isFollowing ? <UserMinus size={13} /> : <UserPlus size={13} />}
-                    onClick={() => onToggleFollow && onToggleFollow(friend.id)}
+                    icon={isFriend ? <UserCheck size={13} /> : <UserPlus size={13} />}
+                    onClick={() => handleFriendAction && handleFriendAction(friend.id)}
                     className="text-xs font-bold cursor-pointer px-2.5 py-1"
                   >
-                    {isFollowing ? t('profile.unfollow', 'Unfollow') : t('profile.follow', 'Follow')}
-                  </Button>
-
-                  {/* Block / Unblock Toggle */}
-                  <Button
-                    type="button"
-                    variant={isBlocked ? 'secondary' : 'danger'}
-                    size="sm"
-                    icon={<Ban size={13} />}
-                    onClick={() => onToggleBlock && onToggleBlock(friend.id)}
-                    className="text-xs font-bold cursor-pointer px-2.5 py-1"
-                  >
-                    {isBlocked ? t('profile.unblock', 'Unblock') : t('profile.block', 'Block')}
+                    {isFriend ? t('profile.friend', 'Friend') : t('profile.addFriend', 'Add Friend')}
                   </Button>
                 </div>
               </div>
@@ -119,7 +102,7 @@ export default function ProfileFriends({
       ) : (
         !loading && (
           <EmptyState
-            message={t('profile.noFriends', 'You are not following any users yet.')}
+            message={t('profile.noFriends', 'You do not have any friends yet.')}
             card={false}
           />
         )
