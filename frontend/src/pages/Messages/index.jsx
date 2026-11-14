@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
@@ -150,22 +150,12 @@ export default function Messages() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [selectedConv?.messages?.length]);
 
+  // Wait until auth check finishes before redirecting
   if (loading) return null;
 
+  // Unauthenticated view - redirect to sign in like profile page
   if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-        <Header />
-        <div className="flex-grow flex items-center justify-center p-6">
-          <Link
-            to="/signin"
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-colors shadow-sm"
-          >
-            {t('messages.signInButton')}
-          </Link>
-        </div>
-      </div>
-    );
+    return <Navigate to="/signin" replace />;
   }
 
   const saveConvs = (updated) => {
