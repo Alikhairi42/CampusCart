@@ -25,6 +25,8 @@ seed:
 ps:
 	docker compose ps
 
+ci: certs up
+
 # Full reset: stop containers AND wipe the db volume
 clean:
 	docker compose down
