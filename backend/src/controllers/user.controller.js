@@ -55,7 +55,7 @@ const updateMyProfile = async (req, res, next) => {
 };
 
 //======================================this is salah's part==================
-const getfriends = async (req, res, next)=>
+const getFriends = async (req, res, next)=>
 {
     try 
     {
@@ -72,4 +72,4 @@ const getfriends = async (req, res, next)=>
 }
 
 
-module.exports = { getPublicProfile, updateMyProfile , getfriends};
+module.exports = { getPublicProfile, updateMyProfile , getFriends};
