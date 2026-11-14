@@ -75,12 +75,9 @@ jobs:
       - name: Create .env from backend
         run: cp backend/.env.example backend/.env
 
-      - name: Generate self-signed certs
-        run: sh nginx/certs/generate-certs.sh
-
-      - name: Bring the stack up
-        run: docker compose up -d --build --wait
-
+      - name: Build and start the stack
+        run: make ci
+        
       - name: Verify the app responds through nginx
         run: |
           curl -fk --retry 5 --retry-delay 3 --retry-all-errors https://localhost:8443/api/health
