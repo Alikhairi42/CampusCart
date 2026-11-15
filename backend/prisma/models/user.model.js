@@ -37,10 +37,12 @@ const createUser = async (userData) => {
 };
 
 const updateUser = async (id, updates) => {
-  return await prisma.user.update({
+  // console.log(updates)
+  const update_user = await prisma.user.update({
     where: { id },
     data: updates
   });
+  return update_user;
 };
 
 

@@ -35,5 +35,8 @@ const loginSchema = z.object({
   password: z.string().min(8, "Password is required"),
 });
 
+const verifyUuid = z.object({
+  id: z.string().uuid(),
+})
 
-module.exports = { registerSchema, loginSchema};
+module.exports = { registerSchema, loginSchema, verifyUuid};
