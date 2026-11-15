@@ -105,6 +105,31 @@ const postProduct = async (sellerId, body, files = []) => {
 
 
 
-// const deleteProduct = async (productId, sellerId)
+const deleteProduct = async (productId, sellerId) =>
+{
+  const product = await productModel.getProductById(productId);
+  if (!product)
+    {
+      throw new AppError("No such product",404, "PRODUCT_NOT_FOUND");
+    }
+    // console.log("prodcut seelerId is " + sellerId + "product's sellerD is " + product.seller.id);
+    if (sellerId !== product.sellerId)
+    {
+      throw new AppError("You do not have permission to delete this product",403, "FORBIDDEN");
+    }
+    try 
+    {
+      await productModel.deleteProductById(productId, sellerId);
+    }
+    catch(error)
+    {
+      if (error.code === "P2025")
+      {
+        throw new AppError ("Product no longer exist", 404, "PRODUCT_NOT_FOUND");
+      }
+      throw error;
+    }
+  // console.log("product infoa are = " + product);
+}
 
-module.exports = { getProducts, postProduct };
+module.exports = { getProducts, postProduct , deleteProduct};

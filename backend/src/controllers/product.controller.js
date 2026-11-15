@@ -56,15 +56,16 @@ const deleteProduct = async (req, res, next) =>{
   try
   {
     const productId = req.params.id;
-    console.log(req.user.id);
+    const sellerId = req.user.userId;
+    await productService.deleteProduct(productId, sellerId);
     res.status(200).json({
       success: true,
-      data :{}
+      data : "Product deleted successfully"
     });
   }
   catch(error)
   {
-    console.log("error is deletre product " + error);
+    console.log("error is delete product " + error);
     next(error);
   }
 }

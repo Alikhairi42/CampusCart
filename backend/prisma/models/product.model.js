@@ -12,4 +12,26 @@ const createProduct =  async (options) =>
   return (product);
 }
 
-module.exports = {getProducts, createProduct};
+const getProductById = async (id) =>{
+  const product =  await prisma.product.findUnique({
+    where : {
+      id: id
+    },
+    select :{
+      id : true,
+      sellerId : true
+    }
+  });
+  return product;
+}
+
+const deleteProductById = async (id, sellerId) =>{
+  const prodcut = await prisma.product.delete({
+    where :{
+      id: id,
+      sellerId: sellerId
+    }
+  })
+};
+
+module.exports = {getProducts, createProduct, getProductById, deleteProductById};
