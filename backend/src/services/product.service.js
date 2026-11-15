@@ -62,13 +62,11 @@ const getProducts = async (campus, categoryId, search, sort) => {
   };
 
   const products = await productModel.getProducts({ where, orderBy, select });
-  return {
-    items: products.map((product) => ({
+  return  products.map((product) => ({
       ...product,
       price: Number(product.price),
       primaryImage: product.images[0]?.url ?? null,
-    })),
-  };
+    }));
 };
 
 const postProduct = async (sellerId, body, files = []) => {
