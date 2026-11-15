@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import Card from '../ui/Card';
 
 export default function ProductSearch({

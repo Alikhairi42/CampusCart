@@ -1,7 +1,7 @@
 const prisma = require("../../src/config/prisma");
 
 //.........................................// abdellah ma tqish hena 
-
+//===============this is ali's part===========================================
 const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({
     where:{
@@ -59,6 +59,59 @@ const findFullUserData = async (id) => {
   return data;
 };
 
+
+//===================this is salah's part=======================
+
+const checkUserIfExists = async (id) =>
+{
+  const user = await prisma.user.findUnique({
+    where :{
+      id : id
+    }
+  });
+  return user;
+}
+
+const friends = async (userId) =>
+{
+  const friends = await prisma.friendship.findMany({
+    where: {
+      status: "ACCEPTED",
+      OR: [
+        { requesterId: userId },
+        { addresseeId: userId }
+      ]
+    },
+    include: {
+      requester: {
+        select :
+        {
+
+          id: true,
+          firstName : true,
+          lastName: true,
+          avatarUrl: true,
+          isOnline: true
+        }
+      },
+      addressee:
+      {
+        select :
+        {
+          id: true,
+          firstName : true,
+          lastName: true,
+          avatarUrl: true,
+          isOnline: true
+        }
+      }
+    }
+  });
+  return friends;
+}
+
+
+
 module.exports = {
   findFullUserData,
 };
@@ -70,5 +123,7 @@ module.exports = {
   createUser,
   updateUser,
   findUserByUsername,
-  findFullUserData
+  findFullUserData,
+  checkUserIfExists,
+  friends
 };

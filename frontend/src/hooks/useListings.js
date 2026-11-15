@@ -16,7 +16,7 @@ export default function useListings(filters = {}) {
       const res = await apiGetProducts(filters);
 
       if (res.ok) {
-        setListings(res.data?.data?.items || []);
+        setListings(res.data?.data || []);
       } else {
         setError(parseApiError(res.data).i18nKey);
       }

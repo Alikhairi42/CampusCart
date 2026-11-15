@@ -7,5 +7,5 @@ const router = express.Router();
 
 router.get("/",productV.validategetProduct ,Product.getProducts);
 router.post("/", verifyToken, upload.array("images", 6), productV.validatePostProduct, Product.createProduct);
-
+router.delete("/:id/delete",verifyToken , Product.deleteProduct);
 module.exports = router;

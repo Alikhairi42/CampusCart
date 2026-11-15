@@ -1,36 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Trash2, ImageOff, MapPin } from 'lucide-react';
+import { Trash2, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Avatar } from '../ui';
+import { Button } from '../ui';
 
 export default function ProductCard({ product, onSelect, onDelete }) {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-
-  const seller = product.seller;
-  const sellerId = seller?.id;
-  const sellerName = seller ? `${seller.firstName} ${seller.lastName}` : '';
-  const itemCampus = product.location;
-
-  let lang = 'en';
-  if (i18n.language?.startsWith('ar')) {
-    lang = 'ar';
-  } else if (i18n.language?.startsWith('fr')) {
-    lang = 'fr';
-  }
-
-  const title = (lang === 'ar' && product.title_ar) || (lang === 'fr' && product.title_fr) || product.title;
-  const description = (lang === 'ar' && product.description_ar) || (lang === 'fr' && product.description_fr) || product.description;
-
-  const firstImage = product.images?.[0]?.url;
+  const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
 
-  const handleCardClick = () => {
-    if (onSelect) {
-      onSelect(product);
-    }
-  };
+  const firstImage = product.images?.[0]?.url;
 
   return (
     <div
@@ -42,7 +19,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
         {firstImage && !imageError ? (
           <img
             src={firstImage}
-            alt={title || 'Product'}
+            alt={product.title || 'Product'}
             onError={() => setImageError(true)}
             className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
           />
@@ -56,10 +33,10 @@ export default function ProductCard({ product, onSelect, onDelete }) {
       <div className="p-5 flex flex-col flex-grow">
         <div className="flex-grow flex flex-col">
           <h3 className="text-base font-bold text-slate-900 leading-tight mb-1.5 line-clamp-1 group-hover/card:text-indigo-600 transition-colors">
-            {title}
+            {product.title}
           </h3>
           <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-3 flex-grow">
-            {description}
+            {product.description}
           </p>
         </div>
 
