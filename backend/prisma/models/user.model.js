@@ -6,7 +6,6 @@ const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({
     where:{
       email
-      // isDeleted: false,// soft delet fash ghadi tsyb delete user ghadi trdha ghir true safi
     }
   });
 };
@@ -38,10 +37,12 @@ const createUser = async (userData) => {
 };
 
 const updateUser = async (id, updates) => {
-  return await prisma.user.update({
+  // console.log(updates)
+  const update_user = await prisma.user.update({
     where: { id },
     data: updates
   });
+  return update_user;
 };
 
 

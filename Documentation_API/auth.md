@@ -111,8 +111,20 @@ ana kn khode id mn jwt kon hani
 ```
 `code`: "chof khay simo f error dima khdem b code safi dir  if (code === "EMAIL_EXISTS") { ... } printi dakshi li bghit nta hitash ana message ghir kn dirhom ou safi ma wadhinsh"
 
+## GET /auth/logout
 
+Khass user ykon mconnecti (cookie).
+**Request**
+Walo (ma fih la body la params).
+ana kn khode id mn jwt kon hani
 
+**Response 200**
+```json
+{
+  "success": true,
+}
 
+```
+## GET /auth/2fa/generate
 
-
+note: fash user ki register nta ghadi zide f paramatre wahd boton active ou discative f lwwl ghadi tkon a

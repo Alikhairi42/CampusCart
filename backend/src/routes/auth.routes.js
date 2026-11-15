@@ -3,11 +3,14 @@ const router = express.Router();
 const authController = require("../controllers/auth.controller");
 const {verifyToken} = require("../middleware/auth");
 const validate = require("../middleware/validate");
-const { loginLimiter } = require("../middleware/rateLimiter");
 const { registerSchema, loginSchema } = require("../validators/auth.validator");
 
 router.post("/register", validate(registerSchema, "body"), authController.register);
-router.post("/login", loginLimiter, validate(loginSchema, "body"), authController.login);
+router.post("/login", validate(loginSchema, "body"), authController.login);
 router.get("/me", verifyToken, authController.getMe);
+router.post("/logout", verifyToken,authController.logout)
+router.get("/2fa/generate", verifyToken, authController.generate2FA)
+router.post("/2fa/enable", verifyToken,authController.enable2FA)
+router.post("/2fa/verify-login",verifyToken, authController.verify_2fa_login)
 
 module.exports = router;

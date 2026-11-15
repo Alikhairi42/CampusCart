@@ -2,9 +2,10 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
+const { user } = require("../config/prisma");
 
 const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
-
+  
   const existingUser = await userModel.findUserByEmail(email);
   if (existingUser) {
     throw new AppError("Email already registered", 409, "EMAIL_EXISTS");
@@ -37,6 +38,7 @@ const registerUser = async({email, username, password, firstName, lastName, avat
 };
 
 const loginUser = async (email, password) => {
+
   const user = await userModel.findUserByEmail(email);
   if (!user) {
     throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
@@ -46,14 +48,17 @@ const loginUser = async (email, password) => {
   if (!isPasswordValid) {
     throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
   }
-
+  
   const token = jwt.sign(
     { userId: user.id, email: user.email },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
-  return { user, token };
+  console.log(user)
+  const flag = user.istwofactore
+  console.log("wahd login", flag);
+  return { user, token ,flag};
 };
 
 const getUserProfile = async (userId) => {
@@ -64,8 +69,22 @@ const getUserProfile = async (userId) => {
   return user;
 };
 
+const setUp2FA = async(id,update,flag)=>{
+  try{
+    if(!flag)
+      await userModel.updateUser(id,update);
+    else{
+      await userModel.updateUser(id,update);
+    }
+  }catch(error){
+    if(error.code === "P2025")
+      throw new AppError("User not found", 404,"USER)NOT_FOUND")
+  }
+}
+
 module.exports = {
   registerUser,
   loginUser,
   getUserProfile,
+  setUp2FA,
 };

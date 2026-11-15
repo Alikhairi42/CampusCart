@@ -38,7 +38,6 @@ const getFriends = async (userId) => {
   });
 };
 
-
 module.exports = {
   getPublicProfile,
   updateMyProfile,
