@@ -23,17 +23,12 @@ services:
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     env_file: .env
-    volumes:
-      - db_backups:/backups
     depends_on:
       db:
         condition: service_healthy
-    entrypoint: >
-      sh -c 'while true; do
-        pg_dump -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c
-          -f /backups/campuscart-$$(date +%F-%H%M).dump &&
-        find /backups -name "*.dump" -mtime +7 -delete;
-        sleep 86400; done'
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "/backups/backup.sh"]
     restart: unless-stopped
 #
   backend:
@@ -230,4 +225,3 @@ volumes:
   grafana_data:
   alertmanager_data:
   es_data:
-  db_backups:

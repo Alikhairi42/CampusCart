@@ -70,7 +70,9 @@ elk-users:
 	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
 	  -d '{"password":"$(LOGSTASH_PASSWORD)","roles":["logstash_writer"]}'
 backup:
-	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
-
+	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c' > $(BACKUP_FILE)
+	@echo "wrote $(BACKUP_FILE)"
 restore:
-	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_restore  -h localhost  -p $(DB_PORT)  -U $(POSTGRES_USER)  -d $(POSTGRES_DB)  --data-only $(BACKUP_FILE)
+	@test -f "$(BACKUP_FILE)" || (echo "usage: make restore BACKUP_FILE=<file>"; ls -t backups/*.dump 2>/dev/null; exit 1)
+	docker compose exec -T db pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists < $(BACKUP_FILE)
+	@echo "restored from $(BACKUP_FILE)"
