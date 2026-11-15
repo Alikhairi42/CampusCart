@@ -59,7 +59,8 @@ const getFriends = async (req, res, next)=>
 {
     try 
     {
-        const friends = await userService.getFriends(req.params.id);
+      const id =  req.params.id || req.user.userId;      
+      const friends = await userService.getFriends(id);
         return (res.status(200).json({
             success: true, data : friends
         }))

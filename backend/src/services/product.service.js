@@ -1,6 +1,7 @@
 const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
+const { product } = require("../config/prisma");
 
 const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
@@ -61,13 +62,11 @@ const getProducts = async (campus, categoryId, search, sort) => {
   };
 
   const products = await productModel.getProducts({ where, orderBy, select });
-  return {
-    items: products.map((product) => ({
+  return  products.map((product) => ({
       ...product,
       price: Number(product.price),
       primaryImage: product.images[0]?.url ?? null,
-    })),
-  };
+    }));
 };
 
 const postProduct = async (sellerId, body, files = []) => {
@@ -103,4 +102,9 @@ const postProduct = async (sellerId, body, files = []) => {
     price: Number(product.price),
   };
 };
+
+
+
+// const deleteProduct = async (productId, sellerId)
+
 module.exports = { getProducts, postProduct };
