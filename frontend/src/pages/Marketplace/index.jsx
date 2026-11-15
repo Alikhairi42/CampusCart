@@ -25,8 +25,8 @@ export default function Marketplace() {
     let isMounted = true;
     apiGetCategories()
       .then((res) => {
-        if (isMounted && res.ok && Array.isArray(res.data?.data?.category)) {
-          setCategories(res.data.data.category);
+        if (isMounted && res.ok && Array.isArray(res.data?.data)) {
+          setCategories(res.data.data);
         }
       })
       .catch(() => { });
