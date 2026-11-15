@@ -1,70 +1,84 @@
-const prisma = require("../config/prisma");
-const getProducts = async (campus, categoryId) => {
+const AppError = require("../utils/AppError");
+const productModel = require("../../prisma/models/product.model");
+const categoryModel = require("../../prisma/models/category.model");
+const { product } = require("../config/prisma");
+
+const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
     status: "ACTIVE",
     seller: {
-      isDeleted: false
-    }
+      isDeleted: false,
+    },
   };
 
+  if (search) {
+    where.OR = [
+      {
+        title: { contains: search, mode: "insensitive" },
+      },
+      {
+        description: { contains: search, mode: "insensitive" },
+      },
+    ];
+  }
+  let orderBy;
+  switch (sort) {
+    case "price_desc":
+      orderBy = [{ price: "desc" }, { id: "desc" }];
+      break;
+    case "price_asc":
+      orderBy = [{ price: "asc" }, { id: "asc" }];
+      break;
+    case "Default":
+      orderBy = [{ createdAt: "desc" }, { id: "desc" }];
+      break;
+    default:
+      throw new AppError("invalid sort2 ", 400, "INVALID_sort");
+  }
   if (campus !== "ALL") where.location = campus;
 
-  if (categoryId !== undefined && categoryId !== "ALL") {
-    where.categoryId = Number(categoryId);
-  }
+  if (categoryId !== "ALL") where.categoryId = Number(categoryId);
 
-  const products = await prisma.product.findMany({
-    where: where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      price: true,
-      location: true,
-      categoryId: true,
-      category: {
-        select: { id: true, name: true },
-      },
-      images: {
-        orderBy: [
-          { isPrimary: "desc" },
-          { createdAt: "asc" },
-          { id: "asc" },
-        ],
-        select: { id: true, url: true, isPrimary: true },
-      },
-      seller: {
-        select: {
-          id: true,
-          username: true,
-          firstName: true,
-          lastName: true,
-          avatarUrl: true,
-          campus: true,
-        },
+  const select = {
+    id: true,
+    title: true,
+    description: true,
+    price: true,
+    location: true,
+    images: {
+      orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }, { id: "asc" }],
+      select: { url: true },
+    },
+    seller: {
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        username: true,
+        avatarUrl: true,
+        isOnline: true,
       },
     },
-  });
+  };
 
-  return {
-    items: products.map((product) => ({
+  const products = await productModel.getProducts({ where, orderBy, select });
+  return  products.map((product) => ({
       ...product,
       price: Number(product.price),
       primaryImage: product.images[0]?.url ?? null,
-    })),
-  };
+    }));
 };
 
 const postProduct = async (sellerId, body, files = []) => {
-
+  const category = await categoryModel.getCategoryById(body.categoryId);
+  if (!category) {
+    throw new AppError("Category does not exist", 400, "INVALID_CATEGORY");
+  }
   const imageUrls = files.map((file) => {
     return "/uploads/" + file.filename;
   });
-  // console.log("id is " + body.categoryId);
-  const product = await prisma.product.create({
-    data: {
-      sellerId: sellerId,
+  const options = {
+   sellerId: sellerId,
       categoryId: body.categoryId,
       title: body.title,
       price: body.price,
@@ -75,15 +89,22 @@ const postProduct = async (sellerId, body, files = []) => {
       images: {
         create: imageUrls.map((url, index) => ({
           url: url,
-          isPrimary: index === 0
-        }))
+          isPrimary: index === 0,
+        })),
       }
-    }
-  });
+  }
+    const product = await productModel.createProduct({data : options});
+  
 
+  // return product;
   return {
     ...product,
-    price: Number(product.price)
+    price: Number(product.price),
   };
 };
+
+
+
+// const deleteProduct = async (productId, sellerId)
+
 module.exports = { getProducts, postProduct };

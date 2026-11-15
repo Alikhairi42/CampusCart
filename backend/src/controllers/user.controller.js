@@ -1,5 +1,6 @@
 const userService = require("../services/user.service");
 
+//===============this is ali's part===========================================
 const getPublicProfile = async (req, res, next) => {
   try {
     const user = await userService.getPublicProfile(req.params.id);
@@ -53,4 +54,22 @@ const updateMyProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { getPublicProfile, updateMyProfile };
+//======================================this is salah's part==================
+const getFriends = async (req, res, next)=>
+{
+    try 
+    {
+      const id =  req.params.id || req.user.userId;      
+      const friends = await userService.getFriends(id);
+        return (res.status(200).json({
+            success: true, data : friends
+        }))
+    }
+    catch(error)
+    {
+        next(error);
+    }
+}
+
+
+module.exports = { getPublicProfile, updateMyProfile , getFriends};

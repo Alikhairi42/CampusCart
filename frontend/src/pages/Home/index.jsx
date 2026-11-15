@@ -7,6 +7,7 @@ import useListings from '../../hooks/useListings';
 
 // Home component: clean and lightweight landing page
 // Shows a simple banner and featured marketplace products
+/////////////
 export default function Home() {
   const { t } = useTranslation();
   const [selectedProduct, setSelectedProduct] = useState(null);

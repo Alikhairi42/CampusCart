@@ -7,11 +7,9 @@ const userRoutes = require("./routes/user.routes");
 const { metricsMiddleware, metricsHandler } = require("./config/metrics");
 const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
-const recommendationRoutes = require("./routes/recommendation.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
 const path = require("path");
-
 
 
 const app = express();
@@ -21,8 +19,6 @@ app.use(cors({
   origin: "http://localhost:5173",// front 
   credentials: true
 }));
-// Six 5 MB images expand to roughly 40 MB when encoded as base64.
-app.use('/api/products', express.json({ limit: '42mb' }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -33,7 +29,6 @@ app.set('trust proxy', 1);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/gdpr", gdprRoutes);
-app.use("/api/recommendations", recommendationRoutes);
 
 // salah hena fih ghadi tbqa tzide ok;
 app.use("/api/products", productRoutes);

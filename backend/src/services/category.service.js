@@ -1,8 +1,8 @@
-const prisma = require("../config/prisma");
+const categorymodel = require("../../prisma/models/category.model");
 
-const getCategory = async() =>
+const getCategory = async () =>
 {
- return (await prisma.category.findMany());
+ return (await categorymodel.getCategory());
 }
 
 module.exports = {getCategory};

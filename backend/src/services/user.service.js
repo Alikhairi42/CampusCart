@@ -1,6 +1,7 @@
 const userModel = require("../../prisma/models/user.model");
 const AppError = require("../utils/AppError")
 
+//===============this is ali's part===========================================
 const getPublicProfile = async (userId) => {
   const user = await userModel.findUserById(userId);
   if (!user) {
@@ -19,7 +20,27 @@ const updateMyProfile = async (userId, updateData) => {
     throw error;
   }
 };
+//===================this is salah's part=======================
+
+const getFriends = async (userId) => {
+
+  const user = await userModel.checkUserIfExists(userId);
+  if (!user)
+  {
+    throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  }
+  const friends = await userModel.friends(userId);
+  return friends.map(friend => {
+    if (friend.requesterId === userId) {
+      return friend.addressee;
+    }
+    return friend.requester;
+  });
+};
+
+
 module.exports = {
   getPublicProfile,
   updateMyProfile,
+  getFriends
 };

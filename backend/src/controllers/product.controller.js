@@ -1,4 +1,6 @@
+const { success } = require("zod");
 const productService = require("../services/product.service");
+
 
 const createProduct = async (req, res, next) => {
   try {
@@ -22,61 +24,20 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-const uploadImage = (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, error: { code: "VALIDATION_ERROR", message: "No image uploaded" } });
-  return res.status(201).json({ success: true, url: `/uploads/${req.file.filename}` });
-};
 
 
 const getProducts = async (req, res, next) => {
   try {
-    const campusInput = req.query.campus || "ALL";
-    const categoryId = req.query.categoryId;
-
-    const allowedCampuses = [
-      "KHOURIBGA",
-      "BENGUERIR",
-      "TETOUAN",
-      "RABAT"
-    ];
-
-    // Validate campus (required)
-    // console.log("categoryId= " + categoryId);
-    // console.log(typeof categoryId);
-
-    if (typeof campusInput !== "string" ||
-    (campusInput.toUpperCase() !== "ALL" &&
-     !allowedCampuses.includes(campusInput.toUpperCase()))) {
-  return res.status(400).json({
-    success: false,
-    error: {
-      code: "VALIDATION_ERROR",
-      message: "Invalid campus 2"
-    }
-  });
-}
-
-const campus = campusInput.toUpperCase();
-
-    // Validate category (optional)
-    if (categoryId !== undefined && categoryId !== "ALL") {
-      if (typeof categoryId !== "string" ||
-          !/^[1-9]\d*$/.test(categoryId) ||
-          !Number.isSafeInteger(Number(categoryId))) {
-        return res.status(400).json({
-          success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: "Invalid category2"
-          }
-        });
-      }
-    }
-    
+    // console.log(req);
+    // console.log(JSON.stringify(req.query, null, 2));
+  
+    const {campus, categoryId, search, sort} = req.validatedParams;
     // Get products from service
     const data = await productService.getProducts(
       campus,
-      categoryId
+      categoryId,
+      search,
+      sort
     );
 
     return res.status(200).json({
@@ -89,4 +50,22 @@ const campus = campusInput.toUpperCase();
   }
 };
 
-module.exports = { getProducts, createProduct, uploadImage };
+
+
+const deleteProduct = async (req, res, next) =>{
+  try
+  {
+    const productId = req.params.id;
+    console.log(req.user.id);
+    res.status(200).json({
+      success: true,
+      data :{}
+    });
+  }
+  catch(error)
+  {
+    console.log("error is deletre product " + error);
+    next(error);
+  }
+}
+module.exports = { getProducts, createProduct , deleteProduct};

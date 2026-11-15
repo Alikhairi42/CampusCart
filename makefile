@@ -25,6 +25,8 @@ seed:
 ps:
 	docker compose ps
 
+ci: certs up
+
 # Full reset: stop containers AND wipe the db volume
 clean:
 	docker compose down
@@ -43,18 +45,24 @@ install: certs
 	$(MAKE) kibana-import
 
 kibana-import:
-	curl -s -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
+	curl -sf -X POST "http://127.0.0.1:5601/api/saved_objects/_import?overwrite=true" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H "kbn-xsrf: true" \
 	  --form file=@monitoring/kibana/dashboards.ndjson
 elk-ilm:
 	curl -sf -X PUT "http://127.0.0.1:9200/_ilm/policy/logstash-policy" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H 'Content-Type: application/json' \
 	  -d @monitoring/elasticsearch/ilm-policy.json
 	curl -sf -X PUT "http://127.0.0.1:9200/_index_template/logstash" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" \
 	  -H 'Content-Type: application/json' \
 	  -d @monitoring/elasticsearch/index-template.json
 
 elk-users:
+	curl -sf -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
+	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
+	  -d '{"password":"$(KIBANA_PASSWORD)"}'
 	curl -sf -X PUT "http://127.0.0.1:9200/_security/role/logstash_writer" \
 	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
 	  -d '{"cluster":["manage_index_templates","monitor"],"indices":[{"names":["logstash-*"],"privileges":["write","create","create_index","view_index_metadata"]}]}'
@@ -62,7 +70,9 @@ elk-users:
 	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
 	  -d '{"password":"$(LOGSTASH_PASSWORD)","roles":["logstash_writer"]}'
 backup:
-	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_dump -h localhost -p $(DB_PORT) -U $(POSTGRES_USER) -d $(POSTGRES_DB) --data-only -F c -f $(BACKUP_FILE)
-
+	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c' > $(BACKUP_FILE)
+	@echo "wrote $(BACKUP_FILE)"
 restore:
-	PGPASSWORD="$(POSTGRES_PASSWORD)" pg_restore  -h localhost  -p $(DB_PORT)  -U $(POSTGRES_USER)  -d $(POSTGRES_DB)  --data-only $(BACKUP_FILE)
+	@test -f "$(BACKUP_FILE)" || (echo "usage: make restore BACKUP_FILE=<file>"; ls -t backups/*.dump 2>/dev/null; exit 1)
+	docker compose exec -T db pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists < $(BACKUP_FILE)
+	@echo "restored from $(BACKUP_FILE)"
