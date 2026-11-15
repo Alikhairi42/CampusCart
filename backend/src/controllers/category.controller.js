@@ -7,7 +7,7 @@ const category = async (req, res, next)=>
         const category = await getCategory();
         return res.status(200).json({
             success: true,
-            data : {category},
+            data : category,
         }
         )
     }
