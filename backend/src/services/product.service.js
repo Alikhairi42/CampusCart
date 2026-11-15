@@ -1,4 +1,3 @@
-const prisma = require("../config/prisma");
 const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
@@ -11,9 +10,7 @@ const getProducts = async (campus, categoryId, search, sort) => {
     },
   };
 
-  console.log("searc is = " + search);
   if (search) {
-    console.log("Search is" + search);
     where.OR = [
       {
         title: { contains: search, mode: "insensitive" },
@@ -63,7 +60,6 @@ const getProducts = async (campus, categoryId, search, sort) => {
   };
 
   const products = await productModel.getProducts({ where, orderBy, select });
-  console.log(products);
   return {
     items: products.map((product) => ({
       ...product,
@@ -97,7 +93,7 @@ const postProduct = async (sellerId, body, files = []) => {
         })),
       }
   }
-    const product = productModel.createProduct({data : options});
+    const product = await productModel.createProduct({data : options});
   
 
   // return product;

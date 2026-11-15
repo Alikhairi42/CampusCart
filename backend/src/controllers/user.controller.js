@@ -60,9 +60,8 @@ const getFriends = async (req, res, next)=>
     try 
     {
         const friends = await userService.getFriends(req.params.id);
-        console.log(friends);
         return (res.status(200).json({
-            status: true, data : friends
+            success: true, data : friends
         }))
     }
     catch(error)
