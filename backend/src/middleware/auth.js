@@ -14,7 +14,7 @@ const verifyToken = (req, res, next) => {
     req.user = decoded;
     next();
 
-  } catch (error) {
+  } catch (error) { 
     return next(new AppError("Invalid or expired token", 401, "INVALID_TOKEN"));
   };
 }

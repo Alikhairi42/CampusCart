@@ -11,5 +11,6 @@ router.get("/me", verifyToken, authController.getMe);
 router.post("/logout", verifyToken,authController.logout)
 router.get("/2fa/generate", verifyToken, authController.generate2FA)
 router.post("/2fa/enable", verifyToken,authController.enable2FA)
+router.post("/2fa/verify-login",verifyToken, authController.verify_2fa_login)
 
 module.exports = router;

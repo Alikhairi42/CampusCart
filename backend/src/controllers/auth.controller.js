@@ -143,28 +143,62 @@ const enable2FA = async(req, res, next)=>{
 
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
-    if (!user || !user.twoFactorSecret) {
+    if (!user.twoFactorSecret) {
       throw new AppError("2FA_NOT_SETUP", 400, "2FA secret not found");
     }
-    console.log(user)
+
     const secret = user.twoFactorSecret;
+    console.log(secret);
     const isValid = authenticator.check(code, secret);
     if(!isValid)
       throw new AppError("2FA_ALREADY_ENABLED", 401,"2FA_ALREADY_ENABLED_OR_NOT_CORRECT")
-
+    
     const data = {
       istwofactore: true
     }
     await authService.setUp2FA(req.user.userId,data,true)
     res.status(200).json({
-        "success": true,
-        "message": "2FA enabled successfully"
-      });
-
+      "success": true,
+      "message": "2FA enabled successfully"
+    });
+    
   }catch(error){
     console.error("enable2fa" , error);
     next(error);
   }
 }
 
-module.exports = { register, login, getMe ,logout ,generate2FA ,enable2FA};
+const verify_2fa_login = async (req,res,next)=>{
+  try{
+    const { code } = req.body;
+    const user = await authService.getUserProfile(req.user.userId)
+    const secret = user.twoFactorSecret;
+    console.log(secret);
+    const isValid = authenticator.check(code, secret);
+
+    if(!isValid)
+      throw new AppError("2FA_ALREADY_ENABLED", 401,"2FA_ALREADY_ENABLED_OR_NOT_CORRECT")
+
+
+    res.status(200).json({
+      success: true,
+      data: {
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatarUrl: user.avatarUrl
+        },
+      },
+    });
+
+
+  }catch(error){
+    console.error("verify_2fa_login", error)
+    next(error)
+  }
+}
+
+module.exports = { register, login, getMe ,logout ,generate2FA ,enable2FA, verify_2fa_login};
