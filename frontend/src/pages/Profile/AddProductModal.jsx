@@ -41,8 +41,8 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       apiGetCategories()
         .then((res) => {
           if (!isMounted) return;
-          const cats = res.ok && Array.isArray(res.data?.data?.category)
-            ? res.data.data.category
+          const cats = res.ok && Array.isArray(res.data?.data)
+            ? res.data.data
             : [];
           setBackendCategories(cats);
           setProductForm((prev) => ({
