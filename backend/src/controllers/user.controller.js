@@ -55,14 +55,13 @@ const updateMyProfile = async (req, res, next) => {
 };
 
 //======================================this is salah's part==================
-const getfriends = async (req, res, next)=>
+const getFriends = async (req, res, next)=>
 {
     try 
     {
         const friends = await userService.getFriends(req.params.id);
-        console.log(friends);
         return (res.status(200).json({
-            status: true, data : friends
+            success: true, data : friends
         }))
     }
     catch(error)
@@ -72,4 +71,4 @@ const getfriends = async (req, res, next)=>
 }
 
 
-module.exports = { getPublicProfile, updateMyProfile , getfriends};
+module.exports = { getPublicProfile, updateMyProfile , getFriends};

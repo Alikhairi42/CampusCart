@@ -8,7 +8,7 @@ const validate = (schema, source="body") => (req, res, next) => {
     if(error instanceof z.ZodError){
       return res.status(400).json({
         success: false,
-        Error :{
+        error :{
           code: "VALIDATION_ERROR",
           message: "Invalid input",
           details: error.flatten().fieldErrors,

@@ -11,6 +11,6 @@ router.get("/:id", userController.getPublicProfile);
 router.put("/me", verifyToken, userController.updateMyProfile);
 
 //======================================this is salah's part==================
-router.get("/:id/friends", verifyToken, validate(verifyUuid,"params"), userController.getfriends);
+router.get("/:id/friends", verifyToken, validate(verifyUuid,"params"), userController.getFriends);
 
 module.exports = router;
