@@ -55,7 +55,15 @@ export default function Profile() {
 
     try {
       nextState ? await apiSendFriendRequest(friendId) : await apiRemoveFriend(friendId);
-    } catch {}
+    } catch {
+      setFriends((prev) =>
+        prev.map((f) =>
+          f.id === friendId
+            ? { ...f, isFriend: friend.isFriend, isFollowing: friend.isFollowing }
+            : f
+        )
+      );
+    }
   };
 
   const handleAvatarUpload = (e) => {
