@@ -21,7 +21,7 @@ describe("GET /api/products", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({
       success: true,
-      data: { items: [] }
+      data: [] 
     });
 
     const options = prisma.product.findMany.mock.calls[0][0];
@@ -142,12 +142,12 @@ describe("GET /api/products", () => {
 
     expect(res.statusCode).toBe(200);
 
-    expect(res.body.data.items[0]).toMatchObject({
+    expect(res.body.data[0]).toMatchObject({
       price: 25.5,
       primaryImage: "/uploads/sample.png"
     });
 
-    expect(res.body.data.items[1]).toMatchObject({
+    expect(res.body.data[1]).toMatchObject({
       price: 0,
       primaryImage: null
     });
