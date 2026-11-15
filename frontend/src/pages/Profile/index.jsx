@@ -33,7 +33,7 @@ export default function Profile() {
         const list = res.data?.data?.friends || res.data?.data || [];
         setFriends(list.map((f) => ({ ...f, isFriend: true, isFollowing: true })));
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoadingFriends(false));
   }, []);
 
@@ -47,48 +47,40 @@ export default function Profile() {
   const handleToggleFriend = async (friendId) => {
     const friend = friends.find((f) => f.id === friendId);
     if (!friend) return;
+
     const nextState = !friend.isFriend;
+    const oldFriends = friends;
 
-    setFriends((prev) =>
-      prev.map((f) => (f.id === friendId ? { ...f, isFriend: nextState, isFollowing: nextState } : f))
+    setFriends(
+      friends.map((f) =>
+        f.id === friendId ? { ...f, isFriend: nextState, isFollowing: nextState } : f
+      )
     );
-
     try {
-      nextState ? await apiSendFriendRequest(friendId) : await apiRemoveFriend(friendId);
+      await (nextState ? apiSendFriendRequest(friendId) : apiRemoveFriend(friendId));
     } catch {
-      setFriends((prev) =>
-        prev.map((f) =>
-          f.id === friendId
-            ? { ...f, isFriend: friend.isFriend, isFollowing: friend.isFollowing }
-            : f
-        )
-      );
+      setFriends(oldFriends);
     }
   };
 
   const handleAvatarUpload = (e) => {
-    const file = e.target.files?.[0];
-    readImageAsDataUrl(file, {
+    readImageAsDataUrl(e.target.files[0], {
       onLoaded: (avatarUrl) => updateProfile({ avatarUrl }),
-      onError: (err) =>
-        alert(err === 'invalid_type' ? t('profile.uploadTypeError') : t('profile.uploadSizeError')),
     });
     e.target.value = '';
   };
 
   const handleSaveProduct = async (p) => {
-    if (p instanceof FormData) return await addListing(p);
-
     const formData = new FormData();
-    formData.append('title', p.title || '');
-    formData.append('price', String(p.price || 0));
-    formData.append('categoryId', String(p.categoryId || p.category || 1));
-    formData.append('location', String(p.location || user.campus || 'RABAT').toUpperCase());
-    if (p.description) formData.append('description', p.description);
+
+    formData.append('title', p.title);
+    formData.append('price', p.price);
+    formData.append('categoryId', p.categoryId);
+    formData.append('location', p.location || 'RABAT');
+    formData.append('description', p.description || '');
 
     p.images?.forEach((img) => {
-      const file = img?.file || img;
-      if (file instanceof Blob) formData.append('images', file);
+      formData.append('images', img.file || img);
     });
 
     return await addListing(formData);
@@ -98,7 +90,7 @@ export default function Profile() {
     const id = itemOrId?.id || itemOrId;
     if (!id) return;
     const res = await deleteListing(id);
-    if (!res.success) alert(t(res.i18nKey || 'errors.generic'));
+    if (!res.success);
   };
 
   return (
@@ -118,8 +110,6 @@ export default function Profile() {
             <Avatar
               size="2xl"
               src={user.avatarUrl}
-              alt={user.username || 'User'}
-              editable
               onEdit={() => fileInputRef.current?.click()}
               editLabel={t('profile.changeAvatar')}
             />
@@ -177,7 +167,6 @@ export default function Profile() {
               friends={friends}
               loading={loadingFriends}
               onToggleFriend={handleToggleFriend}
-              onToggleFollow={handleToggleFriend}
             />
           </div>
 

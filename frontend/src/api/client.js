@@ -186,6 +186,6 @@ export const apiCreateProduct = (productData) => {
 };
 
 export const apiDeleteProduct = (productId) =>
-  request(`/products/${productId}`, {
+  request(`/products/${productId}/delete`, {
     method: "DELETE",
   });
