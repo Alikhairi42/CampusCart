@@ -1,3 +1,4 @@
+const { success } = require("zod");
 const productService = require("../services/product.service");
 
 
@@ -48,4 +49,22 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-module.exports = { getProducts, createProduct };
+
+
+const deleteProduct = async (req, res, next) =>{
+  try
+  {
+    const productId = req.params.id;
+    console.log(req.user);
+    res.status(200).json({
+      success: true,
+      data :{}
+    });
+  }
+  catch(error)
+  {
+    console.log("error is deletre product " + error);
+    next(error);
+  }
+}
+module.exports = { getProducts, createProduct , deleteProduct};
