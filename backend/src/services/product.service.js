@@ -53,6 +53,7 @@ const getProducts = async (campus, categoryId, search, sort) => {
         id: true,
         firstName: true,
         lastName: true,
+        username: true,
         avatarUrl: true,
         isOnline: true,
       },
