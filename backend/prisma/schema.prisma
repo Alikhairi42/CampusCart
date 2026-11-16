@@ -10,31 +10,16 @@ datasource db {
 // ENUMS
 // ----------------------------------------------------------------------------
 
-enum ProductType {
-  ITEM
-  SERVICE
-}
 
-enum ProductStatus {
+enum ProductStatus{
   ACTIVE
-  SOLD
-  RESERVED
-  ARCHIVED
-}
-
-enum TransactionStatus {
-  PENDING
-  PAID
-  CANCELLED
-  DELIVERED
+  DELETED
 }
 
 enum NotificationType {
   MESSAGE
-  ORDER
   FRIEND_REQUEST
   FRIEND_ACCEPT
-  REVIEW
   SYSTEM
 }
 
@@ -77,9 +62,6 @@ model User {
   bio               String?
   phone             String?   @db.VarChar(20)
   campus            Campus?
-  preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(5)
-  oauthProvider     String?   @map("oauth_provider") @db.VarChar(20)
-  oauthProviderId   String?   @map("oauth_provider_id") @db.VarChar(255)
   twoFactorSecret   String?   @map("two_factor_secret") @db.VarChar(255)
   istwofactore      Boolean   @default(false)
   isOnline          Boolean   @default(false) @map("is_online")
@@ -95,21 +77,14 @@ model User {
   conversationParticipants ConversationParticipant[]
   messages                 Message[]
   notifications            Notification[]
-  transactionsAsBuyer      Transaction[]             @relation("Buyer")
-  transactionsAsSeller     Transaction[]             @relation("Seller")
-  reviewsWritten           Review[]                  @relation("Reviewer")
-  reviewsReceived          Review[]                  @relation("Reviewee")
-  recommendationEvents     RecommendationEvent[]
   gdprRequests             GdprRequest[]
 
-  @@unique([oauthProvider, oauthProviderId])
   @@map("users")
 }
 
 model Category {
   id       Int      @id @default(autoincrement())
   name     String   @unique @db.VarChar(50)
-  slug     String   @unique @db.VarChar(50)
   icon     String?  @db.VarChar(50)
   products Product[]
 
@@ -120,30 +95,21 @@ model Product {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sellerId    String        @map("seller_id") @db.Uuid
   categoryId  Int           @map("category_id")
-  type        ProductType
   title       String        @db.VarChar(120)
   description String
   price       Decimal       @db.Decimal(10, 2)
-  condition   String?       @db.VarChar(20)
   status      ProductStatus @default(ACTIVE)
   location    Campus?
-  viewsCount  Int           @default(0) @map("views_count")
-  tags        String[]      @default([])
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
   seller               User                  @relation("SellerProducts", fields: [sellerId], references: [id], onDelete: Cascade)
   category             Category              @relation(fields: [categoryId], references: [id])
   images               ProductImage[]
-  conversations        Conversation[]
-  transactions         Transaction[]
-  recommendationEvents RecommendationEvent[]
 
   @@index([sellerId])
   @@index([categoryId])
   @@index([status])
-  @@index([type])
-  @@index([tags], type: Gin)
   @@map("products")
 }
 
@@ -151,7 +117,6 @@ model ProductImage {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   productId String   @map("product_id") @db.Uuid
   url       String   @db.VarChar(500)
-  isPrimary Boolean  @default(false) @map("is_primary")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -176,11 +141,9 @@ model Friendship {
 
 model Conversation {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId String?  @map("product_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  product      Product?                  @relation(fields: [productId], references: [id], onDelete: SetNull)
   participants ConversationParticipant[]
   messages     Message[]
 
@@ -231,56 +194,6 @@ model Notification {
   @@map("notifications")
 }
 
-model Transaction {
-  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  productId     String            @map("product_id") @db.Uuid
-  buyerId       String            @map("buyer_id") @db.Uuid
-  sellerId      String            @map("seller_id") @db.Uuid
-  amount        Decimal           @db.Decimal(10, 2)
-  status        TransactionStatus @default(PENDING)
-  paymentMethod String?           @map("payment_method") @db.VarChar(30)
-  fakeCardLast4 String?           @map("fake_card_last4") @db.VarChar(4)
-  paidAt        DateTime?         @map("paid_at") @db.Timestamptz
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
-
-  product Product  @relation(fields: [productId], references: [id])
-  buyer   User     @relation("Buyer", fields: [buyerId], references: [id])
-  seller  User     @relation("Seller", fields: [sellerId], references: [id])
-  review  Review?
-
-  @@map("transactions")
-}
-
-model Review {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  transactionId String   @unique @map("transaction_id") @db.Uuid
-  reviewerId    String   @map("reviewer_id") @db.Uuid
-  revieweeId    String   @map("reviewee_id") @db.Uuid
-  rating        Int      @db.SmallInt
-  comment       String?
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
-
-  transaction Transaction @relation(fields: [transactionId], references: [id])
-  reviewer    User        @relation("Reviewer", fields: [reviewerId], references: [id])
-  reviewee    User        @relation("Reviewee", fields: [revieweeId], references: [id])
-
-  @@map("reviews")
-}
-
-model RecommendationEvent {
-  id        BigInt   @id @default(autoincrement())
-  userId    String   @map("user_id") @db.Uuid
-  productId String   @map("product_id") @db.Uuid
-  eventType String   @map("event_type") @db.VarChar(20)
-  weight    Float    @default(1)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@map("recommendation_events")
-}
 
 model GdprRequest {
   id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
