@@ -90,6 +90,7 @@ notifications for creation / update / deletion actions (p.12) · friends add/rem
 
 Base URL
 
+
 ### Auth & 2FA — Abdelali
 | Method | Path | Auth | Description |
 |---|---|---|---|
