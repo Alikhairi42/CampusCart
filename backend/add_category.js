@@ -18,4 +18,11 @@ const add_category = async() =>
         })
 };
 
-add_category();
+try
+{
+    add_category();
+}
+catch (error)
+{
+    console,log("Failed to created categories the error is : " + error);
+}

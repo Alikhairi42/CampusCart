@@ -1,7 +1,6 @@
 const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
-const { product } = require("../config/prisma");
 
 const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
