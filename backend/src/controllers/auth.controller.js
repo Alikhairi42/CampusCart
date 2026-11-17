@@ -1,9 +1,7 @@
-const { success, INVALID } = require("zod");
 const authService = require("../services/auth.service");
 const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
 const AppError = require("../utils/AppError");
-const { flatMapDepth } = require("lodash");
 
 const register = async(req, res, next) =>{
   try {

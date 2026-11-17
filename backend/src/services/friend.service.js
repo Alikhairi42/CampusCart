@@ -18,9 +18,11 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
         if(check.status === "ACCEPTED"){
              throw new AppError("You are already friends", 409, "ALREADY_FRIENDS");
         }
-         throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
+    throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
     }
 
     const newUserF = userModel.createFriendship(requesterId, addresseeId, "PENDING")
     return(newUserF)
 }
+
+module.exports = { sendFriendRequest}
