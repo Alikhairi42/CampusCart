@@ -13,7 +13,8 @@ const add_category = async() =>
                     {name : "phones"},
                     {name : "clothes"},
                     {name : "shoes"}
-                ]
+                ],
+                skipDuplicates: true
         })
 };
 
