@@ -4,7 +4,7 @@ const prisma = require("./src/config/prisma");
 
 const add_category = async() =>
 {
-    const categories = await prisma.category.createMany(
+    await prisma.category.createMany(
         {
             data: 
                 [
