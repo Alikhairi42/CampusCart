@@ -1,6 +1,7 @@
 const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
-const { user } = require("../config/prisma");
+const friendModul = require("../../prisma/models/friends.model");
+const { id } = require("zod/v4/locales");
 
 const sendFriendRequest = async(requesterId, addresseeId) =>{
 
@@ -13,7 +14,7 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
         throw new AppError("User not found", 404, "USER_NOT_FOUND");
     }
 
-    const check = await userModel.checkship(requesterId,addresseeId);
+    const check = await friendModul.checkship(requesterId,addresseeId);
     if(check){
         if(check.status === "ACCEPTED"){
              throw new AppError("You are already friends", 409, "ALREADY_FRIENDS");
@@ -21,8 +22,38 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
     throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
     }
 
-    const newUserF = userModel.createFriendship(requesterId, addresseeId, "PENDING")
+    const newUserF = friendModul.createFriendship(requesterId, addresseeId, "PENDING")
     return(newUserF)
 }
 
-module.exports = { sendFriendRequest}
+const handleFriendRequest = async(Id_fr, action, revc)=>{
+    const friendship = await friendModul.findFriendById(Id_fr);
+    if(!friendship){
+        throw new AppError("Friend request not found", 404, "REQUEST_NOT_FOUND");
+    }
+    console.log(Id_fr,  action, revc);
+
+    if(friendship.addresseeId !== revc){
+        throw new AppError("You are not authorized to respond to this request", 403, "FORBIDDEN");
+    }
+
+    if(friendship.status === "ACCEPTED"){
+        throw new AppError("This request is already accepted", 400, "ALREADY_ACCEPTED");
+    }
+
+    if(action === "accept"){
+       const update = friendModul.updateFriend(Id_fr, {status : "ACCEPTED"})
+       return update;
+    }
+
+    else if(action  === "decline"){
+        const delete_ = friendModul.deleteFriend(Id_fr);
+        return { message: "Friend request declined"};
+    }
+    else {
+        throw new AppError("Action must be either 'accept' or 'decline'", 400, "INVALID_ACTION");
+    }
+};
+
+
+module.exports = { sendFriendRequest, handleFriendRequest}

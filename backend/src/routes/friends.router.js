@@ -1,8 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const authController = require("../controllers/friend.controller");
+const friendController = require("../controllers/friend.controller");
 const { verifyToken } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const verify = require("../validators/auth.validator");
 
-router.post("/requests", verifyToken, authController.sendRequest);
+router.post("/requester", verifyToken, friendController.sendRequest);
+router.put("/requester/:id", verifyToken, validate(verify.verifyUuid, "params"), friendController.accept_Or_decline);
 
-module.exports = router
+module.exports = router;

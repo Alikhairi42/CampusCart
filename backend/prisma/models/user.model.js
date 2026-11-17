@@ -37,7 +37,6 @@ const createUser = async (userData) => {
 };
 
 const updateUser = async (id, updates) => {
-  // console.log(updates)
   const update_user = await prisma.user.update({
     where: { id },
     data: updates
@@ -59,26 +58,7 @@ const findFullUserData = async (id) => {
   return data;
 };
 
-const checkship = async(sender, recv)=>{
-  const check = await prisma.findFirst({
-    where:{
-      OR:[
-        {requesterId: sender, addresseeId: recv},
-        {requesterId: recv, addresseeId: sender}
-      ],
-    },
-  });
-};
 
-const createFriendship = async(sender, recv, status) =>{
-  await prisma.friendship.create({
-    data:{
-      requesterId: sender,
-      addresseeId: recv,
-      status: status
-    }
-  });
-};
 
 //===================this is salah's part=======================
 
@@ -145,7 +125,5 @@ module.exports = {
   findUserByUsername,
   findFullUserData,
   checkUserIfExists,
-  friends,
-  checkship,
-  createFriendship,
+  friends
 };
