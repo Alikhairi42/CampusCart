@@ -37,7 +37,6 @@ const createUser = async (userData) => {
 };
 
 const updateUser = async (id, updates) => {
-  // console.log(updates)
   const update_user = await prisma.user.update({
     where: { id },
     data: updates
@@ -58,6 +57,7 @@ const findFullUserData = async (id) => {
   });
   return data;
 };
+
 
 
 //===================this is salah's part=======================

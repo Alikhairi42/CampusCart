@@ -8,6 +8,8 @@ const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
+const friend = require("./routes/friends.router.js");
+
 const path = require("path");
 
 
@@ -24,8 +26,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(metricsMiddleware);
 
 // Routes
+//--------ali---------------------//
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/friends", friend);
+
 app.use("/api/gdpr", gdprRoutes);
 
 // salah hena fih ghadi tbqa tzide ok;
