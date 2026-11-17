@@ -10,5 +10,5 @@ const { verifyUuid } = require("../validators/auth.validator");
 
 router.get("/",productV.validategetProduct ,Product.getProducts);
 router.post("/", verifyToken, upload.array("images", 6), productV.validatePostProduct, Product.createProduct);
-router.delete("/:id/delete",verifyToken, validate(verifyUuid,"params"), Product.deleteProduct);
+router.delete("/:id",verifyToken, validate(verifyUuid,"params"), Product.deleteProduct);
 module.exports = router;

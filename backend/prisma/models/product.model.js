@@ -12,7 +12,7 @@ const createProduct =  async (options) =>
   return (product);
 }
 
-const getProductById = async (id) =>{
+const getProductById = async (id) => {
   const product =  await prisma.product.findUnique({
     where : {
       id: id

@@ -15,8 +15,7 @@ fi
 
 # echo "Starting server..."
 # exec node src/server.js
-
-
+node add_category.js
 
 if [ "$#" -gt 0 ]; then
   echo "Running: $@"
