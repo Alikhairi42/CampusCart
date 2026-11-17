@@ -20,9 +20,9 @@ const add_category = async() =>
 
 try
 {
-    add_category();
+   await add_category();
 }
 catch (error)
 {
-    console,log("Failed to created categories the error is : " + error);
+    console.log("Failed to created categories the error is : " + error);
 }
