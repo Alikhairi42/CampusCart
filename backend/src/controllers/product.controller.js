@@ -1,4 +1,3 @@
-const { success } = require("zod");
 const productService = require("../services/product.service");
 
 

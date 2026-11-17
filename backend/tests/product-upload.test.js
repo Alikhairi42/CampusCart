@@ -76,7 +76,6 @@ test("uploads PNG and associates it with a product", async () => {
 
   expect(data).toMatchObject({
     sellerId,
-    type: "ITEM",
     categoryId: 5,
     location: "RABAT",
     price: 12.5,
@@ -84,9 +83,8 @@ test("uploads PNG and associates it with a product", async () => {
 
   expect(data.images.create).toEqual([
     {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
-      isPrimary: true,
-    },
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
+        },
   ]);
 });
 
@@ -126,13 +124,11 @@ test("creates a product with multiple uploaded images", async () => {
 
   expect(images).toEqual([
     {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
-      isPrimary: true,
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
     },
     {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
-      isPrimary: false,
-    },
+      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
+        },
   ]);
 });
 

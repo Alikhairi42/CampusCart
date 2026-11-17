@@ -12,7 +12,7 @@ const createProduct =  async (options) =>
   return (product);
 }
 
-const getProductById = async (id) =>{
+const getProductById = async (id) => {
   const product =  await prisma.product.findUnique({
     where : {
       id: id
@@ -26,7 +26,7 @@ const getProductById = async (id) =>{
 }
 
 const deleteProductById = async (id, sellerId) =>{
-  const prodcut = await prisma.product.delete({
+  await prisma.product.delete({
     where :{
       id: id,
       sellerId: sellerId
