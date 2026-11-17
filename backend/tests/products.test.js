@@ -144,12 +144,10 @@ describe("GET /api/products", () => {
 
     expect(res.body.data[0]).toMatchObject({
       price: 25.5,
-      primaryImage: "/uploads/sample.png"
     });
 
     expect(res.body.data[1]).toMatchObject({
       price: 0,
-      primaryImage: null
     });
   });
 

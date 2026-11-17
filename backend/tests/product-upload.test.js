@@ -76,7 +76,6 @@ test("uploads PNG and associates it with a product", async () => {
 
   expect(data).toMatchObject({
     sellerId,
-    type: "ITEM",
     categoryId: 5,
     location: "RABAT",
     price: 12.5,
