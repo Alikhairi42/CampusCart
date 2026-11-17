@@ -83,7 +83,7 @@ const postProduct = async (sellerId, body, files = []) => {
       description: body.description || "",
       location: body.location,
       images: {
-        create: imageUrls.map((url, index) => ({
+        create: imageUrls.map((url) => ({
           url: url
         })),
       }
