@@ -16,6 +16,7 @@
 | **Simo** | Dev (frontend only) | File upload, UI side (IV.1, p.13; backend by Salah) · Multiple languages (IV.2, p.13) · RTL support (IV.2, p.13) | 1 + 1 + 1 = **3** |
 | | | **Total** | **20** |
 
+
 Mandatory part (everyone, subject III.2–III.3, p.8–9): Docker single command, HTTPS, Chrome with clean console, Privacy Policy + Terms of Service pages, `.env` + `.env.example`, validation on both ends, hashed passwords, multi-user support.
 
 ### Split of overlapping modules (the evaluator will ask)
