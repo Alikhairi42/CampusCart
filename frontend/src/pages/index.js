@@ -8,3 +8,5 @@ export { default as PrivacyPolicy } from './PrivacyPolicy';
 export { default as TermsOfService } from './TermsOfService';
 export { default as SignIn } from './SignIn';
 export { default as SignUp } from './SignUp';
+export { default as Status } from './Status'; // matkhetech a simo f hadi dyali
+
