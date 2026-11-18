@@ -19,7 +19,12 @@ const getProductById = async (id) => {
     },
     select :{
       id : true,
-      sellerId : true
+      sellerId : true,
+      images :{
+        select :{
+          url : true
+        }
+      }
     }
   });
   return product;

@@ -27,7 +27,6 @@ const createProduct = async (req, res, next) => {
 
 const getProducts = async (req, res, next) => {
   try {
-    // console.log(req);
     // console.log(JSON.stringify(req.query, null, 2));
   
     const {campus, categoryId, search, sort} = req.validatedParams;
@@ -56,10 +55,10 @@ const deleteProduct = async (req, res, next) =>{
   {
     const productId = req.params.id;
     const sellerId = req.user.userId;
-    await productService.deleteProduct(productId, sellerId);
+    const product = await productService.deleteProduct(productId, sellerId);
     res.status(200).json({
       success: true,
-      data : "Product deleted successfully"
+      data : "Product deleted successuly"
     });
   }
   catch(error)
