@@ -6,6 +6,11 @@ const {verifyToken} = require("../middleware/auth");
 const validate = require("../middleware/validate");
 const { verifyUuid } = require("../validators/auth.validator");
 
+///// this is for later when upload images using multer instead of base63
+// const upload = require("../middleware/upload");
+// router.put("/me", verifyToken, upload.single("avatar"), userController.updateMyProfile);
+
+
 //===============this is ali's part===========================================
 router.get("/:id", userController.getPublicProfile);
 router.put("/me", verifyToken, userController.updateMyProfile);
