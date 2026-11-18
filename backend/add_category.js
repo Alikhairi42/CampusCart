@@ -19,15 +19,4 @@ const add_category = async() =>
 };
 
 
-async function man() {
-    
-try
-{
-   await add_category();
-}
-catch (error)
-{
-    console.error("Failed to created categories the error is : " + error);
-}
-}
-man();
+add_category().catch(console.error);

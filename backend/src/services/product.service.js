@@ -1,6 +1,8 @@
 const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
+const path = require("path");
+const fs = require("fs/promises")
 
 const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
@@ -89,15 +91,11 @@ const postProduct = async (sellerId, body, files = []) => {
       }
   }
     const product = await productModel.createProduct({data : options});
-  
-
-  // return product;
   return {
     ...product,
     price: Number(product.price),
   };
 };
-
 
 
 const deleteProduct = async (productId, sellerId) =>
@@ -107,14 +105,27 @@ const deleteProduct = async (productId, sellerId) =>
     {
       throw new AppError("No such product",404, "PRODUCT_NOT_FOUND");
     }
-    // console.log("prodcut seelerId is " + sellerId + "product's sellerD is " + product.seller.id);
     if (sellerId !== product.sellerId)
-    {
-      throw new AppError("You do not have permission to delete this product",403, "FORBIDDEN");
-    }
+      {
+        throw new AppError("You do not have permission to delete this product",403, "FORBIDDEN");
+      }
+    await productModel.deleteProductById(productId, sellerId);
     try 
     {
-      await productModel.deleteProductById(productId, sellerId);
+    for (const image of product.images)
+    {
+      try {
+      const image_path = path.join("/app", image.url);
+        await fs.unlink(image_path);
+      }
+      catch(error)
+      {
+      if (error.code !== "ENOENT")
+        {
+          throw error;
+        }
+      }
+    }
     }
     catch(error)
     {
@@ -124,7 +135,6 @@ const deleteProduct = async (productId, sellerId) =>
       }
       throw error;
     }
-  // console.log("product infoa are = " + product);
 }
 
 module.exports = { getProducts, postProduct , deleteProduct};
