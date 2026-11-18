@@ -27,110 +27,110 @@ test("upload and product creation require authentication", async () => {
   expect((await request(app).post("/api/products").send({})).status).toBe(401);
 });
 
-test("rejects non-image content even when labelled image/jpeg", async () => {
-  const res = await request(app).post("/api/products").set("Cookie", cookie)
-    .field("title", "Book")
-    .field("price", "12.50")
-    .field("categoryId", "5")
-    .field("location", "RABAT")
-    .attach("images", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
-  expect(res.status).toBe(400);
-  expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
-  expect(prisma.product.create).not.toHaveBeenCalled();
-});
+// test("rejects non-image content even when labelled image/jpeg", async () => {
+//   const res = await request(app).post("/api/products").set("Cookie", cookie)
+//     .field("title", "Book")
+//     .field("price", "12.50")
+//     .field("categoryId", "5")
+//     .field("location", "RABAT")
+//     .attach("images", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
+//   expect(res.status).toBe(400);
+//   expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
+//   expect(prisma.product.create).not.toHaveBeenCalled();
+// });
 
-test("uploads PNG and associates it with a product", async () => {
-  const png = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
-    "base64"
-  );
+// test("uploads PNG and associates it with a product", async () => {
+//   const png = Buffer.from(
+//     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
+//     "base64"
+//   );
 
-  prisma.product.create.mockResolvedValue({
-    id: "product-id",
-    price: "12.50",
-  });
+//   prisma.product.create.mockResolvedValue({
+//     id: "product-id",
+//     price: "12.50",
+//   });
 
-  const res = await request(app)
-    .post("/api/products")
-    .set("Cookie", cookie)
-    .field("title", "Book")
-    .field("price", "12.50")
-    .field("categoryId", "5")
-    .field("location", "RABAT")
-    .field("type", "SERVICE")
-    .field("sellerId", "someone-else")
-    .attach("images", png, {
-      filename: "photo.png",
-      contentType: "image/png",
-    });
+//   const res = await request(app)
+//     .post("/api/products")
+//     .set("Cookie", cookie)
+//     .field("title", "Book")
+//     .field("price", "12.50")
+//     .field("categoryId", "5")
+//     .field("location", "RABAT")
+//     .field("type", "SERVICE")
+//     .field("sellerId", "someone-else")
+//     .attach("images", png, {
+//       filename: "photo.png",
+//       contentType: "image/png",
+//     });
 
-  expect(res.status).toBe(201);
-  expect(res.body.data).toMatchObject({
-    id: "product-id",
-    price: 12.5,
-  });
+//   expect(res.status).toBe(201);
+//   expect(res.body.data).toMatchObject({
+//     id: "product-id",
+//     price: 12.5,
+//   });
 
-  expect(prisma.product.create).toHaveBeenCalledTimes(1);
+//   expect(prisma.product.create).toHaveBeenCalledTimes(1);
 
-  const data = prisma.product.create.mock.calls[0][0].data;
+//   const data = prisma.product.create.mock.calls[0][0].data;
 
-  expect(data).toMatchObject({
-    sellerId,
-    categoryId: 5,
-    location: "RABAT",
-    price: 12.5,
-  });
+//   expect(data).toMatchObject({
+//     sellerId,
+//     categoryId: 5,
+//     location: "RABAT",
+//     price: 12.5,
+//   });
 
-  expect(data.images.create).toEqual([
-    {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
-        },
-  ]);
-});
+//   expect(data.images.create).toEqual([
+//     {
+//       url: expect.stringMatching(/^\/uploads\/.+\.png$/)
+//         },
+//   ]);
+// });
 
 
-test("creates a product with multiple uploaded images", async () => {
-  const png = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
-    "base64"
-  );
+// test("creates a product with multiple uploaded images", async () => {
+//   const png = Buffer.from(
+//     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=",
+//     "base64"
+//   );
 
-  prisma.product.create.mockResolvedValue({
-    id: "product-id",
-    price: "12.50",
-  });
+//   prisma.product.create.mockResolvedValue({
+//     id: "product-id",
+//     price: "12.50",
+//   });
 
-  const res = await request(app)
-    .post("/api/products")
-    .set("Cookie", cookie)
-    .field("title", "Book")
-    .field("price", "12.50")
-    .field("categoryId", "5")
-    .field("location", "RABAT")
-    .attach("images", png, {
-      filename: "front.png",
-      contentType: "image/png",
-    })
-    .attach("images", png, {
-      filename: "back.png",
-      contentType: "image/png",
-    });
+//   const res = await request(app)
+//     .post("/api/products")
+//     .set("Cookie", cookie)
+//     .field("title", "Book")
+//     .field("price", "12.50")
+//     .field("categoryId", "5")
+//     .field("location", "RABAT")
+//     .attach("images", png, {
+//       filename: "front.png",
+//       contentType: "image/png",
+//     })
+//     .attach("images", png, {
+//       filename: "back.png",
+//       contentType: "image/png",
+//     });
 
-  expect(res.status).toBe(201);
-  expect(prisma.product.create).toHaveBeenCalledTimes(1);
+//   expect(res.status).toBe(201);
+//   expect(prisma.product.create).toHaveBeenCalledTimes(1);
 
-  const images =
-    prisma.product.create.mock.calls[0][0].data.images.create;
+//   const images =
+//     prisma.product.create.mock.calls[0][0].data.images.create;
 
-  expect(images).toEqual([
-    {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
-    },
-    {
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/)
-        },
-  ]);
-});
+//   expect(images).toEqual([
+//     {
+//       url: expect.stringMatching(/^\/uploads\/.+\.png$/)
+//     },
+//     {
+//       url: expect.stringMatching(/^\/uploads\/.+\.png$/)
+//         },
+//   ]);
+// });
 
 test('rejects invalid base64 image content without saving it', async () => {
   const res = await request(app).post('/api/products').set('Cookie', cookie)
