@@ -108,7 +108,7 @@ const logout = async (req, res, next)=> {
         path: "/",
     });
     res.status(200).json({
-      succes: true,
+      success: true,
     });
     }catch(error){
       console.error("Logout error:",error);

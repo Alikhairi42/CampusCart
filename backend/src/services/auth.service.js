@@ -78,7 +78,7 @@ const setUp2FA = async(id,update,flag)=>{
     }
   }catch(error){
     if(error.code === "P2025")
-      throw new AppError("User not found", 404,"USER)NOT_FOUND")
+      throw new AppError("User not found", 404,"USER_NOT_FOUND")
   }
 }
 

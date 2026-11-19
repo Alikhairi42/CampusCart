@@ -109,13 +109,13 @@ const deleteProduct = async (productId, sellerId) =>
       {
         throw new AppError("You do not have permission to delete this product",403, "FORBIDDEN");
       }
+      try 
+      {
     await productModel.deleteProductById(productId, sellerId);
-    try 
-    {
     for (const image of product.images)
     {
       try {
-      const image_path = path.join("/app", image.url);
+      const image_path = path.join(__dirname,  "../../", image.url);
         await fs.unlink(image_path);
       }
       catch(error)
