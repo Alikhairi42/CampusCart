@@ -42,7 +42,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - uploads_data:/app/uploads
+      - ./backend/uploads:/app/uploads
     expose:
       - "3000"
     logging:
@@ -220,7 +220,6 @@ services:
 
 volumes:
   db_data:
-  uploads_data:
   prometheus_data:
   grafana_data:
   alertmanager_data:
