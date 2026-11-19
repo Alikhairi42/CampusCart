@@ -191,4 +191,45 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(res.statusCode).toBe(401);
     });
   });
+
+  // ================= LOGOUT TESTS =================
+  describe("POST /api/auth/logout", () => {
+    it("✅ Should logout successfully, clearing the token cookie (200)", async () => {
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+
+      const res = await request(app)
+        .post("/api/auth/logout")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const cookies = res.headers["set-cookie"];
+      expect(cookies).toBeDefined();
+      expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
+    });
+
+    it("❌ Should return 401 if not authenticated", async () => {
+      const res = await request(app).post("/api/auth/logout");
+      expect(res.statusCode).toBe(401);
+    });
+  });
+
+  // ================= 2FA AUTH CHECKS =================
+  describe("2FA Endpoints require authentication", () => {
+    it("❌ /2fa/generate should return 401 without cookie", async () => {
+      const res = await request(app).get("/api/auth/2fa/generate");
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ /2fa/enable should return 401 without cookie", async () => {
+      const res = await request(app).post("/api/auth/2fa/enable").send({ code: "123456" });
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ /2fa/verify-login should return 401 without cookie", async () => {
+      const res = await request(app).post("/api/auth/2fa/verify-login").send({ code: "123456" });
+      expect(res.statusCode).toBe(401);
+    });
+  });
 });

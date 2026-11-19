@@ -12,7 +12,7 @@ const { verifyUuid } = require("../validators/auth.validator");
 
 
 //===============this is ali's part===========================================
-router.get("/:id", userController.getPublicProfile);
+router.get("/:id", validate(verifyUuid,"params"), userController.getPublicProfile);
 router.put("/me", verifyToken, userController.updateMyProfile);
 
 //======================================this is salah's part==================

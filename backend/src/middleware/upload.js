@@ -1,10 +1,13 @@
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs/promises");
+const fs = require("fs");
 
+const upload_path = path.join(__dirname, "../../uploads");
+
+fs.mkdirSync(upload_path, { recursive: true });
 const Storage = multer.diskStorage({
   destination : (req, file, cb) =>{
-    cb(null, "/app/uploads/");
+    cb(null, upload_path);
   }
 })
 
@@ -15,10 +18,10 @@ const upload = multer({
     files: 6
   },
   fileFilter : (req, file, cb) =>{
-    const allowedTyeps = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowedTyeps.includes(file.mimetype))
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.mimetype))
     {
-      const error = new Error("Only JPG, PNG and WEBP imagea re allowed"); 
+      const error = new Error("Only JPG, PNG and WEBP images are allowed"); 
       error.statusCode = 400;
       return cb(error);
     }

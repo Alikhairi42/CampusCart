@@ -58,7 +58,7 @@ const deleteProduct = async (req, res, next) =>{
     const product = await productService.deleteProduct(productId, sellerId);
     res.status(200).json({
       success: true,
-      data : "Product deleted successuly"
+      data : "Product deleted successfuly"
     });
   }
   catch(error)
