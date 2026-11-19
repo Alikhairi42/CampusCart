@@ -4,6 +4,7 @@ const fs = require("fs/promises");
 
 const upload_path = path.join(__dirname, "../../uploads");
 
+fs.mkdirSync(upload_path, { recursive: true });
 const Storage = multer.diskStorage({
   destination : (req, file, cb) =>{
     cb(null, upload_path);
