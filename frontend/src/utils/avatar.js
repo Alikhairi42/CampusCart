@@ -1,14 +1,23 @@
 /**
- * The fallback avatar local asset path shown in the UI when a user has no custom avatar.
+ * The fallback avatar asset path for registration / backend default payloads.
  */
 export const DEFAULT_AVATAR_URL = '/default-avatar.svg';
 
 /**
- * Returns true if the given URL should fall back to our default avatar asset.
+ * Returns true if the given URL is considered empty, unconfigured, or the default avatar asset.
  */
 export function isDefaultAvatar(url) {
-  if (!url || typeof url !== 'string' || url.trim() === '') return true;
-  if (url === DEFAULT_AVATAR_URL || url.endsWith('/default-avatar.svg')) return true;
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (
+    trimmed === '' ||
+    trimmed === DEFAULT_AVATAR_URL ||
+    trimmed.endsWith('/default-avatar.svg') ||
+    trimmed.includes('default-avatar.svg') ||
+    trimmed.startsWith('data:image')
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -18,14 +27,17 @@ export function isDefaultAvatar(url) {
  */
 export function getValidAvatarUrl(avatarUrl) {
   if (avatarUrl && typeof avatarUrl === 'string' && (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://'))) {
-    return avatarUrl;
+    return avatarUrl.trim();
   }
   if (typeof window !== 'undefined' && window.location?.origin) {
     return `${window.location.origin}/default-avatar.svg`;
   }
-  return 'https://compuscart.local/default-avatar.svg';
+  return 'https://campuscart.local/default-avatar.svg';
 }
 
+/**
+ * Reads a File as Data URL (used for local preview in file uploads like product photos).
+ */
 export function readImageAsDataUrl(file, { onLoaded, onError }) {
   if (!file) return;
 

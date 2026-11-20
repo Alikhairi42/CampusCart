@@ -70,6 +70,19 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
+export const apiUploadAvatar = async (file) => {
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  return request("/users/me/avatar", {
+    method: "POST",
+    body: formData,
+  });
+};
+
+export const apiUpdateAvatar = (avatarUrl) =>
+  apiUpdateProfile({ avatarUrl });
+
 export const apiGetMyFriends = () => request("/users/me/friends");
 
 export const apiGetFriends = (userId) => request(`/users/${userId}/friends`);
@@ -93,6 +106,13 @@ export const apiAcceptFriendRequest = (userId) =>
   request(`/users/${userId}/friend/accept`, {
     method: "POST",
   });
+
+export const apiRejectFriendRequest = (userId) =>
+  request(`/users/${userId}/friend/reject`, {
+    method: "POST",
+  });
+
+export const apiGetFriendRequests = () => request("/users/me/friend-requests");
 
 export const apiAddFriend = apiSendFriendRequest;
 export const apiUnfriendUser = apiRemoveFriend;

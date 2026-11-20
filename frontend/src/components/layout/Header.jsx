@@ -58,9 +58,12 @@ export default function Header() {
         <div className="flex items-center justify-between h-16 gap-4">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <Store className="w-6 h-6 text-indigo-600" />
-            <span>CampusCart</span>
+          <Link to="/" className="flex items-center select-none py-1">
+            <img
+              src="/logo-1-cart-cap.svg"
+              alt="CampusCart"
+              className="h-10 sm:h-11 md:h-12 w-auto object-contain transition-transform hover:scale-102"
+            />
           </Link>
 
           {/* Desktop Navigation */}

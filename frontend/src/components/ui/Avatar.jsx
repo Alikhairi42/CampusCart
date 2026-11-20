@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Camera } from 'lucide-react';
-import { isDefaultAvatar, DEFAULT_AVATAR_URL } from '../../utils/avatar';
+import { Camera, User } from 'lucide-react';
+import { isDefaultAvatar } from '../../utils/avatar';
 
 export default function Avatar({
   src,
@@ -22,26 +22,43 @@ export default function Avatar({
     '2xl': 'w-28 h-28',
   };
 
-  const imageSrc = !isDefaultAvatar(src) && !hasError ? src : DEFAULT_AVATAR_URL;
+  const iconSizes = {
+    xs: 12,
+    sm: 16,
+    md: 20,
+    lg: 24,
+    xl: 44,
+    '2xl': 52,
+  };
+
+  const showCustomImage = Boolean(src && !isDefaultAvatar(src) && !hasError);
 
   return (
     <div className={`relative inline-block shrink-0 rounded-full ${className}`}>
       <div
-        className={`relative rounded-full overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200 ${
+        className={`relative rounded-full overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200 text-slate-400 ${
           sizeClasses[size] || 'w-10 h-10'
         }`}
       >
-        <img
-          src={imageSrc}
-          alt={alt}
-          onError={() => setHasError(true)}
-          className="w-full h-full object-cover rounded-full"
-        />
+        {showCustomImage ? (
+          <img
+            src={src}
+            alt={alt}
+            onError={() => setHasError(true)}
+            className="w-full h-full object-cover rounded-full"
+          />
+        ) : (
+          <User
+            size={iconSizes[size] || 20}
+            className="text-slate-400 shrink-0"
+            strokeWidth={2}
+          />
+        )}
 
         {editable && (
           <div
             onClick={onEdit}
-            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full"
+            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full bg-black/40 transition-opacity"
           >
             <Camera
               size={size === 'xl' || size === '2xl' ? 28 : 18}
