@@ -7,11 +7,10 @@ const fulldata = async (userId) => {
     return null;
   }
   delete data.passwordHash;
-  delete data.oauthProviderId;
   delete data.isDeleted;
   delete data.isOnline;
   delete data.updatedAt;
-
+  delete data.twoFactorSecret;
   return data;
 };
 const getPasswordHash = async (id) => {
@@ -46,18 +45,15 @@ const anonymizeUser = async (id) => {
             bio: null,
             phone: null,
             campus: null,
-            oauthProvider: null,
-            oauthProviderId: null,
             isDeleted : true,
             isOnline : false
         },
     })  ,// operation2
     prisma.product.updateMany({
         where: { sellerId: id },
-        data: { status: "ARCHIVED" },
+        data: { status: "DELETED" },
     }),
     prisma.notification.deleteMany({ where: { userId: id } }), // operation 3
-    prisma.recommendationEvent.deleteMany({ where: { userId: id } }), // operation 4
     // operation 5
     prisma.friendship.deleteMany({
         where: { OR: [{ requesterId: id }, { addresseeId: id }] },

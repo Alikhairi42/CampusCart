@@ -51,7 +51,6 @@ const findFullUserData = async (id) => {
     include: {
       products: true,
       messages: true,
-      transactionsAsBuyer: true,
       notifications: true,
     },
   });
@@ -110,11 +109,6 @@ const friends = async (userId) =>
   return friends;
 }
 
-
-
-module.exports = {
-  findFullUserData,
-};
 
 
 module.exports = {
