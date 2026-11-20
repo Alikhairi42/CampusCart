@@ -27,10 +27,10 @@ const getPublicProfile = async (req, res, next) => {
 
 const updateMyProfile = async (req, res, next) => {
   try {
-    const { firstName, lastName, bio, phone, campus, avatarUrl, preferredLanguage } = req.body;
+    const { firstName, lastName, bio, phone, campus, avatarUrl } = req.body;
     
     const updatedUser = await userService.updateMyProfile(req.user.userId, {
-      firstName, lastName, bio, phone, campus, preferredLanguage, avatarUrl
+      firstName, lastName, bio, phone, campus, avatarUrl
     });
 
     res.status(200).json({ 
@@ -44,7 +44,6 @@ const updateMyProfile = async (req, res, next) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        preferredLanguage: updatedUser.preferredLanguage,
         avatarUrl: updatedUser.avatarUrl
       } 
     });
