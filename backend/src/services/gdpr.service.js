@@ -1,79 +1,25 @@
 const userModel = require("../../prisma/models/user.model");
 const prisma = require("../config/prisma");
+const AppError = require("../utils/AppError");
 
-const fulldata = async (userId) => {
-  const data = await userModel.findFullUserData(userId);
-  if (!data) {
-    return null;
-  }
-  delete data.passwordHash;
-  delete data.isDeleted;
-  delete data.isOnline;
-  delete data.updatedAt;
-  delete data.twoFactorSecret;
-  return data;
-};
-const getPasswordHash = async (id) => {
-    const user = await prisma.user.findUnique({
-        where: { id },
-        select: { passwordHash: true },
-    });
-    return user ? user.passwordHash : null;
-};
-
-const anonymizeUser = async (id) => { 
-    // find the user  by id ;
-    // if not found , or already deleted , return null ;
-    const userData = await  prisma.user.findUnique({ where: { id },}); // we need  only id
-
-    if (!userData || userData.isDeleted ) 
-        return null;
-    const anonEmail = `deleted-${id}@deleted.local`;
-    const anonUsername = `deleted_${id.slice(0, 8)}`;
-
-    await prisma.$transaction([
-        //operation1
-    prisma.user.update({
-        where: { id },
-        data: {
-            email : anonEmail,
-            username : anonUsername,
-            passwordHash : null,
-            firstName : "Deleted",
-            lastName : "User",
-            avatarUrl: null,
-            bio: null,
-            phone: null,
-            campus: null,
-            isDeleted : true,
-            isOnline : false
-        },
-    })  ,// operation2
-    prisma.product.updateMany({
-        where: { sellerId: id },
-        data: { status: "DELETED" },
-    }),
-    prisma.notification.deleteMany({ where: { userId: id } }), // operation 3
-    // operation 5
-    prisma.friendship.deleteMany({
-        where: { OR: [{ requesterId: id }, { addresseeId: id }] },
-    }),
-    prisma.gdprRequest.create({
-        data: {
-            userId: id,
-            requestType: "DELETE",
-            status: "COMPLETED",
-            completedAt: new Date(),
-        },
-    }),
-    ]);
-    return { id, anonymizedAt: new Date() };
-} ;
 const getConsent = async (id) => {
-    return await prisma.user.findUnique({
-        where: { id },
-        select: { gdprConsentAt: true },
-    });
+
+    const user = await userModel.findUserById(id);
+    if (!user)
+        {
+            throw new AppError("User not found", 404, "USER_NOT_FOUND");
+        }
+    return user;
 };
 
-module.exports = {fulldata, anonymizeUser, getPasswordHash,getConsent};
+
+const Exportdata = async (id) =>{
+    const user = await userModel.findFullUserData(id);
+    if (!user)
+        {
+            throw new AppError("User not found", 404, "USER_NOT_FOUND");
+        }
+    return user;
+}
+
+module.exports = {getConsent, Exportdata};
