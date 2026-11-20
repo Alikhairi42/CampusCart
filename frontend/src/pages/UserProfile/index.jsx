@@ -71,7 +71,7 @@ export default function UserProfile() {
     setError(null);
 
     if (!id) {
-      setError('User not found');
+      setError('errors.notFound');
       setLoading(false);
       return;
     }
@@ -82,12 +82,12 @@ export default function UserProfile() {
         if (res.ok && res.data?.data) {
           setProfileData(res.data.data);
         } else {
-          setError('User not found');
+          setError('errors.notFound');
         }
       })
       .catch(() => {
         if (!isMounted) return;
-        setError('Failed to load profile');
+        setError('errors.profileLoadFailed');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -219,9 +219,9 @@ export default function UserProfile() {
 
         {error && !loading && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
-            <p className="text-slate-500 text-sm mb-4">{error}</p>
+            <p className="text-slate-500 text-sm mb-4">{t(error, error)}</p>
             <Button variant="primary" onClick={() => navigate('/marketplace')}>
-              {t('marketplace.title', 'Back to Marketplace')}
+              {t('marketplace.backToMarketplace', 'Back to Marketplace')}
             </Button>
           </Card>
         )}

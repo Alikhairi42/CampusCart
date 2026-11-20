@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Modal, Avatar, Button } from '../ui';
 
-// Yassin: My function to communicate with the chat system
 import { openConversation } from '../../pages/Messages/chat';
 
 export default function ProductModal({ isOpen, product, onClose }) {
@@ -24,7 +23,6 @@ export default function ProductModal({ isOpen, product, onClose }) {
 
   if (!isOpen || !product) return null;
 
-  // Friend's updated seller information
   const rawSeller = product.seller;
 
   const seller = {
@@ -35,34 +33,23 @@ export default function ProductModal({ isOpen, product, onClose }) {
     location: product.location,
   };
 
-  // Friend's updated product images
   const images = product.images?.map((img) => img.url).filter(Boolean) || [];
 
-  // =========================================================
-  // YASSIN'S HANDLECONTACT FUNCTION - KEEP MY CHAT WORK
-  // =========================================================
-
   const handleContact = () => {
-    // 1. Check if user is logged in
     if (!user) {
       onClose();
       navigate('/signin');
       return;
     }
 
-    // 2. Get the seller ID
     const targetUserId = product.seller?.id;
 
     if (!targetUserId) return;
 
-    // 3. Callback to receive conversationId from chat.js
     function receiveConversationId(conversationId) {
       console.log("ProductModal received the ID:", conversationId);
 
-      // 4. Close ProductModal
       onClose();
-
-      // 5. Navigate to Messages with conversationId
       navigate('/messages', {
         state: {
           conversationId,
@@ -73,14 +60,9 @@ export default function ProductModal({ isOpen, product, onClose }) {
       });
     }
 
-    // 6. Call my chat.js function
     openConversation(targetUserId, receiveConversationId);
   };
-
-  // =========================================================
-  // FRIEND'S UPDATED PRODUCT MODAL DESIGN
-  // =========================================================
-
+  
   return (
     <Modal
       isOpen={isOpen}
@@ -206,7 +188,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
                   className="text-indigo-600 shrink-0"
                 />
 
-                <span>{seller.location}</span>
+                <span>{t(`campuses.${seller.location.toLowerCase()}`, seller.location)}</span>
               </div>
             )}
 

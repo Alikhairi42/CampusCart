@@ -52,10 +52,6 @@ export default function SignUp() {
     setIsSubmitting(true);
 
     try {
-      const defaultAvatar = typeof window !== 'undefined'
-        ? `${window.location.origin}/default-avatar.svg`
-        : 'https://campuscart.local/default-avatar.svg';
-
       const res = await register({
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
@@ -63,13 +59,13 @@ export default function SignUp() {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         gdprConsent: true,
-        avatarUrl: defaultAvatar,
+        avatarUrl: '',
       });
 
       if (res?.success) {
         navigate('/profile');
       } else {
-        const displayErr = res?.message || t(res?.i18nKey || 'errors.registrationFailed');
+        const displayErr = (res?.i18nKey && t(res.i18nKey)) || res?.message || t('errors.registrationFailed');
         setErrorMessage(displayErr);
       }
     } catch {

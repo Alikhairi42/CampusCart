@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, Settings, LogOut, Pencil } from 'lucide-react';
+import { Mail, Phone, Settings, LogOut, Pencil, MapPin } from 'lucide-react';
 import { Header } from '../../components';
-import { useAuth, readImageAsDataUrl } from '../../context';
+import { useAuth } from '../../context';
 import useListings from '../../hooks/useListings';
 import { Avatar, Button, Card } from '../../components/ui';
 import { apiGetMyFriends, apiSendFriendRequest, apiRemoveFriend } from '../../api';
@@ -16,8 +16,7 @@ import EditProfileModal from './EditProfileModal';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user, loading, logout, updateProfile } = useAuth();
-  const fileInputRef = useRef(null);
+  const { user, loading, logout } = useAuth();
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -63,14 +62,18 @@ export default function Profile() {
     }
   };
 
-  const handleAvatarUpload = (e) => {
-    readImageAsDataUrl(e.target.files[0], {
-      onLoaded: (avatarUrl) => updateProfile({ avatarUrl }),
+  const handleFriendAccepted = (acceptedUser) => {
+    setFriends((prev) => {
+      if (prev.some((f) => f.id === acceptedUser.id)) return prev;
+      return [{ ...acceptedUser, isFriend: true, isFollowing: true }, ...prev];
     });
-    e.target.value = '';
   };
 
   const handleSaveProduct = async (p) => {
+    if (typeof FormData !== 'undefined' && p instanceof FormData) {
+      return await addListing(p);
+    }
+
     const formData = new FormData();
 
     if (p instanceof FormData)
@@ -92,7 +95,7 @@ export default function Profile() {
     const id = itemOrId?.id || itemOrId;
     if (!id) return;
     const res = await deleteListing(id);
-    if (!res.success);
+    if (!res.success) return;
   };
 
   return (
@@ -102,18 +105,10 @@ export default function Profile() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         <Card className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
           <div className="shrink-0">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleAvatarUpload}
-              accept="image/*"
-              className="hidden"
-            />
             <Avatar
               size="2xl"
               src={user.avatarUrl}
-              onEdit={() => fileInputRef.current?.click()}
-              editLabel={t('profile.changeAvatar')}
+              alt={`${user.firstName || ''} ${user.lastName || ''}`}
             />
           </div>
 
@@ -130,7 +125,18 @@ export default function Profile() {
                   <Phone size={14} className="text-slate-400" /> {user.phone}
                 </span>
               )}
+              {user.campus && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin size={14} className="text-slate-400" />{' '}
+                  {t(`campuses.${user.campus.toLowerCase()}`, user.campus)}
+                </span>
+              )}
             </div>
+            {user.bio && (
+              <p className="text-sm text-slate-600 mt-2 text-center sm:text-left rtl:sm:text-right">
+                {user.bio}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -169,6 +175,7 @@ export default function Profile() {
               friends={friends}
               loading={loadingFriends}
               onToggleFriend={handleToggleFriend}
+              onFriendAccepted={handleFriendAccepted}
             />
           </div>
 

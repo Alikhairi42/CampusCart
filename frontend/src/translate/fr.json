@@ -25,10 +25,14 @@
   },
   "home": {
     "badge": "Place de marché étudiante",
+    "heroBadge": "Étudiants CampusCart",
     "title": "CampusCart",
+    "heroTitle": "Achetez, vendez et échangez entre vos campus en toute simplicité",
     "subtitle": "Achetez et vendez des manuels, de l'électronique et des services étudiants en toute sécurité sur votre campus.",
     "browse": "Explorer le marché",
     "sell": "Vendre un article",
+    "ourProducts": "Nos Produits",
+    "aboutUs": "À Propos",
     "featuredTitle": "Annonces en vedette",
     "featuredSubtitle": "Articles populaires de vos camarades",
     "viewAll": "Voir tout →",
@@ -54,7 +58,8 @@
     "join": "Rejoindre",
     "rights": "Marché Compus_Cart. Tous droits réservés.",
     "privacyPolicy": "Politique de Confidentialité",
-    "termsOfService": "Conditions d'Utilisation"
+    "termsOfService": "Conditions d'Utilisation",
+    "comingSoon": "Newsletter bientôt disponible"
   },
   "marketplace": {
     "title": "Marché du Campus",
@@ -76,7 +81,8 @@
     "searchPlaceholder": "Rechercher des produits...",
     "clearSearch": "Effacer la recherche",
     "noProducts": "Aucun article trouvé correspondant à vos filtres.",
-    "resetFilters": "Réinitialiser les filtres"
+    "resetFilters": "Réinitialiser les filtres",
+    "backToMarketplace": "Retour au marché"
   },
   "campuses": {
     "title": "Campus",
@@ -86,7 +92,8 @@
     "rabat": "Rabat",
     "khouribga": "Khouribga",
     "tetouan": "Tétouan",
-    "benguerir": "Benguerir"
+    "benguerir": "Benguerir",
+    "selectCampus": "Sélectionner un campus"
   },
   "auth": {
     "welcomeBack": "Bienvenue",
@@ -108,7 +115,8 @@
     "agreeToPolicies": "J'accepte la",
     "privacyPolicy": "Politique de confidentialité",
     "passwordRequirements": "Le mot de passe doit comporter au moins 8 caractères, une majuscule et un chiffre.",
-    "gdprConsentRequired": "Vous devez accepter la politique de confidentialité pour continuer."
+    "gdprConsentRequired": "Vous devez accepter la politique de confidentialité pour continuer.",
+    "username": "Nom d'utilisateur"
   },
   "cart": {
     "tabTitle": "Panier",
@@ -229,7 +237,8 @@
     "noConversations": "Aucune conversation",
     "noConversationsDesc": "Lorsque vous écrivez à un vendeur ou un étudiant, vos messages apparaîtront ici.",
     "startConversation": "Commencer la conversation",
-    "sayHello": "Dites bonjour ou posez une question sur le produit !"
+    "sayHello": "Dites bonjour ou posez une question sur le produit !",
+    "send": "Envoyer"
   },
   "profile": {
     "signInTitle": "Connectez-vous pour voir votre profil",
@@ -259,7 +268,11 @@
     "memberSince": "Membre depuis",
     "friends": "Amis",
     "friendsCount": "amis",
+    "friendRequests": "Demandes d'amis",
     "noFriends": "Vous n'avez aucun ami pour le moment.",
+    "noFriendRequests": "Aucune demande d'ami pour le moment.",
+    "accept": "Accepter",
+    "decline": "Refuser",
     "follow": "Suivre",
     "unfollow": "Ne plus suivre",
     "addFriend": "Ajouter en ami",
@@ -312,7 +325,20 @@
     "noListingsDesc": "Cliquez sur \"+ Nouvelle Annonce\" pour publier un article.",
     "activeStatus": "Actif",
     "titleRequired": "Le titre est requis",
-    "priceRequired": "Veuillez entrer un prix valide"
+    "priceRequired": "Veuillez entrer un prix valide",
+    "bio": "Biographie",
+    "bioPlaceholder": "Parlez-nous un peu de vous...",
+    "campus": "Campus",
+    "editProfileDesc": "Mettez à jour vos informations personnelles et votre photo de profil",
+    "phone": "Téléphone",
+    "preferredLanguage": "Langue préférée",
+    "selectLanguage": "Sélectionner la langue",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Supprimer la photo",
+    "categoryRequired": "Une catégorie valide est requise",
+    "confirmPasswordToDelete": "Veuillez saisir votre mot de passe pour confirmer la suppression du compte :",
+    "passwordMinLength": "Le nouveau mot de passe doit comporter au moins 8 caractères.",
+    "updating": "Mise à jour..."
   },
   "productCard": {
     "contact": "Contacter"
@@ -327,7 +353,12 @@
     "save": "Enregistrer",
     "saving": "Enregistrement...",
     "emptyTitle": "Aucun contenu disponible",
-    "emptyDesc": "Il n'y a rien à afficher ici pour le moment."
+    "emptyDesc": "Il n'y a rien à afficher ici pour le moment.",
+    "back": "Retour",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "loading": "Chargement...",
+    "deleting": "Suppression du compte..."
   },
   "errors": {
     "emailExists": "Un compte avec cet e-mail existe déjà.",
@@ -347,7 +378,8 @@
     "updateProfileFailed": "Échec de la mise à jour du profil. Veuillez réessayer.",
     "updatePasswordFailed": "Échec de la mise à jour du mot de passe. Veuillez réessayer.",
     "deleteAccountFailed": "Échec de la suppression du compte. Veuillez réessayer.",
-    "generic": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    "generic": "Une erreur inattendue s'est produite. Veuillez réessayer.",
+    "profileLoadFailed": "Échec du chargement du profil. Veuillez réessayer."
   },
   "notifications": {
     "orderShipped": "Commande expédiée",
@@ -366,7 +398,12 @@
     "books": "Livres & Études",
     "realEstate": "Logement & Chambres",
     "homeFurniture": "Maison & Mobilier",
-    "sportsHobbies": "Sports & Loisirs"
+    "sportsHobbies": "Sports & Loisirs",
+    "electronics": "Électronique",
+    "phones": "Téléphones",
+    "clothes": "Vêtements",
+    "shoes": "Chaussures",
+    "demo listings": "Annonces de démonstration"
   },
   "productModal": {
     "contactSeller": "Contacter le vendeur en Chat",
@@ -377,5 +414,8 @@
     "viewProfile": "Voir le profil",
     "save": "Ajouter aux favoris",
     "saved": "Ajouté aux favoris"
+  },
+  "header": {
+    "marketplace": "Explorer le marché"
   }
 }
