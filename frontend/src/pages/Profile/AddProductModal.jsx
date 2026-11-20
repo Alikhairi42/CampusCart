@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CAMPUSES } from '../../constants/campuses';
-import { readImageAsDataUrl, useAuth } from '../../context';
+import { useAuth } from '../../context';
 import { apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
 
@@ -45,30 +45,40 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             ? res.data.data
             : [];
           setBackendCategories(cats);
-          setProductForm((prev) => ({
-            ...prev,
-            title: '',
-            price: '',
-            description: '',
-            images: [],
-            campus: defaultCampus,
-            location: defaultCampus,
-            categoryId: cats[0]?.id ? String(cats[0].id) : '',
-          }));
+          setProductForm((prev) => {
+            prev.images?.forEach((img) => {
+              if (img.previewUrl) URL.revokeObjectURL(img.previewUrl);
+            });
+            return {
+              ...prev,
+              title: '',
+              price: '',
+              description: '',
+              images: [],
+              campus: defaultCampus,
+              location: defaultCampus,
+              categoryId: cats[0]?.id ? String(cats[0].id) : '',
+            };
+          });
         })
         .catch(() => {
           if (!isMounted) return;
           setBackendCategories([]);
-          setProductForm((prev) => ({
-            ...prev,
-            title: '',
-            price: '',
-            description: '',
-            images: [],
-            campus: defaultCampus,
-            location: defaultCampus,
-            categoryId: '',
-          }));
+          setProductForm((prev) => {
+            prev.images?.forEach((img) => {
+              if (img.previewUrl) URL.revokeObjectURL(img.previewUrl);
+            });
+            return {
+              ...prev,
+              title: '',
+              price: '',
+              description: '',
+              images: [],
+              campus: defaultCampus,
+              location: defaultCampus,
+              categoryId: '',
+            };
+          });
         });
     }
     return () => {
@@ -76,58 +86,68 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     };
   }, [isOpen, user?.campus]);
 
+  const handleClose = () => {
+    productForm.images.forEach((img) => {
+      if (img.previewUrl) URL.revokeObjectURL(img.previewUrl);
+    });
+    onClose();
+  };
+
   const handleImageUpload = (e) => {
     const rawFiles = e.target.files ? Array.from(e.target.files) : [];
     if (rawFiles.length === 0) return;
 
-    const currentCount = productForm.images.length;
-    if (currentCount >= 6) {
+    if (productForm.images.length >= 6) {
       alert(t('profile.maxPhotosAlert', 'Maximum 6 photos allowed'));
       e.target.value = '';
       return;
     }
 
-    const remainingSlots = 6 - currentCount;
-    if (rawFiles.length > remainingSlots) {
-      alert(t('profile.maxPhotosAlert', 'Maximum 6 photos allowed'));
-    }
+    const newImages = [];
 
-    const files = rawFiles.slice(0, remainingSlots);
+    rawFiles.forEach((file) => {
+      if (!file.type.startsWith('image/')) {
+        alert(t('profile.uploadTypeError', 'File must be an image'));
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert(t('profile.uploadSizeError', 'Image size must be under 5MB'));
+        return;
+      }
 
-    files.forEach((file) => {
-      readImageAsDataUrl(file, {
-        onLoaded: (dataUrl) => {
-          setProductForm((prev) => {
-            if (prev.images.length >= 6) return prev;
-            const newImage = {
-              id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-              dataUrl,
-              file, // Keep raw File object to upload to backend on submit
-            };
-            return {
-              ...prev,
-              images: [...prev.images, newImage].slice(0, 6),
-            };
-          });
-        },
-        onError: (err) => {
-          alert(
-            err === 'invalid_type'
-              ? t('profile.uploadTypeError', 'File must be an image')
-              : t('profile.uploadSizeError', 'Image size must be under 5MB')
-          );
-        },
+      newImages.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        previewUrl: URL.createObjectURL(file),
+        file,
       });
     });
 
+    if (newImages.length > 0) {
+      setProductForm((prev) => {
+        const updatedImages = [...prev.images, ...newImages];
+        if (updatedImages.length > 6) {
+          alert(t('profile.maxPhotosAlert', 'Maximum 6 photos allowed'));
+        }
+        return {
+          ...prev,
+          images: updatedImages.slice(0, 6),
+        };
+      });
+    }
+
     e.target.value = '';
   };
-
   const handleRemoveImage = (idToRemove) => {
-    setProductForm((prev) => ({
-      ...prev,
-      images: prev.images.filter((img) => img.id !== idToRemove),
-    }));
+    setProductForm((prev) => {
+      const removed = prev.images.find((img) => img.id === idToRemove);
+      if (removed?.previewUrl) {
+        URL.revokeObjectURL(removed.previewUrl);
+      }
+      return {
+        ...prev,
+        images: prev.images.filter((img) => img.id !== idToRemove),
+      };
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -160,7 +180,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       // Send product fields and actual image files together as FormData to /api/products
       const formData = new FormData();
       formData.append('title', titleTrimmed);
-      formData.append('price', String(Math.round(numPrice * 100) / 100));
+      formData.append('price', String(numPrice));
       formData.append('categoryId', String(resolvedCategoryId));
       const locationUpper = String(productForm.location || productForm.campus || 'RABAT').toUpperCase();
       formData.append('location', locationUpper);
@@ -169,38 +189,21 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       }
 
       productForm.images.forEach((img) => {
-        if (img.file instanceof File || img.file instanceof Blob) {
+        if (img.file) {
           formData.append('images', img.file);
-        } else if (img instanceof File || img instanceof Blob) {
-          formData.append('images', img);
-        } else if (typeof img.dataUrl === 'string' && img.dataUrl.startsWith('data:')) {
-          try {
-            const arr = img.dataUrl.split(',');
-            const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/png';
-            const bstr = atob(arr[1]);
-            let n = bstr.length;
-            const u8arr = new Uint8Array(n);
-            while (n--) {
-              u8arr[n] = bstr.charCodeAt(n);
-            }
-            const blob = new Blob([u8arr], { type: mime });
-            formData.append('images', blob, 'image.png');
-          } catch {
-            // ignore malformed dataUrl
-          }
         }
       });
 
       if (onAdd) {
         const res = await onAdd(formData);
         if (res && res.success === false) {
-          setError(res.message || t(res.i18nKey || 'errors.generic'));
+          setError((res.i18nKey && t(res.i18nKey)) || res.message || t('errors.generic'));
           setIsSubmitting(false);
           return;
         }
       }
 
-      onClose();
+      handleClose();
     } catch (err) {
       setError(err?.message || t('errors.generic'));
     } finally {
@@ -212,14 +215,14 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const categoryOptions = backendCategories.map((cat) => ({
     value: cat.id,
     label: cat.name
-      ? (cat.name.charAt(0).toUpperCase() + cat.name.slice(1))
+      ? t(`categories.${cat.name.toLowerCase()}`, cat.name.charAt(0).toUpperCase() + cat.name.slice(1))
       : `Category ${cat.id}`,
   }));
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title={t('profile.addNewListing')}
       className="max-h-[90vh] overflow-y-auto"
     >
@@ -241,7 +244,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
               {t('campuses.title', 'Campus')}
             </label>
             <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
-              {productForm.campus}
+              {t(`campuses.${productForm.campus?.toLowerCase()}`, productForm.campus)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +318,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
                 key={img.id}
                 className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden group bg-slate-50 shadow-2xs"
               >
-                <img src={img.dataUrl} alt="Product upload preview" className="w-full h-full object-cover" />
+                <img src={img.previewUrl} alt="Product upload preview" className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(img.id)}
@@ -350,7 +353,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isSubmitting}
           >
             {t('profile.cancel')}

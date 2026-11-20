@@ -25,10 +25,14 @@
   },
   "home": {
     "badge": "سوق الطلاب",
+    "heroBadge": "طلاب CampusCart",
     "title": "CampusCart",
+    "heroTitle": "بيع، اشترِ وبادل بين مختلف فروع كليتك بكل سهولة",
     "subtitle": "بيع واشترِ الكتب والإلكترونيات والخدمات الطلابية بأمان داخل حرمك الجامعي.",
     "browse": "تصفح السوق",
     "sell": "بيع منتج",
+    "ourProducts": "منتجاتنا",
+    "aboutUs": "من نحن",
     "featuredTitle": "عروض مميزة",
     "featuredSubtitle": "منتجات شائعة من زملائك الطلاب",
     "viewAll": "عرض الكل ←",
@@ -54,7 +58,8 @@
     "join": "انضمام",
     "rights": "سوق CampusCart. جميع الحقوق محفوظة.",
     "privacyPolicy": "سياسة الخصوصية",
-    "termsOfService": "شروط الخدمة"
+    "termsOfService": "شروط الخدمة",
+    "comingSoon": "النشرة الإخبارية قريباً"
   },
   "marketplace": {
     "title": "سوق الحرم الجامعي",
@@ -76,7 +81,8 @@
     "searchPlaceholder": "ابحث في المنتجات...",
     "clearSearch": "مسح البحث",
     "noProducts": "لم يتم العثور على أي منتجات مطابقة لخيارات البحث.",
-    "resetFilters": "إعادة ضبط الفلاتر"
+    "resetFilters": "إعادة ضبط الفلاتر",
+    "backToMarketplace": "العودة إلى السوق"
   },
   "campuses": {
     "title": "الحرم الجامعي",
@@ -86,7 +92,8 @@
     "rabat": "الرباط",
     "khouribga": "خريبكة",
     "tetouan": "تطوان",
-    "benguerir": "ابن جرير"
+    "benguerir": "ابن جرير",
+    "selectCampus": "اختر الحرم الجامعي"
   },
   "auth": {
     "welcomeBack": "مرحباً بعودتك",
@@ -108,7 +115,8 @@
     "agreeToPolicies": "أوافق على",
     "privacyPolicy": "سياسة الخصوصية",
     "passwordRequirements": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتحتوي على حرف كبير ورقم.",
-    "gdprConsentRequired": "يجب الموافقة على سياسة الخصوصية للمتابعة."
+    "gdprConsentRequired": "يجب الموافقة على سياسة الخصوصية للمتابعة.",
+    "username": "اسم المستخدم"
   },
   "cart": {
     "tabTitle": "السلة",
@@ -229,7 +237,8 @@
     "noConversations": "لا توجد محادثات بعد",
     "noConversationsDesc": "عندما تتواصل مع بائع أو طالب، ستظهر محادثاتك هنا.",
     "startConversation": "ابدأ المحادثة",
-    "sayHello": "قل مرحباً أو اطرح سؤالاً حول المنتج!"
+    "sayHello": "قل مرحباً أو اطرح سؤالاً حول المنتج!",
+    "send": "إرسال"
   },
   "profile": {
     "signInTitle": "سجل الدخول لعرض ملفك الشخصي",
@@ -259,7 +268,11 @@
     "memberSince": "عضو منذ",
     "friends": "الأصدقاء",
     "friendsCount": "أصدقاء",
+    "friendRequests": "طلبات الصداقة",
     "noFriends": "ليس لديك أي أصدقاء حتى الآن.",
+    "noFriendRequests": "لا توجد طلبات صداقة حالياً.",
+    "accept": "قبول",
+    "decline": "رفض",
     "follow": "متابعة",
     "unfollow": "إلغاء المتابعة",
     "addFriend": "إضافة صديق",
@@ -312,7 +325,20 @@
     "noListingsDesc": "انقر على \"+ إعلان جديد\" لنشر سلعة أو خدمة يراها زملاؤك.",
     "activeStatus": "نشط",
     "titleRequired": "العنوان مطلوب",
-    "priceRequired": "يرجى إدخال سعر صحيح"
+    "priceRequired": "يرجى إدخال سعر صحيح",
+    "bio": "نبذة شخصية",
+    "bioPlaceholder": "أخبر الآخرين عن نفسك...",
+    "campus": "الحرم الجامعي",
+    "editProfileDesc": "تحديث معلوماتك الشخصية وصورة ملفك الشخصي",
+    "phone": "الهاتف",
+    "preferredLanguage": "اللغة المفضلة",
+    "selectLanguage": "اختر اللغة",
+    "changePhoto": "تغيير الصورة",
+    "removePhoto": "حذف الصورة",
+    "categoryRequired": "يرجى تحديد فئة صالحة",
+    "confirmPasswordToDelete": "يرجى إدخال كلمة المرور لتأكيد حذف الحساب:",
+    "passwordMinLength": "يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.",
+    "updating": "جاري التحديث..."
   },
   "productCard": {
     "contact": "مراسلة"
@@ -327,7 +353,12 @@
     "save": "حفظ",
     "saving": "جارٍ الحفظ...",
     "emptyTitle": "لا توجد عناصر حالياً",
-    "emptyDesc": "لا يوجد أي محتوى لعرضه هنا في الوقت الحالي."
+    "emptyDesc": "لا يوجد أي محتوى لعرضه هنا في الوقت الحالي.",
+    "back": "رجوع",
+    "prev": "السابق",
+    "next": "التالي",
+    "loading": "جاري التحميل...",
+    "deleting": "جاري حذف الحساب..."
   },
   "errors": {
     "emailExists": "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
@@ -347,7 +378,8 @@
     "updateProfileFailed": "فشل تحديث الملف الشخصي. يرجى المحاولة مجدداً.",
     "updatePasswordFailed": "فشل تحديث كلمة المرور. يرجى المحاولة مجدداً.",
     "deleteAccountFailed": "فشل حذف الحساب. يرجى المحاولة مجدداً.",
-    "generic": "حدث خطأ غير متوقع. يرجى المحاولة مجدداً."
+    "generic": "حدث خطأ غير متوقع. يرجى المحاولة مجدداً.",
+    "profileLoadFailed": "فشل تحميل الملف الشخصي. يرجى المحاولة مرة أخرى."
   },
   "notifications": {
     "orderShipped": "تم شحن الطلب",
@@ -366,7 +398,12 @@
     "books": "كتب ودراسة",
     "realEstate": "سكن وغرف",
     "homeFurniture": "أثاث ومنزل",
-    "sportsHobbies": "رياضة وهوايات"
+    "sportsHobbies": "رياضة وهوايات",
+    "electronics": "إلكترونيات",
+    "phones": "هواتف",
+    "clothes": "ملابس",
+    "shoes": "أحذية",
+    "demo listings": "إعلانات تجريبية"
   },
   "productModal": {
     "contactSeller": "مراسلة البائع في الدردشة",
@@ -377,5 +414,8 @@
     "viewProfile": "عرض الملف الشخصي",
     "save": "إضافة إلى المفضلة",
     "saved": "في المفضلة"
+  },
+  "header": {
+    "marketplace": "استكشف السوق"
   }
 }

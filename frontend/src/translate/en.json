@@ -25,10 +25,14 @@
   },
   "home": {
     "badge": "Student Marketplace",
+    "heroBadge": "CampusCart Students",
     "title": "CampusCart",
+    "heroTitle": "Buy, Sell & Trade Across Your Campuses with Ease",
     "subtitle": "Buy and sell textbooks, electronics, and student services safely within your campus community.",
     "browse": "Browse Marketplace",
     "sell": "Sell an Item",
+    "ourProducts": "Our Products",
+    "aboutUs": "About Us",
     "featuredTitle": "Featured Listings",
     "featuredSubtitle": "Popular items from fellow students",
     "viewAll": "View All →",
@@ -54,7 +58,8 @@
     "join": "Join",
     "rights": "Compus_Cart Marketplace. All rights reserved.",
     "privacyPolicy": "Privacy Policy",
-    "termsOfService": "Terms of Service"
+    "termsOfService": "Terms of Service",
+    "comingSoon": "Newsletter coming soon"
   },
   "marketplace": {
     "title": "Campus Marketplace",
@@ -76,7 +81,8 @@
     "searchPlaceholder": "Search products...",
     "clearSearch": "Clear search",
     "noProducts": "No listings found matching your filters.",
-    "resetFilters": "Reset Filters"
+    "resetFilters": "Reset Filters",
+    "backToMarketplace": "Back to Marketplace"
   },
   "campuses": {
     "title": "Campus",
@@ -86,7 +92,8 @@
     "rabat": "Rabat",
     "khouribga": "Khouribga",
     "tetouan": "Tetouan",
-    "benguerir": "Benguerir"
+    "benguerir": "Benguerir",
+    "selectCampus": "Select campus"
   },
   "auth": {
     "welcomeBack": "Welcome Back",
@@ -108,7 +115,8 @@
     "agreeToPolicies": "I agree to the",
     "privacyPolicy": "Privacy Policy",
     "passwordRequirements": "Password must be at least 8 characters and contain an uppercase letter and a number.",
-    "gdprConsentRequired": "You must agree to the privacy policy to continue."
+    "gdprConsentRequired": "You must agree to the privacy policy to continue.",
+    "username": "Username"
   },
   "cart": {
     "tabTitle": "Cart",
@@ -229,7 +237,8 @@
     "noConversations": "No conversations yet",
     "noConversationsDesc": "When you contact a seller or student, your chats will appear here.",
     "startConversation": "Start the conversation",
-    "sayHello": "Say hello or ask a question about the product!"
+    "sayHello": "Say hello or ask a question about the product!",
+    "send": "Send"
   },
   "profile": {
     "signInTitle": "Sign in to view your Profile",
@@ -259,7 +268,11 @@
     "memberSince": "Member since",
     "friends": "Friends",
     "friendsCount": "friends",
+    "friendRequests": "Friend Requests",
     "noFriends": "You do not have any friends yet.",
+    "noFriendRequests": "No friend requests at the moment.",
+    "accept": "Accept",
+    "decline": "Decline",
     "follow": "Follow",
     "unfollow": "Unfollow",
     "addFriend": "Add Friend",
@@ -319,7 +332,13 @@
     "selectLanguage": "Select language...",
     "editProfileDesc": "Update your personal details and avatar",
     "titleRequired": "Title is required",
-    "priceRequired": "Please enter a valid price"
+    "priceRequired": "Please enter a valid price",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "categoryRequired": "Valid category is required",
+    "confirmPasswordToDelete": "Please enter your password to confirm account deletion:",
+    "passwordMinLength": "New password must be at least 8 characters long.",
+    "updating": "Updating..."
   },
   "productCard": {
     "contact": "Contact"
@@ -334,7 +353,12 @@
     "save": "Save",
     "saving": "Saving...",
     "emptyTitle": "No content available",
-    "emptyDesc": "There is nothing to display here right now."
+    "emptyDesc": "There is nothing to display here right now.",
+    "back": "Back",
+    "prev": "Previous",
+    "next": "Next",
+    "loading": "Loading...",
+    "deleting": "Deleting Account..."
   },
   "errors": {
     "emailExists": "An account with this email already exists.",
@@ -354,7 +378,8 @@
     "updateProfileFailed": "Failed to update profile. Please try again.",
     "updatePasswordFailed": "Failed to update password. Please try again.",
     "deleteAccountFailed": "Failed to delete account. Please try again.",
-    "generic": "An unexpected error occurred. Please try again."
+    "generic": "An unexpected error occurred. Please try again.",
+    "profileLoadFailed": "Failed to load profile. Please try again."
   },
   "notifications": {
     "orderShipped": "Order Shipped",
@@ -373,7 +398,12 @@
     "books": "Books & Study",
     "realEstate": "Housing & Rooms",
     "homeFurniture": "Home & Furniture",
-    "sportsHobbies": "Sports & Hobbies"
+    "sportsHobbies": "Sports & Hobbies",
+    "electronics": "Electronics",
+    "phones": "Phones",
+    "clothes": "Clothes",
+    "shoes": "Shoes",
+    "demo listings": "Demo Listings"
   },
   "productModal": {
     "contactSeller": "Contact Seller in Chat",
@@ -384,5 +414,8 @@
     "viewProfile": "View Profile",
     "save": "Save to Favorites",
     "saved": "Saved to Favorites"
+  },
+  "header": {
+    "marketplace": "Explore Marketplace"
   }
 }
