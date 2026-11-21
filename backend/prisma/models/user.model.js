@@ -58,59 +58,6 @@ const findFullUserData = async (id) => {
 };
 
 
-
-//===================this is salah's part=======================
-
-const checkUserIfExists = async (id) =>
-{
-  const user = await prisma.user.findUnique({
-    where :{
-      id : id
-    }
-  });
-  return user;
-}
-
-const friends = async (userId) =>
-{
-  const friends = await prisma.friendship.findMany({
-    where: {
-      status: "ACCEPTED",
-      OR: [
-        { requesterId: userId },
-        { addresseeId: userId }
-      ]
-    },
-    include: {
-      requester: {
-        select :
-        {
-
-          id: true,
-          firstName : true,
-          lastName: true,
-          avatarUrl: true,
-          isOnline: true
-        }
-      },
-      addressee:
-      {
-        select :
-        {
-          id: true,
-          firstName : true,
-          lastName: true,
-          avatarUrl: true,
-          isOnline: true
-        }
-      }
-    }
-  });
-  return friends;
-}
-
-
-
 module.exports = {
   findUserByEmail,
   findUserById,
@@ -118,6 +65,4 @@ module.exports = {
   updateUser,
   findUserByUsername,
   findFullUserData,
-  checkUserIfExists,
-  friends
 };

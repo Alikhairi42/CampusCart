@@ -14,6 +14,7 @@ const updateMyProfile = async (userId, updateData) => {
   try {
     return await userModel.updateUser(userId, updateData);
   } catch (error) {
+    console.error("updateMyprodu", error)
     if (error.code === "P2025") {
       throw new AppError("User not found", 404, "USER_NOT_FOUND");
     }
