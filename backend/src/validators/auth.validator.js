@@ -39,4 +39,13 @@ const verifyUuid = z.object({
   id: z.string().uuid(),
 })
 
+const updatePofile = z.object({
+  campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])),
+  phone: z.string().trim().regex(/^\d+$/),
+  firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
+  lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
+  avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default(""),
+  bio: z.string().trim().max(250, "Bio must be at most 250 characters"),
+})
+
 module.exports = { registerSchema, loginSchema, verifyUuid};
