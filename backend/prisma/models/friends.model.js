@@ -42,5 +42,59 @@ const deleteFriend = async(id)=>{
     })
 }
 
-module.exports = {createFriendship, checkship, updateFriend, findFriendById , deleteFriend};
+const getpendigrequest = async(id)=>{
+    return await prisma.friendship.findMany({
+      where: {
+        addresseeId: id,
+        status: "PENDING",
+      },
+      include: {
+        requester: {
+          select:{
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
+      },
+    });
+}
+
+const get_my_frinds = async(id)=>{
+
+    return await prisma.friendship.findMany({
+      where:{
+        status: "ACCEPTED",
+        OR:{
+          addresseeId: id,
+          requesterId: id,
+        }
+      },
+      include:{
+        requester: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          } 
+        },
+        addressee: {
+            select: {
+              id: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+              avatarUrl: true,
+          }, 
+        },
+      },
+    });
+}
+
+
+module.exports = {createFriendship, checkship, updateFriend, findFriendById , deleteFriend, getpendigrequest ,get_my_frinds};
 

@@ -12,20 +12,6 @@ const getPublicProfile = async (userId) => {
 
 const updateMyProfile = async (userId, updateData) => {
   try {
-    const all_compus = [
-    "RABAT",
-    "KHOURIBGA",
-    "BENGUERIR",
-    "TETOUAN"
-    ];
-    if(typeof updateData.campus != "string"){
-      throw new AppError("invalid campus", 400, "VALIDATION_ERROR");
-    }
-    campus_upper = updateData.campus.trim().toUpperCase();
-    if(!all_compus.includes(campus_upper)){
-        throw new AppError("invalid campus", 400, "VALIDATION_ERROR");
-    }
-    updateData.campus = campus_upper;
     return await userModel.updateUser(userId, updateData);
   } catch (error) {
     console.error("updateMyprodu", error)

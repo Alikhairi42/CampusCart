@@ -7,5 +7,6 @@ const verify = require("../validators/auth.validator");
 
 router.post("/requester", verifyToken, friendController.sendRequest);
 router.put("/requester/:id", verifyToken, validate(verify.verifyUuid, "params"), friendController.accept_Or_decline);
-
+router.get("/requestes",verifyToken, friendController.allrequest);
+router.get("/me/friends",verifyToken, friendController.getFriend);
 module.exports = router;
