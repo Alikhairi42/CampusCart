@@ -1,4 +1,4 @@
-const { z } = require("zod");
+const { z, optional } = require("zod");
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email format"),
@@ -39,4 +39,15 @@ const verifyUuid = z.object({
   id: z.string().uuid(),
 })
 
-module.exports = { registerSchema, loginSchema, verifyUuid};
+const updatePofile = z.object({
+
+  campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
+  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").optional(),
+  firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
+  lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
+  avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
+  bio: z.string().trim().max(250, "Bio must be at most 250 characters").optional(),
+  
+})
+
+module.exports = { registerSchema, loginSchema, verifyUuid, updatePofile};

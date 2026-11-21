@@ -1,7 +1,4 @@
-const bcrypt = require("bcrypt");
 const gdprService = require("../services/gdpr.service");
-const { success } = require("zod");
-
 const GetConsent = async (req, res, next) => {
     try {
         const userId = req.user.userId;
@@ -41,5 +38,29 @@ const Exportdata = async(req,res, next)=>{
     }
 }
 
+const DeleteAccount = async (req,res, next)=>{
+    const userid = req.user.userId;
+    const password = req.body.password;
+    // console.log(JSON.stringify(req.body));
+    try {
+        deleted = await gdprService.DeleteAccount(userid, password);
+        res.clearCookie("token",{
+        httpOnly: true,
+        secure: true,
+        path: "/",
+    });
+        res.status(200).json({
+            success: true,
+            data: "done deleting"
+        });
+        }
+        catch(error)
+    {
+        console.error("GDPR Export data Error:", error);
+        next(error);
 
-module.exports = { GetConsent, Exportdata };
+    }
+}
+
+
+module.exports = { GetConsent, Exportdata, DeleteAccount };

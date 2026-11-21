@@ -27,6 +27,9 @@ const getPublicProfile = async (req, res, next) => {
 
 const updateMyProfile = async (req, res, next) => {
   try {
+    if (req.body.campus === "") {
+        delete req.body.campus;
+    }
     const { firstName, lastName, bio, phone, campus, avatarUrl } = req.body;
     
     const updatedUser = await userService.updateMyProfile(req.user.userId, {
@@ -53,22 +56,5 @@ const updateMyProfile = async (req, res, next) => {
   }
 };
 
-//======================================this is salah's part==================
-const getFriends = async (req, res, next)=>
-{
-    try 
-    {
-      const id = req.user.userId;      
-      const friends = await userService.getFriends(id);
-        return (res.status(200).json({
-            success: true, data : friends
-        }))
-    }
-    catch(error)
-    {
-        next(error);
-    }
-}
 
-
-module.exports = { getPublicProfile, updateMyProfile , getFriends};
+module.exports = { getPublicProfile, updateMyProfile};

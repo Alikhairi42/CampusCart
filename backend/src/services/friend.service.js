@@ -10,7 +10,7 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
     }
 
     const targetUser = await userModel.findUserById(addresseeId)
-    if (!targetUser || targetUser.isDeleted) {
+    if (!targetUser) {
         throw new AppError("User not found", 404, "USER_NOT_FOUND");
     }
 
@@ -31,7 +31,6 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
     if(!friendship){
         throw new AppError("Friend request not found", 404, "REQUEST_NOT_FOUND");
     }
-    console.log(Id_fr,  action, revc);
 
     if(friendship.addresseeId !== revc){
         throw new AppError("You are not authorized to respond to this request", 403, "FORBIDDEN");
@@ -55,5 +54,12 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
     }
 };
 
+const allrequestserver = async(id) =>{
+    return await friendModul.getpendigrequest(id);
+}
 
-module.exports = { sendFriendRequest, handleFriendRequest}
+const get_all_frinds = async(id)=>{
+    return await friendModul.get_my_frinds(id);
+}
+
+module.exports = { sendFriendRequest, handleFriendRequest, allrequestserver,get_all_frinds}

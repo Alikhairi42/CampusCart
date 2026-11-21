@@ -120,3 +120,35 @@ Accepter wla Refuser demande dyal sdaqa.
 | 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich |
 | 403 | FORBIDDEN | You are not authorized to respond to this request | Requester bgha y-accepter demande dyalo |
 | 404 | REQUEST_NOT_FOUND | Friend request not found | Demande ma kaynach |
+
+### 5. GET /friends/requests
+Jib lista dyal ga3 les demandes d sdaqa li wslou l-user w mazal m3elqin (`PENDING`).
+
+**Request**
+*Walo (Empty)*
+
+**Response 200 OK**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "requestId": "8176cf51-be73-4f72-a49c-78fa785cc691",
+      "createdAt": "2026-11-17T23:45:59.893Z",
+      "sender": {
+        "id": "a214e3d1-5fc1-40e7-92e8-7f3dd3c1b7b0",
+        "username": "ahmed_dev",
+        "firstName": "Ahmed",
+        "lastName": "Alami",
+        "avatarUrl": "https://i.pravatar.cc/150?img=3"
+      }
+    }
+  ]
+}
+```
+
+**Errors**
+
+| Status | Code | Message | Imta |
+|---|---|---|---|
+| 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich wla token expired |
