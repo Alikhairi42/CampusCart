@@ -10,7 +10,7 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
     }
 
     const targetUser = await userModel.findUserById(addresseeId)
-    if (!targetUser || targetUser.isDeleted) {
+    if (!targetUser) {
         throw new AppError("User not found", 404, "USER_NOT_FOUND");
     }
 
