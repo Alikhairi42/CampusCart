@@ -48,7 +48,7 @@ const allrequest = async(req , res, next) =>{
 
 const getFriend = async(req, res, next)=>{
     try{
-        const allfriend = friendService.get_all_frinds(req,user,userId);
+        const allfriend = friendService.get_all_frinds(req.user.userId);
         res.status(200),json({
             success: true,
             data: allfriend
