@@ -3,6 +3,8 @@ const friendService = require("../services/friend.service");
 const { json, success } = require("zod");
 const { ne } = require("zod/v4/locales");
 
+//===============this is ali's part===========================================
+
 const sendRequest = async(req, res, next)=>{
     try{
         const newship = await friendService.sendFriendRequest(req.user.userId, req.body.userId)
@@ -59,4 +61,6 @@ const getFriend = async(req, res, next)=>{
         next(error);
     }
 }
+
+
 module.exports = {sendRequest ,accept_Or_decline , allrequest, getFriend}

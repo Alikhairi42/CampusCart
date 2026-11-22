@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Header, ProductCard, ProductModal } from '../../components';
-import { EmptyState, Button, Badge, Pagination } from '../../components/ui';
+import { EmptyState, Button, Badge } from '../../components/ui';
 import useListings from '../../hooks/useListings';
-import usePagination from '../../hooks/usePagination';
 
 // Home component: clean and lightweight landing page
 // Shows a simple banner and featured marketplace products
@@ -14,13 +13,8 @@ export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [allProducts, , { loading }] = useListings();
 
-  // 16 products per page (4 rows x 4 columns)
-  const {
-    currentItems: paginatedProducts,
-    currentPage,
-    totalPages,
-    setCurrentPage,
-  } = usePagination(allProducts, 16);
+  // Show the first 8 products for a clean preview
+  const featuredProducts = allProducts.slice(0, 8);
 
   return (
     <div className="font-sans min-h-screen bg-slate-50">
@@ -94,9 +88,9 @@ export default function Home() {
         </div>
 
         {/* Product Grid */}
-        {paginatedProducts.length > 0 ? (
+        {featuredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {paginatedProducts.map((product) => (
+            {featuredProducts.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -107,13 +101,6 @@ export default function Home() {
         ) : !loading ? (
           <EmptyState />
         ) : null}
-
-        {/* Pagination Controls */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
       </div>
 
       {/* Product Details & Seller Modal Popup */}

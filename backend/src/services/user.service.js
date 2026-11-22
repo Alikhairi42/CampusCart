@@ -22,7 +22,6 @@ const updateMyProfile = async (userId, updateData) => {
   }
 };
 
-
 module.exports = {
   getPublicProfile,
   updateMyProfile
