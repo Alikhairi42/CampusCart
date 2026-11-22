@@ -76,8 +76,6 @@ export default function Profile() {
 
     const formData = new FormData();
 
-    if (p instanceof FormData)
-        return await addListing(p);
     formData.append('title', p.title);
     formData.append('price', p.price);
     formData.append('categoryId', p.categoryId);

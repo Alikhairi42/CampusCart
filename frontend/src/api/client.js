@@ -63,11 +63,13 @@ export const apiUpdatePassword = ({ currentPassword, newPassword }) =>
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
 
-export const apiUpdateProfile = (profileData) =>
-  request("/users/me", {
+export const apiUpdateProfile = (profileData) => {
+  const isFormData = typeof FormData !== "undefined" && profileData instanceof FormData;
+  return request("/users/me", {
     method: "PUT",
-    body: JSON.stringify(profileData),
+    body: isFormData ? profileData : JSON.stringify(profileData),
   });
+};
 
 export const apiGetMyFriends = () => request("/users/me/friends");
 

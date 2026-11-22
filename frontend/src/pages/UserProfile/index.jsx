@@ -117,41 +117,17 @@ export default function UserProfile() {
       navigate('/signin');
       return;
     }
-    try {
-      const storageKey = `campus_cart_conversations_${currentUser.id}`;
-      const existingConv = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      const autoMessage = t('checkout.autoMessageSample', 'Hi! I saw your listings on CampusCart.');
-
-      const existingIndex = existingConv.findIndex((c) => c.name === displayName);
-      if (existingIndex >= 0) {
-        existingConv[existingIndex].messages.push({
-          id: Date.now(),
-          from: 'me',
-          text: autoMessage,
-        });
-        localStorage.setItem(storageKey, JSON.stringify(existingConv));
-      } else {
-        const newConv = {
-          id: Date.now(),
+    navigate('/messages', {
+      state: {
+        seller: {
+          id: profileData?.id || id,
           name: displayName,
-          role: 'Student',
           avatarUrl: profileData?.avatarUrl || '',
-          unread: 0,
-          messages: [
-            {
-              id: Date.now(),
-              from: 'me',
-              text: autoMessage,
-            },
-          ],
-        };
-        existingConv.unshift(newConv);
-        localStorage.setItem(storageKey, JSON.stringify(existingConv));
-      }
-    } catch {
-      // ignore storage errors
-    }
-    navigate('/messages');
+          isOnline: profileData?.isOnline,
+        },
+        initialMessage: t('checkout.autoMessageSample', 'Hi! I saw your listings on CampusCart.'),
+      },
+    });
   };
 
   // Handle Add Friend / Cancel Request / Unfriend action

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Loader2 } from 'lucide-react';
 
 const Button = forwardRef(function Button(
   {
@@ -8,6 +9,7 @@ const Button = forwardRef(function Button(
     icon,
     fullWidth = false,
     disabled = false,
+    isLoading = false,
     type = 'button',
     className = '',
     ...props
@@ -38,11 +40,11 @@ const Button = forwardRef(function Button(
     <button
       ref={ref}
       type={type}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       className={`inline-flex items-center justify-center font-medium rounded-xl cursor-pointer select-none transition disabled:opacity-50 disabled:cursor-not-allowed ${v} ${s} ${w} ${className}`}
       {...props}
     >
-      {icon}
+      {isLoading ? <Loader2 size={16} className="animate-spin" /> : icon}
       {children}
     </button>
   );

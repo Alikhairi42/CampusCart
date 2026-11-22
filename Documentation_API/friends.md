@@ -1,58 +1,90 @@
 # Friends API
 
+**Base URL:** `http://localhost:3000/api`
 
-Front khasso yzid `withCredentials: true` (Axios) wla `credentials: "include"` (Fetch).
+Kol endpoints dyal had section khassin b authentication cookie `token`.
+Frontend khasso `credentials: "include"` (Fetch) wella `withCredentials: true` (Axios).
+
+## Friendship statuses
+
+| Status | Ma'na |
+|---|---|
+| `PENDING` | Demande sentit w mazal ma declarach |
+| `ACCEPTED` | Friendship accepted |
+| `BLOCKED` | Status definiel f DB, walakin l-code actuel ma kayimplementihch |
 
 ---
 
-### 1. GET /friends
-Jib lista dyal s7ab kamlin (status dyalhom `ACCEPTED`) m3a ma3loumat dyalhom w wach online wla offline.
+## GET /api/friends
 
-**Request**
-*Walo (Empty)*
+Jib friendship records li status dyalhom `ACCEPTED` m3a info dyal requester w addressee.
 
-**Response 200 OK**
+**Auth:** Required
+
+**Response 200**
 ```json
 {
   "success": true,
   "data": [
     {
-      "id": "ed796d08-1a8a-47d4-bf74-f5010e4dd6a1",
-      "firstName": "Yassine",
-      "lastName": "Bennani",
-      "avatarUrl": "https://i.pravatar.cc/150?img=5",
-      "isOnline": true
+      "id": "friendship-uuid",
+      "requesterId": "user-uuid",
+      "addresseeId": "other-user-uuid",
+      "status": "ACCEPTED",
+      "createdAt": "2026-11-17T23:45:59.893Z",
+      "updatedAt": "2026-11-17T23:45:59.893Z",
+      "requester": {
+        "id": "user-uuid",
+        "username": "ahmed_dev",
+        "firstName": "Ahmed",
+        "lastName": "Alami",
+        "avatarUrl": "https://example.com/avatar.png",
+        "isOnline": false
+      },
+      "addressee": {
+        "id": "other-user-uuid",
+        "username": "yassine",
+        "firstName": "Yassine",
+        "lastName": "Bennani",
+        "avatarUrl": "",
+        "isOnline": true
+      }
     }
   ]
 }
 ```
 
-**Errors**
-
-| Status | Code | Message | Imta |
-|---|---|---|---|
-| 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich wla token expired |
+L-response hiya friendship record. Lat nisba l-friend li actual:
+- Ila current user howa `requester`, friend howa object dyal `addressee`.
+- Ila current user howa `addressee`, friend howa object dyal `requester`.
+- `isOnline` kayji f kol user nested object. Hta `BLOCKED` ma kayrj3ch.
 
 ---
 
-### 2. POST /friends/requests
-Kaysift demande dyal sdaqa l chi user akhor.
+## POST /api/friends/requests
 
-**Request Body**
+Kaytsift friend request. `userId` howa ID dyal l-user li bghiti tsift lih.
+
+**Auth:** Required
+
+**Request body**
 ```json
 {
-  "userId": "ed796d08-1a8a-47d4-bf74-f5010e4dd6a1"
+  "userId": "other-user-uuid"
 }
 ```
 
-**Response 201 Created**
+`userId` khassou valid UUID.
+
+**Response 201**
+
 ```json
 {
   "success": true,
   "data": {
-    "id": "8176cf51-be73-4f72-a49c-78fa785cc691",
-    "requesterId": "a214e3d1-5fc1-40e7-92e8-7f3dd3c1b7b0",
-    "addresseeId": "ed796d08-1a8a-47d4-bf74-f5010e4dd6a1",
+    "id": "friendship-uuid",
+    "requesterId": "current-user-uuid",
+    "addresseeId": "other-user-uuid",
     "status": "PENDING",
     "createdAt": "2026-11-17T23:45:59.893Z",
     "updatedAt": "2026-11-17T23:45:59.893Z"
@@ -62,46 +94,59 @@ Kaysift demande dyal sdaqa l chi user akhor.
 
 **Errors**
 
-| Status | Code | Message | Imta |
-|---|---|---|---|
-| 400 | CANNOT_FRIEND_SELF | You cannot send a friend request to yourself | Baghi ysift demande l rassou |
-| 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich |
-| 404 | USER_NOT_FOUND | User not found | L-user target ma kaynch f DB |
-| 409 | ALREADY_FRIENDS | You are already friends | Rakom deja s7ab (ACCEPTED) |
-| 409 | REQUEST_ALREADY_PENDING | A friend request is already pending | Kayna deja demande m3elqa binatkom |
+| Status | Code | Message | Ila chnu |
+|---:|---|---|---|
+| 400 | CANNOT_FRIEND_SELF | You cannot send a friend request to yourself | `userId` howa ID dyal current user |
+| 401 | NO_TOKEN | No token provided | Ma kaynch cookie |
+| 401 | INVALID_TOKEN | Invalid or expired token | Cookie invalid |
+| 404 | USER_NOT_FOUND | User not found | Target user ma kaynch |
+| 409 | ALREADY_FRIENDS | You are already friends | Friendship status howa `ACCEPTED` |
+| 409 | REQUEST_ALREADY_PENDING | A friend request is already pending | Kayna PENDING relationship binjoujou |
+| 500 | SERVER_ERROR | Something went wrong | Erreur interne |
 
 ---
 
-### 3. PUT /friends/requests/:id
-Accepter wla Refuser demande dyal sdaqa.
+## PUT /api/friends/requests/:id
 
-- `:id` = id dyal l-friendship (request).
-- Ghir **addressee (receiver)** howa li 3ndo l-haq y-respondi.
+Kayaccepti wlla kaydecline friend request.
 
-**Request Body**
+**Auth:** Required
+
+**URL parameter**
+- `id`: friendship UUID
+
+**Request body**
 ```json
 {
   "action": "accept"
 }
 ```
-*(L-action fiha ghir ya `"accept"` ya `"decline"`)*
 
-**Response 200 OK (Ila action = "accept")**
+`action` khasso ghir `accept` wella `decline`.
+Ghir l-user li howa `addresseeId` yqder yrespondi.
+
+### Accept
+
+**Response 200**
 ```json
 {
   "success": true,
   "data": {
-    "id": "8176cf51-be73-4f72-a49c-78fa785cc691",
-    "requesterId": "a214e3d1-5fc1-40e7-92e8-7f3dd3c1b7b0",
-    "addresseeId": "ed796d08-1a8a-47d4-bf74-f5010e4dd6a1",
+    "id": "friendship-uuid",
+    "requesterId": "sender-user-uuid",
+    "addresseeId": "current-user-uuid",
     "status": "ACCEPTED",
     "createdAt": "2026-11-17T23:45:59.893Z",
-    "updatedAt": "2026-11-17T23:45:59.893Z"
+    "updatedAt": "2026-11-17T23:50:00.000Z"
   }
 }
 ```
 
-**Response 200 OK (Ila action = "decline")**
+Accept response kaytwrap f `{ success: true, data: ... }`.
+
+### Decline
+
+**Response 200**
 ```json
 {
   "success": true,
@@ -111,44 +156,97 @@ Accepter wla Refuser demande dyal sdaqa.
 }
 ```
 
+Decline kaydelete friendship record mn DB.
+
 **Errors**
 
-| Status | Code | Message | Imta |
-|---|---|---|---|
-| 400 | INVALID_ACTION | Action must be either 'accept' or 'decline' | Sift action ghalat |
-| 400 | ALREADY_ACCEPTED | This request is already accepted | Deja accepted |
-| 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich |
-| 403 | FORBIDDEN | You are not authorized to respond to this request | Requester bgha y-accepter demande dyalo |
-| 404 | REQUEST_NOT_FOUND | Friend request not found | Demande ma kaynach |
+| Status | Code | Message | Ila chnu |
+|---:|---|---|---|
+| 400 | VALIDATION_ERROR | Invalid input | Friendship `id` mashi UUID valid |
+| 400 | ALREADY_ACCEPTED | This request is already accepted | Request deja accepted |
+| 400 | INVALID_ACTION | Action must be either 'accept' or 'decline' | Action invalid |
+| 401 | NO_TOKEN | No token provided | Ma kaynch cookie |
+| 401 | INVALID_TOKEN | Invalid or expired token | Cookie invalid |
+| 403 | FORBIDDEN | You are not authorized to respond to this request | Current user mashi addressee |
+| 404 | REQUEST_NOT_FOUND | Friend request not found | Friendship ma kaynach |
 
-### 5. GET /friends/requests
-Jib lista dyal ga3 les demandes d sdaqa li wslou l-user w mazal m3elqin (`PENDING`).
+---
 
-**Request**
-*Walo (Empty)*
+## GET /api/friends/requests
 
-**Response 200 OK**
+Jib ga3 les pending requests li wslou l-current user.
+
+**Auth:** Required
+
+**Response 200**
 ```json
 {
   "success": true,
   "data": [
     {
-      "requestId": "8176cf51-be73-4f72-a49c-78fa785cc691",
+      "id": "friendship-uuid",
+      "requesterId": "sender-user-uuid",
+      "addresseeId": "current-user-uuid",
+      "status": "PENDING",
       "createdAt": "2026-11-17T23:45:59.893Z",
-      "sender": {
-        "id": "a214e3d1-5fc1-40e7-92e8-7f3dd3c1b7b0",
+      "updatedAt": "2026-11-17T23:45:59.893Z",
+      "requester": {
+        "id": "sender-user-uuid",
         "username": "ahmed_dev",
         "firstName": "Ahmed",
         "lastName": "Alami",
-        "avatarUrl": "https://i.pravatar.cc/150?img=3"
+        "avatarUrl": "https://example.com/avatar.png"
       }
     }
   ]
 }
 ```
 
+`data: []` ila ma kaynach pending requests.
+
 **Errors**
 
-| Status | Code | Message | Imta |
-|---|---|---|---|
-| 401 | UNAUTHORIZED | Unauthorized | Ma m-connectich wla token expired |
+| Status | Code | Message |
+|---:|---|---|
+| 401 | NO_TOKEN | No token provided |
+| 401 | INVALID_TOKEN | Invalid or expired token |
+
+---
+
+## DELETE /api/friends/:id
+
+Kay7yed friendship. `id` yqder ykon ID dyal friendship row wella ID dyal friend. Ghir chi participant f friendship yqder y7yedha.
+
+**Auth:** Required
+
+**Response 200**
+```json
+{
+  "success": true,
+  "message": "Friend removed successfully"
+}
+```
+
+**Errors**
+
+| Status | Code | Message |
+|---:|---|---|
+| 400 | VALIDATION_ERROR | Invalid input |
+| 401 | NO_TOKEN | No token provided |
+| 401 | INVALID_TOKEN | Invalid or expired token |
+| 403 | FORBIDDEN | You are not authorized to remove this friendship |
+| 404 | FRIENDSHIP_NOT_FOUND | Friendship not found |
+
+---
+
+## Common error response
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ALREADY_FRIENDS",
+    "message": "You are already friends"
+  }
+}
+```

@@ -16,7 +16,7 @@ export default function SettingsModal({ isOpen, onClose }) {
   const [msg, setMsg] = useState(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(null);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
@@ -88,33 +88,27 @@ export default function SettingsModal({ isOpen, onClose }) {
 
   const handleDownloadData = async () => {
     setMsg(null);
-    setDownloadProgress(0);
+    setIsDownloading(true);
 
-    const [res] = await Promise.all([
-      exportGdprData(),
-      (async () => {
-        await new Promise((r) => setTimeout(r, 150));
-        for (let i = 1; i <= 5; i++) {
-          setDownloadProgress(i);
-          await new Promise((r) => setTimeout(r, 220));
-        }
-      })(),
-    ]);
-
-    setDownloadProgress(null);
-
-    if (res?.ok && res?.data) {
-      const data = res.data.data ?? res.data;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(blob),
-        download: `campuscart_data_${new Date().toISOString().slice(0, 10)}.json`,
-      });
-      a.click();
-      URL.revokeObjectURL(a.href);
-      setMsg({ type: 'success', text: t('profile.exportSuccess', 'Data downloaded successfully as JSON!') });
-    } else {
+    try {
+      const res = await exportGdprData();
+      if (res?.ok && res?.data) {
+        const data = res.data.data ?? res.data;
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = Object.assign(document.createElement('a'), {
+          href: URL.createObjectURL(blob),
+          download: `campuscart_data_${new Date().toISOString().slice(0, 10)}.json`,
+        });
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setMsg({ type: 'success', text: t('profile.exportSuccess', 'Data downloaded successfully as JSON!') });
+      } else {
+        setMsg({ type: 'error', text: t('errors.exportFailed', 'Failed to export data. Please try again.') });
+      }
+    } catch {
       setMsg({ type: 'error', text: t('errors.exportFailed', 'Failed to export data. Please try again.') });
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -170,24 +164,11 @@ export default function SettingsModal({ isOpen, onClose }) {
           variant="secondary"
           size="sm"
           fullWidth
-          disabled={downloadProgress !== null}
-          icon={downloadProgress === null ? <Download size={15} /> : null}
+          isLoading={isDownloading}
+          icon={<Download size={15} />}
           onClick={handleDownloadData}
         >
-          {downloadProgress !== null ? (
-            <div className="flex items-center justify-center gap-2 py-0.5">
-              {[1, 2, 3, 4, 5].map((dot) => (
-                <span
-                  key={dot}
-                  className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
-                    dot <= downloadProgress ? 'bg-emerald-500 scale-110' : 'bg-slate-300'
-                  }`}
-                />
-              ))}
-            </div>
-          ) : (
-            t('profile.downloadData', 'Download My Data (JSON)')
-          )}
+          {isDownloading ? t('profile.downloading', 'Downloading...') : t('profile.downloadData', 'Download My Data (JSON)')}
         </Button>
 
         <Button
