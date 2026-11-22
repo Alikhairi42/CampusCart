@@ -10,7 +10,6 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Send a basic email
 const sendEmail = async (to, subject, text) => {
   try {
     const info = await transporter.sendMail({

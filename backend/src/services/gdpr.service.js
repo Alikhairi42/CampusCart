@@ -29,7 +29,7 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
     id, hashedToken, new Date(Date.now() + 15 * 60 * 1000)
   );
 
-  const link = `${baseUrl || process.env.FRONTEND_URL}:8443/api/gdpr/confirm-delete?token=${token}`;
+  const link = `${baseUrl}/api/gdpr/confirm-delete?token=${token}`;
 
   await gdprModel.creategdprrequest(id, "DELETE", "PENDING");
   await emailService.sendDeletionLinkEmail(user.email, user.username, link);
@@ -49,9 +49,9 @@ const ConfirmDeleteAccount = async (token) => {
   const user = await userModel.findUserById(request.userId);
   if (!user) throw new AppError("User not found", 404);
 
+  await gdprModel.creategdprrequest(request.userId, "DELETE", "COMPLETED");
   await gdprModel.deleteuser(request.userId);
   await gdprModel.deleteDeleteToken(hashedToken);
-  await gdprModel.creategdprrequest(request.userId, "DELETE", "COMPLETED");
   await emailService.sendAccountDeletionEmail(user.email, user.username);
 
   return { success: true };
