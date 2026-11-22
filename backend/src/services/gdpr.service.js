@@ -23,10 +23,10 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
     throw new AppError("Invalid password", 401);
 
   const token = crypto.randomBytes(32).toString("hex");
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
+  const expiresAt = new Date();
+  expiresAt.setMinutes(expiresAt.getMinutes() + 15);
   await gdprModel.saveDeleteToken(
-    id, hashedToken, new Date(Date.now() + 15 * 60 * 1000)
+    id, token, expiresAt
   );
 
   const link = `${baseUrl}/api/gdpr/confirm-delete?token=${token}`;
@@ -37,30 +37,27 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
   return { message: "Confirmation email sent" };
 };
 
-const ConfirmDeleteAccount = async (token) => {
-  if (!token) throw new AppError("Token required", 400);
 
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-  const request = await gdprModel.findDeleteToken(hashedToken);
 
-  if (!request || request.expiresAt < new Date())
-    throw new AppError("Invalid or expired token", 400);
 
-  const user = await userModel.findUserById(request.userId);
-  if (!user) throw new AppError("User not found", 404);
-
-  await gdprModel.creategdprrequest(request.userId, "DELETE", "COMPLETED");
-  await gdprModel.deleteuser(request.userId);
-  await gdprModel.deleteDeleteToken(hashedToken);
-  await emailService.sendAccountDeletionEmail(user.email, user.username);
-
-  return { success: true };
-};
-
+const confirmDelete = async(token)=>{
+  if (!token)
+    throw new AppError("Token required", 400);
+  const saved_token = await gdprModel.gettoken(token);
+  if (!saved_token || saved_token.expiresAt < new Date())
+    throw new AppError("invalid or expired token", 400);
+  if (!await userModel.findUserById(saved_token.userId))
+    throw new AppError("User not found", 404);
+  const user = await userModel.findUserById(saved_token.userId);
+  gdprModel.creategdprrequest(user.userId, "DELETE", "COMPLETED");
+  emailService.sendDeletionEmail(user.email, user.username);
+  gdprModel.deleteToken(token);
+  gdprModel.deleteuser(saved_token.userId);
+  return {sucess : true};
+}
 
 module.exports = {
   Exportdata,
   RequestDeleteAccount,
-  ConfirmDeleteAccount,
-  DeleteAccount: RequestDeleteAccount,
-};
+  confirmDelete
+}

@@ -10,50 +10,46 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendEmail = async (to, subject, text) => {
-  try {
-    const info = await transporter.sendMail({
-      from: process.env.SMTP_USER,
-      to,
-      subject,
-      text,
+const sendEmail =  async(to, subject, text)=>
+{
+  try{
+    const info =  await transporter.sendMail({
+      to:to,
+      subject:subject,
+      text:text
     });
-
-    console.log("Email sent:", info.messageId);
-    return info;
-  } catch (error) {
-    console.error("Email error:", error.message);
+    console.log("Email sent " + info.messageId);
+  }
+  catch(error)
+  {
+    console.error("Email error : " + error.message);
     return null;
   }
 };
 
-// Account deletion link
-const sendDeletionLinkEmail = (to, name, link) => {
-  return sendEmail(
-    to,
-    "Confirm Account Deletion",
-    `Hello ${name || "User"},
+const sendDeletionLinkEmail = async (to, name, link) =>{
 
-Click this link to delete your account:
-${link}
-
-This link is valid for 15 minutes.`
+  await sendEmail(to,
+    "Confirm Deleting Account",
+    `Hello ${name || "User"}
+    Click this link to confirm deleting your accout,
+    ${link}
+    this link is valid for 15 minutes`
   );
 };
 
-// Account deletion confirmation
-const sendAccountDeletionEmail = (to, name) => {
-  return sendEmail(
-    to,
-    "Account Deleted",
-    `Hello ${name || "User"},
-
-Your account has been successfully deleted.`
+const sendDeletionEmail = async(to, name)=>{
+  await sendEmail(to,
+    "Deleting Account",
+    "Your account is deleted successfuly"
   );
 };
 
-module.exports = {
-  sendEmail,
-  sendDeletionLinkEmail,
-  sendAccountDeletionEmail,
-};
+const sendDataExportEmail = async (to, name)=>{
+  await sendEmail(to,
+    "Exporting Data",
+    "Your data is exported successfuly"
+  );
+}
+
+module.exports = {sendEmail, sendDeletionLinkEmail, sendDeletionEmail, sendDataExportEmail}

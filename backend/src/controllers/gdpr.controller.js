@@ -20,32 +20,31 @@ const DeleteAccount = async (req, res, next) => {
   }
 };
 
-const ConfirmDeletePage = (req, res) => {
-  const { token } = req.query;
-  if (!token) return res.send("Missing token");
 
-  res.send(`
-    <h2>Delete your account?</h2>
-    <p>This action cannot be undone.</p>
-    <form method="POST" action="/api/gdpr/confirm-delete">
-      <input type="hidden" name="token" value="${token}">
-      <button type="submit">Confirm deletion</button>
-    </form>
+const confirmDeletePage = async(req, res) =>{
+  token = req.query.token;
+   res.send(`
+    <h2>Delete Your Account?</h2>
+    <p>this action can not be undone.</p>
+     <form method="POST" action="/api/gdpr/confirm-delete">
+     <input type="hidden" name="token" value="${token}">
+    <button>Click Me</button>
   `);
-};
+}
 
-const ConfirmDelete = async (req, res, next) => {
+const confirmDelete = async(req, res, next)=>{
+  const token = req.body.token;
+
   try {
-    await gdprService.ConfirmDeleteAccount(req.body.token || req.query.token);
-
+    await gdprService.confirmDelete(token);
     res.clearCookie("token");
     res.send("<h2>Account successfully deleted!</h2><a href='/'>Return Home</a>");
-  } catch (err) {
-    res.status(err.statusCode || 400).send(
-      `<h2>Deletion failed</h2><p>${err.message}</p>`
-    );
   }
-};
+  catch(error)
+  {
+    next(error);
+  }
+}
 
+module.exports = {Exportdata, DeleteAccount, confirmDeletePage, confirmDelete};
 
-module.exports = { Exportdata, DeleteAccount, ConfirmDeletePage, ConfirmDelete };
