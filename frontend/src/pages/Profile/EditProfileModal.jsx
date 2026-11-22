@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Trash2 } from 'lucide-react';
+import { CAMPUSES } from '../../constants/campuses';
 import { useAuth } from '../../context';
-import { Modal, Avatar, FormField, Textarea, Button, FormError } from '../../components/ui';
+import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
 
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
@@ -28,13 +29,21 @@ export default function EditProfileModal({ isOpen, onClose }) {
         lastName: user.lastName || '',
         bio: user.bio || '',
         phone: user.phone || '',
-        campus: user.campus || '',
+        campus: (user.campus || '').toUpperCase(),
         avatarUrl: user.avatarUrl || '',
       });
       setAvatarFile(null);
       setError('');
     }
   }, [isOpen, user]);
+
+  const campusOptions = [
+    { value: '', label: t('campuses.selectCampus', 'Select campus') },
+    ...CAMPUSES.filter((c) => c.id !== 'ALL').map((c) => ({
+      value: c.id.toUpperCase(),
+      label: t(c.nameKey, c.defaultName),
+    })),
+  ];
 
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -51,10 +60,10 @@ export default function EditProfileModal({ isOpen, onClose }) {
       e.target.value = '';
       return;
     }
+
     setAvatarFile(file);
     const previewUrl = URL.createObjectURL(file);
     setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
-
     e.target.value = '';
   };
 
@@ -72,25 +81,28 @@ export default function EditProfileModal({ isOpen, onClose }) {
     setError('');
 
     try {
-      let finalAvatarUrl = profileForm.avatarUrl || '';
-
+      let res;
       if (avatarFile) {
-        finalAvatarUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(avatarFile);
+        const formData = new FormData();
+        formData.append('firstName', profileForm.firstName.trim());
+        formData.append('lastName', profileForm.lastName.trim());
+        formData.append('bio', profileForm.bio.trim());
+        formData.append('phone', profileForm.phone.trim());
+        if (profileForm.campus) {
+          formData.append('campus', profileForm.campus.trim().toUpperCase());
+        }
+        formData.append('avatar', avatarFile);
+        res = await updateProfile(formData);
+      } else {
+        res = await updateProfile({
+          firstName: profileForm.firstName.trim(),
+          lastName: profileForm.lastName.trim(),
+          bio: profileForm.bio.trim(),
+          phone: profileForm.phone.trim(),
+          campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
+          avatarUrl: profileForm.avatarUrl.trim(),
         });
       }
-
-      const res = await updateProfile({
-        firstName: profileForm.firstName.trim(),
-        lastName: profileForm.lastName.trim(),
-        bio: profileForm.bio.trim(),
-        phone: profileForm.phone.trim(),
-        campus: profileForm.campus.trim(),
-        avatarUrl: finalAvatarUrl,
-      });
 
       if (res?.success === false) {
         setError(t(res.i18nKey || 'errors.updateProfileFailed'));
@@ -121,16 +133,16 @@ export default function EditProfileModal({ isOpen, onClose }) {
         className="hidden"
       />
 
-      {/* Avatar */}
-      <div className="flex flex-col items-center justify-center mb-6">
+      {/* Avatar Preview */}
+      <div className="flex flex-col items-center justify-center mb-5">
         <Avatar
           size="xl"
           src={profileForm.avatarUrl}
           alt="Profile photo"
         />
 
-        {/* Two buttons controlling photo change / removal */}
-        <div className="flex items-center gap-2 mt-3.5">
+        {/* Buttons for photo: Upload Photo & Remove Photo */}
+        <div className="flex items-center gap-2 mt-3">
           <Button
             type="button"
             variant="outline"
@@ -139,20 +151,21 @@ export default function EditProfileModal({ isOpen, onClose }) {
             onClick={() => fileInputRef.current?.click()}
             className="text-xs font-semibold"
           >
-            {t('profile.changePhoto', 'Change photo')}
+            {t('profile.uploadPhoto', 'Upload photo')}
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            icon={<Trash2 size={14} />}
-            onClick={handleRemovePhoto}
-            disabled={!profileForm.avatarUrl}
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {t('profile.removePhoto', 'Remove photo')}
-          </Button>
+          {profileForm.avatarUrl && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              icon={<Trash2 size={14} />}
+              onClick={handleRemovePhoto}
+              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
+            >
+              {t('profile.removePhoto', 'Remove photo')}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -189,12 +202,12 @@ export default function EditProfileModal({ isOpen, onClose }) {
         />
 
         {/* Campus */}
-        <FormField
+        <Select
           size="sm"
           label={t('profile.campus', 'Campus')}
-          placeholder={t('profile.locationPlaceholder', 'Campus / City')}
           value={profileForm.campus}
           onChange={(e) => setProfileForm({ ...profileForm, campus: e.target.value })}
+          options={campusOptions}
         />
 
         {/* Phone */}

@@ -10,6 +10,7 @@ export default function FormField({
   helperText,
   showPasswordToggle,
   className = '',
+  size = 'md',
   ...props
 }) {
   const [showPass, setShowPass] = useState(false);
@@ -29,9 +30,11 @@ export default function FormField({
         <input
           type={showPasswordToggle && showPass ? 'text' : type}
           required={required}
-          className={`w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-600 ${
+          className={`w-full bg-white border border-gray-200 rounded-xl ${
+            size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
+          } outline-none focus:border-indigo-600 ${
             showPasswordToggle ? 'pr-10 rtl:pr-4 rtl:pl-10' : ''
-          } ${error ? 'border-red-400 bg-gray-700' : ''} ${className}`}
+          } ${error ? 'border-red-400 bg-red-50/50 text-red-900 focus:border-red-500' : ''} ${className}`}
           {...props}
         />
 

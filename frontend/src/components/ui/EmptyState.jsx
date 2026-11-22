@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 export default function EmptyState({
   title,
   description,
+  message,
   card = true,
   className = '',
   ...props
@@ -11,7 +12,7 @@ export default function EmptyState({
   const { t } = useTranslation();
 
   const displayTitle = title || t('common.emptyTitle', 'No content available');
-  const displayDescription = description || t('common.emptyDesc', 'There is nothing to display here right now.');
+  const displayDescription = description || message || t('common.emptyDesc', 'There is nothing to display here right now.');
 
   const cardStyle = card
     ? 'bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-12 my-4'

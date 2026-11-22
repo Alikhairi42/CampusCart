@@ -6,6 +6,7 @@ export default function Select({
   value,
   onChange,
   className = '',
+  size = 'md',
   ...props
 }) {
   return (
@@ -19,7 +20,9 @@ export default function Select({
       <select
         value={value}
         onChange={onChange}
-        className={`w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none cursor-pointer focus:border-indigo-600 ${className}`}
+        className={`w-full bg-white border border-gray-200 rounded-xl ${
+          size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
+        } outline-none cursor-pointer focus:border-indigo-600 ${className}`}
         {...props}
       >
         {options.map((opt) => (

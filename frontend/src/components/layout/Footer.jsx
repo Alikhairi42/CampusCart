@@ -37,10 +37,10 @@ export default function Footer() {
               <Link to="/marketplace" className="text-sm hover:text-white">
                 {t('footer.startShopping')}
               </Link>
-              <Link to="/marketplace/items" className="text-sm hover:text-white">
+              <Link to="/marketplace" className="text-sm hover:text-white">
                 {t('marketplace.items', 'Physical Items')}
               </Link>
-              <Link to="/marketplace/services" className="text-sm hover:text-white">
+              <Link to="/marketplace" className="text-sm hover:text-white">
                 {t('marketplace.services', 'Digital Services')}
               </Link>
             </div>

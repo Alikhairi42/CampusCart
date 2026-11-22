@@ -53,7 +53,7 @@ export default function Header() {
     }`;
 
   return (
-    <header className="sticky top-0 z-100 bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-4">
 
