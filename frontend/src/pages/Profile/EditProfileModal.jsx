@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context';
-import { apiUploadAvatar } from '../../api';
 import { Modal, Avatar, FormField, Textarea, Button, FormError } from '../../components/ui';
 
 export default function EditProfileModal({ isOpen, onClose }) {
@@ -73,21 +72,15 @@ export default function EditProfileModal({ isOpen, onClose }) {
     setError('');
 
     try {
-      let finalAvatarUrl = profileForm.avatarUrl;
+      let finalAvatarUrl = profileForm.avatarUrl || '';
 
       if (avatarFile) {
-        try {
-          const uploadRes = await apiUploadAvatar(avatarFile);
-          if (uploadRes.ok && (uploadRes.data?.data?.avatarUrl || uploadRes.data?.data?.user?.avatarUrl)) {
-            finalAvatarUrl = uploadRes.data?.data?.avatarUrl || uploadRes.data?.data?.user?.avatarUrl;
-          } else {
-            finalAvatarUrl = user?.avatarUrl || '';
-          }
-        } catch {
-          finalAvatarUrl = user?.avatarUrl || '';
-        }
-      } else if (!profileForm.avatarUrl) {
-        finalAvatarUrl = '';
+        finalAvatarUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(avatarFile);
+        });
       }
 
       const res = await updateProfile({
