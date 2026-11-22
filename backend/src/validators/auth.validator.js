@@ -1,4 +1,6 @@
-const { z, optional } = require("zod");
+const { z } = require("zod");
+
+//===============this is ali's part===========================================
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email format"),
@@ -43,11 +45,37 @@ const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
   phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").optional(),
-  firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
-  lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters"),
+  firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
+  lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
   bio: z.string().trim().max(250, "Bio must be at most 250 characters").optional(),
   
 })
 
-module.exports = { registerSchema, loginSchema, verifyUuid, updatePofile};
+const friendRequestSchema = z.object({
+  userId: z.string().uuid("Invalid UUID"),
+})
+
+const friendRequestActionSchema = z.object({
+  action: z.enum(["accept", "decline"]),
+})
+
+const twoFactorCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
+})
+
+const disableTwoFactorSchema = z.object({
+  password: z.string().min(1, "Password is required"),
+  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
+})
+
+module.exports = {
+  registerSchema,
+  loginSchema,
+  verifyUuid,
+  updatePofile,
+  friendRequestSchema,
+  friendRequestActionSchema,
+  twoFactorCodeSchema,
+  disableTwoFactorSchema,
+};

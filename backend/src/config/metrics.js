@@ -1,5 +1,6 @@
 const client = require("prom-client");
 const prisma = require("./prisma");
+const { method } = require("lodash");
 
 
 // Node internals for free: memory, CPU, event loop lag...
@@ -42,11 +43,14 @@ const httpDuration = new client.Histogram({
 });
 
 // Middleware: runs on EVERY request, measures it when the response finishes
-function metricsMiddleware(req, res, next) {
+function metricsMiddleware (req,res,next){
   const stop = httpDuration.startTimer();
-  res.on("finish", () => {
-    const route = req.route ? req.baseUrl + req.route.path : "unmatched";
-    const labels = { method: req.method, route, status: res.statusCode };
+  res.on ("finish", () => {
+    const labels  = {
+      method : req.method,
+      route : req.route ? req.baseUrl + req.route.path : "unmatched",
+      status : res.statusCode,
+    };
     httpRequestsTotal.inc(labels);
     stop(labels);
   });

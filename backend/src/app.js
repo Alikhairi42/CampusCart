@@ -8,50 +8,52 @@ const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
-const friend = require("./routes/friends.router.js");
+const friendRoutes = require("./routes/friends.routes.js");
 
 const path = require("path");
 
 
 const app = express();
 
-// middlewares
-
-
 app.use(express.json({ limit: "10mb" }));
-
-// app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
-app.use(metricsMiddleware);
 
 // Routes
+
+
+
+
 //--------ali---------------------//
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/friends", friend);
+app.use("/api/friends", friendRoutes);
+
+
+
+
+//--------salah---------------------//
 
 app.use("/api/gdpr", gdprRoutes);
-
-// salah hena fih ghadi tbqa tzide ok;
 app.use("/api/products", productRoutes);
 app.use("/api/category", categoryRoutes);
-//Abdelilah
-//  wire  the  status to apps 
-
-app.get("/api/status", statusHandler);
 app.use("/uploads", express.static(
   path.join(__dirname, "../uploads")
 ));
+//--------------------------------------//
 
 
- // hadi a sidi entrypoint  dyal l health li  kayn f __test__/healthtest
+//--------abdelilah---------------------//
+app.use(metricsMiddleware);
+app.get("/api/status", statusHandler);
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
 });
-// APi endpoint  for  metrics we can take  metrics usage ect from there .
 app.get("/api/metrics", metricsHandler);
-// 404 handler
+//---------------------------------------//
+
+
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -59,5 +61,4 @@ app.use((req, res) => {
   });
 });
 app.use(errorHandler);
-
 module.exports = app;

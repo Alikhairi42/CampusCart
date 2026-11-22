@@ -1,13 +1,11 @@
-const AppError = require("../utils/AppError");
 const friendService = require("../services/friend.service");
-const { json, success } = require("zod");
-const { ne } = require("zod/v4/locales");
+
+//===============this is ali's part===========================================
 
 const sendRequest = async(req, res, next)=>{
     try{
         const newship = await friendService.sendFriendRequest(req.user.userId, req.body.userId)
-        console.log(newship)
-        res.status(200).json({
+        res.status(201).json({
             success: true,
             data: newship,
         });
@@ -18,7 +16,6 @@ const sendRequest = async(req, res, next)=>{
     }
 }
 
-/// khasni nrj3 liha
 const accept_Or_decline = async(req, res , next)=>{
    try {
         const result = await friendService.handleFriendRequest(
@@ -27,7 +24,10 @@ const accept_Or_decline = async(req, res , next)=>{
             req.user.userId
         );
 
-     res.status(200).json(result);
+     res.status(200).json({
+        success: true,
+        data: result,
+     });
     } catch (error) {
         next(error);
     }
@@ -35,7 +35,7 @@ const accept_Or_decline = async(req, res , next)=>{
 
 const allrequest = async(req , res, next) =>{
     try{
-        const all = friendService.allrequestserver(req.user.userId);
+        const all = await friendService.allrequestserver(req.user.userId);
         res.status(200).json({
             success: true,
             data: all
@@ -48,8 +48,8 @@ const allrequest = async(req , res, next) =>{
 
 const getFriend = async(req, res, next)=>{
     try{
-        const allfriend = friendService.get_all_frinds(req.user.userId);
-        res.status(200),json({
+        const allfriend = await friendService.get_all_frinds(req.user.userId);
+        res.status(200).json({
             success: true,
             data: allfriend
         })
@@ -59,4 +59,18 @@ const getFriend = async(req, res, next)=>{
         next(error);
     }
 }
-module.exports = {sendRequest ,accept_Or_decline , allrequest, getFriend}
+
+const removeFriend = async (req, res, next) => {
+    try {
+        await friendService.removeFriend(req.params.id, req.user.userId);
+        res.status(200).json({
+            success: true,
+            message: "Friend removed successfully",
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+module.exports = {sendRequest, accept_Or_decline, allrequest, getFriend, removeFriend};
