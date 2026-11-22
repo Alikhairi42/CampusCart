@@ -18,6 +18,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
     campus: '',
     avatarUrl: '',
   });
+  const [avatarFile, setAvatarFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,6 +32,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         campus: (user.campus || '').toUpperCase(),
         avatarUrl: user.avatarUrl || '',
       });
+      setAvatarFile(null);
       setError('');
     }
   }, [isOpen, user]);
@@ -59,12 +61,14 @@ export default function EditProfileModal({ isOpen, onClose }) {
       return;
     }
 
+    setAvatarFile(file);
     const previewUrl = URL.createObjectURL(file);
     setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
     e.target.value = '';
   };
 
   const handleRemovePhoto = () => {
+    setAvatarFile(null);
     setProfileForm((prev) => ({ ...prev, avatarUrl: '' }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -77,14 +81,28 @@ export default function EditProfileModal({ isOpen, onClose }) {
     setError('');
 
     try {
-      const res = await updateProfile({
-        firstName: profileForm.firstName.trim(),
-        lastName: profileForm.lastName.trim(),
-        bio: profileForm.bio.trim(),
-        phone: profileForm.phone.trim(),
-        campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
-        avatarUrl: profileForm.avatarUrl.trim(),
-      });
+      let res;
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append('firstName', profileForm.firstName.trim());
+        formData.append('lastName', profileForm.lastName.trim());
+        formData.append('bio', profileForm.bio.trim());
+        formData.append('phone', profileForm.phone.trim());
+        if (profileForm.campus) {
+          formData.append('campus', profileForm.campus.trim().toUpperCase());
+        }
+        formData.append('avatar', avatarFile);
+        res = await updateProfile(formData);
+      } else {
+        res = await updateProfile({
+          firstName: profileForm.firstName.trim(),
+          lastName: profileForm.lastName.trim(),
+          bio: profileForm.bio.trim(),
+          phone: profileForm.phone.trim(),
+          campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
+          avatarUrl: profileForm.avatarUrl.trim(),
+        });
+      }
 
       if (res?.success === false) {
         setError(t(res.i18nKey || 'errors.updateProfileFailed'));
