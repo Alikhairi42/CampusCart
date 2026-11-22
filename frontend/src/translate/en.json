@@ -338,7 +338,9 @@
     "categoryRequired": "Valid category is required",
     "confirmPasswordToDelete": "Please enter your password to confirm account deletion:",
     "passwordMinLength": "New password must be at least 8 characters long.",
-    "updating": "Updating..."
+    "updating": "Updating...",
+    "downloading": "Downloading...",
+    "exportSuccess": "Data downloaded successfully as JSON!"
   },
   "productCard": {
     "contact": "Contact"
@@ -378,6 +380,7 @@
     "updateProfileFailed": "Failed to update profile. Please try again.",
     "updatePasswordFailed": "Failed to update password. Please try again.",
     "deleteAccountFailed": "Failed to delete account. Please try again.",
+    "exportFailed": "Failed to export data. Please try again.",
     "generic": "An unexpected error occurred. Please try again.",
     "profileLoadFailed": "Failed to load profile. Please try again."
   },

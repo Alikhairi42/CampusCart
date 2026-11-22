@@ -18,12 +18,11 @@ export default function ProfileFriends({
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('friends'); // 'friends' | 'requests'
+  const [activeTab, setActiveTab] = useState('friends');
   const [requests, setRequests] = useState([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [processingId, setProcessingId] = useState(null);
 
-  // Load incoming friend requests
   useEffect(() => {
     let isMounted = true;
     setLoadingRequests(true);
@@ -36,7 +35,6 @@ export default function ProfileFriends({
       })
       .catch(() => {
         if (!isMounted) return;
-        // Graceful fallback to localStorage cache or default demo requests for immediate testing
         try {
           const cached = localStorage.getItem('campuscart_friend_requests');
           if (cached !== null) {

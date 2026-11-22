@@ -138,7 +138,10 @@ export const apiUnblockUser = (userId) =>
   });
 
 // ==================== GDPR API ====================
-export const exportGdprData = () => request("/gdpr/export");
+export const exportGdprData = () =>
+  request("/gdpr/export", {
+    method: "GET",
+  });
 
 export const apideleteGdprAccount = (password) =>
   request("/gdpr/delete", {
@@ -206,6 +209,6 @@ export const apiCreateProduct = (productData) => {
 };
 
 export const apiDeleteProduct = (productId) =>
-  request(`/products/${productId}/delete`, {
+  request(`/products/${productId}`, {
     method: "DELETE",
   });

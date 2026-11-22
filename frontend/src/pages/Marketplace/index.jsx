@@ -4,10 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { LayoutGrid, MapPin, icons } from 'lucide-react';
 import { Header, ProductCard, ProductModal, ProductSearch } from '../../components';
 import useListings from '../../hooks/useListings';
-import usePagination from '../../hooks/usePagination';
 import { apiGetCategories } from '../../api';
 import { CAMPUSES } from '../../constants/campuses';
-import { FilterPill, EmptyState, Card, Pagination } from '../../components/ui';
+import { FilterPill, EmptyState, Card } from '../../components/ui';
 
 const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
 
@@ -53,21 +52,6 @@ export default function Marketplace() {
   }), [campus, categoryId, search, sort]);
 
   const [listings, , { loading }] = useListings(listingFilters);
-
-  // Pagination: 16 items per page (4 rows of 4 products)
-  const {
-    currentItems: paginatedListings,
-    currentPage,
-    totalPages,
-    setCurrentPage,
-    resetPage,
-  } = usePagination(listings, 16);
-
-  // Reset to first page when filters change
-  useEffect(() => {
-    resetPage();
-  }, [campus, categoryId, search, sort]);
-
 
   const updateFilter = (updates) => {
     setSearchParams((prev) => ({
@@ -144,10 +128,10 @@ export default function Marketplace() {
           </div>
         </Card>
 
-        {/* Listings Grid (4 rows x 4 columns = 16 max per page) */}
-        {paginatedListings.length > 0 && (
+        {/* Listings Grid */}
+        {listings.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {paginatedListings.map((product) => (
+            {listings.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -156,13 +140,6 @@ export default function Marketplace() {
             ))}
           </div>
         )}
-
-        {/* Pagination Controls */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
 
         {/* Empty State */}
         {!loading && listings.length === 0 && <EmptyState />}

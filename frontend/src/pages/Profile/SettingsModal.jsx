@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Download } from 'lucide-react';
 import { useAuth } from '../../context';
+import { exportGdprData } from '../../api';
 import { Modal, FormField, Button, FormError } from '../../components/ui';
 
 export default function SettingsModal({ isOpen, onClose }) {
@@ -14,6 +16,7 @@ export default function SettingsModal({ isOpen, onClose }) {
   const [msg, setMsg] = useState(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(null);
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
@@ -75,6 +78,38 @@ export default function SettingsModal({ isOpen, onClose }) {
     }
   };
 
+  const handleDownloadData = async () => {
+    setMsg(null);
+    setDownloadProgress(0);
+
+    const [res] = await Promise.all([
+      exportGdprData(),
+      (async () => {
+        await new Promise((r) => setTimeout(r, 150));
+        for (let i = 1; i <= 5; i++) {
+          setDownloadProgress(i);
+          await new Promise((r) => setTimeout(r, 220));
+        }
+      })(),
+    ]);
+
+    setDownloadProgress(null);
+
+    if (res?.ok && res?.data) {
+      const data = res.data.data ?? res.data;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(blob),
+        download: `campuscart_data_${new Date().toISOString().slice(0, 10)}.json`,
+      });
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setMsg({ type: 'success', text: t('profile.exportSuccess', 'Data downloaded successfully as JSON!') });
+    } else {
+      setMsg({ type: 'error', text: t('errors.exportFailed', 'Failed to export data. Please try again.') });
+    }
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -127,8 +162,24 @@ export default function SettingsModal({ isOpen, onClose }) {
           variant="secondary"
           size="sm"
           fullWidth
+          disabled={downloadProgress !== null}
+          icon={downloadProgress === null ? <Download size={15} /> : null}
+          onClick={handleDownloadData}
         >
-          {t('profile.downloadData', 'Download My Data (JSON)')}
+          {downloadProgress !== null ? (
+            <div className="flex items-center justify-center gap-2 py-0.5">
+              {[1, 2, 3, 4, 5].map((dot) => (
+                <span
+                  key={dot}
+                  className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
+                    dot <= downloadProgress ? 'bg-emerald-500 scale-110' : 'bg-slate-300'
+                  }`}
+                />
+              ))}
+            </div>
+          ) : (
+            t('profile.downloadData', 'Download My Data (JSON)')
+          )}
         </Button>
 
         <Button
