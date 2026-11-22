@@ -93,6 +93,34 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   // ================= LOGIN TESTS =================
   describe("POST /api/auth/login", () => {
+    it("✅ Should use a temporary 2FA cookie and not set the normal token cookie", async () => {
+      authService.loginUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          avatarUrl: null,
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
+        flag: true,
+      });
+
+      const res = await request(app).post("/api/auth/login").send({
+        email: "test@student.ma",
+        password: "MyPassword123!",
+      });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.data.user.requires2fa).toBe(true);
+
+      const cookies = res.headers["set-cookie"];
+      expect(cookies).toBeDefined();
+      expect(cookies[0]).toMatch(/2fa_token=/);
+      expect(cookies.join(";")).not.toMatch(new RegExp(`^token=|;\\s*token=`));
+    });
+
     it("✅ Should login successfully (200) and set httpOnly cookie", async () => {
       authService.loginUser.mockResolvedValue({
         user: {
@@ -143,6 +171,22 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   // ================= GET ME TESTS =================
   describe("GET /api/auth/me", () => {
+    it("❌ Should reject a 2FA challenge token used as a normal access token", async () => {
+      const challengeToken = jwt.sign(
+        { userId: "1", purpose: "2FA_LOGIN" },
+        process.env.JWT_SECRET,
+        { expiresIn: "5m" }
+      );
+
+      const res = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [`${COOKIE_NAME}=${challengeToken}`]);
+
+      expect(res.statusCode).toBe(401);
+      expect(res.body.error.code).toBe("INVALID_TOKEN");
+      expect(authService.getUserProfile).not.toHaveBeenCalled();
+    });
+
     it("✅ Should return user data if cookie token is valid (200)", async () => {
       const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
       authService.getUserProfile.mockResolvedValue({

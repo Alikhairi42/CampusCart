@@ -10,7 +10,9 @@ const verifyToken = (req, res, next) => {
   try {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log("decode : ",decoded);
+    if (decoded.purpose === "2FA_LOGIN") {
+      return next(new AppError("Invalid authentication token", 401, "INVALID_TOKEN"));
+    }
     req.user = decoded;
     next();
 

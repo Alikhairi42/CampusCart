@@ -126,7 +126,7 @@ Kay-checki email/password ou kay-seti JWT cookie.
 }
 ```
 
-Ila `requires2fa` howa `true`, frontend khasso ydour l-page dyal 2FA code bad ma ykmmel login b `/api/auth/2fa/verify-login`.
+Ila `requires2fa` howa `true`, backend **ma kay-setich** cookie `token`. Kay-seti ghi short-lived HttpOnly cookie `2fa_token` (5 minutes). Frontend khasso ydour l-page dyal 2FA code, bad ma ykmmel login b `/api/auth/2fa/verify-login`.
 
 ---
 
@@ -221,7 +221,7 @@ Kayverify code dyal authenticator app.
 
 Kayverify TOTP code.
 
-**Auth:** Required
+**Auth:** Temporary 2FA cookie (`2fa_token`)
 
 **Request body**
 ```json
@@ -258,6 +258,9 @@ Kayverify TOTP code.
 | 401 | NO_TOKEN | No token provided | Ma kaynch `token` cookie |
 | 401 | INVALID_TOKEN | Invalid or expired token | Cookie ma validach |
 | 401 | INVALID_CREDENTIALS | Invalid email or password | Email wella password ghalat |
+| 400 | 2FA_NOT_ENABLED | 2FA is not enabled | User ma mrasslsh 2FA |
+| 401 | 2FA_TOKEN_REQUIRED | 2FA verification required | 2FA login cookie ma kaynch |
+| 401 | INVALID_2FA_TOKEN | Invalid or expired 2FA token | 2FA token invalid wella salat moddat 5 minutes |
 | 401 | INVALID_2FA_CODE | Invalid 2FA code | 2FA code ghalat |
 | 404 | USER_NOT_FOUND | User not found | User ma kaynch |
 | 409 | EMAIL_EXISTS | Email already registered | Email deja mstajel |

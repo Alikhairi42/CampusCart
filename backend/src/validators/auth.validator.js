@@ -56,4 +56,8 @@ const friendRequestSchema = z.object({
   userId: z.string().uuid("Invalid UUID"),
 })
 
-module.exports = { registerSchema, loginSchema, verifyUuid, updatePofile, friendRequestSchema};
+const twoFactorCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
+})
+
+module.exports = { registerSchema, loginSchema, verifyUuid, updatePofile, friendRequestSchema, twoFactorCodeSchema};

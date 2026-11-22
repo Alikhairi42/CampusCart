@@ -41,12 +41,12 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
     }
 
     if(action === "accept"){
-       const update = friendModul.updateFriend(Id_fr, {status : "ACCEPTED"})
+       const update = await friendModul.updateFriend(Id_fr, {status : "ACCEPTED"})
        return update;
     }
 
     else if(action  === "decline"){
-        const delete_ = friendModul.deleteFriend(Id_fr);
+        const delete_ = await friendModul.deleteFriend(Id_fr);
         return { message: "Friend request declined"};
     }
     else {

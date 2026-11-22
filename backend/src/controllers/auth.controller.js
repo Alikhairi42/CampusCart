@@ -1,6 +1,7 @@
 const authService = require("../services/auth.service");
 const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
+const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
 
 //===============this is ali's part===========================================
@@ -51,11 +52,27 @@ const login = async(req,res,next)=>{
 
     const { user, token , flag} = await authService.loginUser(email, password);
 
-   res.cookie("token", token, {
-      httpOnly: true,
-      secure: false,
-      path: "/",
-    });
+    if (flag) {
+      const tempToken = jwt.sign(
+        { userId: user.id, email: user.email, purpose: "2FA_LOGIN" },
+        process.env.JWT_SECRET,
+        { expiresIn: "5m" }
+      );
+
+      res.cookie("2fa_token", tempToken, {
+        httpOnly: true,
+        secure: false,
+        path: "/",
+        maxAge: 5 * 60 * 1000,
+      });
+    } 
+    else {
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: false,
+        path: "/",
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -104,7 +121,7 @@ const logout = async (req, res, next)=> {
   try{
       res.clearCookie("token",{
         httpOnly: true,
-        secure: true,
+        secure: false,
         path: "/",
     });
     res.status(200).json({
@@ -171,14 +188,49 @@ const enable2FA = async(req, res, next)=>{
 const verify_2fa_login = async (req,res,next)=>{
   try{
     const { code } = req.body;
-    const user = await authService.getUserProfile(req.user.userId)
+    const tempToken = req.cookies["2fa_token"];
+    if (!tempToken) {
+      throw new AppError("2FA verification required", 401, "2FA_TOKEN_REQUIRED");
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(tempToken, process.env.JWT_SECRET);
+    } catch (error) {
+      throw new AppError("Invalid or expired 2FA token", 401, "INVALID_2FA_TOKEN");
+    }
+
+    if (decoded.purpose !== "2FA_LOGIN") {
+      throw new AppError("Invalid 2FA token", 401, "INVALID_2FA_TOKEN");
+    }
+
+    const user = await authService.getUserProfile(decoded.userId)
+    if (!user.istwofactore) {
+      throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+    }
+
     const secret = user.twoFactorSecret;
-    console.log(secret);
     const isValid = authenticator.check(code, secret);
 
     if(!isValid)
       throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
 
+    const token = jwt.sign(
+      { userId: user.id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    res.clearCookie("2fa_token", {
+      httpOnly: true,
+      secure: false,
+      path: "/",
+    });
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      path: "/",
+    });
 
     res.status(200).json({
       success: true,
