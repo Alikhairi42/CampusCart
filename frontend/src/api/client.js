@@ -63,25 +63,11 @@ export const apiUpdatePassword = ({ currentPassword, newPassword }) =>
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
 
-export const apiUpdateProfile = (profileData) => {
-  return request("/users/me", {
+export const apiUpdateProfile = (profileData) =>
+  request("/users/me", {
     method: "PUT",
     body: JSON.stringify(profileData),
   });
-};
-
-export const apiUploadAvatar = async (file) => {
-  const formData = new FormData();
-  formData.append("avatar", file);
-
-  return request("/users/me/avatar", {
-    method: "POST",
-    body: formData,
-  });
-};
-
-export const apiUpdateAvatar = (avatarUrl) =>
-  apiUpdateProfile({ avatarUrl });
 
 export const apiGetMyFriends = () => request("/users/me/friends");
 
