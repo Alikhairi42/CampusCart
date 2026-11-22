@@ -45,18 +45,6 @@ const updateUser = async (id, updates) => {
 };
 
 
-const findFullUserData = async (id) => {
-  const data = await prisma.user.findUnique({
-    where: { id },
-    include: {
-      products: true,
-      messages: true,
-      notifications: true,
-    },
-  });
-  return data;
-};
-
 
 module.exports = {
   findUserByEmail,
@@ -64,5 +52,4 @@ module.exports = {
   createUser,
   updateUser,
   findUserByUsername,
-  findFullUserData,
 };

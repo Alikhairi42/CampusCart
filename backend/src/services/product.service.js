@@ -6,10 +6,7 @@ const fs = require("fs/promises")
 
 const getProducts = async (campus, categoryId, search, sort) => {
   const where = {
-    status: "ACTIVE",
-    seller: {
-      isDeleted: false,
-    },
+    status: "ACTIVE"
   };
 
   if (search) {

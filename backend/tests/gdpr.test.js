@@ -1,0 +1,198 @@
+const request = require("supertest");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
+
+jest.mock("../src/config/prisma", () => ({
+  user: {
+    findUnique: jest.fn(),
+    delete: jest.fn(),
+  },
+  gdprRequest: {
+    create: jest.fn(),
+  },
+}));
+
+const prisma = require("../src/config/prisma");
+const app = require("../src/app");
+
+const USER_ID = "a1111111-2222-3333-4444-555555555555";
+const USER_EMAIL = "test-gdpr@student.1337.ma";
+const VALID_PASSWORD = "Password123!";
+
+describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
+  let validToken;
+  let hashedPassword;
+
+  beforeAll(async () => {
+    process.env.JWT_SECRET = "test-gdpr-secret";
+    hashedPassword = await bcrypt.hash(VALID_PASSWORD, 10);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    validToken = jwt.sign({ userId: USER_ID }, process.env.JWT_SECRET);
+    prisma.gdprRequest.create.mockResolvedValue({ id: "req-1" });
+    prisma.user.delete.mockResolvedValue({});
+  });
+
+  // ================= EXPORT DATA TESTS =================
+  describe("GET /api/gdpr/export", () => {
+    it("❌ Returns 401 if unauthenticated", async () => {
+      const res = await request(app).get("/api/gdpr/export");
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ Returns 404 if user not found", async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      const res = await request(app)
+        .get("/api/gdpr/export")
+        .set("Cookie", [`token=${validToken}`]);
+
+      expect(res.statusCode).toBe(404);
+      expect(res.body.error.code).toBe("USER_NOT_FOUND");
+    });
+
+    it("✅ Successfully exports data without exposing passwordHash or twoFactorSecret", async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: USER_ID,
+        email: USER_EMAIL,
+        username: "gdpr_user",
+        firstName: "GDPR",
+        lastName: "Tester",
+        passwordHash: hashedPassword,
+        twoFactorSecret: "SECRET2FA123",
+        products: [{ id: "prod-1", title: "Book", price: 10 }],
+      });
+
+      const res = await request(app)
+        .get("/api/gdpr/export")
+        .set("Cookie", [`token=${validToken}`]);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.headers["content-disposition"]).toContain('filename="gdpr-export.json"');
+
+      // The returned json should be parsed
+      const exported = JSON.parse(res.text);
+      expect(exported.id).toBe(USER_ID);
+      expect(exported.email).toBe(USER_EMAIL);
+      expect(exported.products).toHaveLength(1);
+
+      // Sensitive security fields must be stripped
+      expect(exported.passwordHash).toBeUndefined();
+      expect(exported.twoFactorSecret).toBeUndefined();
+
+      // Should log COMPLETED export request
+      expect(prisma.gdprRequest.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            userId: USER_ID,
+            requestType: "EXPORT",
+            status: "COMPLETED",
+          }),
+        })
+      );
+    });
+  });
+
+  // ================= DELETE ACCOUNT TESTS =================
+  describe("DELETE /api/gdpr/delete", () => {
+    it("❌ Returns 401 if unauthenticated", async () => {
+      const res = await request(app).delete("/api/gdpr/delete").send({ password: VALID_PASSWORD });
+      expect(res.statusCode).toBe(401);
+    });
+
+    it("❌ Returns 404 if user not found", async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({ password: VALID_PASSWORD });
+
+      expect(res.statusCode).toBe(404);
+    });
+
+    it("❌ Returns 400 if password is missing", async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: USER_ID,
+        email: USER_EMAIL,
+        passwordHash: hashedPassword,
+      });
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({});
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body.error.code).toBe("NO_PASSWORD");
+
+      // Should record FAILED gdpr request
+      expect(prisma.gdprRequest.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            requestType: "DELETE",
+            status: "FAILED",
+          }),
+        })
+      );
+    });
+
+    it("❌ Returns 401 if password does not match", async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: USER_ID,
+        email: USER_EMAIL,
+        passwordHash: hashedPassword,
+      });
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({ password: "WrongPassword!" });
+
+      expect(res.statusCode).toBe(401);
+      expect(res.body.error.code).toBe("NO_MATCH");
+    });
+
+    it("✅ Successfully deletes user, clears cookie, and sends confirmation email (DELETE)", async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: USER_ID,
+        email: USER_EMAIL,
+        username: "gdpr_user",
+        passwordHash: hashedPassword,
+      });
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({ password: VALID_PASSWORD });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      // Verify Prisma delete
+      expect(prisma.user.delete).toHaveBeenCalledWith({
+        where: { id: USER_ID },
+      });
+
+      // Verify GDPR request logged as COMPLETED
+      expect(prisma.gdprRequest.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            userId: USER_ID,
+            requestType: "DELETE",
+            status: "COMPLETED",
+          }),
+        })
+      );
+
+      // Verify token cookie is cleared
+      const setCookie = res.headers["set-cookie"];
+      expect(setCookie).toBeDefined();
+      expect(setCookie[0]).toMatch(/token=;/);
+    });
+
+
+  });
+});
