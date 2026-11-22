@@ -1,21 +1,4 @@
 const gdprService = require("../services/gdpr.service");
-const GetConsent = async (req, res, next) => {
-    try {
-        const userId = req.user.userId;
-        const user = await gdprService.getConsent(userId);
-        return res.status(200).json({
-            success: true,
-            data :{
-                conssented: user.conssentedAt!== null ,
-                conssentedAt : user.gdprConsentAt
-            }
-        })
-    }
-    catch (error) {
-        console.error("GDPR Consent Error:", error);
-        next(error);
-    }
-};
 
 
 const Exportdata = async(req,res, next)=>{
@@ -43,7 +26,7 @@ const DeleteAccount = async (req,res, next)=>{
     const password = req.body.password;
     // console.log(JSON.stringify(req.body));
     try {
-        deleted = await gdprService.DeleteAccount(userid, password);
+        await gdprService.DeleteAccount(userid, password);
         res.clearCookie("token",{
         httpOnly: true,
         secure: true,
@@ -56,11 +39,10 @@ const DeleteAccount = async (req,res, next)=>{
         }
         catch(error)
     {
-        console.error("GDPR Export data Error:", error);
         next(error);
 
     }
 }
 
 
-module.exports = { GetConsent, Exportdata, DeleteAccount };
+module.exports = { Exportdata, DeleteAccount };

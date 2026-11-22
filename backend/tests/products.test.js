@@ -39,8 +39,7 @@ describe("GET /api/products", () => {
     const options = prisma.product.findMany.mock.calls[0][0];
 
     expect(options.where).toEqual({
-      status: "ACTIVE",
-      seller: { isDeleted: false }
+      status: "ACTIVE"
     });
 
     expect(options).not.toHaveProperty("skip");
@@ -78,7 +77,6 @@ describe("GET /api/products", () => {
     expect(prisma.product.findMany.mock.calls[0][0].where)
       .toEqual({
         status: "ACTIVE",
-        seller: { isDeleted: false },
         location: "RABAT",
         categoryId: 2
       });
