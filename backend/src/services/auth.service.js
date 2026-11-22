@@ -56,9 +56,7 @@ const loginUser = async (email, password) => {
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
-  console.log(user)
   const flag = user.istwofactore
-  console.log("wahd login", flag);
   return { user, token ,flag};
 };
 

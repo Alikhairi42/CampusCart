@@ -10,6 +10,7 @@ const checkship = async(sender, recv)=>{
       ],
     },
   });
+  return check;
 };
 
 const createFriendship = async(sender, recv, status) =>{
@@ -67,10 +68,10 @@ const get_my_frinds = async(id)=>{
     return await prisma.friendship.findMany({
       where:{
         status: "ACCEPTED",
-        OR:{
-          addresseeId: id,
-          requesterId: id,
-        }
+        OR:[
+          { addresseeId: id },
+          { requesterId: id }
+        ]
       },
       include:{
         requester: {

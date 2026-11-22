@@ -8,7 +8,7 @@ const { statusHandler } = require("./config/status");
 const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
-const friend = require("./routes/friends.router.js");
+const friendRoutes = require("./routes/friends.routes.js");
 
 const path = require("path");
 
@@ -27,7 +27,7 @@ app.use(express.urlencoded({ extended: true }));
 //--------ali---------------------//
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/friends", friend);
+app.use("/api/friends", friendRoutes);
 
 
 

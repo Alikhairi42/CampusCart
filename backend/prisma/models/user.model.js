@@ -1,6 +1,5 @@
 const prisma = require("../../src/config/prisma");
 
-//.........................................// abdellah ma tqish hena 
 //===============this is ali's part===========================================
 const findUserByEmail = async(email) =>{
   return await prisma.user.findFirst({

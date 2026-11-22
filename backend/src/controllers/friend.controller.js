@@ -1,7 +1,5 @@
 const AppError = require("../utils/AppError");
 const friendService = require("../services/friend.service");
-const { json, success } = require("zod");
-const { ne } = require("zod/v4/locales");
 
 //===============this is ali's part===========================================
 
@@ -20,7 +18,6 @@ const sendRequest = async(req, res, next)=>{
     }
 }
 
-/// khasni nrj3 liha
 const accept_Or_decline = async(req, res , next)=>{
    try {
         const result = await friendService.handleFriendRequest(
@@ -37,7 +34,7 @@ const accept_Or_decline = async(req, res , next)=>{
 
 const allrequest = async(req , res, next) =>{
     try{
-        const all = friendService.allrequestserver(req.user.userId);
+        const all = await friendService.allrequestserver(req.user.userId);
         res.status(200).json({
             success: true,
             data: all
@@ -50,8 +47,8 @@ const allrequest = async(req , res, next) =>{
 
 const getFriend = async(req, res, next)=>{
     try{
-        const allfriend = friendService.get_all_frinds(req.user.userId);
-        res.status(200),json({
+        const allfriend = await friendService.get_all_frinds(req.user.userId);
+        res.status(200).json({
             success: true,
             data: allfriend
         })

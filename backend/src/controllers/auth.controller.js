@@ -144,14 +144,14 @@ const enable2FA = async(req, res, next)=>{
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
     if (!user.twoFactorSecret) {
-      throw new AppError("2FA_NOT_SETUP", 400, "2FA secret not found");
+      throw new AppError("2FA secret not found", 400, "2FA_NOT_SETUP");
     }
 
     const secret = user.twoFactorSecret;
     console.log(secret);
     const isValid = authenticator.check(code, secret);
     if(!isValid)
-      throw new AppError("2FA_ALREADY_ENABLED", 401,"2FA_ALREADY_ENABLED_OR_NOT_CORRECT")
+      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
     
     const data = {
       istwofactore: true
@@ -177,7 +177,7 @@ const verify_2fa_login = async (req,res,next)=>{
     const isValid = authenticator.check(code, secret);
 
     if(!isValid)
-      throw new AppError("2FA_ALREADY_ENABLED", 401,"2FA_ALREADY_ENABLED_OR_NOT_CORRECT")
+      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
 
 
     res.status(200).json({

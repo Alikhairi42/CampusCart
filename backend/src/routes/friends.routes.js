@@ -7,8 +7,8 @@ const verify = require("../validators/auth.validator");
 
 //===============this is ali's part===========================================
 
-router.post("/requester", verifyToken, friendController.sendRequest);
+router.post("/requester", verifyToken, validate(verify.friendRequestSchema, "body"), friendController.sendRequest);
 router.put("/requester/:id", verifyToken, validate(verify.verifyUuid, "params"), friendController.accept_Or_decline);
-router.get("/requestes",verifyToken, friendController.allrequest);
+router.get("/requests",verifyToken, friendController.allrequest);
 router.get("/me/friends",verifyToken, friendController.getFriend);
 module.exports = router;
