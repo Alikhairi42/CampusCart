@@ -25,4 +25,31 @@ const findFullUserData = async (id) => {
 const deleteuser = async (id) =>{
   await prisma.user.delete({where :{id:id}});
 }
-module.exports = {creategdprrequest, findFullUserData, deleteuser}
+
+
+const saveDeleteToken = async (id, token, expiresAt) => {
+  return await prisma.deleteToken.upsert({
+    where: { userId: id },
+    update: { token, expiresAt },
+    create: {
+      userId: id,
+      token,
+      expiresAt,
+    },
+  });
+};
+
+const findDeleteToken = async (token) => {
+  return await prisma.deleteToken.findUnique({
+    where: { token },
+  });
+};
+
+const deleteDeleteToken = async (token) => {
+  return await prisma.deleteToken.deleteMany({
+    where: { token },
+  });
+};
+
+
+module.exports = {creategdprrequest, findFullUserData, deleteuser, saveDeleteToken, findDeleteToken, deleteDeleteToken}
