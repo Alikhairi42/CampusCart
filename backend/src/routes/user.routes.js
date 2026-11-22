@@ -10,5 +10,4 @@ const { verifyUuid , updatePofile} = require("../validators/auth.validator");
 router.get("/:id", validate(verifyUuid,"params"), userController.getPublicProfile);
 router.put("/me", verifyToken, validate(updatePofile,"body"),userController.updateMyProfile);
 
-
 module.exports = router;
