@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Upload, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { CAMPUSES } from '../../constants/campuses';
 import { useAuth } from '../../context';
 import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
@@ -8,7 +8,6 @@ import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '.
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
-  const fileInputRef = useRef(null);
 
   const [profileForm, setProfileForm] = useState({
     firstName: '',
@@ -18,7 +17,6 @@ export default function EditProfileModal({ isOpen, onClose }) {
     campus: '',
     avatarUrl: '',
   });
-  const [avatarFile, setAvatarFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,7 +30,6 @@ export default function EditProfileModal({ isOpen, onClose }) {
         campus: (user.campus || '').toUpperCase(),
         avatarUrl: user.avatarUrl || '',
       });
-      setAvatarFile(null);
       setError('');
     }
   }, [isOpen, user]);
@@ -45,60 +42,19 @@ export default function EditProfileModal({ isOpen, onClose }) {
     })),
   ];
 
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
-      e.target.value = '';
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
-      e.target.value = '';
-      return;
-    }
-    setAvatarFile(file);
-    const previewUrl = URL.createObjectURL(file);
-    setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
-
-    e.target.value = '';
-  };
-
-  const handleRemovePhoto = () => {
-    setAvatarFile(null);
-    setProfileForm((prev) => ({ ...prev, avatarUrl: '' }));
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError('');
 
     try {
-      let finalAvatarUrl = profileForm.avatarUrl || '';
-
-      if (avatarFile) {
-        finalAvatarUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(avatarFile);
-        });
-      }
-
       const res = await updateProfile({
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
         bio: profileForm.bio.trim(),
         phone: profileForm.phone.trim(),
         campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
-        avatarUrl: finalAvatarUrl,
+        avatarUrl: profileForm.avatarUrl.trim(),
       });
 
       if (res?.success === false) {
@@ -121,51 +77,39 @@ export default function EditProfileModal({ isOpen, onClose }) {
       subtitle={t('profile.editProfileDesc', 'Update your personal details and profile photo')}
       className="max-h-[90vh] overflow-y-auto"
     >
-      {/* Hidden file input to pick photo directly from PC */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handlePhotoUpload}
-        accept="image/*"
-        className="hidden"
-      />
-
-      {/* Avatar */}
-      <div className="flex flex-col items-center justify-center mb-6">
+      {/* Avatar Preview */}
+      <div className="flex flex-col items-center justify-center mb-5">
         <Avatar
           size="xl"
           src={profileForm.avatarUrl}
           alt="Profile photo"
         />
 
-        {/* Two buttons controlling photo change / removal */}
-        <div className="flex items-center gap-2 mt-3.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            icon={<Upload size={14} />}
-            onClick={() => fileInputRef.current?.click()}
-            className="text-xs font-semibold"
-          >
-            {t('profile.changePhoto', 'Change photo')}
-          </Button>
-
+        {profileForm.avatarUrl && (
           <Button
             type="button"
             variant="outline"
             size="sm"
             icon={<Trash2 size={14} />}
-            onClick={handleRemovePhoto}
-            disabled={!profileForm.avatarUrl}
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed"
+            onClick={() => setProfileForm((prev) => ({ ...prev, avatarUrl: '' }))}
+            className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 mt-2.5"
           >
             {t('profile.removePhoto', 'Remove photo')}
           </Button>
-        </div>
+        )}
       </div>
 
       <form className="space-y-3.5" onSubmit={handleSubmit}>
+        {/* Photo URL */}
+        <FormField
+          size="sm"
+          type="url"
+          label={t('profile.photoUrl', 'Profile Photo URL')}
+          placeholder="https://images.unsplash.com/photo-..."
+          value={profileForm.avatarUrl}
+          onChange={(e) => setProfileForm({ ...profileForm, avatarUrl: e.target.value })}
+        />
+
         {/* First & Last Name side by side */}
         <div className="flex gap-3">
           <div className="w-1/2">

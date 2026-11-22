@@ -330,6 +330,7 @@
     "phone": "Phone",
     "preferredLanguage": "Preferred Language",
     "selectLanguage": "Select language...",
+    "photoUrl": "Photo URL",
     "editProfileDesc": "Update your personal details and avatar",
     "titleRequired": "Title is required",
     "priceRequired": "Please enter a valid price",
