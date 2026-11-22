@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2 } from 'lucide-react';
+import { Upload, Trash2 } from 'lucide-react';
 import { CAMPUSES } from '../../constants/campuses';
 import { useAuth } from '../../context';
 import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
@@ -8,6 +8,7 @@ import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '.
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
+  const fileInputRef = useRef(null);
 
   const [profileForm, setProfileForm] = useState({
     firstName: '',
@@ -41,6 +42,34 @@ export default function EditProfileModal({ isOpen, onClose }) {
       label: t(c.nameKey, c.defaultName),
     })),
   ];
+
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
+      e.target.value = '';
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
+    e.target.value = '';
+  };
+
+  const handleRemovePhoto = () => {
+    setProfileForm((prev) => ({ ...prev, avatarUrl: '' }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,6 +106,15 @@ export default function EditProfileModal({ isOpen, onClose }) {
       subtitle={t('profile.editProfileDesc', 'Update your personal details and profile photo')}
       className="max-h-[90vh] overflow-y-auto"
     >
+      {/* Hidden file input to pick photo directly from PC */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handlePhotoUpload}
+        accept="image/*"
+        className="hidden"
+      />
+
       {/* Avatar Preview */}
       <div className="flex flex-col items-center justify-center mb-5">
         <Avatar
@@ -85,31 +123,35 @@ export default function EditProfileModal({ isOpen, onClose }) {
           alt="Profile photo"
         />
 
-        {profileForm.avatarUrl && (
+        {/* Buttons for photo: Upload Photo & Remove Photo */}
+        <div className="flex items-center gap-2 mt-3">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            icon={<Trash2 size={14} />}
-            onClick={() => setProfileForm((prev) => ({ ...prev, avatarUrl: '' }))}
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 mt-2.5"
+            icon={<Upload size={14} />}
+            onClick={() => fileInputRef.current?.click()}
+            className="text-xs font-semibold"
           >
-            {t('profile.removePhoto', 'Remove photo')}
+            {t('profile.uploadPhoto', 'Upload photo')}
           </Button>
-        )}
+
+          {profileForm.avatarUrl && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              icon={<Trash2 size={14} />}
+              onClick={handleRemovePhoto}
+              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
+            >
+              {t('profile.removePhoto', 'Remove photo')}
+            </Button>
+          )}
+        </div>
       </div>
 
       <form className="space-y-3.5" onSubmit={handleSubmit}>
-        {/* Photo URL */}
-        <FormField
-          size="sm"
-          type="url"
-          label={t('profile.photoUrl', 'Profile Photo URL')}
-          placeholder="https://images.unsplash.com/photo-..."
-          value={profileForm.avatarUrl}
-          onChange={(e) => setProfileForm({ ...profileForm, avatarUrl: e.target.value })}
-        />
-
         {/* First & Last Name side by side */}
         <div className="flex gap-3">
           <div className="w-1/2">

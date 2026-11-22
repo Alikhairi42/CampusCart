@@ -335,6 +335,7 @@
     "selectLanguage": "اختر اللغة",
     "photoUrl": "رابط الصورة الشخصية",
     "changePhoto": "تغيير الصورة",
+    "uploadPhoto": "رفع صورة",
     "removePhoto": "حذف الصورة",
     "categoryRequired": "يرجى تحديد فئة صالحة",
     "confirmPasswordToDelete": "يرجى إدخال كلمة المرور لتأكيد حذف الحساب:",

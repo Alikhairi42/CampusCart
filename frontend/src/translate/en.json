@@ -335,6 +335,7 @@
     "titleRequired": "Title is required",
     "priceRequired": "Please enter a valid price",
     "changePhoto": "Change photo",
+    "uploadPhoto": "Upload photo",
     "removePhoto": "Remove photo",
     "categoryRequired": "Valid category is required",
     "confirmPasswordToDelete": "Please enter your password to confirm account deletion:",
