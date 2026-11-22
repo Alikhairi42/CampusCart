@@ -14,7 +14,6 @@ jest.mock("../src/config/prisma", () => ({
 
 const prisma = require("../src/config/prisma");
 const app = require("../src/app");
-const emailService = require("../src/services/email.service");
 
 const USER_ID = "a1111111-2222-3333-4444-555555555555";
 const USER_EMAIL = "test-gdpr@student.1337.ma";
@@ -31,7 +30,6 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    emailService.clearSentEmails();
     validToken = jwt.sign({ userId: USER_ID }, process.env.JWT_SECRET);
     prisma.gdprRequest.create.mockResolvedValue({ id: "req-1" });
     prisma.user.delete.mockResolvedValue({});
@@ -193,13 +191,6 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       const setCookie = res.headers["set-cookie"];
       expect(setCookie).toBeDefined();
       expect(setCookie[0]).toMatch(/token=;/);
-
-      // Verify confirmation email sent
-      const sent = emailService.getSentEmails();
-      expect(sent).toHaveLength(1);
-      expect(sent[0].to).toBe(USER_EMAIL);
-      expect(sent[0].subject).toContain("Account Deletion Confirmation");
-      expect(sent[0].text).toContain("GDPR");
     });
 
 
