@@ -1,4 +1,6 @@
 const client = require("prom-client");
+const prisma = require("./prisma");
+
 
 // Node internals for free: memory, CPU, event loop lag...
 client.collectDefaultMetrics();
@@ -9,6 +11,27 @@ const httpRequestsTotal = new client.Counter({
   help: "Total HTTP requests",
   labelNames: ["method", "route", "status"],
 });
+
+const  productsTotal = new client.Gauge({
+  name : "campuscart_products_total",
+  help : "Number of products in the database",
+})
+const  usersTotal = new client.Gauge({
+  name : "campuscart_users_total",
+  help: "Number of registered users",
+})
+
+async function updateBusinessMetrics() {
+  try {
+    const n_prod  = await prisma.product.count(); // we do count the number of  product in  the db
+    const n_user = await prisma.user.count();
+    productsTotal.set(n_prod); // we set it in our  object 
+    usersTotal.set(n_user);
+  }
+  catch(err){
+    console.error("business metrics update failed:", err.message);
+  }
+}
 
 // Histogram: "how long did requests take?" (buckets in seconds)
 const httpDuration = new client.Histogram({
@@ -31,9 +54,10 @@ function metricsMiddleware(req, res, next) {
 }
 
 // The endpoint handler: returns all metrics as text
-async function metricsHandler(req, res) {
-  res.set("Content-Type", client.register.contentType);
-  res.end(await client.register.metrics());
-}
+  async function metricsHandler(req, res) {
+    res.set("Content-Type", client.register.contentType);
+    await updateBusinessMetrics();
+    res.end(await client.register.metrics());
+  }
 
-module.exports = { metricsMiddleware, metricsHandler };
+module.exports = { metricsMiddleware, metricsHandler , updateBusinessMetrics };
