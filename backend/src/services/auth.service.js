@@ -1,8 +1,8 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { authenticator } = require("otplib");
 const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
-const { user } = require("../config/prisma");
 
 //===============this is ali's part===========================================
 
@@ -68,22 +68,52 @@ const getUserProfile = async (userId) => {
   return user;
 };
 
-const setUp2FA = async(id,update,flag)=>{
+const setUp2FA = async(id,update)=>{
   try{
-    if(!flag)
-      await userModel.updateUser(id,update);
-    else{
-      await userModel.updateUser(id,update);
-    }
+    await userModel.updateUser(id,update);
   }catch(error){
     if(error.code === "P2025")
       throw new AppError("User not found", 404,"USER_NOT_FOUND")
+    throw error;
   }
 }
+
+const disableTwoFactor = async (userId, password, code) => {
+  const user = await userModel.findUserForTwoFactorDisable(userId);
+  if (!user) {
+    throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  }
+
+  if (!user.istwofactore || !user.twoFactorSecret) {
+    throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+  }
+
+  const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+  if (!passwordMatches) {
+    throw new AppError("Invalid password", 401, "INVALID_CREDENTIALS");
+  }
+
+  if (!authenticator.check(code, user.twoFactorSecret)) {
+    throw new AppError("Invalid 2FA code", 400, "INVALID_2FA_CODE");
+  }
+
+  try {
+    await userModel.updateUser(userId, {
+      istwofactore: false,
+      twoFactorSecret: null,
+    });
+  } catch (error) {
+    if (error.code === "P2025") {
+      throw new AppError("User not found", 404, "USER_NOT_FOUND");
+    }
+    throw error;
+  }
+};
 
 module.exports = {
   registerUser,
   loginUser,
   getUserProfile,
   setUp2FA,
+  disableTwoFactor,
 };

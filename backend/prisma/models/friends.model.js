@@ -37,6 +37,24 @@ const findFriendById = async(id) =>{
     })
 };
 
+const findFriendshipForRemoval = async (id, userId) => {
+  const friendshipById = await prisma.friendship.findUnique({
+    where: { id },
+  });
+  if (friendshipById) {
+    return friendshipById;
+  }
+
+  return await prisma.friendship.findFirst({
+    where: {
+      OR: [
+        { requesterId: userId, addresseeId: id },
+        { requesterId: id, addresseeId: userId },
+      ],
+    },
+  });
+};
+
 const deleteFriend = async(id)=>{
     await prisma.friendship.delete({
         where: {id},
@@ -57,6 +75,7 @@ const getpendigrequest = async(id)=>{
             firstName: true,
             lastName: true,
             avatarUrl: true,
+            isOnline: true,
           },
         },
       },
@@ -81,6 +100,7 @@ const get_my_frinds = async(id)=>{
             firstName: true,
             lastName: true,
             avatarUrl: true,
+            isOnline: true,
           } 
         },
         addressee: {
@@ -90,6 +110,7 @@ const get_my_frinds = async(id)=>{
               firstName: true,
               lastName: true,
               avatarUrl: true,
+              isOnline: true,
           }, 
         },
       },
@@ -97,5 +118,14 @@ const get_my_frinds = async(id)=>{
 }
 
 
-module.exports = {createFriendship, checkship, updateFriend, findFriendById , deleteFriend, getpendigrequest ,get_my_frinds};
+module.exports = {
+  createFriendship,
+  checkship,
+  updateFriend,
+  findFriendById,
+  findFriendshipForRemoval,
+  deleteFriend,
+  getpendigrequest,
+  get_my_frinds,
+};
 

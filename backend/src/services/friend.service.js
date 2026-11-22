@@ -1,11 +1,10 @@
 const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
 const friendModul = require("../../prisma/models/friends.model");
-const { id } = require("zod/v4/locales");
 
 const sendFriendRequest = async(requesterId, addresseeId) =>{
 
-    if(requesterId == addresseeId){
+    if(requesterId === addresseeId){
         throw new AppError("You cannot send a friend request to yourself", 400, "CANNOT_FRIEND_SELF");
     }
 
@@ -19,11 +18,12 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
         if(check.status === "ACCEPTED"){
              throw new AppError("You are already friends", 409, "ALREADY_FRIENDS");
         }
-    throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
+        if (check.status === "PENDING") {
+          throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
+        }
     }
 
-    const newUserF = friendModul.createFriendship(requesterId, addresseeId, "PENDING")
-    return(newUserF)
+    return await friendModul.createFriendship(requesterId, addresseeId, "PENDING");
 }
 
 const handleFriendRequest = async(Id_fr, action, revc)=>{
@@ -46,7 +46,7 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
     }
 
     else if(action  === "decline"){
-        const delete_ = await friendModul.deleteFriend(Id_fr);
+        await friendModul.deleteFriend(Id_fr);
         return { message: "Friend request declined"};
     }
     else {
@@ -62,4 +62,23 @@ const get_all_frinds = async(id)=>{
     return await friendModul.get_my_frinds(id);
 }
 
-module.exports = { sendFriendRequest, handleFriendRequest, allrequestserver,get_all_frinds}
+const removeFriend = async (friendshipOrUserId, userId) => {
+    const friendship = await friendModul.findFriendshipForRemoval(friendshipOrUserId, userId);
+    if (!friendship) {
+        throw new AppError("Friendship not found", 404, "FRIENDSHIP_NOT_FOUND");
+    }
+
+    if (friendship.requesterId !== userId && friendship.addresseeId !== userId) {
+        throw new AppError("You are not authorized to remove this friendship", 403, "FORBIDDEN");
+    }
+
+    await friendModul.deleteFriend(friendship.id);
+};
+
+module.exports = {
+    sendFriendRequest,
+    handleFriendRequest,
+    allrequestserver,
+    get_all_frinds,
+    removeFriend,
+};

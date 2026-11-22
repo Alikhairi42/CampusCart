@@ -1,4 +1,3 @@
-const AppError = require("../utils/AppError");
 const friendService = require("../services/friend.service");
 
 //===============this is ali's part===========================================
@@ -6,8 +5,7 @@ const friendService = require("../services/friend.service");
 const sendRequest = async(req, res, next)=>{
     try{
         const newship = await friendService.sendFriendRequest(req.user.userId, req.body.userId)
-        console.log(newship)
-        res.status(200).json({
+        res.status(201).json({
             success: true,
             data: newship,
         });
@@ -26,7 +24,10 @@ const accept_Or_decline = async(req, res , next)=>{
             req.user.userId
         );
 
-     res.status(200).json(result);
+     res.status(200).json({
+        success: true,
+        data: result,
+     });
     } catch (error) {
         next(error);
     }
@@ -59,5 +60,17 @@ const getFriend = async(req, res, next)=>{
     }
 }
 
+const removeFriend = async (req, res, next) => {
+    try {
+        await friendService.removeFriend(req.params.id, req.user.userId);
+        res.status(200).json({
+            success: true,
+            message: "Friend removed successfully",
+        });
+    } catch (error) {
+        next(error);
+    }
+};
 
-module.exports = {sendRequest ,accept_Or_decline , allrequest, getFriend}
+
+module.exports = {sendRequest, accept_Or_decline, allrequest, getFriend, removeFriend};

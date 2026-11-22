@@ -20,6 +20,18 @@ const findUserById = async(id) =>{
     })
 };
 
+const findUserForTwoFactorDisable = async (id) => {
+  return await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      passwordHash: true,
+      twoFactorSecret: true,
+      istwofactore: true,
+    },
+  });
+};
+
 
 const createUser = async (userData) => {
   return await prisma.user.create({
@@ -48,6 +60,7 @@ const updateUser = async (id, updates) => {
 module.exports = {
   findUserByEmail,
   findUserById,
+  findUserForTwoFactorDisable,
   createUser,
   updateUser,
   findUserByUsername,

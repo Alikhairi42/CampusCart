@@ -275,5 +275,39 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const res = await request(app).post("/api/auth/2fa/verify-login").send({ code: "123456" });
       expect(res.statusCode).toBe(401);
     });
+
+    it("✅ /2fa/disable should verify and disable 2FA for an authenticated user", async () => {
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+      authService.disableTwoFactor.mockResolvedValue();
+
+      const res = await request(app)
+        .post("/api/auth/2fa/disable")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
+        .send({ password: "Password123!", code: "123456" });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toEqual({
+        success: true,
+        message: "2FA has been disabled successfully",
+      });
+      expect(authService.disableTwoFactor).toHaveBeenCalledWith(
+        "1",
+        "Password123!",
+        "123456"
+      );
+    });
+
+    it("❌ /2fa/disable should reject malformed codes before calling the service", async () => {
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+
+      const res = await request(app)
+        .post("/api/auth/2fa/disable")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
+        .send({ password: "Password123!", code: "123" });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body.error.code).toBe("VALIDATION_ERROR");
+      expect(authService.disableTwoFactor).not.toHaveBeenCalled();
+    });
   });
 });

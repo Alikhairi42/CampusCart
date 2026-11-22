@@ -88,7 +88,8 @@ Kaytsajal user jdid, kayhashi password b bcrypt, ou kay-seti JWT cookie.
       "username": "ahmed_dev",
       "firstName": "Ahmed",
       "lastName": "Alami",
-      "avatarUrl": "https://i.pravatar.cc/150?img=3"
+      "avatarUrl": "https://i.pravatar.cc/150?img=3",
+      "isOnline": true
     }
   }
 }
@@ -120,7 +121,8 @@ Kay-checki email/password ou kay-seti JWT cookie.
       "username": "ahmed_dev",
       "firstName": "Ahmed",
       "lastName": "Alami",
-      "avatarUrl": "https://i.pravatar.cc/150?img=3"
+      "avatarUrl": "https://i.pravatar.cc/150?img=3",
+      "isOnline": true
     }
   }
 }
@@ -246,6 +248,30 @@ Kayverify TOTP code.
   }
 }
 ```
+
+### POST /api/auth/2fa/disable
+
+Kaydisable 2FA ghir ila password w authenticator code s7a7.
+
+**Auth:** Required
+
+**Request body**
+```json
+{
+  "password": "Password123!",
+  "code": "123456"
+}
+```
+
+**Response 200**
+```json
+{
+  "success": true,
+  "message": "2FA has been disabled successfully"
+}
+```
+
+**Errors:** `2FA_NOT_ENABLED` (400), `INVALID_CREDENTIALS` (401), `INVALID_2FA_CODE` (400).
 
 ---
 

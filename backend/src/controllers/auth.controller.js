@@ -35,7 +35,8 @@ const register = async(req, res, next) =>{
               username: user.username,
               firstName: user.firstName,
               lastName: user.lastName,
-              avatarUrl: user.avatarUrl
+              avatarUrl: user.avatarUrl,
+              isOnline: user.isOnline
             },
           },
         });
@@ -84,7 +85,8 @@ const login = async(req,res,next)=>{
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
-          avatarUrl: user.avatarUrl
+          avatarUrl: user.avatarUrl,
+          isOnline: user.isOnline
         },
       },
     });
@@ -107,7 +109,8 @@ const getMe = async (req, res,next) => {
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
-          avatarUrl: user.avatarUrl
+          avatarUrl: user.avatarUrl,
+          isOnline: user.isOnline
         },
       },
     });
@@ -138,11 +141,10 @@ const generate2FA = async(req, res, next)=>{
       
       const userId = req.user.userId;
       const secret = authenticator.generateSecret();
-      console.log(secret);
       const data = {
         twoFactorSecret: secret
       }
-      await authService.setUp2FA(userId,data,false);
+      await authService.setUp2FA(userId,data);
 
       const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
 
@@ -165,7 +167,6 @@ const enable2FA = async(req, res, next)=>{
     }
 
     const secret = user.twoFactorSecret;
-    console.log(secret);
     const isValid = authenticator.check(code, secret);
     if(!isValid)
       throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
@@ -173,7 +174,7 @@ const enable2FA = async(req, res, next)=>{
     const data = {
       istwofactore: true
     }
-    await authService.setUp2FA(req.user.userId,data,true)
+    await authService.setUp2FA(req.user.userId,data)
     res.status(200).json({
       "success": true,
       "message": "2FA enabled successfully"
@@ -188,23 +189,7 @@ const enable2FA = async(req, res, next)=>{
 const verify_2fa_login = async (req,res,next)=>{
   try{
     const { code } = req.body;
-    const tempToken = req.cookies["2fa_token"];
-    if (!tempToken) {
-      throw new AppError("2FA verification required", 401, "2FA_TOKEN_REQUIRED");
-    }
-
-    let decoded;
-    try {
-      decoded = jwt.verify(tempToken, process.env.JWT_SECRET);
-    } catch (error) {
-      throw new AppError("Invalid or expired 2FA token", 401, "INVALID_2FA_TOKEN");
-    }
-
-    if (decoded.purpose !== "2FA_LOGIN") {
-      throw new AppError("Invalid 2FA token", 401, "INVALID_2FA_TOKEN");
-    }
-
-    const user = await authService.getUserProfile(decoded.userId)
+    const user = await authService.getUserProfile(req.user.userId)
     if (!user.istwofactore) {
       throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
     }
@@ -241,7 +226,8 @@ const verify_2fa_login = async (req,res,next)=>{
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
-          avatarUrl: user.avatarUrl
+          avatarUrl: user.avatarUrl,
+          isOnline: user.isOnline
         },
       },
     });
@@ -253,4 +239,28 @@ const verify_2fa_login = async (req,res,next)=>{
   }
 }
 
-module.exports = { register, login, getMe ,logout ,generate2FA ,enable2FA, verify_2fa_login};
+const disable2FA = async (req, res, next) => {
+  try {
+    const { password, code } = req.body;
+    await authService.disableTwoFactor(req.user.userId, password, code);
+
+    res.status(200).json({
+      success: true,
+      message: "2FA has been disabled successfully",
+    });
+  } catch (error) {
+    console.error("disable2FA", error);
+    next(error);
+  }
+};
+
+module.exports = {
+  register,
+  login,
+  getMe,
+  logout,
+  generate2FA,
+  enable2FA,
+  verify_2fa_login,
+  disable2FA,
+};

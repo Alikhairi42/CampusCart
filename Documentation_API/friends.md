@@ -15,7 +15,7 @@ Frontend khasso `credentials: "include"` (Fetch) wella `withCredentials: true` (
 
 ---
 
-## GET /api/friends/me/friends
+## GET /api/friends
 
 Jib friendship records li status dyalhom `ACCEPTED` m3a info dyal requester w addressee.
 
@@ -38,28 +38,30 @@ Jib friendship records li status dyalhom `ACCEPTED` m3a info dyal requester w ad
         "username": "ahmed_dev",
         "firstName": "Ahmed",
         "lastName": "Alami",
-        "avatarUrl": "https://example.com/avatar.png"
+        "avatarUrl": "https://example.com/avatar.png",
+        "isOnline": false
       },
       "addressee": {
         "id": "other-user-uuid",
         "username": "yassine",
         "firstName": "Yassine",
         "lastName": "Bennani",
-        "avatarUrl": ""
+        "avatarUrl": "",
+        "isOnline": true
       }
     }
   ]
 }
 ```
 
-Lat nisba l-friend li actual:
+L-response hiya friendship record. Lat nisba l-friend li actual:
 - Ila current user howa `requester`, friend howa object dyal `addressee`.
 - Ila current user howa `addressee`, friend howa object dyal `requester`.
-- `isOnline` ma kayjich hna mnel DB query actuelle. Hta `BLOCKED` ma kayrj3ch.
+- `isOnline` kayji f kol user nested object. Hta `BLOCKED` ma kayrj3ch.
 
 ---
 
-## POST /api/friends/requester
+## POST /api/friends/requests
 
 Kaytsift friend request. `userId` howa ID dyal l-user li bghiti tsift lih.
 
@@ -74,9 +76,7 @@ Kaytsift friend request. `userId` howa ID dyal l-user li bghiti tsift lih.
 
 `userId` khassou valid UUID.
 
-**Response 200**
-
-Backend actuel kayreturni `200`, mashi `201`.
+**Response 201**
 
 ```json
 {
@@ -106,7 +106,7 @@ Backend actuel kayreturni `200`, mashi `201`.
 
 ---
 
-## PUT /api/friends/requester/:id
+## PUT /api/friends/requests/:id
 
 Kayaccepti wlla kaydecline friend request.
 
@@ -130,23 +130,29 @@ Ghir l-user li howa `addresseeId` yqder yrespondi.
 **Response 200**
 ```json
 {
-  "id": "friendship-uuid",
-  "requesterId": "sender-user-uuid",
-  "addresseeId": "current-user-uuid",
-  "status": "ACCEPTED",
-  "createdAt": "2026-11-17T23:45:59.893Z",
-  "updatedAt": "2026-11-17T23:50:00.000Z"
+  "success": true,
+  "data": {
+    "id": "friendship-uuid",
+    "requesterId": "sender-user-uuid",
+    "addresseeId": "current-user-uuid",
+    "status": "ACCEPTED",
+    "createdAt": "2026-11-17T23:45:59.893Z",
+    "updatedAt": "2026-11-17T23:50:00.000Z"
+  }
 }
 ```
 
-L'accept response kayrja3 direct object, mashi `{ success: true, data: ... }`.
+Accept response kaytwrap f `{ success: true, data: ... }`.
 
 ### Decline
 
 **Response 200**
 ```json
 {
-  "message": "Friend request declined"
+  "success": true,
+  "data": {
+    "message": "Friend request declined"
+  }
 }
 ```
 
@@ -204,6 +210,32 @@ Jib ga3 les pending requests li wslou l-current user.
 |---:|---|---|
 | 401 | NO_TOKEN | No token provided |
 | 401 | INVALID_TOKEN | Invalid or expired token |
+
+---
+
+## DELETE /api/friends/:id
+
+Kay7yed friendship. `id` yqder ykon ID dyal friendship row wella ID dyal friend. Ghir chi participant f friendship yqder y7yedha.
+
+**Auth:** Required
+
+**Response 200**
+```json
+{
+  "success": true,
+  "message": "Friend removed successfully"
+}
+```
+
+**Errors**
+
+| Status | Code | Message |
+|---:|---|---|
+| 400 | VALIDATION_ERROR | Invalid input |
+| 401 | NO_TOKEN | No token provided |
+| 401 | INVALID_TOKEN | Invalid or expired token |
+| 403 | FORBIDDEN | You are not authorized to remove this friendship |
+| 404 | FRIENDSHIP_NOT_FOUND | Friendship not found |
 
 ---
 

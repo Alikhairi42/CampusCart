@@ -1,4 +1,4 @@
-const { z, optional } = require("zod");
+const { z } = require("zod");
 
 //===============this is ali's part===========================================
 
@@ -56,8 +56,26 @@ const friendRequestSchema = z.object({
   userId: z.string().uuid("Invalid UUID"),
 })
 
+const friendRequestActionSchema = z.object({
+  action: z.enum(["accept", "decline"]),
+})
+
 const twoFactorCodeSchema = z.object({
   code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
 })
 
-module.exports = { registerSchema, loginSchema, verifyUuid, updatePofile, friendRequestSchema, twoFactorCodeSchema};
+const disableTwoFactorSchema = z.object({
+  password: z.string().min(1, "Password is required"),
+  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
+})
+
+module.exports = {
+  registerSchema,
+  loginSchema,
+  verifyUuid,
+  updatePofile,
+  friendRequestSchema,
+  friendRequestActionSchema,
+  twoFactorCodeSchema,
+  disableTwoFactorSchema,
+};

@@ -3,12 +3,17 @@ const router = express.Router();
 const friendController = require("../controllers/friend.controller");
 const { verifyToken } = require("../middleware/auth");
 const validate = require("../middleware/validate");
-const verify = require("../validators/auth.validator");
+const {
+  verifyUuid,
+  friendRequestSchema,
+  friendRequestActionSchema,
+} = require("../validators/auth.validator");
 
 //===============this is ali's part===========================================
 
-router.post("/requester", verifyToken, validate(verify.friendRequestSchema, "body"), friendController.sendRequest);
-router.put("/requester/:id", verifyToken, validate(verify.verifyUuid, "params"), friendController.accept_Or_decline);
-router.get("/requests",verifyToken, friendController.allrequest);
-router.get("/me/friends",verifyToken, friendController.getFriend);
+router.post("/requests", verifyToken, validate(friendRequestSchema, "body"), friendController.sendRequest);
+router.put("/requests/:id", verifyToken, validate(verifyUuid, "params"), validate(friendRequestActionSchema, "body"), friendController.accept_Or_decline);
+router.get("/requests", verifyToken, friendController.allrequest);
+router.get("/", verifyToken, friendController.getFriend);
+router.delete("/:id", verifyToken, validate(verifyUuid, "params"), friendController.removeFriend);
 module.exports = router;
