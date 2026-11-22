@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Trash2 } from 'lucide-react';
+import { CAMPUSES } from '../../constants/campuses';
 import { useAuth } from '../../context';
-import { Modal, Avatar, FormField, Textarea, Button, FormError } from '../../components/ui';
+import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
 
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
@@ -28,13 +29,21 @@ export default function EditProfileModal({ isOpen, onClose }) {
         lastName: user.lastName || '',
         bio: user.bio || '',
         phone: user.phone || '',
-        campus: user.campus || '',
+        campus: (user.campus || '').toUpperCase(),
         avatarUrl: user.avatarUrl || '',
       });
       setAvatarFile(null);
       setError('');
     }
   }, [isOpen, user]);
+
+  const campusOptions = [
+    { value: '', label: t('campuses.selectCampus', 'Select campus') },
+    ...CAMPUSES.filter((c) => c.id !== 'ALL').map((c) => ({
+      value: c.id.toUpperCase(),
+      label: t(c.nameKey, c.defaultName),
+    })),
+  ];
 
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -88,7 +97,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         lastName: profileForm.lastName.trim(),
         bio: profileForm.bio.trim(),
         phone: profileForm.phone.trim(),
-        campus: profileForm.campus.trim(),
+        campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
         avatarUrl: finalAvatarUrl,
       });
 
@@ -189,12 +198,12 @@ export default function EditProfileModal({ isOpen, onClose }) {
         />
 
         {/* Campus */}
-        <FormField
+        <Select
           size="sm"
           label={t('profile.campus', 'Campus')}
-          placeholder={t('profile.locationPlaceholder', 'Campus / City')}
           value={profileForm.campus}
           onChange={(e) => setProfileForm({ ...profileForm, campus: e.target.value })}
+          options={campusOptions}
         />
 
         {/* Phone */}
