@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Send, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Header } from '../../components';
 import { useAuth } from '../../context';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../components/ui';
-
-// import { send } from "./chat"; // yassin add this about chat
+import { send_msg } from './chat';
 
 function getMessageText(msg, lang) {
   if (lang?.startsWith('ar') && msg.text_ar) return msg.text_ar;
@@ -113,6 +112,7 @@ function EmptySelectPlaceholder({ t, hasConversations }) {
 export default function Messages() {
   const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
+  const location = useLocation();
   const messagesEndRef = useRef(null);
 
   const userKey = user ? (user.id || user._id || user.email) : null;
@@ -133,18 +133,49 @@ export default function Messages() {
     }
 
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      setConversations(saved);
-      if (saved.length > 0) {
-        setSelectedId(saved[0].id);
-      } else {
-        setSelectedId(null);
+      let saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      const navState = location.state;
+
+      if (navState?.seller) {
+        const partnerId = navState.seller.id || navState.conversationId;
+        const convId = navState.conversationId || partnerId || String(Date.now());
+        const existingIdx = saved.findIndex(
+          (c) => c.id === convId || c.partnerId === partnerId || c.name === navState.seller.name
+        );
+
+        if (existingIdx >= 0) {
+          setSelectedId(saved[existingIdx].id);
+        } else {
+          const newConv = {
+            id: convId,
+            partnerId,
+            name: navState.seller.name || 'Seller',
+            avatarUrl: navState.seller.avatarUrl || '',
+            isOnline: navState.seller.isOnline ?? false,
+            messages: navState.initialMessage
+              ? [
+                  {
+                    id: Date.now().toString(),
+                    senderId: user?.id,
+                    from: 'me',
+                    text: navState.initialMessage,
+                  },
+                ]
+              : [],
+          };
+          saved = [newConv, ...saved];
+          localStorage.setItem(storageKey, JSON.stringify(saved));
+          setSelectedId(newConv.id);
+        }
+      } else if (saved.length > 0) {
+        setSelectedId((prev) => prev || saved[0].id);
       }
+      setConversations(saved);
     } catch {
       setConversations([]);
       setSelectedId(null);
     }
-  }, [storageKey]);
+  }, [storageKey, location.state, user?.id]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -180,7 +211,11 @@ export default function Messages() {
       text: input.trim(),
     };
 
-    // send(newMsg.text); // yassin add this about call send function about send event and messarge content
+    try {
+      send_msg(selectedConv.id, newMsg.text);
+    } catch {
+      /* ignore socket send error */
+    }
 
     const updated = conversations.map((c) =>
       c.id === selectedConv.id

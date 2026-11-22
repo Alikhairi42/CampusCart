@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import Card from '../ui/Card';
@@ -11,6 +12,20 @@ export default function ProductSearch({
   placeholder,
 }) {
   const { t } = useTranslation();
+  const [term, setTerm] = useState(searchValue);
+
+  useEffect(() => {
+    setTerm(searchValue);
+  }, [searchValue]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (term !== searchValue) {
+        onSearchChange?.(term);
+      }
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [term, searchValue, onSearchChange]);
 
   const defaultOptions = [
     { value: '', label: t('marketplace.defaultSort', 'Sort By: Default') },
@@ -30,8 +45,8 @@ export default function ProductSearch({
           
           <input
             type="text"
-            value={searchValue}
-            onChange={(e) => onSearchChange?.(e.target.value)}
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
             placeholder={placeholder || t('marketplace.searchPlaceholder', 'Search products...')}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-600"
           />

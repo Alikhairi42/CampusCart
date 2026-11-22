@@ -13,8 +13,7 @@ export function isDefaultAvatar(url) {
     trimmed === '' ||
     trimmed === DEFAULT_AVATAR_URL ||
     trimmed.endsWith('/default-avatar.svg') ||
-    trimmed.includes('default-avatar.svg') ||
-    trimmed.startsWith('data:image')
+    trimmed.includes('default-avatar.svg')
   ) {
     return true;
   }

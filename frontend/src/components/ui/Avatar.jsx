@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Camera, User } from 'lucide-react';
 import { isDefaultAvatar } from '../../utils/avatar';
 
@@ -12,6 +12,10 @@ export default function Avatar({
   className = '',
 }) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   const sizeClasses = {
     xs: 'w-6 h-6',

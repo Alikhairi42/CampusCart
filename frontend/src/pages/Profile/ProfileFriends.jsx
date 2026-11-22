@@ -35,27 +35,7 @@ export default function ProfileFriends({
       })
       .catch(() => {
         if (!isMounted) return;
-        try {
-          const cached = localStorage.getItem('campuscart_friend_requests');
-          if (cached !== null) {
-            setRequests(JSON.parse(cached));
-          } else {
-            const initialDemo = [
-              {
-                id: 'demo-user-1',
-                firstName: 'Yassine',
-                lastName: 'Bennani',
-                username: 'ybennani',
-                avatarUrl: '',
-                isOnline: true,
-              },
-            ];
-            setRequests(initialDemo);
-            localStorage.setItem('campuscart_friend_requests', JSON.stringify(initialDemo));
-          }
-        } catch {
-          setRequests([]);
-        }
+        setRequests([]);
       })
       .finally(() => {
         if (isMounted) setLoadingRequests(false);
