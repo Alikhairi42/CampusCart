@@ -5,6 +5,8 @@ const {verifyToken} = require("../middleware/auth");
 const validate = require("../middleware/validate");
 const { registerSchema, loginSchema } = require("../validators/auth.validator");
 
+//===============this is ali's part===========================================
+
 router.post("/register", validate(registerSchema, "body"), authController.register);
 router.post("/login", validate(loginSchema, "body"), authController.login);
 router.get("/me", verifyToken, authController.getMe);

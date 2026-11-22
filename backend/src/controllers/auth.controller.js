@@ -3,6 +3,8 @@ const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
 const AppError = require("../utils/AppError");
 
+//===============this is ali's part===========================================
+
 const register = async(req, res, next) =>{
   try {
     const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;

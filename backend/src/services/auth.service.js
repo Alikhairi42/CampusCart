@@ -4,6 +4,8 @@ const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
 const { user } = require("../config/prisma");
 
+//===============this is ali's part===========================================
+
 const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
   
   const existingUser = await userModel.findUserByEmail(email);
