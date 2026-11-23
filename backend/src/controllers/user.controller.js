@@ -30,8 +30,10 @@ const updateMyProfile = async (req, res, next) => {
     if (req.body.campus === "") {
         delete req.body.campus;
     }
-    const { firstName, lastName, bio, phone, campus, avatarUrl } = req.body;
-    
+    const { firstName, lastName, bio, phone, campus} = req.body;
+    let avatarUrl = "";
+    if (req.file)
+      avatarUrl = `/uploads/${req.file.filename}`;
     const updatedUser = await userService.updateMyProfile(req.user.userId, {
       firstName, lastName, bio, phone, campus, avatarUrl
     });
