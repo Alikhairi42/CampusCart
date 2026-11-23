@@ -2,20 +2,24 @@ const prisma = require("./prisma");
 
 async function statusHandler(req, res) {
   
-  let db = "up";
+
   try{
     await prisma.$queryRaw`SELECT 1`; // ping  db 
-    res.status(200).json({
-      status : "ok",
-      services: { database: "up" },
-    });
   }
   catch(err){
-    res.status(503).json({
+    return res.status(503).json({
       status: "degraded",
+      uptime: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
       services: { database: "down" },
     });
   }
+  res.status(200).json({
+  status: "ok",
+  uptime: Math.floor(process.uptime()),
+  timestamp: new Date().toISOString(),
+  services: { backend: "up", database: "up" },
+    });
 }
 
 module.exports = { statusHandler };
