@@ -1,38 +1,63 @@
 const userModel = require("../../prisma/models/user.model");
+const gdprModel = require("../../prisma/models/gdpr.model");
+const emailService = require("./email.service");
 const AppError = require("../utils/AppError");
 const bcrypt = require("bcrypt");
-const gdprModel = require("../../prisma/models/gdpr.model");
+const crypto = require("crypto");
 
-const Exportdata = async (id) =>{
-    const user = await gdprModel.findFullUserData(id);
-    if (!user)
-        {
-            throw new AppError("User not found", 404, "USER_NOT_FOUND");
-        }
-    await gdprModel.creategdprrequest(id, "EXPORT", "COMPLETED");
-    delete user.passwordHash;
-    delete user.twoFactorSecret;
-    return user;
+const Exportdata = async (id) => {
+  const user = await gdprModel.findFullUserData(id);
+  if (!user) throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  await gdprModel.creategdprrequest(id, "EXPORT", "COMPLETED");
+  await emailService.sendDataExportEmail(user.email, user.username || user.firstName);
+  delete user.passwordHash;
+  delete user.twoFactorSecret;
+  return user;
+};
+
+const RequestDeleteAccount = async (id, password, baseUrl) => {
+  const user = await userModel.findUserById(id);
+  if (!user) throw new AppError("User not found", 404);
+
+  if (!password || !await bcrypt.compare(password, user.passwordHash))
+    throw new AppError("Invalid password", 401);
+
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date();
+  expiresAt.setMinutes(expiresAt.getMinutes() + 15);
+  await gdprModel.saveDeleteToken(
+    id, token, expiresAt
+  );
+
+  const link = `${baseUrl}/api/gdpr/confirm-delete?token=${token}`;
+
+  await gdprModel.creategdprrequest(id, "DELETE", "PENDING");
+  await emailService.sendDeletionLinkEmail(user.email, user.username, link);
+
+  return { message: "Confirmation email sent" };
+};
+
+
+
+
+const confirmDelete = async(token)=>{
+  if (!token)
+    throw new AppError("Token required", 400);
+  const saved_token = await gdprModel.gettoken(token);
+  if (!saved_token || saved_token.expiresAt < new Date())
+    throw new AppError("invalid or expired token", 400);
+  const user = await userModel.findUserById(saved_token.userId);
+  if (!user)
+    throw new AppError("User not found", 404);
+  await gdprModel.creategdprrequest(user.id, "DELETE", "COMPLETED");
+  await emailService.sendDeletionEmail(user.email, user.username);
+  await gdprModel.deleteToken(token);
+  await gdprModel.deleteuser(saved_token.userId);
+  return {success : true};
 }
 
-const DeleteAccount = async (id, password)=>{
-    const user = await userModel.findUserById(id);
-    if (!user)
-    {
-        throw new AppError("User not found or deleted", 404, "NOT_FOUND");
-    }
-    if (!password)
-    {
-        await gdprModel.creategdprrequest(id, "DELETE", "FAILED");
-        throw new AppError("Enter a password", 400, "NO_PASSWORD");
-    }
-    const verified = await bcrypt.compare(password, user.passwordHash); 
-    if (!verified)
-    {
-        await gdprModel.creategdprrequest(id, "DELETE", "FAILED");
-        throw new AppError("Invalid password", 401, "NO_MATCH");
-    }
-    await gdprModel.creategdprrequest(id, "DELETE", "COMPLETED");
-    return (await gdprModel.deleteuser(id));
+module.exports = {
+  Exportdata,
+  RequestDeleteAccount,
+  confirmDelete
 }
-module.exports = {Exportdata, DeleteAccount };

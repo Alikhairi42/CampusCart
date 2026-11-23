@@ -141,3 +141,11 @@ model GdprRequest {
 
   @@map("gdpr_requests")
 }
+
+model DeleteToken {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique @db.Uuid
+  token     String   @unique @db.VarChar(64)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
