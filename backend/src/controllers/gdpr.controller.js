@@ -22,7 +22,8 @@ const DeleteAccount = async (req, res, next) => {
 
 
 const confirmDeletePage = async(req, res) =>{
-  token = req.query.token;
+  const token = req.query.token;
+    if (!token) return res.status(400).send("Missing token");
    res.send(`
     <h2>Delete Your Account?</h2>
     <p>this action can not be undone.</p>
@@ -33,10 +34,8 @@ const confirmDeletePage = async(req, res) =>{
 }
 
 const confirmDelete = async(req, res, next)=>{
-  const token = req.body.token;
-
   try {
-    await gdprService.confirmDelete(token);
+    await gdprService.confirmDelete(req.body.token);
     res.clearCookie("token");
     res.send("<h2>Account successfully deleted!</h2><a href='/'>Return Home</a>");
   }

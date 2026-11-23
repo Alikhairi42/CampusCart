@@ -6,7 +6,7 @@ const creategdprrequest = async (id, requestType, Status)=>{
             userId:id,
             requestType:requestType,
             status: Status,
-            completedAt : new Date()
+            completedAt : Status === "COMPLETED" ? new Date() : null,
         }
     })
 }

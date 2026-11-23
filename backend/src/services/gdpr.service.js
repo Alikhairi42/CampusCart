@@ -46,14 +46,14 @@ const confirmDelete = async(token)=>{
   const saved_token = await gdprModel.gettoken(token);
   if (!saved_token || saved_token.expiresAt < new Date())
     throw new AppError("invalid or expired token", 400);
-  if (!await userModel.findUserById(saved_token.userId))
-    throw new AppError("User not found", 404);
   const user = await userModel.findUserById(saved_token.userId);
-  gdprModel.creategdprrequest(user.userId, "DELETE", "COMPLETED");
-  emailService.sendDeletionEmail(user.email, user.username);
-  gdprModel.deleteToken(token);
-  gdprModel.deleteuser(saved_token.userId);
-  return {sucess : true};
+  if (!user)
+    throw new AppError("User not found", 404);
+  await gdprModel.creategdprrequest(user.id, "DELETE", "COMPLETED");
+  await emailService.sendDeletionEmail(user.email, user.username);
+  await gdprModel.deleteToken(token);
+  await gdprModel.deleteuser(saved_token.userId);
+  return {success : true};
 }
 
 module.exports = {

@@ -69,16 +69,8 @@ export default function SettingsModal({ isOpen, onClose }) {
 
     const res = await deleteAccount(passwordToDelete);
     if (res.success) {
-      if (res.data?.pendingConfirmation) {
-        setMsg({
-          type: 'success',
-          text: t('profile.deletionEmailSent', 'A confirmation link has been sent to your email. Please click it to complete account deletion.')
-        });
-        setIsDeleting(false);
-      } else {
-        onClose();
-        navigate('/signin');
-      }
+      onClose();
+      navigate('/signin');
     } else {
       // Dynamic error mapped via backend error.code
       setMsg({ type: 'error', text: t(res.i18nKey || 'errors.deleteAccountFailed') });

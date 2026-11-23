@@ -32,7 +32,7 @@ const sendDeletionLinkEmail = async (to, name, link) =>{
   await sendEmail(to,
     "Confirm Deleting Account",
     `Hello ${name || "User"}
-    Click this link to confirm deleting your accout,
+    Click this link to confirm deleting your account,
     ${link}
     this link is valid for 15 minutes`
   );
@@ -41,14 +41,16 @@ const sendDeletionLinkEmail = async (to, name, link) =>{
 const sendDeletionEmail = async(to, name)=>{
   await sendEmail(to,
     "Deleting Account",
-    "Your account is deleted successfuly"
+    ` Hello ${name },
+        Your account is deleted successfully`
   );
 };
 
 const sendDataExportEmail = async (to, name)=>{
   await sendEmail(to,
     "Exporting Data",
-    "Your data is exported successfuly"
+    `Hello ${name}
+      Your data is exported successfully`
   );
 }
 

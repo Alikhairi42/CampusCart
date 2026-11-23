@@ -135,13 +135,11 @@ export function AuthProvider({ children }) {
     try {
       const res = await apideleteGdprAccount(password);
       if (res.ok && res.data?.success) {
-        if (!res.data?.pendingConfirmation) {
-          setUser(null);
-          try {
-            localStorage.removeItem(STORAGE_USER_KEY);
-          } catch {
-            /* ignore storage error */
-          }
+        setUser(null);
+        try {
+          localStorage.removeItem(STORAGE_USER_KEY);
+        } catch {
+          /* ignore storage error */
         }
         return { success: true, data: res.data };
       }
