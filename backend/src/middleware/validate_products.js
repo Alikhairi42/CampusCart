@@ -3,7 +3,7 @@ const AppError = require("../utils/AppError");
 
 const validategetProduct = (req, res, next) =>
 {
-  const allowedparams = ["campus", "categoryId", "sort", "search"];
+  const allowedparams = ["campus", "categoryId", "sort", "search", "page"];
 
   for (const key of Object.keys(req.query))
   {
@@ -60,13 +60,17 @@ const validategetProduct = (req, res, next) =>
       {
       throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
       }
-
+      // const page = req.query.page;
+      // if (!isFinite(page))
+      //     {
+      // throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
+      // }
       req.validatedParams = 
       {
         campus,
         categoryId,
         search,
-        sort
+        sort,
       };
       next();
 }

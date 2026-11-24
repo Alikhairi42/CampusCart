@@ -2,9 +2,10 @@ const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
 const path = require("path");
-const fs = require("fs/promises")
+const fs = require("fs/promises");
+const { skip } = require("@prisma/client/runtime/client");
 
-const getProducts = async (campus, categoryId, search, sort) => {
+const getProducts = async (campus, categoryId, search, sort, page) => {
   const where = {
     status: "ACTIVE"
   };
@@ -58,8 +59,8 @@ const getProducts = async (campus, categoryId, search, sort) => {
       },
     },
   };
-
-  const products = await productModel.getProducts({ where, orderBy, select });
+  console.log("page is " + page);
+  const products = await productModel.getProducts({ where, orderBy, select , take :1, skip : 1 * (page -1 )});
   return  products.map((product) => ({
       ...product,
       price: Number(product.price),
@@ -75,7 +76,7 @@ const postProduct = async (sellerId, body, files = []) => {
     return "/uploads/" + file.filename;
   });
   const options = {
-   sellerId: sellerId,
+      sellerId: sellerId,
       categoryId: body.categoryId,
       title: body.title,
       price: body.price,
