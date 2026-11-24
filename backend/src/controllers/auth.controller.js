@@ -3,6 +3,7 @@ const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
+const { product } = require("../config/prisma");
 
 //===============this is ali's part===========================================
 
@@ -110,7 +111,8 @@ const getMe = async (req, res,next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline
+          isOnline: user.isOnline,
+          products :user.products
         },
       },
     });

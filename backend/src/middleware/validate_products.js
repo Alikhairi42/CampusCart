@@ -60,17 +60,18 @@ const validategetProduct = (req, res, next) =>
       {
       throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
       }
-      // const page = req.query.page;
-      // if (!isFinite(page))
-      //     {
-      // throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
-      // }
+      const page = req.query.page ?? 1;
+      if (!isFinite(page))
+      {
+      throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
+      }
       req.validatedParams = 
       {
         campus,
         categoryId,
         search,
         sort,
+        page
       };
       next();
 }
