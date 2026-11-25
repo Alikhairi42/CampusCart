@@ -1,5 +1,11 @@
 const gdprService = require("../services/gdpr.service");
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: false,
+  path: "/",
+};
+
 const Exportdata = async (req, res, next) => {
   try {
     const data = await gdprService.Exportdata(req.user.userId);
@@ -23,27 +29,32 @@ const DeleteAccount = async (req, res, next) => {
 
 const confirmDeletePage = async(req, res) =>{
   const token = req.query.token;
-    if (!token) return res.status(400).send("Missing token");
-   res.send(`
+  if (!token) return res.status(400).send("Missing token");
+  res.send(`
     <h2>Delete Your Account?</h2>
     <p>this action can not be undone.</p>
-     <form method="POST" action="/api/gdpr/confirm-delete">
-     <input type="hidden" name="token" value="${token}">
-    <button>Click Me</button>
+    <form method="POST" action="/api/gdpr/confirm-delete">
+      <input type="hidden" name="token" value="${token}">
+      <button>Click Me</button>
+    </form>
   `);
-}
+};
 
 const confirmDelete = async(req, res, next)=>{
   try {
     await gdprService.confirmDelete(req.body.token);
-    res.clearCookie("token");
-    res.send("<h2>Account successfully deleted!</h2><a href='/'>Return Home</a>");
+    res.clearCookie("token", cookieOptions);
+    res.clearCookie("2fa_token", cookieOptions);
+    res.send(`
+      <h2>Account successfully deleted!</h2>
+      <a href='/'>Return Home</a>
+    `);
   }
   catch(error)
   {
     next(error);
   }
-}
+};
 
 module.exports = {Exportdata, DeleteAccount, confirmDeletePage, confirmDelete};
 

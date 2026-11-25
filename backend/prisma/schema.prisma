@@ -10,12 +10,6 @@ datasource db {
 // ENUMS
 // ----------------------------------------------------------------------------
 
-
-enum ProductStatus{
-  ACTIVE
-  DELETED
-}
-
 enum FriendshipStatus {
   PENDING
   ACCEPTED
@@ -87,7 +81,6 @@ model Product {
   title       String        @db.VarChar(120)
   description String
   price       Decimal       @db.Decimal(10, 2)
-  status      ProductStatus @default(ACTIVE)
   location    Campus?
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -98,7 +91,6 @@ model Product {
 
   @@index([sellerId])
   @@index([categoryId])
-  @@index([status])
   @@map("products")
 }
 

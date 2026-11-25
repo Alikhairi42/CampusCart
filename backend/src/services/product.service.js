@@ -3,68 +3,65 @@ const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
 const path = require("path");
 const fs = require("fs/promises");
-const { skip } = require("@prisma/client/runtime/client");
 
-const getProducts = async (campus, categoryId, search, sort, page) => {
-  const where = {
-    status: "ACTIVE"
-  };
+const PRODUCT_SELECT = {
+  id: true,
+  title: true,
+  description: true,
+  price: true,
+  location: true,
+  images: {
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { url: true },
+  },
+  seller: {
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      username: true,
+      avatarUrl: true,
+      isOnline: true,
+    },
+  },
+};
+
+const getProducts = async (campus, categoryId, search, sort, page = 1) => {
+  const where = {};
 
   if (search) {
     where.OR = [
-      {
-        title: { contains: search, mode: "insensitive" },
-      },
-      {
-        description: { contains: search, mode: "insensitive" },
-      },
+      { title: { contains: search, mode: "insensitive" } },
+      { description: { contains: search, mode: "insensitive" } },
     ];
   }
-  let orderBy;
-  switch (sort) {
-    case "price_desc":
-      orderBy = [{ price: "desc" }, { id: "desc" }];
-      break;
-    case "price_asc":
-      orderBy = [{ price: "asc" }, { id: "asc" }];
-      break;
-    case "Default":
-      orderBy = [{ createdAt: "desc" }, { id: "desc" }];
-      break;
-    default:
-      throw new AppError("invalid sort2 ", 400, "INVALID_sort");
-  }
-  if (campus !== "ALL") where.location = campus;
 
+  if (campus !== "ALL") where.location = campus;
   if (categoryId !== "ALL") where.categoryId = Number(categoryId);
 
-  const select = {
-    id: true,
-    title: true,
-    description: true,
-    price: true,
-    location: true,
-    images: {
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { url: true },
-    },
-    seller: {
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        username: true,
-        avatarUrl: true,
-        isOnline: true,
-      },
-    },
+  const sortMap = {
+    price_desc: [{ price: "desc" }, { id: "desc" }],
+    price_asc: [{ price: "asc" }, { id: "asc" }],
+    Default: [{ createdAt: "desc" }, { id: "desc" }],
   };
-  console.log("page is " + page);
-  const products = await productModel.getProducts({ where, orderBy, select , take :1, skip : 1 * (page -1 )});
-  return  products.map((product) => ({
-      ...product,
-      price: Number(product.price),
-    }));
+
+  const orderBy = sortMap[sort];
+  if (!orderBy) {
+    throw new AppError("invalid sort", 400, "INVALID_SORT");
+  }
+
+  const products = await productModel.getProducts({
+    where,
+    orderBy,
+    select: PRODUCT_SELECT,
+    take: 1,
+    skip: 1 * (page - 1),
+  });
+
+  return products.map((product) => ({
+    ...product,
+    price: Number(product.price),
+  }));
 };
 
 const postProduct = async (sellerId, body, files = []) => {
@@ -72,23 +69,23 @@ const postProduct = async (sellerId, body, files = []) => {
   if (!category) {
     throw new AppError("Category does not exist", 400, "INVALID_CATEGORY");
   }
-  const imageUrls = files.map((file) => {
-    return "/uploads/" + file.filename;
-  });
-  const options = {
-      sellerId: sellerId,
+
+  const imageUrls = files.map((file) => `/uploads/${file.filename}`);
+
+  const product = await productModel.createProduct({
+    data: {
+      sellerId,
       categoryId: body.categoryId,
       title: body.title,
       price: body.price,
       description: body.description || "",
       location: body.location,
       images: {
-        create: imageUrls.map((url) => ({
-          url: url
-        })),
-      }
-  }
-    const product = await productModel.createProduct({data : options});
+        create: imageUrls.map((url) => ({ url })),
+      },
+    },
+  });
+
   return {
     ...product,
     price: Number(product.price),
