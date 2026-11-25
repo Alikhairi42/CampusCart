@@ -27,7 +27,7 @@ async function request(path, options = {}) {
 export const getStatus = () => request("/status");
 
 // ==================== Auth API ====================
-export const apiregisterUser = ({ email, password, username, firstName, lastName, gdprConsent, avatarUrl, avatar }) =>
+export const apiregisterUser = ({ email, password, username, firstName, lastName, gdprConsent, avatarUrl, avatar, phone }) =>
   request("/auth/register", {
     method: "POST",
     body: JSON.stringify({
@@ -36,6 +36,7 @@ export const apiregisterUser = ({ email, password, username, firstName, lastName
       username,
       firstName,
       lastName,
+      phone,
       gdprConsent,
       avatarUrl: avatarUrl || avatar,
     }),
@@ -142,7 +143,7 @@ export const apiGetCategories = () => request("/category");
 
 // ==================== Products API ====================
 
-export const apiGetProducts = ({ campus = "ALL", category, categoryId, search, sort } = {}) => {
+export const apiGetProducts = async ({ campus = "ALL", category, categoryId, search, sort, page } = {}) => {
   const params = new URLSearchParams();
 
   const campusValue = (campus && campus.toUpperCase() !== "ALL") ? campus : "ALL";
@@ -165,8 +166,23 @@ export const apiGetProducts = ({ campus = "ALL", category, categoryId, search, s
     params.append("sort", sort);
   }
 
+  // Page parameter for pagination
+  if (page !== undefined && page !== null) {
+    params.append("page", String(page));
+  }
+
   const query = params.toString();
-  return request(`/products${query ? `?${query}` : ""}`);
+  const res = await request(`/products${query ? `?${query}` : ""}`);
+
+  // Graceful fallback: If backend returns 400 "invalid parameter" (because page is not in allowedparams yet),
+  // retry without page so frontend never crashes or shows errors
+  if (!res.ok && res.status === 400 && page !== undefined && res.data?.error?.message === "invalid parameter") {
+    params.delete("page");
+    const fallbackQuery = params.toString();
+    return request(`/products${fallbackQuery ? `?${fallbackQuery}` : ""}`);
+  }
+
+  return res;
 };
 
 export const apiGetProductsByCampus = (campus = "ALL") =>

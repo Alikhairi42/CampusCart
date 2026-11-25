@@ -6,7 +6,7 @@ import { Header, ProductCard, ProductModal, ProductSearch } from '../../componen
 import useListings from '../../hooks/useListings';
 import { apiGetCategories } from '../../api';
 import { CAMPUSES } from '../../constants/campuses';
-import { FilterPill, EmptyState, Card } from '../../components/ui';
+import { FilterPill, EmptyState, Card, Pagination } from '../../components/ui';
 
 const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
 
@@ -20,6 +20,7 @@ export default function Marketplace() {
   const categoryId = searchParams.get('categoryId') || 'ALL';
   const search = searchParams.get('search') || '';
   const sort = searchParams.get('sort') || '';
+  const page = parseInt(searchParams.get('page') || '1', 10) || 1;
 
   useEffect(() => {
     let isMounted = true;
@@ -39,7 +40,7 @@ export default function Marketplace() {
     { id: 'ALL', name: t('categories.all'), icon: LayoutGrid },
     ...categories.map((cat) => ({
       id: String(cat.id),
-      name: t(`categories.${cat.name?.toLowerCase()}`, cat.name),
+      name: t(`categories.${cat.name?.toLowerCase()}`),
       icon: resolveIcon(cat.icon),
     })),
   ], [categories, t]);
@@ -49,15 +50,26 @@ export default function Marketplace() {
     categoryId,
     search,
     sort,
-  }), [campus, categoryId, search, sort]);
+    page,
+  }), [campus, categoryId, search, sort, page]);
 
-  const [listings, , { loading }] = useListings(listingFilters);
+  const [listings, , { loading, pagination }] = useListings(listingFilters);
 
   const updateFilter = (updates) => {
-    setSearchParams((prev) => ({
-      ...Object.fromEntries(prev),
-      ...updates,
-    }));
+    setSearchParams((prev) => {
+      const current = Object.fromEntries(prev);
+      const isFilterChange = 'campus' in updates || 'categoryId' in updates || 'search' in updates || 'sort' in updates;
+      return {
+        ...current,
+        ...(isFilterChange && !('page' in updates) ? { page: '1' } : {}),
+        ...updates,
+      };
+    });
+  };
+
+  const handlePageChange = (newPage) => {
+    updateFilter({ page: String(newPage) });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -90,12 +102,12 @@ export default function Marketplace() {
               <MapPin size={18} className="text-indigo-600 shrink-0" />
               <div>
                 <span className="text-xs font-bold text-slate-900 block leading-tight">
-                  {t('campuses.title', 'Campus')}
+                  {t('campuses.title')}
                 </span>
                 <span className="text-[11px] text-slate-400">
                   {campus.toUpperCase() === 'ALL'
-                    ? t('campuses.allSubtitle', 'Showing listings from all campuses')
-                    : `${t('campuses.filterSubtitle', 'Campus')}: ${t(`campuses.${campus.toLowerCase()}`, campus)}`}
+                    ? t('campuses.allSubtitle')
+                    : `${t('campuses.filterSubtitle')}: ${t(`campuses.${campus.toLowerCase()}`)}`}
                 </span>
               </div>
             </div>
@@ -139,6 +151,15 @@ export default function Marketplace() {
               />
             ))}
           </div>
+        )}
+
+        {/* Pagination */}
+        {listings.length > 0 && (
+          <Pagination
+            currentPage={page}
+            totalPages={pagination?.totalPages || 1}
+            onPageChange={handlePageChange}
+          />
         )}
 
         {/* Empty State */}

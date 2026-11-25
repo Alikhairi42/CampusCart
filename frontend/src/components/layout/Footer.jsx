@@ -38,10 +38,10 @@ export default function Footer() {
                 {t('footer.startShopping')}
               </Link>
               <Link to="/marketplace" className="text-sm hover:text-white">
-                {t('marketplace.items', 'Physical Items')}
+                {t('marketplace.items')}
               </Link>
               <Link to="/marketplace" className="text-sm hover:text-white">
-                {t('marketplace.services', 'Digital Services')}
+                {t('marketplace.services')}
               </Link>
             </div>
           </div>
@@ -59,7 +59,7 @@ export default function Footer() {
                 {t('footer.termsOfService')}
               </Link>
               <Link to="/messages" className="text-sm hover:text-white">
-                {t('navbar.messages', 'Messages')}
+                {t('navbar.messages')}
               </Link>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function Footer() {
               {t('footer.subscribe')}
             </p>
             <p className="text-xs text-gray-500 mt-2">
-              {t('footer.comingSoon', 'Newsletter coming soon')}
+              {t('footer.comingSoon')}
             </p>
           </div>
 

@@ -3,10 +3,15 @@ import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, Settings, LogOut, Pencil, MapPin } from 'lucide-react';
 import { Header } from '../../components';
-import { useAuth } from '../../context';
-import useListings from '../../hooks/useListings';
+import { useAuth, parseApiError } from '../../context';
 import { Avatar, Button, Card } from '../../components/ui';
-import { apiGetMyFriends, apiSendFriendRequest, apiRemoveFriend } from '../../api';
+import {
+  apiGetMyFriends,
+  apiSendFriendRequest,
+  apiRemoveFriend,
+  apiCreateProduct,
+  apiDeleteProduct,
+} from '../../api';
 
 import ProfileListings from './ProfileListings';
 import ProfileFriends from './ProfileFriends';
@@ -23,8 +28,13 @@ export default function Profile() {
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(true);
+  const [myListings, setMyListings] = useState(() => user?.products || []);
 
-  const [allListings, , { addListing, deleteListing }] = useListings();
+  useEffect(() => {
+    if (user?.products) {
+      setMyListings(user.products);
+    }
+  }, [user?.products]);
 
   useEffect(() => {
     apiGetMyFriends()
@@ -38,10 +48,6 @@ export default function Profile() {
 
   if (loading) return null;
   if (!user) return <Navigate to="/signin" replace />;
-
-  const myListings = allListings.filter(
-    (item) => String(item.seller?.id || item.sellerId) === String(user.id)
-  );
 
   const handleToggleFriend = async (friendId) => {
     const friend = friends.find((f) => f.id === friendId);
@@ -70,30 +76,47 @@ export default function Profile() {
   };
 
   const handleSaveProduct = async (p) => {
-    if (typeof FormData !== 'undefined' && p instanceof FormData) {
-      return await addListing(p);
+    let payload = p;
+    if (!(typeof FormData !== 'undefined' && p instanceof FormData)) {
+      const formData = new FormData();
+      formData.append('title', p.title);
+      formData.append('price', p.price);
+      formData.append('categoryId', p.categoryId);
+      formData.append('location', p.location || 'RABAT');
+      formData.append('description', p.description || '');
+
+      p.images?.forEach((img) => {
+        formData.append('images', img.file || img);
+      });
+      payload = formData;
     }
 
-    const formData = new FormData();
-
-    formData.append('title', p.title);
-    formData.append('price', p.price);
-    formData.append('categoryId', p.categoryId);
-    formData.append('location', p.location || 'RABAT');
-    formData.append('description', p.description || '');
-
-    p.images?.forEach((img) => {
-      formData.append('images', img.file || img);
-    });
-
-    return await addListing(formData);
+    try {
+      const res = await apiCreateProduct(payload);
+      if (res.ok) {
+        const newProd = res.data?.data;
+        if (newProd) {
+          setMyListings((prev) => [newProd, ...prev]);
+        }
+        return { success: true, data: newProd };
+      }
+      return { success: false, ...parseApiError(res.data) };
+    } catch {
+      return { success: false, i18nKey: 'errors.networkError' };
+    }
   };
 
   const handleDeleteListing = async (itemOrId) => {
     const id = itemOrId?.id || itemOrId;
     if (!id) return;
-    const res = await deleteListing(id);
-    if (!res.success) return;
+    try {
+      const res = await apiDeleteProduct(id);
+      if (res.ok) {
+        setMyListings((prev) => prev.filter((item) => item.id !== id));
+      }
+    } catch {
+      // network error
+    }
   };
 
   return (
@@ -126,7 +149,7 @@ export default function Profile() {
               {user.campus && (
                 <span className="flex items-center gap-1.5">
                   <MapPin size={14} className="text-slate-400" />{' '}
-                  {t(`campuses.${user.campus.toLowerCase()}`, user.campus)}
+                  {t(`campuses.${user.campus.toLowerCase()}`)}
                 </span>
               )}
             </div>

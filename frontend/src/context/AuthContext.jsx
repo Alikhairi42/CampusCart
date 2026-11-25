@@ -135,12 +135,6 @@ export function AuthProvider({ children }) {
     try {
       const res = await apideleteGdprAccount(password);
       if (res.ok && res.data?.success) {
-        setUser(null);
-        try {
-          localStorage.removeItem(STORAGE_USER_KEY);
-        } catch {
-          /* ignore storage error */
-        }
         return { success: true, data: res.data };
       }
       return { success: false, ...parseApiError(res.data, 'errors.deleteAccountFailed') };

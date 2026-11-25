@@ -38,10 +38,10 @@ export default function EditProfileModal({ isOpen, onClose }) {
   }, [isOpen, user]);
 
   const campusOptions = [
-    { value: '', label: t('campuses.selectCampus', 'Select campus') },
+    { value: '', label: t('campuses.selectCampus') },
     ...CAMPUSES.filter((c) => c.id !== 'ALL').map((c) => ({
       value: c.id.toUpperCase(),
-      label: t(c.nameKey, c.defaultName),
+      label: t(c.nameKey),
     })),
   ];
 
@@ -50,13 +50,13 @@ export default function EditProfileModal({ isOpen, onClose }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert(t('profile.uploadTypeError', 'Only image files are allowed.'));
+      alert(t('profile.uploadTypeError'));
       e.target.value = '';
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert(t('profile.uploadSizeError', 'Image size must be under 5MB.'));
+      alert(t('profile.uploadSizeError'));
       e.target.value = '';
       return;
     }
@@ -120,8 +120,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={t('profile.editProfile', 'Edit Profile')}
-      subtitle={t('profile.editProfileDesc', 'Update your personal details and profile photo')}
+      title={t('profile.editProfile')}
+      subtitle={t('profile.editProfileDesc')}
       className="max-h-[90vh] overflow-y-auto"
     >
       {/* Hidden file input to pick photo directly from PC */}
@@ -151,7 +151,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
             onClick={() => fileInputRef.current?.click()}
             className="text-xs font-semibold"
           >
-            {t('profile.uploadPhoto', 'Upload photo')}
+            {t('profile.uploadPhoto')}
           </Button>
 
           {profileForm.avatarUrl && (
@@ -163,7 +163,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
               onClick={handleRemovePhoto}
               className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200"
             >
-              {t('profile.removePhoto', 'Remove photo')}
+              {t('profile.removePhoto')}
             </Button>
           )}
         </div>
@@ -175,7 +175,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
           <div className="w-1/2">
             <FormField
               size="sm"
-              label={t('auth.firstName', 'First Name')}
+              label={t('auth.firstName')}
               value={profileForm.firstName}
               onChange={(e) => setProfileForm({ ...profileForm, firstName: e.target.value })}
               required
@@ -184,7 +184,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
           <div className="w-1/2">
             <FormField
               size="sm"
-              label={t('auth.lastName', 'Last Name')}
+              label={t('auth.lastName')}
               value={profileForm.lastName}
               onChange={(e) => setProfileForm({ ...profileForm, lastName: e.target.value })}
               required
@@ -195,8 +195,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
         {/* Bio */}
         <Textarea
           rows={3}
-          label={t('profile.bio', 'Bio')}
-          placeholder={t('profile.bioPlaceholder', 'Tell others a bit about yourself...')}
+          label={t('profile.bio')}
+          placeholder={t('profile.bioPlaceholder')}
           value={profileForm.bio}
           onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
         />
@@ -204,7 +204,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         {/* Campus */}
         <Select
           size="sm"
-          label={t('profile.campus', 'Campus')}
+          label={t('profile.campus')}
           value={profileForm.campus}
           onChange={(e) => setProfileForm({ ...profileForm, campus: e.target.value })}
           options={campusOptions}
@@ -214,8 +214,8 @@ export default function EditProfileModal({ isOpen, onClose }) {
         <FormField
           size="sm"
           type="tel"
-          label={t('profile.phone', 'Phone')}
-          placeholder={t('profile.phonePlaceholder', 'Phone')}
+          label={t('profile.phone')}
+          placeholder={t('profile.phonePlaceholder')}
           value={profileForm.phone}
           onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
         />
@@ -230,7 +230,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
           isLoading={isSubmitting}
           className="mt-2"
         >
-          {isSubmitting ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
+          {isSubmitting ? t('common.saving') : t('common.save')}
         </Button>
       </form>
     </Modal>

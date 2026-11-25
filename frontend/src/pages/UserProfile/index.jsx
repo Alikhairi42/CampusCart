@@ -10,7 +10,6 @@ import {
   apiCancelFriendRequest,
   apiRemoveFriend,
 } from '../../api';
-import useListings from '../../hooks/useListings';
 import { useAuth } from '../../context';
 
 /**
@@ -98,14 +97,8 @@ export default function UserProfile() {
     };
   }, [id]);
 
-  // Load products
-  const [allListings] = useListings();
-
-  // Filter products by this seller
-  const userProducts = allListings.filter((item) => {
-    const seller = item.seller || {};
-    return String(seller.id) === String(id) || String(item.sellerId) === String(id);
-  });
+  // Products directly from this user's profile API response
+  const userProducts = profileData?.products || [];
 
   const displayName = profileData
     ? `${profileData.firstName} ${profileData.lastName}`
@@ -125,7 +118,7 @@ export default function UserProfile() {
           avatarUrl: profileData?.avatarUrl || '',
           isOnline: profileData?.isOnline,
         },
-        initialMessage: t('checkout.autoMessageSample', 'Hi! I saw your listings on CampusCart.'),
+        initialMessage: t('checkout.autoMessageSample'),
       },
     });
   };
@@ -184,20 +177,20 @@ export default function UserProfile() {
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-indigo-600 mb-6 cursor-pointer transition-colors"
         >
           <ArrowLeft size={16} className="rtl:rotate-180" />
-          <span>{t('common.back', 'Back')}</span>
+          <span>{t('common.back')}</span>
         </button>
 
         {loading && (
           <div className="py-20 flex justify-center items-center text-slate-400">
-            <span className="text-sm font-medium">{t('common.loading', 'Loading profile...')}</span>
+            <span className="text-sm font-medium">{t('common.loading')}</span>
           </div>
         )}
 
         {error && !loading && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
-            <p className="text-slate-500 text-sm mb-4">{t(error, error)}</p>
+            <p className="text-slate-500 text-sm mb-4">{t(error)}</p>
             <Button variant="primary" onClick={() => navigate('/marketplace')}>
-              {t('marketplace.backToMarketplace', 'Back to Marketplace')}
+              {t('marketplace.backToMarketplace')}
             </Button>
           </Card>
         )}
@@ -260,10 +253,10 @@ export default function UserProfile() {
                           className="font-bold cursor-pointer"
                         >
                           {friendStatus === 'friend'
-                            ? t('profile.friend', 'Friend')
+                            ? t('profile.friend')
                             : friendStatus === 'pending'
-                            ? t('profile.cancelRequest', 'Cancel Request')
-                            : t('profile.addFriend', 'Add Friend')}
+                            ? t('profile.cancelRequest')
+                            : t('profile.addFriend')}
                         </Button>
 
                         {/* Contact Button */}
@@ -274,7 +267,7 @@ export default function UserProfile() {
                           onClick={handleContact}
                           className="cursor-pointer"
                         >
-                          {t('productModal.contactSeller', 'Contact Seller')}
+                          {t('productModal.contactSeller')}
                         </Button>
                       </div>
                     )}
@@ -288,7 +281,7 @@ export default function UserProfile() {
                         size="sm"
                         className="py-1 px-2.5"
                       >
-                        {profileData.isOnline ? t('messages.online', 'Online') : t('messages.offline', 'Offline')}
+                        {profileData.isOnline ? t('messages.online') : t('messages.offline')}
                       </Badge>
                     )}
                   </div>
@@ -308,7 +301,7 @@ export default function UserProfile() {
               <div className="flex items-center gap-2">
                 <Store size={20} className="text-indigo-600" />
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  {t('profile.productsOnSale', 'Products for Sale')}
+                  {t('profile.productsOnSale')}
                 </h2>
                 <span className="text-xs font-bold text-slate-500 bg-slate-200/80 px-2.5 py-0.5 rounded-full">
                   {userProducts.length}
@@ -328,7 +321,7 @@ export default function UserProfile() {
                 ))}
               </div>
             ) : (
-              <EmptyState message={t('profile.noUserProducts', 'This user has no active listings.')} />
+              <EmptyState message={t('profile.noUserProducts')} />
             )}
 
             {/* Product Details Modal */}
@@ -337,7 +330,7 @@ export default function UserProfile() {
               product={selectedProduct}
               onClose={() => setSelectedProduct(null)}
               onSelectProduct={(p) => setSelectedProduct(p)}
-              allProducts={allListings}
+              allProducts={userProducts}
             />
           </>
         )}

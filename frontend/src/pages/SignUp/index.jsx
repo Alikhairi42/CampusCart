@@ -14,6 +14,7 @@ export default function SignUp() {
     lastName: '',
     username: '',
     email: '',
+    phone: '',
     password: '',
   });
   const [gdprConsent, setGdprConsent] = useState(false);
@@ -30,22 +31,21 @@ export default function SignUp() {
     e.preventDefault();
     setErrorMessage('');
 
+    const phone = formData.phone?.trim() || '';
+    if (!phone) {
+      setErrorMessage(t('auth.phoneRequired'));
+      return;
+    }
+
     // Client-side password validation matching backend Zod schema
     const password = formData.password || '';
     if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-      setErrorMessage(
-        t(
-          'auth.passwordRequirements',
-          'Password must be at least 8 characters and contain an uppercase letter and a number.'
-        )
-      );
+      setErrorMessage(t('auth.passwordRequirements'));
       return;
     }
 
     if (!gdprConsent) {
-      setErrorMessage(
-        t('auth.gdprConsentRequired', 'You must agree to the privacy policy to continue.')
-      );
+      setErrorMessage(t('auth.gdprConsentRequired'));
       return;
     }
 
@@ -57,6 +57,7 @@ export default function SignUp() {
         lastName: formData.lastName.trim(),
         username: formData.username.trim(),
         email: formData.email.trim().toLowerCase(),
+        phone,
         password: formData.password,
         gdprConsent: true,
         avatarUrl: '',
@@ -114,7 +115,7 @@ export default function SignUp() {
         </div>
 
         <FormField
-          label={t('auth.username', 'Username')}
+          label={t('auth.username')}
           placeholder="johndoe123"
           value={formData.username}
           onChange={updateField('username')}
@@ -131,15 +132,21 @@ export default function SignUp() {
         />
 
         <FormField
+          type="tel"
+          label={t('auth.phone')}
+          placeholder="0612345678"
+          value={formData.phone}
+          onChange={updateField('phone')}
+          required
+        />
+
+        <FormField
           type="password"
           label={t('auth.password')}
           placeholder="••••••••"
           value={formData.password}
           onChange={updateField('password')}
-          helperText={t(
-            'auth.passwordRequirements',
-            'Must be at least 8 characters with 1 uppercase letter and 1 number.'
-          )}
+          helperText={t('auth.passwordRequirements')}
           showPasswordToggle
           required
         />
@@ -152,14 +159,14 @@ export default function SignUp() {
           required
           className="pt-1"
         >
-          {t('auth.agreeToPolicies', 'I agree to the')}{' '}
+          {t('auth.agreeToPolicies')}{' '}
           <Link
             to="/privacypolicy"
             target="_blank"
             rel="noopener noreferrer"
             className="text-indigo-600 font-semibold hover:underline"
           >
-            {t('auth.privacyPolicy', 'Privacy Policy')}
+            {t('auth.privacyPolicy')}
           </Link>
         </Checkbox>
 

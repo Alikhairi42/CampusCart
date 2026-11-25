@@ -108,7 +108,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
 
           {seller.id && (
             <span className="text-xs font-bold text-indigo-600">
-              {t('productModal.viewProfile', 'View Profile')}
+              {t('productModal.viewProfile')}
             </span>
           )}
         </div>
@@ -188,7 +188,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
                   className="text-indigo-600 shrink-0"
                 />
 
-                <span>{t(`campuses.${seller.location.toLowerCase()}`, seller.location)}</span>
+                <span>{t(`campuses.${seller.location.toLowerCase()}`)}</span>
               </div>
             )}
 
