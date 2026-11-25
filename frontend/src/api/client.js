@@ -50,16 +50,6 @@ export const apiloginUser = ({ email, password }) =>
 
 export const apigetMe = () => request("/auth/me");
 
-export const apiUpdatePassword = ({ currentPassword, newPassword }) =>
-  request("/auth/password", {
-    method: "PUT",
-    body: JSON.stringify({
-      currentPassword,
-      oldPassword: currentPassword,
-      newPassword,
-    }),
-  });
-
 // ==================== User Profile API ====================
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
@@ -72,59 +62,47 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
-export const apiGetMyFriends = () => request("/users/me/friends");
+// GET /api/friends → list all ACCEPTED friendships
+export const apiGetMyFriends = () => request("/friends");
 
-export const apiGetFriends = (userId) => request(`/users/${userId}/friends`);
+// GET /api/friends/requests → list pending requests received
+export const apiGetFriendRequests = () => request("/friends/requests");
 
+// POST /api/friends/requests → send friend request (userId in body per docs)
 export const apiSendFriendRequest = (userId) =>
-  request(`/users/${userId}/friend`, {
+  request("/friends/requests", {
     method: "POST",
+    body: JSON.stringify({ userId }),
   });
 
-export const apiCancelFriendRequest = (userId) =>
-  request(`/users/${userId}/friend-request`, {
-    method: "DELETE",
-  });
-
+// DELETE /api/friends/:id → remove or cancel friendship (id = friend userId OR friendship UUID)
 export const apiRemoveFriend = (userId) =>
-  request(`/users/${userId}/friend`, {
+  request(`/friends/${userId}`, {
     method: "DELETE",
   });
 
-export const apiAcceptFriendRequest = (userId) =>
-  request(`/users/${userId}/friend/accept`, {
-    method: "POST",
+// Cancel pending outgoing request = same DELETE endpoint
+export const apiCancelFriendRequest = (userId) =>
+  request(`/friends/${userId}`, {
+    method: "DELETE",
   });
 
-export const apiRejectFriendRequest = (userId) =>
-  request(`/users/${userId}/friend/reject`, {
-    method: "POST",
+// PUT /api/friends/requests/:id → accept (friendshipId = friendship UUID)
+export const apiAcceptFriendRequest = (friendshipId) =>
+  request(`/friends/requests/${friendshipId}`, {
+    method: "PUT",
+    body: JSON.stringify({ action: "accept" }),
   });
 
-export const apiGetFriendRequests = () => request("/users/me/friend-requests");
+// PUT /api/friends/requests/:id → decline (friendshipId = friendship UUID)
+export const apiRejectFriendRequest = (friendshipId) =>
+  request(`/friends/requests/${friendshipId}`, {
+    method: "PUT",
+    body: JSON.stringify({ action: "decline" }),
+  });
 
 export const apiAddFriend = apiSendFriendRequest;
 export const apiUnfriendUser = apiRemoveFriend;
-
-export const apiFollowUser = (userId) =>
-  request(`/users/${userId}/follow`, {
-    method: "POST",
-  });
-
-export const apiUnfollowUser = (userId) =>
-  request(`/users/${userId}/follow`, {
-    method: "DELETE",
-  });
-
-export const apiBlockUser = (userId) =>
-  request(`/users/${userId}/block`, {
-    method: "POST",
-  });
-
-export const apiUnblockUser = (userId) =>
-  request(`/users/${userId}/block`, {
-    method: "DELETE",
-  });
 
 // ==================== GDPR API ====================
 export const exportGdprData = () =>
