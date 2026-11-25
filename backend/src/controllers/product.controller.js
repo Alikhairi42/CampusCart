@@ -6,7 +6,6 @@ const createProduct = async (req, res, next) => {
     const sellerId = req.user.userId;
     const body = req.body;
     const files = req.files;
-    // const page = req.bo
 
     const product = await productService.postProduct(
       sellerId,
@@ -31,7 +30,7 @@ const getProducts = async (req, res, next) => {
     // console.log(JSON.stringify(req.query, null, 2));
     const {campus, categoryId, search, sort, page} = req.validatedParams;
     // Get products from service
-    const data = await productService.getProducts(
+    const {products, totalProducts, totalPages} = await productService.getProducts(
       campus,
       categoryId,
       search,
@@ -40,9 +39,15 @@ const getProducts = async (req, res, next) => {
     );
 
     return res.status(200).json({
-      success: true,
-      data: data
-    });
+  success: true,
+  data:products,
+  pagination: {
+    page: page,
+    limit: 12,
+    total:totalProducts,
+    totalPages:totalPages,
+  }
+});
 
   } catch (error) {
     next(error);

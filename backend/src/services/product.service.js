@@ -17,8 +17,6 @@ const PRODUCT_SELECT = {
   seller: {
     select: {
       id: true,
-      firstName: true,
-      lastName: true,
       username: true,
       avatarUrl: true,
       isOnline: true,
@@ -50,18 +48,21 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
     throw new AppError("invalid sort", 400, "INVALID_SORT");
   }
 
-  const products = await productModel.getProducts({
+  const {products, totalProducts} = await productModel.getProducts({
     where,
     orderBy,
     select: PRODUCT_SELECT,
-    take: 1,
-    skip: 1 * (page - 1),
+    take: 12,
+    skip: 12 * (page - 1),
   });
 
-  return products.map((product) => ({
-    ...product,
-    price: Number(product.price),
-  }));
+  const formattedProducts = products.map(product => ({
+  ...product,
+  price: product.price.toNumber()
+}));
+  const totalPages = Math.ceil(totalProducts / 12);
+  return {products:formattedProducts, totalPages:totalPages, totalProducts:totalProducts};
+
 };
 
 const postProduct = async (sellerId, body, files = []) => {
@@ -74,16 +75,19 @@ const postProduct = async (sellerId, body, files = []) => {
 
   const product = await productModel.createProduct({
     data: {
-      sellerId,
+      sellerId:sellerId,
       categoryId: body.categoryId,
       title: body.title,
       price: body.price,
       description: body.description || "",
       location: body.location,
       images: {
-        create: imageUrls.map((url) => ({ url })),
+        create: imageUrls.map((url) => ({ url:url })),  //converts the array of url into an array of object like [ { url: "image1.jpg" },{ url: "image2.jpg" }, { url: "image3.jpg" } ]
       },
     },
+    include :{
+      images:true
+    }
   });
 
   return {

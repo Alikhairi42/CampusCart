@@ -2,9 +2,17 @@ const prisma = require("../../src/config/prisma");
 
 const getProducts = async (options) =>
 {
-  return(await prisma.product.findMany(options));
+  const [products, totalProducts] = await Promise.all([
+    prisma.product.findMany(options),
+    prisma.product.count({
+      where : options.where
+    })
+  ]);
+  return {
+    products:products,
+    totalProducts:totalProducts
+  }
 }
-
 
 const createProduct =  async (options) =>
 {
