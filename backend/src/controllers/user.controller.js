@@ -1,3 +1,4 @@
+const { product } = require("../config/prisma");
 const userService = require("../services/user.service");
 
 //===============this is ali's part===========================================
@@ -16,7 +17,8 @@ const getPublicProfile = async (req, res, next) => {
         bio: user.bio,
         campus: user.campus,
         isOnline: user.isOnline, 
-        createdAt: user.createdAt
+        createdAt: user.createdAt,
+        products: user.products
       } 
     });
   } catch (error) {
