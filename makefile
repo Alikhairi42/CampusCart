@@ -2,7 +2,7 @@ include .env
 export
 
 .PHONY: certs up down logs build seed clean fclean ps re install \
-        kibana-import elk-ilm elk-users backup restore
+        kibana-import elk-ilm elk-users restore
 
 certs:
 	sh nginx/certs/generate-certs.sh
@@ -70,9 +70,9 @@ elk-users:
 	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
 	  -d '{"password":"$(LOGSTASH_PASSWORD)","roles":["logstash_writer"]}'
 backup:
-	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c' > $(BACKUP_FILE)
-	@echo "wrote $(BACKUP_FILE)"
+	docker compose exec -T db pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c > backups/manual-$$(date +%F-%H%M%S).dump
+	@echo "wrote backups/manual-*.dump"
 restore:
-	@test -f "$(BACKUP_FILE)" || (echo "usage: make restore BACKUP_FILE=<file>"; ls -t backups/*.dump 2>/dev/null; exit 1)
+	@test -f "$(BACKUP_FILE)" || (echo "usage: make restore BACKUP_FILE=<file>"; exit 1)
 	docker compose exec -T db pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists < $(BACKUP_FILE)
 	@echo "restored from $(BACKUP_FILE)"
