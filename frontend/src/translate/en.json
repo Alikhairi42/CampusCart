@@ -116,7 +116,9 @@
     "privacyPolicy": "Privacy Policy",
     "passwordRequirements": "Password must be at least 8 characters and contain an uppercase letter and a number.",
     "gdprConsentRequired": "You must agree to the privacy policy to continue.",
-    "username": "Username"
+    "username": "Username",
+    "phone": "Phone Number",
+    "phoneRequired": "Phone number is required."
   },
   "cart": {
     "tabTitle": "Cart",
@@ -294,6 +296,8 @@
     "dangerZone": "Danger Zone",
     "deleteWarning": "Once you delete your account, there is no going back. Please be certain.",
     "deleteAccount": "Delete Account",
+    "deletionEmailSent": "A confirmation link has been sent to your email address. Please click on it to confirm your account deletion.",
+    "deletetionEmailSent": "A confirmation link has been sent to your email address. Please click on it to confirm your account deletion.",
     "confirmDelete": "Are you sure you want to delete your account? This cannot be undone.",
     "addNewListing": "Add New Listing",
     "editListing": "Edit Listing",

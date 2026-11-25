@@ -116,7 +116,9 @@
     "privacyPolicy": "Politique de confidentialité",
     "passwordRequirements": "Le mot de passe doit comporter au moins 8 caractères, une majuscule et un chiffre.",
     "gdprConsentRequired": "Vous devez accepter la politique de confidentialité pour continuer.",
-    "username": "Nom d'utilisateur"
+    "username": "Nom d'utilisateur",
+    "phone": "Numéro de téléphone",
+    "phoneRequired": "Le numéro de téléphone est obligatoire."
   },
   "cart": {
     "tabTitle": "Panier",
@@ -294,6 +296,8 @@
     "dangerZone": "Zone de Danger",
     "deleteWarning": "Une fois que vous supprimez votre compte, il n'y a pas de retour en arrière possible. Veuillez être certain.",
     "deleteAccount": "Supprimer le compte",
+    "deletionEmailSent": "Un lien de confirmation a été envoyé à votre adresse e-mail. Veuillez cliquer dessus pour confirmer la suppression de votre compte.",
+    "deletetionEmailSent": "Un lien de confirmation a été envoyé à votre adresse e-mail. Veuillez cliquer dessus pour confirmer la suppression de votre compte.",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
     "addNewListing": "Ajouter une Nouvelle Annonce",
     "editListing": "Modifier l'Annonce",

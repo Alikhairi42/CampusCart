@@ -98,7 +98,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     if (rawFiles.length === 0) return;
 
     if (productForm.images.length >= 6) {
-      alert(t('profile.maxPhotosAlert', 'Maximum 6 photos allowed'));
+      alert(t('profile.maxPhotosAlert'));
       e.target.value = '';
       return;
     }
@@ -107,11 +107,11 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
     rawFiles.forEach((file) => {
       if (!file.type.startsWith('image/')) {
-        alert(t('profile.uploadTypeError', 'File must be an image'));
+        alert(t('profile.uploadTypeError'));
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        alert(t('profile.uploadSizeError', 'Image size must be under 5MB'));
+        alert(t('profile.uploadSizeError'));
         return;
       }
 
@@ -126,7 +126,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       setProductForm((prev) => {
         const updatedImages = [...prev.images, ...newImages];
         if (updatedImages.length > 6) {
-          alert(t('profile.maxPhotosAlert', 'Maximum 6 photos allowed'));
+          alert(t('profile.maxPhotosAlert'));
         }
         return {
           ...prev,
@@ -156,19 +156,19 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
     const titleTrimmed = productForm.title.trim();
     if (!titleTrimmed) {
-      setError(t('profile.titleRequired', 'Title is required'));
+      setError(t('profile.titleRequired'));
       return;
     }
 
     const numPrice = Number.parseFloat(productForm.price);
     if (Number.isNaN(numPrice) || numPrice < 0) {
-      setError(t('profile.priceRequired', 'Valid price is required'));
+      setError(t('profile.priceRequired'));
       return;
     }
 
     const numericCatId = Number.parseInt(productForm.categoryId, 10);
     if (!numericCatId || Number.isNaN(numericCatId)) {
-      setError(t('profile.categoryRequired', 'Valid category is required'));
+      setError(t('profile.categoryRequired'));
       return;
     }
 
@@ -215,7 +215,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const categoryOptions = backendCategories.map((cat) => ({
     value: cat.id,
     label: cat.name
-      ? t(`categories.${cat.name.toLowerCase()}`, cat.name.charAt(0).toUpperCase() + cat.name.slice(1))
+      ? t(`categories.${cat.name.toLowerCase()}`)
       : `Category ${cat.id}`,
   }));
 
@@ -241,17 +241,17 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-bold text-slate-700">
-              {t('campuses.title', 'Campus')}
+              {t('campuses.title')}
             </label>
             <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
-              {t(`campuses.${productForm.campus?.toLowerCase()}`, productForm.campus)}
+              {t(`campuses.${productForm.campus?.toLowerCase()}`)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {availableCampuses.map((campus) => (
               <FilterPill
                 key={campus.id}
-                label={t(campus.nameKey, campus.defaultName)}
+                label={t(campus.nameKey)}
                 isSelected={productForm.campus === campus.id}
                 onClick={() =>
                   setProductForm((prev) => ({
@@ -280,7 +280,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
           />
 
           <Select
-            label={t('marketplace.categories', 'Category')}
+            label={t('marketplace.categories')}
             options={categoryOptions}
             value={productForm.categoryId}
             onChange={(e) => {
@@ -332,7 +332,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             {productForm.images.length < 6 && (
               <label className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/20 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 cursor-pointer transition-colors bg-slate-50/50">
                 <Camera size={16} />
-                <span className="text-[10px] mt-0.5 font-bold">{t('profile.addPhoto', 'Add')}</span>
+                <span className="text-[10px] mt-0.5 font-bold">{t('profile.addPhoto')}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -365,7 +365,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             size="sm"
             isLoading={isSubmitting}
           >
-            {isSubmitting ? t('common.saving', 'Publishing...') : t('profile.publishListing')}
+            {isSubmitting ? t('common.saving') : t('profile.publishListing')}
           </Button>
         </div>
       </form>

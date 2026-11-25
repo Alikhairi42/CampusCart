@@ -102,7 +102,7 @@ function EmptySelectPlaceholder({ t, hasConversations }) {
           to="/marketplace"
           className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs"
         >
-          {t('header.marketplace', 'Explore Marketplace')}
+          {t('header.marketplace')}
         </Link>
       )}
     </div>
@@ -320,7 +320,7 @@ export default function Messages() {
                   className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Send size={15} className="rtl:-scale-x-100" />
-                  <span className="hidden sm:inline">{t('messages.send', 'Send')}</span>
+                  <span className="hidden sm:inline">{t('messages.send')}</span>
                 </button>
               </form>
             </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Header, ProductCard, ProductModal } from '../../components';
-import { EmptyState, Button, Badge } from '../../components/ui';
+import { EmptyState, Button, Badge, Pagination } from '../../components/ui';
 import useListings from '../../hooks/useListings';
 
 // Home component: clean and lightweight landing page
@@ -11,10 +11,12 @@ import useListings from '../../hooks/useListings';
 export default function Home() {
   const { t } = useTranslation();
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [allProducts, , { loading }] = useListings();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [products, , { loading, pagination }] = useListings({ page: currentPage });
 
-  // Show the first 8 products for a clean preview
-  const featuredProducts = allProducts.slice(0, 8);
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
 
   return (
     <div className="font-sans min-h-screen bg-slate-50">
@@ -40,12 +42,12 @@ export default function Home() {
             className="!bg-orange-500/20 !text-orange-300 border !border-orange-500/40 shadow-sm shadow-orange-500/25 mb-4 px-4 py-1 text-xs font-black tracking-wider backdrop-blur-xs flex items-center gap-1.5"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-            {t('home.heroBadge', 'CampusCart Students')}
+            {t('home.heroBadge')}
           </Badge>
 
           {/* Title */}
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight max-w-3xl mb-6 drop-shadow-sm">
-            {t('home.heroTitle', 'Buy, Sell & Trade Across Your Campuses with Ease')}
+            {t('home.heroTitle')}
           </h1>
 
           {/* Action Buttons: Our Products & About Us */}
@@ -56,7 +58,7 @@ export default function Home() {
                 size="lg"
                 className="!font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl shadow-xl shadow-indigo-600/35 hover:shadow-indigo-600/50 hover:scale-105 active:scale-98 transition-all tracking-wide"
               >
-                <span className="font-black tracking-wide">{t('home.ourProducts', 'Our Products')}</span>
+                <span className="font-black tracking-wide">{t('home.ourProducts')}</span>
               </Button>
             </Link>
 
@@ -66,7 +68,7 @@ export default function Home() {
                 size="lg"
                 className="!font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-slate-800/95 hover:bg-slate-700/95 text-white border-2 border-slate-600/80 hover:border-indigo-400 hover:scale-105 active:scale-98 transition-all backdrop-blur-md shadow-lg shadow-black/20 tracking-wide"
               >
-                <span className="font-black tracking-wide">{t('home.aboutUs', 'About Us')}</span>
+                <span className="font-black tracking-wide">{t('home.aboutUs')}</span>
               </Button>
             </Link>
           </div>
@@ -88,16 +90,25 @@ export default function Home() {
         </div>
 
         {/* Product Grid */}
-        {featuredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onSelect={(prod) => setSelectedProduct(prod)}
-              />
-            ))}
-          </div>
+        {products.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onSelect={(prod) => setSelectedProduct(prod)}
+                />
+              ))}
+            </div>
+
+            {/* Pagination */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={pagination?.totalPages || 1}
+              onPageChange={handlePageChange}
+            />
+          </>
         ) : !loading ? (
           <EmptyState />
         ) : null}
@@ -109,7 +120,7 @@ export default function Home() {
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
         onSelectProduct={(prod) => setSelectedProduct(prod)}
-        allProducts={allProducts}
+        allProducts={products}
       />
     </div>
   );

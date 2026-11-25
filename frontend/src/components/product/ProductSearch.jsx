@@ -28,9 +28,9 @@ export default function ProductSearch({
   }, [term, searchValue, onSearchChange]);
 
   const defaultOptions = [
-    { value: '', label: t('marketplace.defaultSort', 'Sort By: Default') },
-    { value: 'price_asc', label: t('marketplace.priceLowHigh', 'Price: Low to High') },
-    { value: 'price_desc', label: t('marketplace.priceHighLow', 'Price: High to Low') },
+    { value: '', label: t('marketplace.defaultSort') },
+    { value: 'price_asc', label: t('marketplace.priceLowHigh') },
+    { value: 'price_desc', label: t('marketplace.priceHighLow') },
   ];
 
   const selectOptions = options?.length ? options : defaultOptions;
@@ -47,7 +47,7 @@ export default function ProductSearch({
             type="text"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder={placeholder || t('marketplace.searchPlaceholder', 'Search products...')}
+            placeholder={placeholder || t('marketplace.searchPlaceholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-600"
           />
 

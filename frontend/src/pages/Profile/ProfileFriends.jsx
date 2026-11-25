@@ -101,7 +101,7 @@ export default function ProfileFriends({
           }`}
         >
           <Users size={15} />
-          <span>{t('profile.friends', 'Friends')}</span>
+          <span>{t('profile.friends')}</span>
           <span
             className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
               activeTab === 'friends'
@@ -123,7 +123,7 @@ export default function ProfileFriends({
           }`}
         >
           <UserPlus size={15} />
-          <span>{t('profile.friendRequests', 'Requests')}</span>
+          <span>{t('profile.friendRequests')}</span>
           {requests.length > 0 && (
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-600 text-white font-bold">
               {requests.length}
@@ -137,7 +137,7 @@ export default function ProfileFriends({
         <>
           {loading && (
             <div className="py-8 text-center text-xs text-slate-400">
-              {t('common.loading', 'Loading...')}
+              {t('common.loading')}
             </div>
           )}
 
@@ -194,7 +194,7 @@ export default function ProfileFriends({
                         onClick={() => onToggleFriend?.(friend.id)}
                         className="text-xs font-bold cursor-pointer px-2.5 py-1"
                       >
-                        {isFriend ? t('profile.friend', 'Friend') : t('profile.addFriend', 'Add Friend')}
+                        {isFriend ? t('profile.friend') : t('profile.addFriend')}
                       </Button>
                     </div>
                   </div>
@@ -204,7 +204,7 @@ export default function ProfileFriends({
           ) : (
             !loading && (
               <EmptyState
-                message={t('profile.noFriends', 'You do not have any friends yet.')}
+                message={t('profile.noFriends')}
                 card={false}
               />
             )
@@ -217,7 +217,7 @@ export default function ProfileFriends({
         <>
           {loadingRequests && (
             <div className="py-8 text-center text-xs text-slate-400">
-              {t('common.loading', 'Loading...')}
+              {t('common.loading')}
             </div>
           )}
 
@@ -275,7 +275,7 @@ export default function ProfileFriends({
                         onClick={() => handleAccept(reqUser)}
                         className="text-xs font-bold cursor-pointer px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                       >
-                        {t('profile.accept', 'Accept')}
+                        {t('profile.accept')}
                       </Button>
                       <Button
                         type="button"
@@ -285,9 +285,9 @@ export default function ProfileFriends({
                         disabled={isProcessing}
                         onClick={() => handleDecline(reqUser)}
                         className="text-xs font-bold cursor-pointer px-2 py-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
-                        title={t('profile.decline', 'Decline')}
+                        title={t('profile.decline')}
                       >
-                        {t('profile.decline', 'Decline')}
+                        {t('profile.decline')}
                       </Button>
                     </div>
                   </div>
@@ -297,7 +297,7 @@ export default function ProfileFriends({
           ) : (
             !loadingRequests && (
               <EmptyState
-                message={t('profile.noFriendRequests', 'No friend requests at the moment.')}
+                message={t('profile.noFriendRequests')}
                 card={false}
               />
             )
