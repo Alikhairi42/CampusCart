@@ -19,6 +19,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
     avatarUrl: '',
   });
   const [avatarFile, setAvatarFile] = useState(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -33,6 +34,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         avatarUrl: user.avatarUrl || '',
       });
       setAvatarFile(null);
+      setRemoveAvatar(false);
       setError('');
     }
   }, [isOpen, user]);
@@ -62,6 +64,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
     }
 
     setAvatarFile(file);
+    setRemoveAvatar(false);
     const previewUrl = URL.createObjectURL(file);
     setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
     e.target.value = '';
@@ -69,6 +72,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
 
   const handleRemovePhoto = () => {
     setAvatarFile(null);
+    setRemoveAvatar(true);
     setProfileForm((prev) => ({ ...prev, avatarUrl: '' }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -83,6 +87,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
     try {
       let res;
       if (avatarFile) {
+        // Case 1: User uploaded a new avatar file
         const formData = new FormData();
         formData.append('firstName', profileForm.firstName.trim());
         formData.append('lastName', profileForm.lastName.trim());
@@ -92,15 +97,29 @@ export default function EditProfileModal({ isOpen, onClose }) {
           formData.append('campus', profileForm.campus.trim().toUpperCase());
         }
         formData.append('avatar', avatarFile);
+        formData.append('removeAvatar', 'false');
+        res = await updateProfile(formData);
+      } else if (removeAvatar) {
+        // Case 2: User explicitly removed the avatar -> send FormData with removeAvatar: 'true'
+        const formData = new FormData();
+        formData.append('firstName', profileForm.firstName.trim());
+        formData.append('lastName', profileForm.lastName.trim());
+        formData.append('bio', profileForm.bio.trim());
+        formData.append('phone', profileForm.phone.trim());
+        if (profileForm.campus) {
+          formData.append('campus', profileForm.campus.trim().toUpperCase());
+        }
+        formData.append('removeAvatar', 'true');
+        formData.append('avatarUrl', '');
         res = await updateProfile(formData);
       } else {
+        // Case 3: Avatar was untouched -> send JSON without avatar fields (preserves existing avatar in DB)
         res = await updateProfile({
           firstName: profileForm.firstName.trim(),
           lastName: profileForm.lastName.trim(),
           bio: profileForm.bio.trim(),
           phone: profileForm.phone.trim(),
           campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
-          avatarUrl: profileForm.avatarUrl.trim(),
         });
       }
 
