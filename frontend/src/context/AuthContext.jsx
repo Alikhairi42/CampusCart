@@ -5,7 +5,6 @@ import {
   apigetMe,
   apiUpdateProfile,
   apideleteGdprAccount,
-  apiUpdatePassword,
 } from '../api/client';
 
 const AuthContext = createContext();
@@ -119,18 +118,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const updatePassword = async (passwordData) => {
-    try {
-      const res = await apiUpdatePassword(passwordData);
-      if (res.ok && res.data?.success) {
-        return { success: true, data: res.data };
-      }
-      return { success: false, ...parseApiError(res.data, 'errors.updatePasswordFailed') };
-    } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
-    }
-  };
-
   const deleteAccount = async (password) => {
     try {
       const res = await apideleteGdprAccount(password);
@@ -152,7 +139,6 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateProfile,
-        updatePassword,
         deleteAccount,
       }}
     >

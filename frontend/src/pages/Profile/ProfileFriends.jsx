@@ -30,8 +30,16 @@ export default function ProfileFriends({
     apiGetFriendRequests()
       .then((res) => {
         if (!isMounted) return;
-        const list = res.data?.data?.requests || res.data?.data || [];
-        setRequests(Array.isArray(list) ? list : []);
+        // Backend returns: { data: [ { id: friendshipId, requester: { id, firstName, ... } } ] }
+        // We flatten: spread requester fields + keep friendshipId for accept/decline API calls
+        const raw = res.data?.data || [];
+        const mapped = Array.isArray(raw)
+          ? raw.map((r) => ({
+              ...r.requester,       // user fields: id, firstName, lastName, username, avatarUrl
+              friendshipId: r.id,   // friendship UUID needed for PUT /api/friends/requests/:id
+            })).filter((r) => r.id)
+          : [];
+        setRequests(mapped);
       })
       .catch(() => {
         if (!isMounted) return;
@@ -65,7 +73,8 @@ export default function ProfileFriends({
     }
 
     try {
-      await apiAcceptFriendRequest(requestUser.id);
+      // Use friendshipId (not user id) → PUT /api/friends/requests/:friendshipId
+      await apiAcceptFriendRequest(requestUser.friendshipId || requestUser.id);
     } catch (err) {
       console.warn('apiAcceptFriendRequest:', err);
     } finally {
@@ -79,7 +88,8 @@ export default function ProfileFriends({
     saveRequests(updatedRequests);
 
     try {
-      await apiRejectFriendRequest(requestUser.id);
+      // Use friendshipId (not user id) → PUT /api/friends/requests/:friendshipId
+      await apiRejectFriendRequest(requestUser.friendshipId || requestUser.id);
     } catch (err) {
       console.warn('apiRejectFriendRequest:', err);
     } finally {

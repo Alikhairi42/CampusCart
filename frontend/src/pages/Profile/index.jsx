@@ -37,14 +37,30 @@ export default function Profile() {
   }, [user?.products]);
 
   useEffect(() => {
+    if (!user?.id) return;
     apiGetMyFriends()
       .then((res) => {
-        const list = res.data?.data?.friends || res.data?.data || [];
-        setFriends(list.map((f) => ({ ...f, isFriend: true, isFollowing: true })));
+        // Backend returns friendship records: { id, requester: {...}, addressee: {...} }
+        // Extract the actual friend (the one who is NOT the current user)
+        const rawFriendships = res.data?.data || [];
+        const list = rawFriendships
+          .map((f) => {
+            const isRequester = String(f.requester?.id) === String(user.id);
+            const friend = isRequester ? f.addressee : f.requester;
+            if (!friend) return null;
+            return {
+              ...friend,
+              friendshipId: f.id,
+              isFriend: true,
+              isFollowing: true,
+            };
+          })
+          .filter(Boolean);
+        setFriends(list);
       })
       .catch(() => { })
       .finally(() => setLoadingFriends(false));
-  }, []);
+  }, [user?.id]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/signin" replace />;
