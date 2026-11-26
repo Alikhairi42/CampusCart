@@ -18,7 +18,11 @@ const findUserById = async(id) =>{
     return await prisma.user.findUnique({
       where: {id},
       include :{
-        products : true
+        products : {
+          include : {
+            images: true
+          }
+        }
       }
     })
 };
