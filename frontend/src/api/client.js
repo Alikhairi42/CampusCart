@@ -50,6 +50,11 @@ export const apiloginUser = ({ email, password }) =>
 
 export const apigetMe = () => request("/auth/me");
 
+export const apilogoutUser = () =>
+  request("/auth/logout", {
+    method: "POST",
+  });
+
 // ==================== User Profile API ====================
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
