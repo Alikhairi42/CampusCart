@@ -1,6 +1,4 @@
-const { Campus } = require("@prisma/client");
-const {z} = require("zod");
-const { category } = require("../config/prisma");
+const { z } = require("zod");
 
 const getProductSchema = z.object({
   campus: z.string()

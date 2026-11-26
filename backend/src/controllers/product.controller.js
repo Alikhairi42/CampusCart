@@ -39,15 +39,15 @@ const getProducts = async (req, res, next) => {
     );
 
     return res.status(200).json({
-  success: true,
-  data:products,
-  pagination: {
-    page: page,
-    limit: 12,
-    total:totalProducts,
-    totalPages:totalPages,
-  }
-});
+      success: true,
+      data: products,
+      pagination: {
+        page: Number(page) || 1,
+        limit: 12,
+        total: totalProducts,
+        totalPages: totalPages,
+      },
+    });
 
   } catch (error) {
     next(error);

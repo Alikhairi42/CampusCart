@@ -58,10 +58,10 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
 
   const formattedProducts = products.map(product => ({
   ...product,
-  price: product.price.toNumber()
+  price: Number(product.price)
 }));
   const totalPages = Math.ceil(totalProducts / 12);
-  return {products:formattedProducts, totalPages:totalPages, totalProducts:totalProducts};
+  return { products: formattedProducts, totalPages, totalProducts };
 
 };
 

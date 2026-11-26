@@ -5,7 +5,8 @@ jest.mock("../src/config/prisma", () => ({
   product: {
     findMany: jest.fn(),
     findUnique: jest.fn(),
-    delete: jest.fn()
+    delete: jest.fn(),
+    count: jest.fn(),
   }
 }));
 
@@ -24,6 +25,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   process.env.JWT_SECRET = "test-secret";
   prisma.product.findMany.mockResolvedValue([]);
+  prisma.product.count.mockResolvedValue(0);
 });
 
 describe("GET /api/products", () => {
@@ -33,7 +35,13 @@ describe("GET /api/products", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({
       success: true,
-      data: [] 
+      data: [],
+      pagination: {
+        page: 1,
+        limit: 12,
+        total: 0,
+        totalPages: 0,
+      },
     });
 
     const options = prisma.product.findMany.mock.calls[0][0];
@@ -41,7 +49,7 @@ describe("GET /api/products", () => {
     expect(options.where).toEqual({});
 
     expect(options.skip).toBe(0);
-    expect(options.take).toBe(1);
+    expect(options.take).toBe(12);
 
     expect(options.select.id).toBe(true);
     expect(options.select.seller.select)
@@ -49,6 +57,18 @@ describe("GET /api/products", () => {
 
     expect(options.select.seller.select)
       .not.toHaveProperty("email");
+  });
+
+  it("paginates products with page parameter", async () => {
+    const res = await request(app)
+      .get("/api/products")
+      .query({ page: "2" });
+
+    expect(res.statusCode).toBe(200);
+    const options = prisma.product.findMany.mock.calls[0][0];
+    expect(options.skip).toBe(12);
+    expect(options.take).toBe(12);
+    expect(res.body.pagination.page).toBe(2);
   });
 
   it("rejects legacy type parameter", async () => {
