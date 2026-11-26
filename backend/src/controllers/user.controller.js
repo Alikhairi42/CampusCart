@@ -1,3 +1,4 @@
+const { remove } = require("lodash");
 const { product } = require("../config/prisma");
 const userService = require("../services/user.service");
 
@@ -32,13 +33,16 @@ const updateMyProfile = async (req, res, next) => {
     if (req.body.campus === "") {
         delete req.body.campus;
     }
-    const { firstName, lastName, bio, phone, campus} = req.body;
-    let avatarUrl = "";
+    console.log('Request body:', req.body);
+    const info = req.body;
     if (req.file)
-      avatarUrl = `/uploads/${req.file.filename}`;
-    const updatedUser = await userService.updateMyProfile(req.user.userId, {
-      firstName, lastName, bio, phone, campus, avatarUrl
-    });
+      info.avatarUrl = `/uploads/${req.file.filename}`;
+    else if (info.removeAvatar === "true")
+      info.avatarUrl = null;
+    else
+      delete info.avatarUrl;
+    delete info.removeAvatar;
+    const updatedUser = await userService.updateMyProfile(req.user.userId, info);
 
     res.status(200).json({ 
       success: true, 

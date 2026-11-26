@@ -49,6 +49,7 @@ const updatePofile = z.object({
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
   bio: z.string().trim().max(250, "Bio must be at most 250 characters").optional(),
+  removeAvatar : z.union([z.boolean(), z.enum(["true", "false"])]).optional(),
   
 })
 
