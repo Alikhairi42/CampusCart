@@ -3,6 +3,7 @@ import {
   apiloginUser,
   apiregisterUser,
   apigetMe,
+  apilogoutUser,
   apiUpdateProfile,
   apideleteGdprAccount,
 } from '../api/client';
@@ -86,14 +87,19 @@ export function AuthProvider({ children }) {
   const login = (credentials) => handleAuth(() => apiloginUser(credentials), 'errors.loginFailed');
   const register = (regData) => handleAuth(() => apiregisterUser(regData), 'errors.registrationFailed');
 
-  const logout = () => {
-    setUser(null);
+  const logout = async () => {
     try {
-      localStorage.removeItem(STORAGE_USER_KEY);
+      await apilogoutUser();
     } catch {
-      /* ignore storage error */
+      /* ignore network error */
+    } finally {
+      setUser(null);
+      try {
+        localStorage.removeItem(STORAGE_USER_KEY);
+      } catch {
+        /* ignore storage error */
+      }
     }
-    document.cookie = 'token=; Max-Age=0; path=/;';
   };
 
   const updateProfile = async (updates) => {
