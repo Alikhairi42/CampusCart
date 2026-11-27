@@ -34,15 +34,9 @@ const updateMyProfile = async (req, res, next) => {
         delete req.body.campus;
     }
     console.log('Request body:', req.body);
-    const info = req.body;
     if (req.file)
-      info.avatarUrl = `/uploads/${req.file.filename}`;
-    else if (info.removeAvatar === "true")
-      info.avatarUrl = null;
-    else
-      delete info.avatarUrl;
-    delete info.removeAvatar;
-    const updatedUser = await userService.updateMyProfile(req.user.userId, info);
+      req.body.avatarUrl = `/uploads/${req.file.filename}`;
+    const updatedUser = await userService.updateMyProfile(req.user.userId, req.body);
 
     res.status(200).json({ 
       success: true, 

@@ -1,5 +1,7 @@
 const userModel = require("../../prisma/models/user.model");
 const AppError = require("../utils/AppError")
+const path = require("path");
+const fs = require("fs");
 
 //===============this is ali's part===========================================
 
@@ -13,7 +15,26 @@ const getPublicProfile = async (userId) => {
 
 const updateMyProfile = async (userId, updateData) => {
   try {
-    return await userModel.updateUser(userId, updateData);
+    const user = await userModel.findUserById(userId);
+    let deleteavatar = updateData.removeAvatar;
+    let oldavatarUrl = "";
+    if (user.avatarUrl || updateData.avatarUrl !== "")
+        oldavatarUrl = user.avatarUrl;
+    delete updateData.removeAvatar;
+    console.log("avatar url is " + updateData.avatarUrl);
+    await userModel.updateUser(userId, updateData);
+    if (deleteavatar)
+    {
+ try {
+          const oldavatar = path.join(__dirname, "../../", oldavatarUrl);
+          await fs.unlink(oldavatar);
+        }
+        catch(error)
+        {
+          if (error.code != "ENOENT")
+            throw error;
+        }
+    }
   } catch (error) {
     console.error("updateMyProfile", error);  
     if (error.code === "P2025") {
@@ -22,6 +43,7 @@ const updateMyProfile = async (userId, updateData) => {
     throw error;
   }
 };
+
 
 module.exports = {
   getPublicProfile,
