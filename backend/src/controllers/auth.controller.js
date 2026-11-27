@@ -4,6 +4,7 @@ const  QRcode  = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
 const { product } = require("../config/prisma");
+const { email } = require("zod");
 
 //===============this is ali's part===========================================
 
@@ -108,6 +109,8 @@ const getMe = async (req, res,next) => {
           id: user.id,
           email: user.email,
           username: user.username,
+          phone: user.phone,
+          campus : user.campus,
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,

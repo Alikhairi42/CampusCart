@@ -14,6 +14,8 @@ const getPublicProfile = async (req, res, next) => {
         username: user.username,
         firstName: user.firstName,
         lastName: user.lastName,
+        phone: user.phone, 
+        email: user.email,
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
         campus: user.campus,
@@ -33,11 +35,9 @@ const updateMyProfile = async (req, res, next) => {
     if (req.body.campus === "") {
         delete req.body.campus;
     }
-    console.log('Request body:', req.body);
     if (req.file)
       req.body.avatarUrl = `/uploads/${req.file.filename}`;
     const updatedUser = await userService.updateMyProfile(req.user.userId, req.body);
-
     res.status(200).json({ 
       success: true, 
       data: {
