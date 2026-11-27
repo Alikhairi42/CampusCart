@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
 const { product } = require("../config/prisma");
 const { email } = require("zod");
+const { use } = require("react");
 
 //===============this is ali's part===========================================
 
@@ -88,6 +89,8 @@ const login = async(req,res,next)=>{
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
+          phone: user.phone,
+          campus: user.campus,
           isOnline: user.isOnline
         },
       },
