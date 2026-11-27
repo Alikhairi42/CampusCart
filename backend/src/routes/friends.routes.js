@@ -16,4 +16,5 @@ router.put("/requests/:id", verifyToken, validate(verifyUuid, "params"), validat
 router.get("/requests", verifyToken, friendController.allrequest);
 router.get("/", verifyToken, friendController.getFriend);
 router.delete("/:id", verifyToken, validate(verifyUuid, "params"), friendController.removeFriend);
+router.get("/checkisfriend/:id", verifyToken,validate(friendRequestActionSchema, "body"), friendController.checkisfrinds)
 module.exports = router;

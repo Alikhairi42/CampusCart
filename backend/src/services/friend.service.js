@@ -75,10 +75,27 @@ const removeFriend = async (friendshipOrUserId, userId) => {
     await friendModul.deleteFriend(friendship.id);
 };
 
+const checkfriends = async(userId, id)=>{
+    if(userId === id){
+         throw new AppError("You cannot send a friend request to yourself", 400, "CANNOT_FRIEND_SELF");
+    }
+    const targetUser = await userModel.findUserById(id)
+    if (!targetUser) {
+        throw new AppError("User not found", 404, "USER_NOT_FOUND");
+    }
+    const check = await friendModul.checkship(userId,id);
+    if(!check){
+        return { status: "NONE", friendshipId: null };
+    }
+    else{
+        return check
+    }
+}
 module.exports = {
     sendFriendRequest,
     handleFriendRequest,
     allrequestserver,
     get_all_frinds,
     removeFriend,
+    checkfriends,
 };
