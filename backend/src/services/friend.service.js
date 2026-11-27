@@ -85,7 +85,7 @@ const checkfriends = async(userId, id)=>{
     }
     const check = await friendModul.checkship(userId,id);
     if(!check){
-        return { status: "NONE", friendshipId: null };
+        return {friendshipId: null };
     }
     else{
         return check
