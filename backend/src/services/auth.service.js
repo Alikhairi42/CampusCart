@@ -6,7 +6,7 @@ const userModel = require("../../prisma/models/user.model");
 
 //===============this is ali's part===========================================
 
-const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
+const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent, phone}) =>{
   
   const existingUser = await userModel.findUserByEmail(email);
   if (existingUser) {
@@ -27,7 +27,8 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     lastName,
     hashedPassword,
     gdprConsent,
-    avatarUrl
+    avatarUrl,
+    phone
   });
 
   const token = jwt.sign(

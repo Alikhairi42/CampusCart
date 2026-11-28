@@ -3,14 +3,12 @@ const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
-const { product } = require("../config/prisma");
-const { email } = require("zod");
 
 //===============this is ali's part===========================================
 
 const register = async(req, res, next) =>{
   try {
-    const {email, password, username, firstName, lastName, avatarUrl, gdprConsent} = req.body;
+    const {email, password, username, firstName, lastName, avatarUrl, gdprConsent, phone} = req.body;
 
     const { user, token } = await authService.registerUser({
       email,
@@ -19,7 +17,8 @@ const register = async(req, res, next) =>{
       firstName,
       lastName,
       gdprConsent,
-      avatarUrl
+      avatarUrl,
+      phone
     });
 
     res.cookie("token", token, {
@@ -38,7 +37,8 @@ const register = async(req, res, next) =>{
               firstName: user.firstName,
               lastName: user.lastName,
               avatarUrl: user.avatarUrl,
-              isOnline: user.isOnline
+              isOnline: user.isOnline,
+              phone: user.phone
             },
           },
         });
@@ -88,7 +88,8 @@ const login = async(req,res,next)=>{
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline
+          isOnline: user.isOnline,
+          phone: user.phone
         },
       },
     });
@@ -232,7 +233,8 @@ const verify_2fa_login = async (req,res,next)=>{
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline
+          isOnline: user.isOnline,
+          phone: user.phone
         },
       },
     });

@@ -26,6 +26,7 @@ const registerSchema = z.object({
       .trim()
       .min(2, "Min 2 characters")
       .max(50, "Max 50 characters"),
+  phone: z.string().trim().regex(/^\d+$/, "Invalid phone number").optional().or(z.literal("")),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default(""),
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
@@ -44,7 +45,7 @@ const verifyUuid = z.object({
 const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
-  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").optional(),
+  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),

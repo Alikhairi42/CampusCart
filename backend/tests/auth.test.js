@@ -27,6 +27,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           username: "new_user",
           firstName: "New",
           lastName: "User",
+          phone: "0612345678",
           avatarUrl: "https://example.com/avatar.png",
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
@@ -38,6 +39,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "new_user",
         firstName: "New",
         lastName: "User",
+        phone: "0612345678",
         avatarUrl: "https://example.com/avatar.png",
         gdprConsent: true,
       });
@@ -47,6 +49,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
+      expect(userData.phone).toBe("0612345678");
       expect(res.body.data?.token).toBeUndefined();
 
       const cookies = res.headers["set-cookie"];
@@ -84,6 +87,20 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "test",
         firstName: "Test",
         lastName: "Test",
+        gdprConsent: true,
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("❌ Should return 400 Validation Error for invalid phone format", async () => {
+      const res = await request(app).post("/api/auth/register").send({
+        email: "testphone@student.1337.ma",
+        password: "StrongPassword123!",
+        username: "testphone",
+        firstName: "Test",
+        lastName: "Phone",
+        phone: "invalid-phone",
         gdprConsent: true,
       });
 
