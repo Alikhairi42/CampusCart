@@ -88,8 +88,9 @@ const login = async(req,res,next)=>{
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
-          phone: user.phone
+          phone: user.phone,
+          campus: user.campus,
+          isOnline: user.isOnline
         },
       },
     });

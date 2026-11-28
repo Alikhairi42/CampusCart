@@ -72,5 +72,18 @@ const removeFriend = async (req, res, next) => {
     }
 };
 
+const checkisfrinds = async(req, res, next)=>{
+    try{
+        const check = await friendService.checkfriends(req.user.userId, req.body.userId);
+        res.status(200).json({
+            success: true,
+            data: check
+        })
+    }catch(error){
+        console.error("checkisfrinds", error);
+        next(error);
+    }
+}
 
-module.exports = {sendRequest, accept_Or_decline, allrequest, getFriend, removeFriend};
+
+module.exports = {sendRequest, accept_Or_decline, allrequest, getFriend, removeFriend, checkisfrinds};
