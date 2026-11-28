@@ -3,9 +3,6 @@ const { authenticator } = require("otplib");
 const  QRcode  = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
-const { product } = require("../config/prisma");
-const { email } = require("zod");
-const { use } = require("react");
 
 //===============this is ali's part===========================================
 
@@ -67,7 +64,6 @@ const login = async(req,res,next)=>{
         httpOnly: true,
         secure: false,
         path: "/",
-        maxAge: 5 * 60 * 1000,
       });
     } 
     else {

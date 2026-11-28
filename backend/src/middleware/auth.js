@@ -1,8 +1,10 @@
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
-const verifyToken = (req, res, next) => {
-  const token = req.cookies.token;
 
+
+const verifyToken = (req, res, next) => {
+
+  const token = req.cookies.token;
   if (!token) {
     return next(new AppError("No token provided", 401, "NO_TOKEN"));  
   }
@@ -24,7 +26,6 @@ const verifyToken = (req, res, next) => {
 
 const verify2FAToken = (req, res, next) => {
   const token = req.cookies["2fa_token"];
-
   if (!token) {
     return next(new AppError("No 2FA token provided", 401, "NO_2FA_TOKEN"));  
   }

@@ -14,6 +14,7 @@ const findUserByUsername = async (username) => {
     where: { username: username },
   });
 };
+
 const findUserById = async(id) =>{
     return await prisma.user.findUnique({
       where: {id},
