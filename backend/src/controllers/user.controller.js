@@ -1,5 +1,3 @@
-const { remove } = require("lodash");
-const { product } = require("../config/prisma");
 const userService = require("../services/user.service");
 
 //===============this is ali's part===========================================
