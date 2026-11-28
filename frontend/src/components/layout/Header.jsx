@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Store, Globe, Menu, X, User, LogOut, MessageSquare, ChevronDown, Check } from 'lucide-react';
+import { Store, Globe, Menu, X, User, LogOut, ChevronDown, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Avatar, Button } from '../ui';
@@ -71,11 +71,6 @@ export default function Header() {
             <NavLink to="/marketplace" className={getNavTabClass}>
               <Store size={18} />
               <span>{t('footer.marketplace')}</span>
-            </NavLink>
-
-            <NavLink to="/messages" className={getNavTabClass}>
-              <MessageSquare size={18} />
-              <span>{t('navbar.messages')}</span>
             </NavLink>
 
             <NavLink to="/profile" className={getNavTabClass}>
@@ -178,11 +173,6 @@ export default function Header() {
           <NavLink to="/marketplace" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
             <Store size={18} />
             <span>{t('footer.marketplace')}</span>
-          </NavLink>
-
-          <NavLink to="/messages" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            <MessageSquare size={18} />
-            <span>{t('navbar.messages')}</span>
           </NavLink>
 
           <NavLink to="/profile" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>

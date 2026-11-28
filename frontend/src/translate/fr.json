@@ -17,7 +17,6 @@
     "signIn": "Se Connecter",
     "signUp": "S'inscrire",
     "myListings": "Profil",
-    "messages": "Messages",
     "searchProductsPlaceholder": "Rechercher des produits...",
     "status": "Statut",
     "noNotifications": "Aucune notification",
@@ -222,27 +221,9 @@
     "viewDetails": "Voir les détails",
     "returnRefund": "Retour / Remboursement"
   },
-  "messages": {
-    "title": "Messages",
-    "searchPlaceholder": "Rechercher des conversations...",
+  "profile": {
     "online": "En ligne",
     "offline": "Hors ligne",
-    "photoVideo": "Photo / Vidéo",
-    "document": "Document",
-    "repository": "Dépôt (Zip)",
-    "writeMessagePlaceholder": "Écrire un message...",
-    "selectConversation": "Sélectionnez une conversation",
-    "chooseChat": "Choisissez un chat à gauche pour commencer",
-    "signInTitle": "Connectez-vous pour voir les messages",
-    "signInDesc": "Vous devez être connecté pour accéder à votre boîte de réception.",
-    "signInButton": "Se connecter",
-    "noConversations": "Aucune conversation",
-    "noConversationsDesc": "Lorsque vous écrivez à un vendeur ou un étudiant, vos messages apparaîtront ici.",
-    "startConversation": "Commencer la conversation",
-    "sayHello": "Dites bonjour ou posez une question sur le produit !",
-    "send": "Envoyer"
-  },
-  "profile": {
     "signInTitle": "Connectez-vous pour voir votre profil",
     "signInDesc": "Vous devez être connecté pour voir vos annonces et paramètres.",
     "signInButton": "Se connecter",
@@ -366,6 +347,7 @@
     "prev": "Précédent",
     "next": "Suivant",
     "loading": "Chargement...",
+    "call": "Appeler",
     "deleting": "Suppression du compte..."
   },
   "errors": {
