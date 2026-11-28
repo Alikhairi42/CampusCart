@@ -12,22 +12,7 @@ const getPublicProfile = async (userId) => {
   }
   return user;
 };
-
-const delete_avatar = async (url) =>{
-  console.log("url is " + url);
-  if (!url)
-    return ;
-  const image_path = path.join(__dirname, "../../", url);
-  try{
-    await fs.unlink(image_path);
-  }
-  catch(error)
-  {
-    console.error("error is " + error);
-    if (error.code !== "ENOENT")
-      throw error;
-  }
-}
+//====================this part salah===================================
 
 const updateMyProfile = async (userId, updateData) => {
   const new_avatar = updateData.avatarUrl;
@@ -56,6 +41,21 @@ const updateMyProfile = async (userId, updateData) => {
     throw error;
   }
 };
+const delete_avatar = async (url) =>{
+  if (!url)
+    return ;
+  const image_path = path.join(__dirname, "../../", url);
+  try{
+    await fs.unlink(image_path);
+  }
+  catch(error)
+  {
+    console.error("error is " + error);
+    if (error.code !== "ENOENT")
+      throw error;
+  }
+}
+
 
 
 module.exports = {
