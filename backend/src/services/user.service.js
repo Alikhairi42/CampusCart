@@ -12,7 +12,7 @@ const getPublicProfile = async (userId) => {
   }
   return user;
 };
-//====================this part salah===================================
+//====================this part edite by salah===================================
 const delete_avatar = async (url) =>{
   if (!url)
     return ;

@@ -67,7 +67,7 @@ const twoFactorCodeSchema = z.object({
 })
 
 const disableTwoFactorSchema = z.object({
-  password: z.string().min(1, "Password is required"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
   code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
 })
 
