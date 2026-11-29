@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Store, CheckCircle, MessageSquare, UserPlus, UserCheck, UserX } from 'lucide-react';
+import { ArrowLeft, CheckCircle, UserPlus, UserCheck, UserX, Phone, MapPin } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
 import {
@@ -12,11 +12,6 @@ import {
 } from '../../api';
 import { useAuth } from '../../context';
 
-/**
- * UserProfile (profil_user)
- * Public profile page for any user/seller on CampusCart.
- * Displays user info (avatar, name, campus, bio) and their products for sale.
- */
 export default function UserProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,7 +22,7 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'friend'
+  const [friendStatus, setFriendStatus] = useState('none'); // 
   const [friendLoading, setFriendLoading] = useState(false);
 
   useEffect(() => {
@@ -63,14 +58,13 @@ export default function UserProfile() {
     }
   }, [profileData]);
 
-  // Fetch public profile details from backend
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     setError(null);
 
     if (!id) {
-      setError('errors.notFound');
+      setError('User not found');
       setLoading(false);
       return;
     }
@@ -81,12 +75,12 @@ export default function UserProfile() {
         if (res.ok && res.data?.data) {
           setProfileData(res.data.data);
         } else {
-          setError('errors.notFound');
+          setError(res.data?.error?.message || res.data?.message || 'User not found');
         }
       })
       .catch(() => {
         if (!isMounted) return;
-        setError('errors.profileLoadFailed');
+        setError('Failed to load profile. Please try again.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -97,33 +91,35 @@ export default function UserProfile() {
     };
   }, [id]);
 
-  // Products directly from this user's profile API response
-  const userProducts = profileData?.products || [];
+  const sellerObj = useMemo(() => {
+    if (!profileData) return null;
+    return {
+      id: profileData.id || id,
+      username: profileData.username,
+      firstName: profileData.firstName,
+      lastName: profileData.lastName,
+      avatarUrl: profileData.avatarUrl || '',
+      isOnline: Boolean(profileData.isOnline),
+      location: profileData.campus || profileData.location,
+      phone: profileData.phone || '',
+    };
+  }, [profileData, id]);
+
+  const userProducts = useMemo(() => {
+    if (!profileData?.products || !Array.isArray(profileData.products)) return [];
+    return profileData.products.map((product) => ({
+      ...product,
+      price: typeof product.price === 'number' ? product.price : Number(product.price) || product.price,
+      seller: product.seller || sellerObj,
+    }));
+  }, [profileData?.products, sellerObj]);
 
   const displayName = profileData
     ? `${profileData.firstName} ${profileData.lastName}`
     : '';
 
-  // Contact seller in chat
-  const handleContact = () => {
-    if (!currentUser) {
-      navigate('/signin');
-      return;
-    }
-    navigate('/messages', {
-      state: {
-        seller: {
-          id: profileData?.id || id,
-          name: displayName,
-          avatarUrl: profileData?.avatarUrl || '',
-          isOnline: profileData?.isOnline,
-        },
-        initialMessage: t('checkout.autoMessageSample'),
-      },
-    });
-  };
 
-  // Handle Add Friend / Cancel Request / Unfriend action
+
   const handleToggleFriend = async () => {
     if (!currentUser) {
       navigate('/signin');
@@ -188,7 +184,7 @@ export default function UserProfile() {
 
         {error && !loading && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
-            <p className="text-slate-500 text-sm mb-4">{t(error)}</p>
+            <p className="text-slate-500 text-sm mb-4">{t(error, error)}</p>
             <Button variant="primary" onClick={() => navigate('/marketplace')}>
               {t('marketplace.backToMarketplace')}
             </Button>
@@ -219,11 +215,23 @@ export default function UserProfile() {
                         </h1>
                         <CheckCircle size={18} className="text-indigo-600 shrink-0" />
                       </div>
-                      {profileData.username && (
-                        <p className="text-xs text-slate-400 font-medium">
-                          @{profileData.username}
-                        </p>
-                      )}
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-1.5 text-xs text-slate-500 font-medium">
+                        {profileData.username && (
+                          <span>@{profileData.username}</span>
+                        )}
+                        {profileData.phone && (
+                          <span className="inline-flex items-center gap-1 text-slate-600 font-medium" dir="ltr">
+                            <Phone size={13} className="text-slate-400 shrink-0" />
+                            <span>{profileData.phone}</span>
+                          </span>
+                        )}
+                        {profileData.campus && (
+                          <span className="inline-flex items-center gap-1 text-slate-500">
+                            <MapPin size={13} className="text-slate-400 shrink-0" />
+                            <span>{t(`campuses.${profileData.campus.toLowerCase()}`, profileData.campus)}</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* Action Buttons (only if not viewing self) */}
@@ -235,8 +243,8 @@ export default function UserProfile() {
                             friendStatus === 'friend'
                               ? 'secondary'
                               : friendStatus === 'pending'
-                              ? 'outline'
-                              : 'primary'
+                                ? 'outline'
+                                : 'primary'
                           }
                           size="sm"
                           icon={
@@ -255,19 +263,8 @@ export default function UserProfile() {
                           {friendStatus === 'friend'
                             ? t('profile.friend')
                             : friendStatus === 'pending'
-                            ? t('profile.cancelRequest')
-                            : t('profile.addFriend')}
-                        </Button>
-
-                        {/* Contact Button */}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          icon={<MessageSquare size={15} />}
-                          onClick={handleContact}
-                          className="cursor-pointer"
-                        >
-                          {t('productModal.contactSeller')}
+                              ? t('profile.cancelRequest')
+                              : t('profile.addFriend')}
                         </Button>
                       </div>
                     )}
@@ -281,7 +278,7 @@ export default function UserProfile() {
                         size="sm"
                         className="py-1 px-2.5"
                       >
-                        {profileData.isOnline ? t('messages.online') : t('messages.offline')}
+                        {profileData.isOnline ? t('profile.online') : t('profile.offline')}
                       </Badge>
                     )}
                   </div>
@@ -299,7 +296,6 @@ export default function UserProfile() {
             {/* Products for Sale Section */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
-                <Store size={20} className="text-indigo-600" />
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                   {t('profile.productsOnSale')}
                 </h2>
@@ -314,9 +310,9 @@ export default function UserProfile() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {userProducts.map((product) => (
                   <ProductCard
-                    key={`${product.type}-${product.id}`}
+                    key={product.id}
                     product={product}
-                    onSelect={(p) => setSelectedProduct(p)}
+                    onSelect={setSelectedProduct}
                   />
                 ))}
               </div>
@@ -329,8 +325,6 @@ export default function UserProfile() {
               isOpen={!!selectedProduct}
               product={selectedProduct}
               onClose={() => setSelectedProduct(null)}
-              onSelectProduct={(p) => setSelectedProduct(p)}
-              allProducts={userProducts}
             />
           </>
         )}

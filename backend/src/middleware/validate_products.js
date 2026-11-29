@@ -9,7 +9,7 @@ const validategetProduct = (req, res, next) =>
   {
     if (!allowedparams.includes(key))
     {
-      throw new AppError("invalid parameter", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid query parameter", 400, "VALIDATION_ERROR");
     }
   }
   const campusInput = req.query.campus ?? "ALL";
@@ -23,24 +23,24 @@ const validategetProduct = (req, res, next) =>
       // Validate campus 
       if (typeof campusInput !== "string")
       {
-      throw new AppError("invalid campus 2 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid campus format", 400, "VALIDATION_ERROR");
       }
       const campus = campusInput.toUpperCase();
       if (campus !== "ALL" && !allowedCampuses.includes(campus)) {
-      throw new AppError("invalid campus 3 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid campus selected", 400, "VALIDATION_ERROR");
   
   }
       // Validate category 
        if (typeof categoryIdInput !== "string")
       {
 
-      throw new AppError("invalid category 2 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid category format", 400, "VALIDATION_ERROR");
   
       }
       const categoryId = categoryIdInput.toUpperCase();
       if (categoryId !== "ALL" && (!isDigit(categoryId) || Number(categoryId) <= 0 || Number(categoryId) > 2147483647)) 
         {
-      throw new AppError("invalid category 3 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid category selected", 400, "VALIDATION_ERROR");
       }
 
       // Validate search 
@@ -48,7 +48,7 @@ const validategetProduct = (req, res, next) =>
       const search = req.query.search;
       if (search!== undefined && typeof search !== "string")
       {
-      throw new AppError("invalid search ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid search query", 400, "VALIDATION_ERROR");
   
       }
 
@@ -58,12 +58,12 @@ const validategetProduct = (req, res, next) =>
       const sortValue = ["Default", "price_asc", "price_desc"];
       if (typeof sort !== "string" || !sortValue.includes(sort))
       {
-      throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid sort option", 400, "VALIDATION_ERROR");
       }
       const page = req.query.page ?? 1;
       if (!isFinite(page))
       {
-      throw new AppError("invalid sort 22 ", 400, "VALIDATION_ERROR");
+      throw new AppError("Invalid page number", 400, "VALIDATION_ERROR");
       }
       req.validatedParams = 
       {
@@ -98,7 +98,8 @@ const validatePostProduct = (req, res, next) => {
       title.trim().length > 120) {
     return res.status(400).json({
       success: false,
-      message: "Invalid title"
+      message: "Title is required and must be under 120 characters",
+      error: { message: "Title is required and must be under 120 characters", code: "VALIDATION_ERROR" }
     });
   }
 
@@ -111,7 +112,8 @@ const validatePostProduct = (req, res, next) => {
       Math.abs(price * 100 - Math.round(price * 100)) > 0.00001) {
     return res.status(400).json({
       success: false,
-      message: "Invalid price"
+      message: "Please enter a valid price",
+      error: { message: "Please enter a valid price", code: "VALIDATION_ERROR" }
     });
   }
 
@@ -119,7 +121,8 @@ const validatePostProduct = (req, res, next) => {
 if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
   return res.status(400).json({
     success: false,
-    message: "Invalid category 3"
+    message: "Invalid category selected",
+    error: { message: "Invalid category selected", code: "VALIDATION_ERROR" }
   });
 }
 
@@ -128,7 +131,8 @@ if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
       !allowedCampuses.includes(location.toUpperCase())) {
     return res.status(400).json({
       success: false,
-      message: "Invalid campus 3"
+      message: "Invalid campus selected",
+      error: { message: "Invalid campus selected", code: "VALIDATION_ERROR" }
     });
   }
 
@@ -137,7 +141,8 @@ if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
       typeof body.description !== "string") {
     return res.status(400).json({
       success: false,
-      message: "Invalid description"
+      message: "Invalid description format",
+      error: { message: "Invalid description format", code: "VALIDATION_ERROR" }
     });
   }
 

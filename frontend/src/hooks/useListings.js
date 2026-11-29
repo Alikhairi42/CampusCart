@@ -22,44 +22,15 @@ export default function useListings(filters = {}) {
       const res = await apiGetProducts(filters);
 
       if (res.ok) {
-        const responseData = res.data?.data;
-        if (Array.isArray(responseData)) {
-          setListings(responseData);
-          const meta = res.data?.pagination;
-          if (meta && typeof meta.totalPages === 'number') {
-            setPagination({
-              page: Number(meta.page || filters.page || 1),
-              totalPages: Number(meta.totalPages),
-              total: Number(meta.total ?? responseData.length),
-              limit: Number(meta.limit || 12),
-            });
-          } else {
-            const curPage = Number(filters.page || 1);
-            const itemsCount = responseData.length;
-            setPagination((prev) => ({
-              page: curPage,
-              totalPages: Math.max(prev.totalPages || 1, curPage + (itemsCount > 0 ? 1 : 0)),
-              total: itemsCount,
-              limit: 12,
-            }));
-          }
-        } else if (responseData && Array.isArray(responseData.products)) {
-          setListings(responseData.products);
-          const meta = responseData.pagination || res.data?.pagination || {};
-          setPagination({
-            page: Number(meta.page || filters.page || 1),
-            totalPages: Number(meta.totalPages || 1),
-            total: Number(meta.total ?? responseData.products.length),
-            limit: Number(meta.limit || 12),
-          });
-        } else {
-          setListings([]);
+        setListings(Array.isArray(res.data?.data) ? res.data.data : []);
+        if (res.data?.pagination) {
+          setPagination(res.data.pagination);
         }
       } else {
-        setError(parseApiError(res.data).i18nKey);
+        setError(parseApiError(res.data).message);
       }
     } catch {
-      setError('errors.networkError');
+      setError('Network error. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -79,7 +50,7 @@ export default function useListings(filters = {}) {
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return { success: false, message: 'Network error. Please check your connection.' };
     }
   };
 
@@ -87,12 +58,12 @@ export default function useListings(filters = {}) {
     try {
       const res = await apiDeleteProduct(productId);
       if (res.ok) {
-        setListings((prev) => prev.filter((item) => item.id !== productId));
+        await fetchListings()
         return { success: true };
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return { success: false, message: 'Network error. Please check your connection.' };
     }
   };
 

@@ -124,12 +124,12 @@ export default function EditProfileModal({ isOpen, onClose }) {
       }
 
       if (res?.success === false) {
-        setError(t(res.i18nKey || 'errors.updateProfileFailed'));
+        setError(res?.message || 'Failed to update profile. Please try again.');
       } else {
         onClose();
       }
     } catch {
-      setError(t('errors.generic'));
+      setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

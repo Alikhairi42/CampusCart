@@ -1,16 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageSquare, CheckCircle, MapPin, ImageOff } from 'lucide-react';
+import { CheckCircle, MapPin, ImageOff, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context';
 import { Modal, Avatar, Button } from '../ui';
-
-import { openConversation } from '../../pages/Messages/chat';
 
 export default function ProductModal({ isOpen, product, onClose }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [activeImg, setActiveImg] = useState(0);
@@ -31,37 +27,10 @@ export default function ProductModal({ isOpen, product, onClose }) {
     avatarUrl: rawSeller?.avatarUrl || '',
     isOnline: Boolean(rawSeller?.isOnline),
     location: product.location,
+    phone: rawSeller?.phone || product.phone || '',
   };
 
   const images = product.images?.map((img) => img.url).filter(Boolean) || [];
-
-  const handleContact = () => {
-    if (!user) {
-      onClose();
-      navigate('/signin');
-      return;
-    }
-
-    const targetUserId = product.seller?.id;
-
-    if (!targetUserId) return;
-
-    function receiveConversationId(conversationId) {
-      console.log("ProductModal received the ID:", conversationId);
-
-      onClose();
-      navigate('/messages', {
-        state: {
-          conversationId,
-          seller,
-          productId: product.id,
-          initialMessage: t('checkout.autoMessageSample'),
-        },
-      });
-    }
-
-    openConversation(targetUserId, receiveConversationId);
-  };
   
   return (
     <Modal
@@ -103,6 +72,13 @@ export default function ProductModal({ isOpen, product, onClose }) {
                   className="text-indigo-600"
                 />
               </div>
+
+              {seller.phone && (
+                <div className="flex items-center gap-1 text-xs text-slate-500 font-medium mt-0.5">
+                  <Phone size={12} className="text-slate-400 shrink-0" />
+                  <span dir="ltr">{seller.phone}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -192,17 +168,30 @@ export default function ProductModal({ isOpen, product, onClose }) {
               </div>
             )}
 
-            {/* Contact Seller button - My handleContact */}
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              fullWidth
-              icon={<MessageSquare size={16} />}
-              onClick={handleContact}
-            >
-              {t('productModal.contactSeller')}
-            </Button>
+            {/* Seller phone */}
+            {seller.phone && (
+              <div className="flex items-center gap-2 text-xs text-slate-600">
+                <Phone size={15} className="text-slate-400 shrink-0" />
+                <span className="font-semibold text-slate-700">{t('auth.phone', 'Phone')}:</span>
+                <span dir="ltr">{seller.phone}</span>
+              </div>
+            )}
+
+            {/* View Seller Profile button */}
+            {seller.id && (
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                fullWidth
+                onClick={() => {
+                  onClose();
+                  navigate(`/profile/${seller.id}`);
+                }}
+              >
+                {t('productModal.viewProfile')}
+              </Button>
+            )}
           </div>
 
         </div>

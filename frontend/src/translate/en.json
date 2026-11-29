@@ -17,7 +17,6 @@
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "myListings": "Profile",
-    "messages": "Messages",
     "searchProductsPlaceholder": "Search products...",
     "status": "Status",
     "noNotifications": "No notifications",
@@ -222,27 +221,9 @@
     "viewDetails": "View Details",
     "returnRefund": "Return / Refund"
   },
-  "messages": {
-    "title": "Messages",
-    "searchPlaceholder": "Search conversations...",
+  "profile": {
     "online": "Online",
     "offline": "Offline",
-    "photoVideo": "Photo / Video",
-    "document": "Document",
-    "repository": "Repository (Zip)",
-    "writeMessagePlaceholder": "Write a message...",
-    "selectConversation": "Select a conversation",
-    "chooseChat": "Choose a chat from the left to start messaging",
-    "signInTitle": "Sign in to view Messages",
-    "signInDesc": "You need to be logged in to access your inbox.",
-    "signInButton": "Sign In",
-    "noConversations": "No conversations yet",
-    "noConversationsDesc": "When you contact a seller or student, your chats will appear here.",
-    "startConversation": "Start the conversation",
-    "sayHello": "Say hello or ask a question about the product!",
-    "send": "Send"
-  },
-  "profile": {
     "signInTitle": "Sign in to view your Profile",
     "signInDesc": "You need to be logged in to view your listings and settings.",
     "signInButton": "Sign In",
@@ -366,6 +347,7 @@
     "prev": "Previous",
     "next": "Next",
     "loading": "Loading...",
+    "call": "Call",
     "deleting": "Deleting Account..."
   },
   "errors": {

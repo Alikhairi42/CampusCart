@@ -17,7 +17,6 @@
     "signIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "myListings": "الملف الشخصي",
-    "messages": "الرسائل",
     "searchProductsPlaceholder": "ابحث في المنتجات...",
     "status": "الحالة",
     "noNotifications": "لا توجد إشعارات",
@@ -222,27 +221,9 @@
     "viewDetails": "عرض التفاصيل",
     "returnRefund": "إرجاع / استرداد"
   },
-  "messages": {
-    "title": "الرسائل",
-    "searchPlaceholder": "البحث في المحادثات...",
+  "profile": {
     "online": "متصل",
     "offline": "غير متصل",
-    "photoVideo": "صورة / فيديو",
-    "document": "مستند",
-    "repository": "مستودع (Zip)",
-    "writeMessagePlaceholder": "اكتب رسالة...",
-    "selectConversation": "اختر محادثة",
-    "chooseChat": "اختر محادثة من القائمة لبدء المراسلة",
-    "signInTitle": "سجل الدخول لعرض الرسائل",
-    "signInDesc": "تحتاج إلى تسجيل الدخول للوصول إلى صندوق الرسائل.",
-    "signInButton": "تسجيل الدخول",
-    "noConversations": "لا توجد محادثات بعد",
-    "noConversationsDesc": "عندما تتواصل مع بائع أو طالب، ستظهر محادثاتك هنا.",
-    "startConversation": "ابدأ المحادثة",
-    "sayHello": "قل مرحباً أو اطرح سؤالاً حول المنتج!",
-    "send": "إرسال"
-  },
-  "profile": {
     "signInTitle": "سجل الدخول لعرض ملفك الشخصي",
     "signInDesc": "تحتاج إلى تسجيل الدخول لعرض إعلاناتك وإعداداتك.",
     "signInButton": "تسجيل الدخول",
@@ -366,6 +347,7 @@
     "prev": "السابق",
     "next": "التالي",
     "loading": "جاري التحميل...",
+    "call": "اتصال",
     "deleting": "جاري حذف الحساب..."
   },
   "errors": {

@@ -6,7 +6,7 @@ const userModel = require("../../prisma/models/user.model");
 
 //===============this is ali's part===========================================
 
-const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent}) =>{
+const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent, phone}) =>{
   
   const existingUser = await userModel.findUserByEmail(email);
   if (existingUser) {
@@ -27,7 +27,8 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     lastName,
     hashedPassword,
     gdprConsent,
-    avatarUrl
+    avatarUrl,
+    phone
   });
 
   const token = jwt.sign(
@@ -85,16 +86,16 @@ const disableTwoFactor = async (userId, password, code) => {
   }
 
   if (!user.istwofactore || !user.twoFactorSecret) {
-    throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+    throw new AppError("Two-factor authentication is not enabled", 400, "2FA_NOT_ENABLED");
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
   if (!passwordMatches) {
-    throw new AppError("Invalid password", 401, "INVALID_CREDENTIALS");
+    throw new AppError("Incorrect password", 401, "INVALID_CREDENTIALS");
   }
 
   if (!authenticator.check(code, user.twoFactorSecret)) {
-    throw new AppError("Invalid 2FA code", 400, "INVALID_2FA_CODE");
+    throw new AppError("Invalid verification code", 400, "INVALID_2FA_CODE");
   }
 
   try {
