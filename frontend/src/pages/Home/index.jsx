@@ -39,7 +39,7 @@ export default function Home() {
           {/* Badge */}
           <Badge
             pill
-            className="!bg-orange-500/20 !text-orange-300 border !border-orange-500/40 shadow-sm shadow-orange-500/25 mb-4 px-4 py-1 text-xs font-black tracking-wider backdrop-blur-xs flex items-center gap-1.5"
+            className="bg-orange-500/20 text-orange-300 border border-orange-500/40 shadow-sm shadow-orange-500/25 mb-4 px-4 py-1 text-xs font-black tracking-wider backdrop-blur-xs flex items-center gap-1.5"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
             {t('home.heroBadge')}
@@ -56,7 +56,7 @@ export default function Home() {
               <Button
                 variant="primary"
                 size="lg"
-                className="!font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl shadow-xl shadow-indigo-600/35 hover:shadow-indigo-600/50 hover:scale-105 active:scale-98 transition-all tracking-wide"
+                className="font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl shadow-xl shadow-indigo-600/35 hover:shadow-indigo-600/50 hover:scale-105 active:scale-98 transition-all tracking-wide"
               >
                 <span className="font-black tracking-wide">{t('home.ourProducts')}</span>
               </Button>
@@ -66,7 +66,7 @@ export default function Home() {
               <Button
                 variant="secondary"
                 size="lg"
-                className="!font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-slate-800/95 hover:bg-slate-700/95 text-white border-2 border-slate-600/80 hover:border-indigo-400 hover:scale-105 active:scale-98 transition-all backdrop-blur-md shadow-lg shadow-black/20 tracking-wide"
+                className="font-black text-lg sm:text-xl px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-slate-800/95 hover:bg-slate-700/95 text-white border-2 border-slate-600/80 hover:border-indigo-400 hover:scale-105 active:scale-98 transition-all backdrop-blur-md shadow-lg shadow-black/20 tracking-wide"
               >
                 <span className="font-black tracking-wide">{t('home.aboutUs')}</span>
               </Button>

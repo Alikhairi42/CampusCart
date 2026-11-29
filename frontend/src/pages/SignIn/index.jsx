@@ -26,11 +26,10 @@ export default function SignIn() {
       if (res?.success) {
         navigate('/profile');
       } else {
-        // Dynamic error mapped via backend error.code
-        setLoginError(t(res?.i18nKey || 'errors.loginFailed'));
+        setLoginError(res?.message || 'Invalid email or password');
       }
     } catch {
-      setLoginError(t('errors.generic'));
+      setLoginError('An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

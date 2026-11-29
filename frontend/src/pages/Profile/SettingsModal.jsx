@@ -30,8 +30,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           text: t('profile.deletionEmailSent')
         });
       } else {
-        // Dynamic error mapped via backend error.code
-        setMsg({ type: 'error', text: t(res.i18nKey || 'errors.deleteAccountFailed') });
+        setMsg({ type: 'error', text: res.message || 'Failed to delete account. Please try again.' });
       }
     } finally {
       setIsDeleting(false);
@@ -53,10 +52,10 @@ export default function SettingsModal({ isOpen, onClose }) {
 
         setMsg({ type: 'success', text: t('profile.exportSuccess') });
       } else {
-        setMsg({ type: 'error', text: t('errors.exportFailed') });
+        setMsg({ type: 'error', text: 'Failed to export data. Please try again.' });
       }
     } catch {
-      setMsg({ type: 'error', text: t('errors.exportFailed') });
+      setMsg({ type: 'error', text: 'Failed to export data. Please try again.' });
     } finally {
       setIsDownloading(false);
     }

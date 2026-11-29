@@ -12,11 +12,6 @@ import {
 } from '../../api';
 import { useAuth } from '../../context';
 
-/**
- * UserProfile (profil_user)
- * Public profile page for any user/seller on CampusCart.
- * Displays user info (avatar, name, campus, bio) and their products for sale.
- */
 export default function UserProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,7 +22,7 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'friend'
+  const [friendStatus, setFriendStatus] = useState('none'); // 
   const [friendLoading, setFriendLoading] = useState(false);
 
   useEffect(() => {
@@ -63,14 +58,13 @@ export default function UserProfile() {
     }
   }, [profileData]);
 
-  // Fetch public profile details from backend
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     setError(null);
 
     if (!id) {
-      setError('errors.notFound');
+      setError('User not found');
       setLoading(false);
       return;
     }
@@ -81,12 +75,12 @@ export default function UserProfile() {
         if (res.ok && res.data?.data) {
           setProfileData(res.data.data);
         } else {
-          setError('errors.notFound');
+          setError(res.data?.error?.message || res.data?.message || 'User not found');
         }
       })
       .catch(() => {
         if (!isMounted) return;
-        setError('errors.profileLoadFailed');
+        setError('Failed to load profile. Please try again.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -111,7 +105,6 @@ export default function UserProfile() {
     };
   }, [profileData, id]);
 
-  // Products directly from this user's profile API response with seller attached
   const userProducts = useMemo(() => {
     if (!profileData?.products || !Array.isArray(profileData.products)) return [];
     return profileData.products.map((product) => ({
@@ -127,7 +120,6 @@ export default function UserProfile() {
 
 
 
-  // Handle Add Friend / Cancel Request / Unfriend action
   const handleToggleFriend = async () => {
     if (!currentUser) {
       navigate('/signin');
@@ -192,7 +184,7 @@ export default function UserProfile() {
 
         {error && !loading && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
-            <p className="text-slate-500 text-sm mb-4">{t(error)}</p>
+            <p className="text-slate-500 text-sm mb-4">{t(error, error)}</p>
             <Button variant="primary" onClick={() => navigate('/marketplace')}>
               {t('marketplace.backToMarketplace')}
             </Button>
@@ -251,8 +243,8 @@ export default function UserProfile() {
                             friendStatus === 'friend'
                               ? 'secondary'
                               : friendStatus === 'pending'
-                              ? 'outline'
-                              : 'primary'
+                                ? 'outline'
+                                : 'primary'
                           }
                           size="sm"
                           icon={
@@ -271,8 +263,8 @@ export default function UserProfile() {
                           {friendStatus === 'friend'
                             ? t('profile.friend')
                             : friendStatus === 'pending'
-                            ? t('profile.cancelRequest')
-                            : t('profile.addFriend')}
+                              ? t('profile.cancelRequest')
+                              : t('profile.addFriend')}
                         </Button>
                       </div>
                     )}

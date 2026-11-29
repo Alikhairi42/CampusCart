@@ -118,7 +118,7 @@ export default function Profile() {
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return { success: false, message: 'Network error. Please check your connection.' };
     }
   };
 
