@@ -97,6 +97,9 @@ const getUserProfile = async (userId) => {
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND") ;
   }
+  for (const product of user.products) {
+    product.price = Number(product.price);
+  }
   return user;
 };
 

@@ -31,7 +31,7 @@ const PRODUCT_SELECT = {
   price: true,
   location: true,
   images: {
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    orderBy: { id: "asc" },
     select: { url: true },
   },
   seller: {
@@ -75,13 +75,12 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
     take: 12,
     skip: 12 * (page - 1),
   });
-
-  const formattedProducts = products.map(product => ({
-  ...product,
-  price: Number(product.price)
-}));
+for (const product of products)
+{
+  product.price = Number(product.price);
+}
   const totalPages = Math.ceil(totalProducts / 12);
-  return { products: formattedProducts, totalPages, totalProducts };
+  return { products, totalPages, totalProducts };
 
 };
 
@@ -109,11 +108,11 @@ const postProduct = async (sellerId, body, files = []) => {
       images:true
     }
   });
-  
-  return {
-    ...product,
-    price: Number(product.price),
-  };
+
+  for (const product of products)
+{
+  product.price = Number(product.price);
+}
   }
   catch(error)
   {
@@ -140,15 +139,12 @@ const deleteProduct = async (productId, sellerId) =>
       {
     await productModel.deleteProductById(productId, sellerId);
     const errors = await delete_images(
-  product.images.map((image) => ({
+    product.images.map((image) => ({
     path: path.join(__dirname, "../../", image.url),
-  }))
-);
-
-if (errors.length > 0) {
+  })));
+  if (errors.length > 0) {
   console.error("Failed to delete product images", errors);
 }
-
     }
     catch(error)
     {
