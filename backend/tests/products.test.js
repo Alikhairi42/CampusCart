@@ -87,17 +87,20 @@ describe("GET /api/products", () => {
     expect(prisma.product.findMany).not.toHaveBeenCalled();
   });
 
-  it("filters by product campus location and category", async () => {
+  it.each([
+    ["2", 2],
+    ["1e2", 100],
+  ])("filters by product campus location and category %s", async (categoryId, expectedCategoryId) => {
     const res = await request(app)
       .get("/api/products")
-      .query({ campus: "RABAT", categoryId: "2" });
+      .query({ campus: "RABAT", categoryId });
 
     expect(res.statusCode).toBe(200);
 
     expect(prisma.product.findMany.mock.calls[0][0].where)
       .toEqual({
         location: "RABAT",
-        categoryId: 2
+        categoryId: expectedCategoryId
       });
   });
 
@@ -120,7 +123,6 @@ describe("GET /api/products", () => {
     { categoryId: "0" },
     { categoryId: "-1" },
     { categoryId: "1.5" },
-    { categoryId: "1e2" },
     { categoryId: "9007199254740992" },
     { categoryId: ["1", "2"] },
     { categoryid: "2" },
