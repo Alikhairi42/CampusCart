@@ -28,12 +28,7 @@ Had note kayjme3 l-moshakil li y9dro y2atrou 3la najah dyal project, points, ola
 
 ## Security risk khaso ytsala7
 
-5. **GDPR confirmation page fiha reflected XSS risk**
-   - `token` kayji mn URL query w kaytdakhel direct f HTML attribute bla escaping. Route dyal page ma kaytalebch login.
-   - **Owner: Salah / GDPR.** Khass input dyal URL ma ytdakhelch direct f HTML; dir lih HTML escaping ola renderi page bla string interpolation.
-   - [backend/src/controllers/gdpr.controller.js](./backend/src/controllers/gdpr.controller.js) · [backend/src/routes/gdpr.routes.js](./backend/src/routes/gdpr.routes.js)
-
-6. **Dependency audit fih advisories**
+5. **Dependency audit fih advisories**
    - Frontend: `npm audit` l9a 7 findings, menhom 2 critical f Vitest/test tooling; `--omit=dev` mazal kayban 3 findings f Vite/esbuild/source-map-js.
    - Backend: 22 findings f total, menhom 3 high mertabtin b Prisma dependencies.
    - **Owners: frontend dependency owner w Salah / backend.** Raji3o versions/advisories, update dependencies b tari9a compatible, w 3awdo tests. Hadi audit findings; ma kat3nich bo7dha belli exploit wa9e3, walakin khasskom tkouno wajdin tchre7o l-evaluator.
@@ -41,7 +36,7 @@ Had note kayjme3 l-moshakil li y9dro y2atrou 3la najah dyal project, points, ola
 
 ## Monitoring risk
 
-7. **HighHeapUsage alert mazal pending**
+6. **HighHeapUsage alert mazal pending**
    - F recheck, heap ratio kan 92.7% w alert wla `pending` (threshold 90% l moddat 5 d9aye9); qbel kan `firing`. Hadchi ma kay3nich bo7do belli container memory 3amra.
    - **Owner: Abdelilah / DevOps.** T2ekdo wach kayn memory issue bssa7; ila l-metric/threshold howa sabab, s7e7oh wla wjdo tafsir s7i7 9bel demo, 7it monitoring module claimed.
    - [monitoring/prometheus/alerts.yml](./monitoring/prometheus/alerts.yml)
@@ -111,11 +106,6 @@ Test tdar 3la pages w flows li mconnectin m3a routes dyal backend. Tsta3mlo jouj
 1. **P1 - Qewwi validation dyal uploads f backend.**
    - `backend/src/middleware/upload.js` kay3tamed ghir 3la `file.mimetype`, li momkin yetzawwar; zid check dyal signature/content bach ymatchi JPEG, PNG, WebP. Khalli size 5MB w 6 files max w errors 400 mafhomin.
    - Frontend khaso ymatchi nafs formats, walakin validation dyal browser ma kat3ewwedch server validation.
-
-2. **P1 - S7e7 GDPR confirmation link/page.**
-   - `backend/src/controllers/gdpr.controller.js` hardcoded `https://localhost:8443` f delete email link; khdem b public base URL mn config/environment bach link ykhdem f deployment.
-   - `confirmDeletePage` katdkhel query token direct f HTML; dir escaping ola render safe, bla string interpolation dyal input.
-   - Done ila email link kaywssel l-host s7i7, token ma kayt7ettch f HTML bla sanitization, w confirm/cancel result wad7.
 
 ### Frontend team
 
