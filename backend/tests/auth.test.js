@@ -268,6 +268,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
+      expect(authService.setUserPresence).toHaveBeenCalledWith("1", false);
     });
 
     it("❌ Should return 401 if not authenticated", async () => {

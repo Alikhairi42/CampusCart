@@ -2,7 +2,7 @@ const gdprService = require("../services/gdpr.service");
 
 const cookieOptions = {
   httpOnly: true,
-  secure: false,
+  secure: true,
   path: "/",
 };
 
@@ -29,7 +29,7 @@ const DeleteAccount = async (req, res, next) => {
 
 const confirmDeletePage = async(req, res) =>{
   const token = req.query.token;
-  if (!token) return res.status(400).send("Missing token");
+  if (!token) return res.status(400).send("Verification token is missing");
   res.send(`
     <h2>Delete Your Account?</h2>
     <p>this action can not be undone.</p>

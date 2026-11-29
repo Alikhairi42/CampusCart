@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import {
   apiloginUser,
   apiregisterUser,
@@ -10,95 +10,72 @@ import {
 
 const AuthContext = createContext();
 
-const STORAGE_USER_KEY = 'campus_cart_user';
-
-export const ERROR_CODE_TO_I18N = {};
-
-export function getErrorI18nKey(code, fallbackKey = 'errors.generic') {
-  if (!code) return fallbackKey;
-  return `errors.${code.toLowerCase().replace(/_([a-z])/g, (_, l) => l.toUpperCase())}`;
-}
-
-export function parseApiError(data, fallbackKey = 'errors.generic') {
-  const err = data?.error;
-  const code = err?.code;
-
+export function parseApiError(data, fallback = 'An unexpected error occurred. Please try again.') {
+  const message = data?.error?.message || fallback;
   return {
-    code,
-    i18nKey: getErrorI18nKey(code, fallbackKey),
-    message: err?.message || null,
+    success: false,
+    message,
   };
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem(STORAGE_USER_KEY);
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     apigetMe()
       .then((res) => {
-        if (res.ok && res.data?.data?.user) {
-          const authUser = res.data.data.user;
-          setUser(authUser);
-          try {
-            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
-          } catch {
-            /* ignore storage error */
-          }
-        } else if (res.status === 401) {
-          setUser(null);
-          try {
-            localStorage.removeItem(STORAGE_USER_KEY);
-          } catch {
-            /* ignore storage error */
-          }
-        }
+        if (res.ok && res.data?.data?.user) setUser(res.data.data.user);
+        else if (res.status === 401) setUser(null);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 
-  const handleAuth = async (apiCall, fallbackKey) => {
+  const handleAuth = async (apiCall, fallbackMessage = 'Authentication failed. Please try again.') => {
     try {
       const res = await apiCall();
       if (res.ok && res.data?.data?.user) {
-        const authUser = res.data.data.user;
-        setUser(authUser);
-        try {
-          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authUser));
-        } catch {
-          /* ignore storage error */
+
+        if (res.data.data.user.requires2fa) {
+          setUser(res.data.data.user);
+          return { success: true, data: res.data.data.user };
         }
-        return { success: true, data: authUser };
+
+        try {
+          const meRes = await apigetMe();
+          if (meRes.ok && meRes.data?.data?.user) {
+            setUser(meRes.data.data.user);
+            return { success: true, data: meRes.data.data.user };
+          }
+        } catch {
+          /* ignore */
+        }
+
+        setUser(res.data.data.user);
+        return { success: true, data: res.data.data.user };
       }
-      return { success: false, ...parseApiError(res.data, fallbackKey) };
+      return { success: false, ...parseApiError(res.data, fallbackMessage) };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return {
+        success: false,
+        message: 'Network error. Please check your connection.',
+      };
     }
   };
 
-  const login = (credentials) => handleAuth(() => apiloginUser(credentials), 'errors.loginFailed');
-  const register = (regData) => handleAuth(() => apiregisterUser(regData), 'errors.registrationFailed');
+  const login = (credentials) =>
+    handleAuth(() => apiloginUser(credentials), 'Invalid email or password');
+  const register = (regData) =>
+    handleAuth(() => apiregisterUser(regData), 'Registration failed. Please check your details.');
 
   const logout = async () => {
     try {
       await apilogoutUser();
     } catch {
-      /* ignore network error */
+      /* ignore */
     } finally {
       setUser(null);
-      try {
-        localStorage.removeItem(STORAGE_USER_KEY);
-      } catch {
-        /* ignore storage error */
-      }
     }
   };
 
@@ -106,47 +83,40 @@ export function AuthProvider({ children }) {
     try {
       const res = await apiUpdateProfile(updates);
       if (res.ok && res.data?.data) {
-        const updatedUser = res.data.data;
-        setUser((prev) => {
-          const next = { ...prev, ...updatedUser };
-          try {
-            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(next));
-          } catch {
-            /* ignore storage error */
-          }
-          return next;
-        });
-        return { success: true, data: updatedUser };
+        setUser((prev) => ({ ...prev, ...res.data.data }));
+        return { success: true, data: res.data.data };
       }
-      return { success: false, ...parseApiError(res.data, 'errors.updateProfileFailed') };
+      return {
+        success: false,
+        ...parseApiError(res.data, 'Failed to update profile. Please try again.'),
+      };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return {
+        success: false,
+        message: 'Network error. Please check your connection.',
+      };
     }
   };
 
   const deleteAccount = async (password) => {
     try {
       const res = await apideleteGdprAccount(password);
-      if (res.ok && res.data?.success) {
-        return { success: true, data: res.data };
-      }
-      return { success: false, ...parseApiError(res.data, 'errors.deleteAccountFailed') };
+      if (res.ok && res.data?.success) return { success: true, data: res.data };
+      return {
+        success: false,
+        ...parseApiError(res.data, 'Failed to delete account. Please try again.'),
+      };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return {
+        success: false,
+        message: 'Network error. Please check your connection.',
+      };
     }
   };
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        register,
-        logout,
-        updateProfile,
-        deleteAccount,
-      }}
+      value={{ user, loading, login, register, logout, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

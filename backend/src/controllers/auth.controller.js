@@ -23,7 +23,7 @@ const register = async(req, res, next) =>{
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // 3la wd test
+      secure: true,
       path: "/",
     });
 
@@ -64,15 +64,14 @@ const login = async(req,res,next)=>{
 
       res.cookie("2fa_token", tempToken, {
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
-        maxAge: 5 * 60 * 1000,
       });
     } 
     else {
       res.cookie("token", token, {
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
       });
     }
@@ -129,9 +128,10 @@ const getMe = async (req, res,next) => {
 
 const logout = async (req, res, next)=> {
   try{
+      await authService.setUserPresence(req.user.userId, false);
       res.clearCookie("token",{
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
     });
     res.status(200).json({
@@ -170,13 +170,13 @@ const enable2FA = async(req, res, next)=>{
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
     if (!user.twoFactorSecret) {
-      throw new AppError("2FA secret not found", 400, "2FA_NOT_SETUP");
+      throw new AppError("Two-factor authentication secret not found", 400, "2FA_NOT_SETUP");
     }
 
     const secret = user.twoFactorSecret;
     const isValid = authenticator.check(code, secret);
     if(!isValid)
-      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
+      throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE")
     
     const data = {
       istwofactore: true
@@ -198,14 +198,14 @@ const verify_2fa_login = async (req,res,next)=>{
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
     if (!user.istwofactore) {
-      throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+      throw new AppError("Two-factor authentication is not enabled", 400, "2FA_NOT_ENABLED");
     }
 
     const secret = user.twoFactorSecret;
     const isValid = authenticator.check(code, secret);
 
     if(!isValid)
-      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
+      throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE")
 
     const token = jwt.sign(
       { userId: user.id, email: user.email },
@@ -213,14 +213,16 @@ const verify_2fa_login = async (req,res,next)=>{
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
+    await authService.setUserPresence(user.id, true);
+
     res.clearCookie("2fa_token", {
       httpOnly: true,
-      secure: false,
+      secure: true,
       path: "/",
     });
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       path: "/",
     });
 

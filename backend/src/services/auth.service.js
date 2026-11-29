@@ -37,6 +37,12 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
+  await userModel.updateUser(newUser.id, {
+    isOnline: true,
+    lastSeenAt: null,
+  });
+  newUser.isOnline = true;
+
   return { user: newUser, token };
 };
 
@@ -58,7 +64,32 @@ const loginUser = async (email, password) => {
   );
 
   const flag = user.istwofactore
+  if (!flag) {
+    await userModel.updateUser(user.id, {
+      isOnline: true,
+      lastSeenAt: null,
+    });
+    user.isOnline = true;
+  }
   return { user, token ,flag};
+};
+
+const setUserPresence = async (userId, isOnline) => {
+  try {
+    let lastSeenAt = null;
+    if (!isOnline) {
+      lastSeenAt = new Date();
+    }
+    return await userModel.updateUser(userId, {
+      isOnline,
+      lastSeenAt
+    });
+  } catch (error) {
+    if (error.code === "P2025")
+      throw new AppError("User not found", 404, "USER_NOT_FOUND");
+
+    throw error;
+  }
 };
 
 const getUserProfile = async (userId) => {
@@ -86,16 +117,16 @@ const disableTwoFactor = async (userId, password, code) => {
   }
 
   if (!user.istwofactore || !user.twoFactorSecret) {
-    throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+    throw new AppError("Two-factor authentication is not enabled", 400, "2FA_NOT_ENABLED");
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
   if (!passwordMatches) {
-    throw new AppError("Invalid password", 401, "INVALID_CREDENTIALS");
+    throw new AppError("Incorrect password", 401, "INVALID_CREDENTIALS");
   }
 
   if (!authenticator.check(code, user.twoFactorSecret)) {
-    throw new AppError("Invalid 2FA code", 400, "INVALID_2FA_CODE");
+    throw new AppError("Invalid verification code", 400, "INVALID_2FA_CODE");
   }
 
   try {
@@ -117,4 +148,5 @@ module.exports = {
   getUserProfile,
   setUp2FA,
   disableTwoFactor,
+  setUserPresence,
 };

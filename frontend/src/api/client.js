@@ -155,17 +155,7 @@ export const apiGetProducts = async ({ campus = "ALL", category, categoryId, sea
   }
 
   const query = params.toString();
-  const res = await request(`/products${query ? `?${query}` : ""}`);
-
-  // Graceful fallback: If backend returns 400 "invalid parameter" (because page is not in allowedparams yet),
-  // retry without page so frontend never crashes or shows errors
-  if (!res.ok && res.status === 400 && page !== undefined && res.data?.error?.message === "invalid parameter") {
-    params.delete("page");
-    const fallbackQuery = params.toString();
-    return request(`/products${fallbackQuery ? `?${fallbackQuery}` : ""}`);
-  }
-
-  return res;
+  return request(`/products${query ? `?${query}` : ""}`);
 };
 
 export const apiGetProductsByCampus = (campus = "ALL") =>

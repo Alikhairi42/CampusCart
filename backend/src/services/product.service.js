@@ -66,7 +66,7 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
 
   const orderBy = sortMap[sort];
   if (!orderBy) {
-    throw new AppError("invalid sort", 400, "INVALID_SORT");
+    throw new AppError("Invalid sort option", 400, "INVALID_SORT");
   }
 
   const {products, totalProducts} = await productModel.getProducts({
@@ -131,11 +131,11 @@ const deleteProduct = async (productId, sellerId) =>
   const product = await productModel.getProductById(productId);
   if (!product)
     {
-      throw new AppError("No such product",404, "PRODUCT_NOT_FOUND");
+      throw new AppError("Product not found", 404, "PRODUCT_NOT_FOUND");
     }
     if (sellerId !== product.sellerId)
       {
-        throw new AppError("You do not have permission to delete this product",403, "FORBIDDEN");
+        throw new AppError("You are not authorized to delete this product", 403, "FORBIDDEN");
       }
       try 
       {
@@ -155,7 +155,7 @@ if (errors.length > 0) {
     {
       if (error.code === "P2025")
       {
-        throw new AppError ("Product no longer exist", 404, "PRODUCT_NOT_FOUND");
+        throw new AppError ("Product no longer exists", 404, "PRODUCT_NOT_FOUND");
       }
       throw error;
     }
