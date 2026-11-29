@@ -12,25 +12,18 @@ const friendRoutes = require("./routes/friends.routes.js");
 
 const path = require("path");
 
-
 const app = express();
 
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
-
+app.use(metricsMiddleware);
 // Routes
-
-
-
 
 //--------ali---------------------//
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/friends", friendRoutes);
-
-
-
 
 //--------salah---------------------//
 
@@ -42,17 +35,13 @@ app.use("/uploads", express.static(
 ));
 //--------------------------------------//
 
-
 //--------abdelilah---------------------//
-app.use(metricsMiddleware);
 app.get("/api/status", statusHandler);
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
 });
 app.get("/api/metrics", metricsHandler);
 //---------------------------------------//
-
-
 
 app.use((req, res) => {
   res.status(404).json({
