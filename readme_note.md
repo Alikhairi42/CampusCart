@@ -5,8 +5,8 @@ Had note fih ghir gaps li mazal ma tssal7och ola ma tvalidawch. Recheck: 29/11/2
 ## Blockers dyal evaluation
 
 1. **Points mazal ma kafyinch.**
-   - README kay7seb 13 potential points; subject kaytaleb 14 validated points.
-   - Akher test conservative 7seb 11 points. 2FA ma mconnectach m3a frontend, w GDPR flow mazal ma tvalidach kamel; ma t7sbouch had jouj daba. Khass 3 points zyada ykouno kamlin validated ola tzido modules.
+   - README daba kay7seb 14 potential points, mn-hom 12 validated. Subject kaytaleb 14 validated points, donc mazal khas jouj.
+   - 2FA ma mconnectach m3a frontend, w GDPR flow mazal ma tvalidach kamel; ma t7sbouch had jouj daba.
    - [README.md](./README.md)
 
 2. **P0 - 2FA login ma kayt7eqqech f frontend.**
@@ -32,7 +32,9 @@ Had note fih ghir gaps li mazal ma tssal7och ola ma tvalidawch. Recheck: 29/11/2
    - [nginx/nginx.conf](./nginx/nginx.conf)
 
 6. **HTTPS certificate self-signed.**
-   - Browser direct l `https://localhost:8443` kay3ti `ERR_CERT_AUTHORITY_INVALID`. Chrome w Firefox ttestaw ghir b smoke test w temporary HTTP bridge; Safari, Edge w mobile ma ttestawch.
+   - Browser direct l `https://localhost:8443` kay3ti `ERR_CERT_AUTHORITY_INVALID`; cross-browser checks ttestaw b temporary HTTP bridge, donc browser trust dyal TLS mazal ma tvalidach.
+   - Chrome 157, Firefox 160 w Brave 157.1.99.56 dazo core browser matrix; Safari, Edge w physical mobile ma ttestawch. Brave Chromium-based, w Firefox howa engine l-mokhtalef f had test.
+   - Browser matrix details w covered flows kaynin f README.
    - Qbel evaluation, certificate khaso ykoun trusted f environment dyal evaluator.
    - [nginx/certs](./nginx/certs)
 

@@ -15,7 +15,7 @@ The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vi
 - Docker and Docker Compose
 - GNU Make
 - OpenSSL
-- A modern browser (Google Chrome is the reference browser)
+- A modern browser (Chrome is the reference browser; Firefox and Brave are also tested)
 - Ports `8443`, `8080`, `5433`, `9090`, `9093`, `3001`, `9101`, and `9187` available
 
 ### Configuration
@@ -140,7 +140,7 @@ Main relations: a user creates products, a product belongs to a category, a prod
 
 ## Modules
 
-The points below are potential points; count a module only after its full user-facing flow has been tested. The last integration check validated 11 points, not all potential points below.
+The points below are potential points; count a module only after its full user-facing flow has been tested. The latest integration check validated 12 points, not all potential points below.
 
 | Module | Type | Points | Owner | Evidence |
 |---|---|---:|---|---|
@@ -153,7 +153,14 @@ The points below are potential points; count a module only after its full user-f
 | Health check/status with backups | Minor | 1 | Abdelilah | `/api/health`, `/api/status`, frontend `/status`, database health, daily backup and `make restore` |
 | Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
 | ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security and 7-day ILM |
-| **Total** | | **13 potential / 11 validated** | | The evaluation requires 14 validated points; at least 3 more points must be validated or added |
+| Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
+| **Total** | | **14 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
+
+### Browser compatibility
+
+Manual checks were run on 2026-11-29 with Chrome 157.0.8103.50, Firefox 160.0, and Brave 157.1.99.56. Firefox and Brave passed checks for marketplace rendering, category filtering, search, price sorting, pagination, product details, login/profile navigation, edit-profile/new-listing/account-settings modals, status and legal pages, French and Arabic language switching, and a 390px mobile-sized viewport with no horizontal overflow. The Chrome reference check also covered marketplace filtering/search/sort/pagination, language switching, responsive layout, and signup.
+
+No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. This matrix does not cover image-upload submission, friend-request state changes, the incomplete 2FA UI, or the full GDPR export/deletion flow; see the limitations below.
 
 ### Modules not claimed
 
@@ -205,7 +212,7 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 - The ELK profile must be started with `make install`; it is not part of the default Compose startup.
 - `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
 - The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
-- The browser console and automated test suites should be run after dependency installation before the final evaluation.
+- Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.
 
 ## Privacy and Terms
 
