@@ -20,7 +20,6 @@ const PRODUCT_SELECT = {
       username: true,
       avatarUrl: true,
       isOnline: true,
-      phone: true,
     },
   },
 };

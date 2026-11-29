@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CheckCircle, UserPlus, UserCheck, UserX, Phone, MapPin } from 'lucide-react';
+import { ArrowLeft, CheckCircle, UserPlus, UserCheck, UserX, MapPin } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
 import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
 import {
@@ -101,7 +101,6 @@ export default function UserProfile() {
       avatarUrl: profileData.avatarUrl || '',
       isOnline: Boolean(profileData.isOnline),
       location: profileData.campus || profileData.location,
-      phone: profileData.phone || '',
     };
   }, [profileData, id]);
 
@@ -218,12 +217,6 @@ export default function UserProfile() {
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-1.5 text-xs text-slate-500 font-medium">
                         {profileData.username && (
                           <span>@{profileData.username}</span>
-                        )}
-                        {profileData.phone && (
-                          <span className="inline-flex items-center gap-1 text-slate-600 font-medium" dir="ltr">
-                            <Phone size={13} className="text-slate-400 shrink-0" />
-                            <span>{profileData.phone}</span>
-                          </span>
                         )}
                         {profileData.campus && (
                           <span className="inline-flex items-center gap-1 text-slate-500">

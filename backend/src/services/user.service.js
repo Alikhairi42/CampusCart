@@ -40,7 +40,7 @@ const updateMyProfile = async (userId, updateData) => {
   const oldavatarUrl = user.avatarUrl;
   if (deleteavatar)
     updateData.avatarUrl = null;
-  else if (!updateData.avatarUrl)
+  else if (!updateData.avatarUrl) 
     delete updateData.avatarUrl;
   const updated_user = await userModel.updateUser(userId, updateData);
   if (oldavatarUrl && (deleteavatar || updateData.avatarUrl))

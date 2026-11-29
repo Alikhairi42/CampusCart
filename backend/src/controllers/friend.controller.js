@@ -74,7 +74,7 @@ const removeFriend = async (req, res, next) => {
 
 const checkisfrinds = async(req, res, next)=>{
     try{
-        const check = await friendService.checkfriends(req.user.userId, req.body.userId);
+        const check = await friendService.checkfriends(req.user.userId, req.params.id);
         res.status(200).json({
             success: true,
             data: check

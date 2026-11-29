@@ -112,6 +112,7 @@ const getMe = async (req, res,next) => {
           username: user.username,
           phone: user.phone,
           campus : user.campus,
+          bio: user.bio,
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,

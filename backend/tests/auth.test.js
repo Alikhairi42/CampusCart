@@ -212,6 +212,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "abdelali",
         firstName: "Abdelali",
         lastName: "Khairi",
+        bio: "CampusCart project owner",
         avatarUrl: null,
       });
 
@@ -225,6 +226,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("abdelali");
+      expect(userData.bio).toBe("CampusCart project owner");
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {

@@ -58,7 +58,8 @@ describe("GET /api/products", () => {
     expect(options.select.seller.select)
       .not.toHaveProperty("email");
 
-    expect(options.select.seller.select.phone).toBe(true);
+    expect(options.select.seller.select)
+      .not.toHaveProperty("phone");
   });
 
   it("paginates products with page parameter", async () => {
