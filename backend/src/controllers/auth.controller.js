@@ -23,7 +23,7 @@ const register = async(req, res, next) =>{
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // 3la wd test
+      secure: true,
       path: "/",
     });
 
@@ -64,15 +64,14 @@ const login = async(req,res,next)=>{
 
       res.cookie("2fa_token", tempToken, {
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
-        maxAge: 5 * 60 * 1000,
       });
     } 
     else {
       res.cookie("token", token, {
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
       });
     }
@@ -129,9 +128,10 @@ const getMe = async (req, res,next) => {
 
 const logout = async (req, res, next)=> {
   try{
+      await authService.setUserPresence(req.user.userId, false);
       res.clearCookie("token",{
         httpOnly: true,
-        secure: false,
+        secure: true,
         path: "/",
     });
     res.status(200).json({
@@ -213,14 +213,16 @@ const verify_2fa_login = async (req,res,next)=>{
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
+    await authService.setUserPresence(user.id, true);
+
     res.clearCookie("2fa_token", {
       httpOnly: true,
-      secure: false,
+      secure: true,
       path: "/",
     });
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       path: "/",
     });
 

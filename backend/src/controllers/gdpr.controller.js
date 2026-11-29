@@ -2,7 +2,7 @@ const gdprService = require("../services/gdpr.service");
 
 const cookieOptions = {
   httpOnly: true,
-  secure: false,
+  secure: true,
   path: "/",
 };
 

@@ -12,9 +12,8 @@ const getPublicProfile = async (userId) => {
   }
   return user;
 };
-
+//====================this part edite by salah===================================
 const delete_avatar = async (url) =>{
-  console.log("url is " + url);
   if (!url)
     return ;
   const image_path = path.join(__dirname, "../../", url);
@@ -56,6 +55,7 @@ const updateMyProfile = async (userId, updateData) => {
     throw error;
   }
 };
+
 
 
 module.exports = {

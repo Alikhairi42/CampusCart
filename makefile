@@ -7,7 +7,7 @@ export
 certs:
 	sh nginx/certs/generate-certs.sh
 
-up:
+up: certs
 	docker compose up --build -d  --wait
 
 down:
