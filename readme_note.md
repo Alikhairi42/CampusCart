@@ -103,14 +103,12 @@ Test tdar 3la pages w flows li mconnectin m3a routes dyal backend. Tsta3mlo jouj
 
 Ttesta deployed marketplace f Chrome `157.0.8103.50` w Firefox `160.0`:
 
-| Browser | Natija |
-|---|---|
-| Chrome 157.0.8103.50 | PASS f smoke test: marketplace t7ell, categories/listings banou, w click 3la Electronics bddl URL l `categoryId=2` w bano 3 listings. |
-| Firefox 160.0 | PASS f smoke test: marketplace t7ell, categories/listings banou, w Electronics filter rj3 3 listings. |
+- **Chrome 157.0.8103.50:** PASS f smoke test: marketplace t7ell, categories/listings banou, w click 3la Electronics bddl URL l `categoryId=2` w bano 3 listings.
+- **Firefox 160.0:** PASS f smoke test: marketplace t7ell, categories/listings banou, w Electronics filter rj3 3 listings.
 
 Test tdar b temporary localhost HTTP bridge l-Nginx HTTPS 7it certificate self-signed; direct HTTPS f integrated browser rj3 `ERR_CERT_AUTHORITY_INVALID`. Had test kay2eked rendering w filter interaction f jouj browsers, ma kay2ekedch browser trust dyal TLS. Safari, Edge, w mobile browsers ma ttestawch.
 
-**Deployment mismatch li khaso recheck:** deployed `/api/products` mazal kayrj3 seller `phone`, w cards kaybayanoh, 7ta ila source dyal `product.service.js` w `ProductCard.jsx` ma fihomch phone. Hadchi kaycherr belli containers/bundle li khddamin stale ola ma tbuildawch mn source l-mfixi. Rebuild/redeploy frontend w backend, w 3awd check API response w browser; ma t3tabroch public-phone fix deployed daba.
+**Deployment mismatch tsla7:** backend w Nginx/frontend images tbnew mn source w t3awdo ghir had juj services, bla ma ytms database ola volumes. Ba3d rebuild, `/api/products` ma b9ach kayrj3 `phone` wla `email`; cards ma b9awch kaybayanohom. Chrome w Firefox t3awdo ttestaw: Electronics filter mazal kayrj3 3 listings, w phone ma kayban f cards. `/api/status` rj3 `ok`.
 
 ## Handoff: chno yfixi team dyal backend w chno yfixi team dyal frontend
 
