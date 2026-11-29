@@ -44,11 +44,6 @@ export default function ProductCard({ product, onSelect, onDelete }) {
           <span className="text-lg font-black text-indigo-600">
             {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : (product.price || '$0.00')}
           </span>
-          {product.seller?.phone && (
-            <span className="text-xs text-slate-500 font-medium" dir="ltr">
-              {product.seller.phone}
-            </span>
-          )}
         </div>
 
         {onDelete && (

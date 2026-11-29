@@ -4,7 +4,7 @@
 
 ## Description
 
-CampusCart is a student marketplace for discovering, publishing and managing local listings. Users can create accounts, enable 2FA, manage profiles and avatars, browse listings by category/campus/search/sort, add listings with images, and manage friends.
+CampusCart is a student marketplace for discovering, publishing and managing local listings. Users can create accounts, manage profiles and avatars, browse listings by category/campus/search/sort, add listings with images, and manage friends. Backend TOTP/2FA routes exist, but the frontend setup and login-challenge flow is not integrated yet.
 
 The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vite and Tailwind CSS. Nginx terminates HTTPS, Docker Compose starts the complete stack, and Prometheus/Grafana plus an optional ELK stack provide monitoring and log management.
 
@@ -15,7 +15,7 @@ The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vi
 - Docker and Docker Compose
 - GNU Make
 - OpenSSL
-- A modern browser (Google Chrome is the reference browser)
+- A modern browser (Chrome is the reference browser; Firefox and Brave are also tested)
 - Ports `8443`, `8080`, `5433`, `9090`, `9093`, `3001`, `9101`, and `9187` available
 
 ### Configuration
@@ -67,7 +67,6 @@ The `db-backup` service creates daily PostgreSQL dumps and removes dumps older t
 ```bash
 make ps
 make logs
-make seed
 make down
 make re
 make clean
@@ -123,38 +122,45 @@ Main relations: a user creates products, a product belongs to a category, a prod
 | Feature | Owner | Implementation |
 |---|---|---|
 | Registration and login | Abdelali | bcrypt password hashing, JWT cookies, Zod validation |
-| 2FA | Abdelali | TOTP secret/QR, enable, login verification and disable |
+| 2FA | Abdelali | Backend TOTP setup, login-verification and disable routes; frontend setup and login-challenge flow is incomplete |
 | Profile and public profile | Abdelali | profile update, public profile, bio/phone/campus fields |
 | Online presence | Abdelali | login/register/2FA login mark online; logout marks offline and updates lastSeen |
 | Avatar management | Abdelali and Salah | multipart upload, default avatar, replace/remove and file cleanup |
-| Friends | Abdelali | send/accept/decline/remove/list friends and pending requests |
+| Friends | Abdelali | API supports send/accept/decline/remove/list; public-profile friendship state and frontend error handling need completion |
 | Products and categories | Salah | create/list/detail/delete listings and category API |
 | Advanced search | Salah and Mohammed | search, category/campus filtering, sorting and pagination |
 | Upload UI and backend | Salah and Mohammed | type/size validation, preview, image listing and delete behavior |
-| GDPR export/delete | Salah | export JSON, confirmation email, confirm/delete flow and GDPR request records |
+| GDPR export/delete | Salah | export and confirmation-based delete APIs; complete browser flow has not been validated |
 | Health and status | Abdelilah | `/api/health`, `/api/status`, database ping, frontend `/status` page; daily backup and restore tooling |
 | HTTPS deployment | Abdelilah | nginx TLS, HTTP redirect and Docker Compose |
 | Prometheus/Grafana | Abdelilah | `/api/metrics`, exporters, dashboards and alert rules |
 | ELK | Abdelilah | Elasticsearch, Logstash, Kibana, secured users and ILM policy |
-| i18n | Mohammed | English, French and Arabic resources with language switching |
-| RTL | Mohammed | Arabic document direction and RTL Tailwind adjustments |
+| i18n | Mohammed | English, French and Arabic resources with language switching; some pages remain hardcoded |
+| RTL | Mohammed | Arabic document direction and partial RTL styling; full application mirroring is incomplete |
 
 ## Modules
 
-The following module score is based only on code and configuration present in the repository.
+The points below are potential points; count a module only after its full user-facing flow has been tested. The latest integration check validated 12 points, not all potential points below.
 
 | Module | Type | Points | Owner | Evidence |
 |---|---|---:|---|---|
 | Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | React/Vite frontend and Express backend |
 | Standard user management and authentication | Major | 2 | Abdelali | profile, avatar, friends, online/last-seen presence, secure login |
-| Complete 2FA | Minor | 1 | Abdelali | TOTP QR, enable, login challenge and disable |
+| 2FA (frontend incomplete) | Minor | 1 potential (not validated) | Abdelali | Backend TOTP routes exist; frontend setup and login challenge are missing |
 | ORM | Minor | 1 | Salah | Prisma schema, migrations and Prisma models |
 | Advanced search | Minor | 1 | Salah and Mohammed | search text, category/campus filters, sort and pagination |
-| GDPR compliance | Minor | 1 | Salah | export, confirmation-based deletion and confirmation emails |
+| GDPR compliance | Minor | 1 potential (not validated) | Salah | Export and confirmation-based deletion APIs exist; complete browser flow is not verified |
 | Health check/status with backups | Minor | 1 | Abdelilah | `/api/health`, `/api/status`, frontend `/status`, database health, daily backup and `make restore` |
 | Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
 | ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security and 7-day ILM |
-| **Total** | | **13** | | Reaches 13 only; one additional validated point is still needed |
+| Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
+| **Total** | | **14 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
+
+### Browser compatibility
+
+Manual checks were run on 2026-11-29 with Chrome 157.0.8103.50, Firefox 160.0, and Brave 157.1.99.56. Firefox and Brave passed checks for marketplace rendering, category filtering, search, price sorting, pagination, product details, login/profile navigation, edit-profile/new-listing/account-settings modals, status and legal pages, French and Arabic language switching, and a 390px mobile-sized viewport with no horizontal overflow. The Chrome reference check also covered marketplace filtering/search/sort/pagination, language switching, responsive layout, and signup.
+
+No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. This matrix does not cover image-upload submission, friend-request state changes, the incomplete 2FA UI, or the full GDPR export/deletion flow; see the limitations below.
 
 ### Modules not claimed
 
@@ -204,7 +210,9 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 
 - Chat and real-time notifications are not implemented.
 - The ELK profile must be started with `make install`; it is not part of the default Compose startup.
-- The browser console and automated test suites should be run after dependency installation before the final evaluation.
+- `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
+- The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
+- Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.
 
 ## Privacy and Terms
 
