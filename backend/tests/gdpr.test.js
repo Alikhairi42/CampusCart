@@ -44,6 +44,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     validToken = jwt.sign({ userId: USER_ID }, process.env.JWT_SECRET);
+    process.env.PUBLIC_BASE_URL = "https://campuscart.example";
     prisma.gdprRequest.create.mockResolvedValue({ id: "req-1" });
     prisma.user.delete.mockResolvedValue({});
     prisma.deleteToken.upsert.mockResolvedValue({});
@@ -210,19 +211,48 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(emailService.sendDeletionLinkEmail).toHaveBeenCalledWith(
         USER_EMAIL,
         "gdpr_user",
-        expect.stringContaining("/api/gdpr/confirm-delete?token=")
+        expect.stringMatching(
+          /^https:\/\/campuscart\.example\/api\/gdpr\/confirm-delete\?token=[a-f0-9]{64}$/
+        )
       );
+    });
+
+    it("❌ Returns configuration error if public base URL is missing", async () => {
+      delete process.env.PUBLIC_BASE_URL;
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({ password: VALID_PASSWORD });
+
+      expect(res.statusCode).toBe(500);
+      expect(res.body.error.code).toBe("CONFIGURATION_ERROR");
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
   });
 
   // ================= CONFIRM DELETE LINK TESTS =================
   describe("GET & POST /api/gdpr/confirm-delete", () => {
-    it("✅ GET renders confirmation form with token", async () => {
-      const res = await request(app).get("/api/gdpr/confirm-delete?token=valid.token.here");
+    it("✅ GET renders a safe confirmation form and cancel link", async () => {
+      const token = "a".repeat(64);
+      const res = await request(app).get(`/api/gdpr/confirm-delete?token=${token}`);
       expect(res.statusCode).toBe(200);
       expect(res.text).toContain('action="/api/gdpr/confirm-delete"');
-      expect(res.text).toContain('value="valid.token.here"');
-      expect(res.text).toContain("Click Me");
+      expect(res.text).toContain(`value="${token}"`);
+      expect(res.text).toContain("Confirm deletion");
+      expect(res.text).toContain('href="/"');
+      expect(res.headers["cache-control"]).toContain("no-store");
+    });
+
+    it("❌ GET rejects an invalid token without reflecting it into HTML", async () => {
+      const maliciousToken = '<script>alert("xss")</script>';
+      const res = await request(app)
+        .get("/api/gdpr/confirm-delete")
+        .query({ token: maliciousToken });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.text).not.toContain(maliciousToken);
+      expect(res.text).not.toContain("<script>");
     });
 
     it("❌ POST returns 400 if token is missing", async () => {
