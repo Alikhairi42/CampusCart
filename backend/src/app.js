@@ -46,7 +46,8 @@ app.get("/api/metrics", metricsHandler);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    error: { code: "NOT_FOUND", message: "Route not found" },
+    message: "Requested endpoint not found",
+    error: { code: "NOT_FOUND", message: "Requested endpoint not found" },
   });
 });
 app.use(errorHandler);

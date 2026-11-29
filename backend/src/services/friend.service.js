@@ -37,7 +37,7 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
     }
 
     if(friendship.status === "ACCEPTED"){
-        throw new AppError("This request is already accepted", 400, "ALREADY_ACCEPTED");
+        throw new AppError("This request has already been accepted", 400, "ALREADY_ACCEPTED");
     }
 
     if(action === "accept"){
@@ -50,7 +50,7 @@ const handleFriendRequest = async(Id_fr, action, revc)=>{
         return { message: "Friend request declined"};
     }
     else {
-        throw new AppError("Action must be either 'accept' or 'decline'", 400, "INVALID_ACTION");
+        throw new AppError("Action must be either accept or decline", 400, "INVALID_ACTION");
     }
 };
 

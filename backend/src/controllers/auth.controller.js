@@ -170,13 +170,13 @@ const enable2FA = async(req, res, next)=>{
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
     if (!user.twoFactorSecret) {
-      throw new AppError("2FA secret not found", 400, "2FA_NOT_SETUP");
+      throw new AppError("Two-factor authentication secret not found", 400, "2FA_NOT_SETUP");
     }
 
     const secret = user.twoFactorSecret;
     const isValid = authenticator.check(code, secret);
     if(!isValid)
-      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
+      throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE")
     
     const data = {
       istwofactore: true
@@ -198,14 +198,14 @@ const verify_2fa_login = async (req,res,next)=>{
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId)
     if (!user.istwofactore) {
-      throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+      throw new AppError("Two-factor authentication is not enabled", 400, "2FA_NOT_ENABLED");
     }
 
     const secret = user.twoFactorSecret;
     const isValid = authenticator.check(code, secret);
 
     if(!isValid)
-      throw new AppError("Invalid 2FA code", 401, "INVALID_2FA_CODE")
+      throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE")
 
     const token = jwt.sign(
       { userId: user.id, email: user.email },

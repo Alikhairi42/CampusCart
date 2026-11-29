@@ -86,16 +86,16 @@ const disableTwoFactor = async (userId, password, code) => {
   }
 
   if (!user.istwofactore || !user.twoFactorSecret) {
-    throw new AppError("2FA is not enabled", 400, "2FA_NOT_ENABLED");
+    throw new AppError("Two-factor authentication is not enabled", 400, "2FA_NOT_ENABLED");
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
   if (!passwordMatches) {
-    throw new AppError("Invalid password", 401, "INVALID_CREDENTIALS");
+    throw new AppError("Incorrect password", 401, "INVALID_CREDENTIALS");
   }
 
   if (!authenticator.check(code, user.twoFactorSecret)) {
-    throw new AppError("Invalid 2FA code", 400, "INVALID_2FA_CODE");
+    throw new AppError("Invalid verification code", 400, "INVALID_2FA_CODE");
   }
 
   try {

@@ -197,7 +197,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       if (onAdd) {
         const res = await onAdd(formData);
         if (res && res.success === false) {
-          setError((res.i18nKey && t(res.i18nKey)) || res.message || t('errors.generic'));
+          setError(res.message || 'Failed to publish listing. Please try again.');
           setIsSubmitting(false);
           return;
         }
@@ -205,7 +205,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
       handleClose();
     } catch (err) {
-      setError(err?.message || t('errors.generic'));
+      setError(err?.message || 'Failed to publish listing. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

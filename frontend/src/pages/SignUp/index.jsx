@@ -31,16 +31,21 @@ export default function SignUp() {
     e.preventDefault();
     setErrorMessage('');
 
-    const phone = formData.phone?.trim() || '';
-    if (!phone) {
-      setErrorMessage(t('auth.phoneRequired'));
+    const email = formData.email?.trim() || '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorMessage(t('auth.invalidEmail'));
       return;
     }
 
-    // Client-side password validation matching backend Zod schema
     const password = formData.password || '';
     if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
       setErrorMessage(t('auth.passwordRequirements'));
+      return;
+    }
+
+    const phone = formData.phone?.trim() || '';
+    if (!phone) {
+      setErrorMessage(t('auth.phoneRequired'));
       return;
     }
 
@@ -66,11 +71,10 @@ export default function SignUp() {
       if (res?.success) {
         navigate('/profile');
       } else {
-        const displayErr = (res?.i18nKey && t(res.i18nKey)) || res?.message || t('errors.registrationFailed');
-        setErrorMessage(displayErr);
+        setErrorMessage(res?.message || 'Registration failed. Please check your details.');
       }
     } catch {
-      setErrorMessage(t('errors.generic'));
+      setErrorMessage('An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
