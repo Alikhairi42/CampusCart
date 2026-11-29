@@ -1,4 +1,4 @@
-const { z } = require("zod");
+const { z, toUpperCase } = require("zod");
 
 const getProductSchema = z.object({
   campus: z.string()
@@ -26,4 +26,33 @@ const getProductSchema = z.object({
 
 }).strict();
 
-module.exports = { getProductSchema };
+
+
+const postProductSchema = z.object({
+  title : z.string()
+  .trim()
+  .min(1, "Invalid Title")
+  .max(120, "Invalid Title"),
+  price : z.coerce.number()
+  .positive("Invalid price")
+  .max(99999999.99, "Invalid price"),
+  categoryId: z.string()
+  .refine(
+    v =>
+      Number.isInteger(Number(v)) &&
+      Number(v) > 0 &&
+      Number(v) <= 2147483647,
+    "Invalid category ID"
+  )
+  .transform(v => Number(v)),
+  location : z.string()
+  .transform((v) => v.toUpperCase())
+  .pipe(z.enum(["RABAT",
+      "KHOURIBGA",
+      "BENGUERIR",
+      "TETOUAN"])),
+  description: z.string().optional()
+})
+
+
+module.exports = { getProductSchema, postProductSchema};
