@@ -2,20 +2,29 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
-jest.mock("../src/config/prisma", () => ({
-  user: {
-    findUnique: jest.fn(),
-    delete: jest.fn(),
-  },
-  gdprRequest: {
-    create: jest.fn(),
-  },
-  deleteToken: {
-    upsert: jest.fn(),
-    findUnique: jest.fn(),
-    delete: jest.fn(),
-  },
-}));
+jest.mock("../src/config/prisma", () => {
+  const prismaMock = {
+    user: {
+      findUnique: jest.fn(),
+      delete: jest.fn(),
+    },
+    product: {
+      findMany: jest.fn(),
+    },
+    gdprRequest: {
+      create: jest.fn(),
+      updateMany: jest.fn(),
+    },
+    deleteToken: {
+      upsert: jest.fn(),
+      findUnique: jest.fn(),
+      delete: jest.fn(),
+    },
+  };
+
+  prismaMock.$transaction = jest.fn((callback) => callback(prismaMock));
+  return prismaMock;
+});
 
 jest.mock("../src/services/email.service", () => ({
   sendEmail: jest.fn(),
@@ -46,9 +55,14 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
     validToken = jwt.sign({ userId: USER_ID }, process.env.JWT_SECRET);
     process.env.PUBLIC_BASE_URL = "https://campuscart.example";
     prisma.gdprRequest.create.mockResolvedValue({ id: "req-1" });
+    prisma.gdprRequest.updateMany.mockResolvedValue({ count: 1 });
     prisma.user.delete.mockResolvedValue({});
+    prisma.product.findMany.mockResolvedValue([]);
     prisma.deleteToken.upsert.mockResolvedValue({});
     prisma.deleteToken.delete.mockResolvedValue({});
+    emailService.sendDeletionLinkEmail.mockResolvedValue(true);
+    emailService.sendDeletionEmail.mockResolvedValue(true);
+    emailService.sendDataExportEmail.mockResolvedValue(true);
   });
 
   // ================= EXPORT DATA TESTS =================
@@ -217,6 +231,24 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       );
     });
 
+    it("❌ Returns 503 if the deletion confirmation email cannot be sent", async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: USER_ID,
+        email: USER_EMAIL,
+        username: "gdpr_user",
+        passwordHash: hashedPassword,
+      });
+      emailService.sendDeletionLinkEmail.mockResolvedValue(false);
+
+      const res = await request(app)
+        .delete("/api/gdpr/delete")
+        .set("Cookie", [`token=${validToken}`])
+        .send({ password: VALID_PASSWORD });
+
+      expect(res.statusCode).toBe(503);
+      expect(res.body.error.code).toBe("EMAIL_DELIVERY_FAILED");
+    });
+
     it("❌ Returns configuration error if public base URL is missing", async () => {
       delete process.env.PUBLIC_BASE_URL;
 
@@ -285,7 +317,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(res.body.error.message).toBe("invalid or expired token");
     });
 
-    it("✅ Step 2: POST confirms deletion via token, deletes user, clears cookie, and sends final email", async () => {
+    it("✅ Completes deletion even if the final notification email fails", async () => {
       const rawToken = "valid-random-hex-token-123456789";
 
       prisma.deleteToken.findUnique.mockResolvedValue({
@@ -300,6 +332,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
         email: USER_EMAIL,
         username: "gdpr_user",
       });
+      emailService.sendDeletionEmail.mockResolvedValue(false);
 
       const res = await request(app)
         .post("/api/gdpr/confirm-delete")
@@ -317,16 +350,24 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(prisma.user.delete).toHaveBeenCalledWith({
         where: { id: USER_ID },
       });
+      expect(prisma.product.findMany).toHaveBeenCalledWith({
+        where: { sellerId: USER_ID },
+        include: { images: true },
+      });
 
-      // Verify GDPR request logged as COMPLETED
-      expect(prisma.gdprRequest.create).toHaveBeenCalledWith(
+      // Verify the pending GDPR request is completed in the transaction.
+      expect(prisma.gdprRequest.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({
+          where: {
             userId: USER_ID,
             requestType: "DELETE",
+            status: "PENDING",
+          },
+          data: expect.objectContaining({
             status: "COMPLETED",
+            completedAt: expect.any(Date),
           }),
-        })
+        }),
       );
 
       // Verify cookie cleared
