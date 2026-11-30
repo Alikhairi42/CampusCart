@@ -31,12 +31,7 @@ Had note fih ghir gaps li mazal ma tssal7och ola ma tvalidawch. Recheck: 29/11/2
    - Khass dynamic DNS resolution ola lifecycle test/reload m3a restart dyal backend.
    - [nginx/nginx.conf](./nginx/nginx.conf)
 
-6. **HTTPS certificate self-signed.**
-   - Browser direct l `https://localhost:8443` kay3ti `ERR_CERT_AUTHORITY_INVALID`; cross-browser checks ttestaw b temporary HTTP bridge, donc browser trust dyal TLS mazal ma tvalidach.
-   - Chrome 157, Firefox 160 w Brave 157.1.99.56 dazo core browser matrix; Safari, Edge w physical mobile ma ttestawch. Brave Chromium-based, w Firefox howa engine l-mokhtalef f had test.
-   - Browser matrix details w covered flows kaynin f README.
-   - Qbel evaluation, certificate khaso ykoun trusted f environment dyal evaluator.
-   - [nginx/certs](./nginx/certs)
+q
 
 7. **Dependency audit fih advisories.**
    - Frontend: 7 findings (2 critical, 1 high, 4 moderate); `npm audit --omit=dev`: 3 (1 high, 2 moderate).
