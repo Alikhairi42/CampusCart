@@ -10,26 +10,23 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendEmail =  async(to, subject, text)=>
-{
-  try{
-    const info =  await transporter.sendMail({
-      to:to,
-      subject:subject,
-      text:text
+const sendEmail = async (to, subject, text) => {
+  try {
+    const info = await transporter.sendMail({
+      to,
+      subject,
+      text,
     });
     console.log("Email sent " + info.messageId);
-  }
-  catch(error)
-  {
+    return true;
+  } catch (error) {
     console.error("Email error : " + error.message);
-    return null;
+    return false;
   }
 };
 
-const sendDeletionLinkEmail = async (to, name, link) =>{
-
-  await sendEmail(to,
+const sendDeletionLinkEmail = async (to, name, link) => {
+  return sendEmail(to,
     "Confirm Deleting Account",
     `Hello ${name || "User"}
     Click this link to confirm deleting your account,
@@ -38,20 +35,20 @@ const sendDeletionLinkEmail = async (to, name, link) =>{
   );
 };
 
-const sendDeletionEmail = async(to, name)=>{
-  await sendEmail(to,
+const sendDeletionEmail = async (to, name) => {
+  return sendEmail(to,
     "Deleting Account",
     ` Hello ${name },
         Your account is deleted successfully`
   );
 };
 
-const sendDataExportEmail = async (to, name)=>{
-  await sendEmail(to,
+const sendDataExportEmail = async (to, name) => {
+  return sendEmail(to,
     "Exporting Data",
     `Hello ${name}
       Your data is exported successfully`
   );
-}
+};
 
 module.exports = {sendEmail, sendDeletionLinkEmail, sendDeletionEmail, sendDataExportEmail}
