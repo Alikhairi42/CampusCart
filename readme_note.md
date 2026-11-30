@@ -1,75 +1,52 @@
-# Moshakil mazal y9dro y2atrou 3la project
+# Critical issues and unfinished work
 
-Had note fih ghir gaps li mazal ma tssal7och ola ma tvalidawch. Recheck: 29/11/2026.
+Project recheck: 30/11/2026. Findings are grouped by the team member responsible for the relevant area. Items marked shared need coordination between backend and frontend.
 
-## Blockers dyal evaluation
+## Abdelali Khairi (`a-khairi`)
 
-1. **Points mazal ma kafyinch.**
-   - README daba kay7seb 14 potential points, mn-hom 12 validated. Subject kaytaleb 14 validated points, donc mazal khas jouj.
-   - 2FA ma mconnectach m3a frontend, w GDPR flow mazal ma tvalidach kamel; ma t7sbouch had jouj daba.
-   - [README.md](./README.md)
+**Product Owner / Backend** — Express, authentication, JWT, 2FA, profile API, friends API, validation and API documentation.
 
-2. **P0 - 2FA login ma kayt7eqqech f frontend.**
-   - Backend 3ndo TOTP routes, walakin ma kaynach UI dyal setup w login code.
-   - `AuthContext` kaydir `setUser` ila login response fih `requires2fa`, bla ma ytaleb verification code. User momkin yt3taber logged-in bla challenge.
-   - Khass login challenge, setup/disable UI, w tests l-code s7i7/ghelat.
+- **No critical backend auth or friends API failure was found in the checks performed.** Backend auth/friend tests passed, including the 2FA challenge-cookie guard and friendship-check route.
+- **2FA verification coverage is incomplete:** add backend tests for valid and invalid TOTP login codes. The frontend login challenge is missing; see Mohammed's section.
+- **Friendship integration is shared:** the backend `GET /api/friends/checkisfriend/:id` endpoint exists, but the public profile response does not carry friendship state. Mohammed's UI should call the dedicated endpoint and display/rollback state based on its response.
 
-3. **GDPR flow ma tvalidach kamel.**
-   - Delete confirmation/email w actual deletion ma ttestawch mn browser; Settings mazal katsta3mel `window.prompt()`.
-   - Export success ma kay2ekedch b rasso belli JSON t7mel; Blob URL ma kayt-revokech.
-   - Khass test end-to-end dyal export, wrong/correct password, confirmation link w delete.
+## Salah-Eddine El Himeur (`sel-hime`)
 
-## Deployment, security, monitoring
+**Technical Lead / Backend** — Prisma/PostgreSQL, products/categories, search/filter/pagination, GDPR and upload backend.
 
-4. **HTTP-to-HTTPS redirect l-port ghalat.**
-   - `http://localhost:8080` kayredirecti l `https://localhost:8080`, walakin TLS listener khddam f `8443`; redirect ma kaywaselch l-app.
-   - Owner: Abdelilah / DevOps.
-   - [nginx/nginx.conf](./nginx/nginx.conf) · [docker-compose.yaml](./docker-compose.yaml)
+- **Upload security:** the backend checks `file.mimetype` but does not verify file signatures. Spoofed image types may pass; implement server-side content validation and tests. Coordinate the accepted formats with Mohammed's UI.
+- **Demo seed is unfinished:** `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo data.
+- **Prisma dependency security:** backend `npm audit` reports 22 findings (3 high, 19 moderate); `npm audit --omit=dev` reports 3 high findings in the Prisma/effect dependency chain. Review compatible upgrades and rerun tests.
+- **GDPR backend is implemented and tested**, but the end-to-end browser flow is not verified; see Mohammed's section.
 
-5. **Nginx backend DNS momkin ywelli stale.**
-   - `upstream backend { server backend:3000; }` kayresolve service name mlli Nginx kaybda. Ila backend container t3awed w IP tbedel bla reload/recreate dyal Nginx, momkin API ywelli 502.
-   - Khass dynamic DNS resolution ola lifecycle test/reload m3a restart dyal backend.
-   - [nginx/nginx.conf](./nginx/nginx.conf)
+## Abdelilah Ismaili Alaoui (`abismail`)
 
-q
+**Project Manager / DevOps** — Docker Compose, Nginx HTTPS, health/status, ELK, Prometheus/Grafana, alerting and Make targets.
 
-7. **Dependency audit fih advisories.**
-   - Frontend: 7 findings (2 critical, 1 high, 4 moderate); `npm audit --omit=dev`: 3 (1 high, 2 moderate).
-   - Backend: 22 findings (3 high, 19 moderate).
-   - Raji3o advisories w versions b tari9a compatible, w 3awdo tests.
-   - [frontend/package.json](./frontend/package.json) · [backend/package.json](./backend/package.json)
+- **Custom HTTPS port mismatch:** default HTTP 8080 -> HTTPS 8443 redirect was tested and works. Nginx hardcodes 8443 while Compose allows `NGINX_HTTPS_PORT` to change; custom port configurations will redirect incorrectly.
+- **Backend restart/DNS lifecycle is unverified:** Nginx's `backend` upstream is static (`backend:3000`). Backend and Prometheus are currently healthy, but no restart lifecycle test was run.
+- **Backup recovery is unverified:** scheduled backups are running, but no restore test was performed. Test restore in an isolated database/volume, not the live DB.
+- **Monitoring currently looks healthy:** backend scrape and heap metric are present; no Prometheus alerts were firing during the check. This is a snapshot, not load-test validation.
 
-8. **HighHeapUsage alert firing.**
-   - Current heap ratio kan 94.5%, w alert threshold howa aktar mn 90% l moddat 5 d9aye9.
-   - T2ekdo wach kayn memory issue bssa7 ola metric/threshold khasso correction; ma tkhalliwch alert firing bla tafsir f demo.
-   - [monitoring/prometheus/alerts.yml](./monitoring/prometheus/alerts.yml)
+## Mohammed Laidi (`mlaidi`)
 
-9. **Demo data ma 3ndhach seed s7i7.**
-   - `backend/prisma/seed.js` khawi, donc `make seed` ma kayzidch demo listings. Listings synthetic li tzado l test kayb9aw ghir f PostgreSQL volume l-khedam daba; fresh database ma ghadi ykounch fiha data dyal demo.
-   - Khass seed reproducible ila bghit search/filter demo ykhdem mn clean setup.
+**Developer / Frontend** — React/Vite, Tailwind, marketplace, i18n/RTL and upload UI.
 
-## Gaps dyal frontend/backend
+- **Critical, shared 2FA flow:** frontend has no setup/QR or login-code challenge. `AuthContext` currently treats `requires2fa` as an authenticated user before code verification. Keep the user logged out until the challenge succeeds; add UI tests for setup and valid/invalid codes.
+- **Friend UI is incomplete:** public profile does not call `checkisfriend`; actions update optimistically and swallow errors. Load the backend state, roll back on failure, and show a useful error.
+- **GDPR UI is incomplete:** replace `window.prompt()` with a password/confirmation modal; revoke the export Blob URL; test browser export, deletion confirmation link and final deletion.
+- **Upload format mismatch:** UI accepts `image/*`, while backend allows JPEG, PNG and WebP. Align accepted formats and size/count limits with Salah's backend validation.
+- **Stale upload API helper:** `apiUploadProductImage()` targets `POST /api/products/upload`, which returns 404 because no such backend route exists. It is currently unused; remove it or implement and test the route before relying on it. Current product creation uploads images through `POST /api/products`.
+- **Legal content is inaccurate:** Privacy Policy/Terms claim Google sign-in, messaging, checkout/orders, reviews and recommendations that are not implemented as described. Remove those claims or clearly label simulated/planned behavior.
+- **i18n/RTL is unfinished:** some user-facing strings remain hardcoded and full RTL layout has not been verified across screens.
+- **Product card accessibility is unfinished:** the clickable card is a `<div>` without keyboard semantics/focus; make the open action keyboard accessible and keep delete separate.
+- **Frontend has no automated test files.** `npm test` exits successfully only because `--passWithNoTests` is enabled. Add focused tests for the critical flows above.
+- **Frontend dependencies need security updates:** audit reports 7 findings (2 critical, 1 high, 4 moderate); `npm audit --omit=dev` reports 3 (1 high, 2 moderate). Review compatible upgrades and re-audit.
 
-10. **Friend state w errors ma mconnectinch mzyan.**
-    - Public profile frontend ma kay3ayet-ch l `GET /friends/checkisfriend/:id`; backend public-profile response ma kaybayan-ch friendship state.
-    - `UserProfile` kaybdel state optimistic w kaykhbi errors; f unfriend row/count momkin yb9aw stale.
-    - Khass load status mn backend, w rollback state + message ila request faila.
+## Verification completed
 
-11. **Upload validation khas-ha tmatchi bin front/back.**
-    - Backend kaythaq f `file.mimetype` bla signature/content check; had l-header momkin yetzawwar.
-    - Frontend kay9bel `image/*`, backend kay9bel ghir JPEG/PNG/WebP. Khass limit formats f UI w backend yverify signatures.
-    - [backend/src/middleware/upload.js](./backend/src/middleware/upload.js)
-
-12. **Privacy Policy w Terms fihom claims dyal features ma kaynach.**
-    - Kaydkro Google sign-in, messages, checkout/orders, reviews w recommendations bla implementation mconnecta f app.
-    - 7ydo had claims ola implementiw features; legal text khaso ymatchi data li katjme3ha app.
-    - [PrivacyPolicy](./frontend/src/pages/PrivacyPolicy/index.jsx) · [TermsOfService](./frontend/src/pages/TermsOfService/index.jsx)
-
-13. **Translation w RTL partial.**
-    - Status, Privacy Policy, Terms w chi validation/messages ba9yin hardcoded English; full RTL mirroring ma ttestach f screens kamlin.
-    - Kmel translations w test marketplace, profile, forms, modals w status f mobile/desktop.
-
-14. **Product cards ma kaykhdmouch b keyboard.**
-    - `ProductCard` clickable `<div>` ma 3ndoch button/link semantics, focus ola Enter/Space activation.
-    - S7e7 accessibility dyal open action w khalli delete ma ytriggerich open card.
-    - [ProductCard.jsx](./frontend/src/components/product/ProductCard.jsx)
+- Backend: **10 Jest suites, 86 tests passed** in the Node 20 container. Jest emitted an open-handle warning after completion.
+- Frontend: production build passed with Node 20. Test command found no test files.
+- Browser/API smoke checks passed for home and marketplace rendering, product modal, search, campus/category filters, price sorting, pagination, public profile API, health/status, and invalid-login feedback.
+- Product/category APIs returned data; invalid product/profile inputs returned 400; protected endpoints returned 401 when unauthenticated.
+- Authenticated account flows (successful login, 2FA, friend changes, uploads, GDPR export/deletion) were not exercised in the browser because no test account was provided and the live database was not modified.
