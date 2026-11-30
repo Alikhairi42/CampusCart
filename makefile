@@ -9,6 +9,7 @@ certs:
 
 up: certs
 	docker compose up --build -d  --wait
+	docker compose restart nginx
 
 down:
 	docker compose down
