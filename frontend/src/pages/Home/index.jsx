@@ -27,7 +27,7 @@ export default function Home() {
         {/* SVG Background Banner */}
         <img
           src="/hero-bg.svg"
-          alt="CampusCart Hero Banner"
+          alt={t('home.title')}
           className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
         />
 

@@ -8,18 +8,18 @@ export default function ProductCard({ product, onSelect, onDelete }) {
   const [imageError, setImageError] = useState(false);
 
   const firstImage = product.images?.[0]?.url;
+  const priceText =
+    typeof product.price === 'number'
+      ? `$${product.price.toFixed(2)}`
+      : product.price || '$0.00';
 
-  return (
-    <div
-      onClick={() => onSelect?.(product)}
-      className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col cursor-pointer group/card"
-    >
-      {/* First Image Only */}
+  const cardBody = (
+    <>
       <div className="w-full h-44 relative overflow-hidden bg-slate-100 block select-none">
         {firstImage && !imageError ? (
           <img
             src={firstImage}
-            alt={product.title || 'Product'}
+            alt={product.title || t('common.item')}
             onError={() => setImageError(true)}
             className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
           />
@@ -30,7 +30,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
         )}
       </div>
 
-      <div className="p-5 flex flex-col flex-grow">
+      <div className={`p-5 ${onDelete ? 'pb-3' : ''} flex flex-col flex-grow w-full`}>
         <div className="flex-grow flex flex-col">
           <h3 className="text-base font-bold text-slate-900 leading-tight mb-1.5 line-clamp-1 group-hover/card:text-indigo-600 transition-colors">
             {product.title}
@@ -41,30 +41,43 @@ export default function ProductCard({ product, onSelect, onDelete }) {
         </div>
 
         <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-100">
-          <span className="text-lg font-black text-indigo-600">
-            {typeof product.price === 'number' ? `$${product.price.toFixed(2)}` : (product.price || '$0.00')}
-          </span>
+          <span className="text-lg font-black text-indigo-600">{priceText}</span>
         </div>
-
-        {onDelete && (
-          <div className="mt-3 pt-3 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              fullWidth
-              icon={<Trash2 size={14} />}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(product.id);
-              }}
-              className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
-            >
-              {t('profile.delete')}
-            </Button>
-          </div>
-        )}
       </div>
-    </div>
+    </>
+  );
+
+  return (
+    <article className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col group/card">
+      {onSelect ? (
+        <button
+          type="button"
+          onClick={() => onSelect(product)}
+          className={`w-full text-left rtl:text-right flex flex-col flex-grow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-inset ${
+            onDelete ? 'rounded-t-3xl' : 'rounded-3xl'
+          }`}
+        >
+          {cardBody}
+        </button>
+      ) : (
+        <div className="flex flex-col flex-grow">{cardBody}</div>
+      )}
+
+      {onDelete && (
+        <div className="px-5 pb-5 pt-3 border-t border-slate-100">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            fullWidth
+            icon={<Trash2 size={14} />}
+            onClick={() => onDelete(product.id)}
+            className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+          >
+            {t('profile.delete')}
+          </Button>
+        </div>
+      )}
+    </article>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import i18n from '../i18n';
 import { apiGetProducts, apiCreateProduct, apiDeleteProduct } from '../api/client';
 import { parseApiError } from '../context';
 
@@ -30,7 +31,7 @@ export default function useListings(filters = {}) {
         setError(parseApiError(res.data).message);
       }
     } catch {
-      setError('Network error. Please check your connection.');
+      setError(i18n.t('errors.networkError'));
     } finally {
       setLoading(false);
     }
@@ -50,7 +51,7 @@ export default function useListings(filters = {}) {
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, message: 'Network error. Please check your connection.' };
+      return { success: false, message: i18n.t('errors.networkError') };
     }
   };
 
@@ -63,7 +64,7 @@ export default function useListings(filters = {}) {
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, message: 'Network error. Please check your connection.' };
+      return { success: false, message: i18n.t('errors.networkError') };
     }
   };
 

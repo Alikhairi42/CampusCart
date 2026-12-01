@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, UserPlus, UserCheck, Check, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Button, Card, EmptyState } from '../../components/ui';
+import { Avatar, Button, Card, EmptyState, FormError } from '../../components/ui';
 import {
   apiGetFriendRequests,
   apiAcceptFriendRequest,
@@ -12,8 +12,10 @@ import {
 export default function ProfileFriends({
   friends = [],
   loading = false,
+  error = '',
   onToggleFriend,
   onFriendAccepted,
+  onFriendRollback,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -21,15 +23,22 @@ export default function ProfileFriends({
   const [activeTab, setActiveTab] = useState('friends');
   const [requests, setRequests] = useState([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
+  const [requestError, setRequestError] = useState('');
   const [processingId, setProcessingId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
     setLoadingRequests(true);
+    setRequestError('');
 
     apiGetFriendRequests()
       .then((res) => {
         if (!isMounted) return;
+        if (!res.ok) {
+          setRequestError(res.data?.error?.message || res.data?.message || t('errors.generic'));
+          setRequests([]);
+          return;
+        }
         // Backend returns: { data: [ { id: friendshipId, requester: { id, firstName, ... } } ] }
         // We flatten: spread requester fields + keep friendshipId for accept/decline API calls
         const raw = res.data?.data || [];
@@ -44,6 +53,7 @@ export default function ProfileFriends({
       .catch(() => {
         if (!isMounted) return;
         setRequests([]);
+        setRequestError(t('errors.networkError'));
       })
       .finally(() => {
         if (isMounted) setLoadingRequests(false);
@@ -52,50 +62,38 @@ export default function ProfileFriends({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [t]);
 
-  const saveRequests = (newRequests) => {
-    setRequests(newRequests);
+  const respondToRequest = async (requestUser, action) => {
+    const prevRequests = requests;
+    setProcessingId(requestUser.id);
+    setRequestError('');
+    setRequests(requests.filter((r) => r.id !== requestUser.id));
+    if (action === 'accept') onFriendAccepted?.(requestUser);
+
+    const rollback = (errMsg) => {
+      setRequests(prevRequests);
+      if (action === 'accept') onFriendRollback?.(requestUser.id);
+      setRequestError(errMsg);
+    };
+
     try {
-      localStorage.setItem('campuscart_friend_requests', JSON.stringify(newRequests));
+      const targetId = requestUser.friendshipId || requestUser.id;
+      const res = await (action === 'accept'
+        ? apiAcceptFriendRequest(targetId)
+        : apiRejectFriendRequest(targetId));
+      if (!res?.ok) {
+        rollback(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
+      }
     } catch {
-      // ignore
-    }
-  };
-
-  const handleAccept = async (requestUser) => {
-    setProcessingId(requestUser.id);
-    const updatedRequests = requests.filter((r) => r.id !== requestUser.id);
-    saveRequests(updatedRequests);
-
-    if (onFriendAccepted) {
-      onFriendAccepted(requestUser);
-    }
-
-    try {
-      // Use friendshipId (not user id) → PUT /api/friends/requests/:friendshipId
-      await apiAcceptFriendRequest(requestUser.friendshipId || requestUser.id);
-    } catch (err) {
-      console.warn('apiAcceptFriendRequest:', err);
+      rollback(t('errors.networkError'));
     } finally {
       setProcessingId(null);
     }
   };
 
-  const handleDecline = async (requestUser) => {
-    setProcessingId(requestUser.id);
-    const updatedRequests = requests.filter((r) => r.id !== requestUser.id);
-    saveRequests(updatedRequests);
-
-    try {
-      // Use friendshipId (not user id) → PUT /api/friends/requests/:friendshipId
-      await apiRejectFriendRequest(requestUser.friendshipId || requestUser.id);
-    } catch (err) {
-      console.warn('apiRejectFriendRequest:', err);
-    } finally {
-      setProcessingId(null);
-    }
-  };
+  const handleAccept = (requestUser) => respondToRequest(requestUser, 'accept');
+  const handleDecline = (requestUser) => respondToRequest(requestUser, 'decline');
 
   return (
     <Card className="h-full">
@@ -143,6 +141,8 @@ export default function ProfileFriends({
       </div>
 
       {/* Friends Tab */}
+      <FormError message={error || requestError} align="center" className="mb-3" />
+
       {activeTab === 'friends' && (
         <>
           {loading && (
@@ -157,7 +157,7 @@ export default function ProfileFriends({
                 const friendName =
                   friend.firstName && friend.lastName
                     ? `${friend.firstName} ${friend.lastName}`
-                    : friend.username || 'Student';
+                    : friend.username || t('profile.defaultName');
                 const isFriend = friend.isFriend !== false;
 
                 return (
@@ -237,7 +237,7 @@ export default function ProfileFriends({
                 const reqName =
                   reqUser.firstName && reqUser.lastName
                     ? `${reqUser.firstName} ${reqUser.lastName}`
-                    : reqUser.username || 'Student';
+                    : reqUser.username || t('profile.defaultName');
                 const isProcessing = processingId === reqUser.id;
 
                 return (

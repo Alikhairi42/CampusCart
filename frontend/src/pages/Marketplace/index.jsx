@@ -40,7 +40,7 @@ export default function Marketplace() {
     { id: 'ALL', name: t('categories.all'), icon: LayoutGrid },
     ...categories.map((cat) => ({
       id: String(cat.id),
-      name: t(`categories.${cat.name?.toLowerCase()}`),
+      name: t(`categories.${cat.name?.toLowerCase()}`, cat.name),
       icon: resolveIcon(cat.icon),
     })),
   ], [categories, t]);

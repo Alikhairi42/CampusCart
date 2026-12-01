@@ -117,7 +117,13 @@
     "gdprConsentRequired": "You must agree to the privacy policy to continue.",
     "username": "Username",
     "phone": "Phone Number",
-    "phoneRequired": "Phone number is required."
+    "phoneRequired": "Phone number is required.",
+    "twoFactorTitle": "Two-Factor Verification",
+    "twoFactorSubtitle": "Enter the 6-digit code from your authenticator app.",
+    "twoFactorCode": "Verification Code",
+    "verifyCode": "Verify Code",
+    "backToSignIn": "Back to Sign In",
+    "invalidTwoFactorCode": "Please enter a valid 6-digit verification code."
   },
   "cart": {
     "tabTitle": "Cart",
@@ -323,11 +329,20 @@
     "uploadPhoto": "Upload photo",
     "removePhoto": "Remove photo",
     "categoryRequired": "Valid category is required",
+    "profilePhotoAlt": "Profile photo",
+    "productPreviewAlt": "Product upload preview",
     "confirmPasswordToDelete": "Please enter your password to confirm account deletion:",
     "passwordMinLength": "New password must be at least 8 characters long.",
     "updating": "Updating...",
     "downloading": "Downloading...",
-    "exportSuccess": "Data downloaded successfully as JSON!"
+    "exportSuccess": "Data downloaded successfully as JSON!",
+    "enableTwoFactor": "Enable 2FA",
+    "twoFactorQrAlt": "Two-factor authentication QR code",
+    "enterSixDigitCode": "6-Digit Code",
+    "verifyAndEnable": "Verify & Enable",
+    "twoFactorEnabledSuccess": "Two-factor authentication has been enabled.",
+    "disableTwoFactor": "Disable 2FA",
+    "twoFactorDisabledSuccess": "Two-factor authentication has been disabled."
   },
   "productCard": {
     "contact": "Contact"
@@ -369,6 +384,8 @@
     "updatePasswordFailed": "Failed to update password. Please try again.",
     "deleteAccountFailed": "Failed to delete account. Please try again.",
     "exportFailed": "Failed to export data. Please try again.",
+    "disableTwoFactorFailed": "Failed to disable 2FA. Please try again.",
+    "publishListingFailed": "Failed to publish listing. Please try again.",
     "generic": "An unexpected error occurred. Please try again.",
     "profileLoadFailed": "Failed to load profile. Please try again."
   },
@@ -408,5 +425,14 @@
   },
   "header": {
     "marketplace": "Explore Marketplace"
+  },
+  "status": {
+    "title": "System Status",
+    "overall": "Overall",
+    "backend": "Backend",
+    "database": "Database",
+    "uptime": "Uptime",
+    "lastCheck": "Last check",
+    "down": "down"
   }
 }

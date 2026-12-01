@@ -125,7 +125,7 @@ export default function Header() {
             {user ? (
               <div className="flex items-center gap-2">
                 <Link to="/profile" className="flex items-center">
-                  <Avatar size="sm" src={user?.avatarUrl} alt="Profile" />
+                  <Avatar size="sm" src={user?.avatarUrl} alt={t('navbar.myProfile')} />
                 </Link>
                 <Button
                   variant="ghost"
@@ -176,7 +176,7 @@ export default function Header() {
           </NavLink>
 
           <NavLink to="/profile" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            <Avatar size="xs" src={user?.avatarUrl} alt="Profile" />
+            <Avatar size="xs" src={user?.avatarUrl} alt={t('navbar.myProfile')} />
             <span>{t('navbar.myProfile')}</span>
           </NavLink>
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, Trash2 } from 'lucide-react';
 import { CAMPUSES } from '../../constants/campuses';
+import { ACCEPTED_IMAGE_ATTR, validateImageFile } from '../../utils/upload';
 import { useAuth } from '../../context';
 import { Modal, Avatar, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
 
@@ -51,20 +52,19 @@ export default function EditProfileModal({ isOpen, onClose }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert(t('profile.uploadTypeError'));
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setError(t(validationError));
       e.target.value = '';
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert(t('profile.uploadSizeError'));
-      e.target.value = '';
-      return;
-    }
-
+    setError('');
     setAvatarFile(file);
     setRemoveAvatar(false);
+    if (profileForm.avatarUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(profileForm.avatarUrl);
+    }
     const previewUrl = URL.createObjectURL(file);
     setProfileForm((prev) => ({ ...prev, avatarUrl: previewUrl }));
     e.target.value = '';
@@ -124,12 +124,12 @@ export default function EditProfileModal({ isOpen, onClose }) {
       }
 
       if (res?.success === false) {
-        setError(res?.message || 'Failed to update profile. Please try again.');
+        setError(res?.message || t('errors.updateProfileFailed'));
       } else {
         onClose();
       }
     } catch {
-      setError('An unexpected error occurred. Please try again.');
+      setError(t('errors.generic'));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +148,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         type="file"
         ref={fileInputRef}
         onChange={handlePhotoUpload}
-        accept="image/*"
+        accept={ACCEPTED_IMAGE_ATTR}
         className="hidden"
       />
 
@@ -157,7 +157,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         <Avatar
           size="xl"
           src={profileForm.avatarUrl}
-          alt="Profile photo"
+          alt={t('profile.profilePhotoAlt')}
         />
 
         {/* Buttons for photo: Upload Photo & Remove Photo */}

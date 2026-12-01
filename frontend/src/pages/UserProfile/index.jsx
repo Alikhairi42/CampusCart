@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CheckCircle, UserPlus, UserCheck, UserX, MapPin } from 'lucide-react';
+import { ArrowLeft, CheckCircle, UserPlus, UserCheck, UserX, Check, X, MapPin } from 'lucide-react';
 import { Header, ProductCard, ProductModal } from '../../components';
-import { Avatar, Card, Badge, Button, EmptyState } from '../../components/ui';
+import { Avatar, Card, Badge, Button, EmptyState, FormError } from '../../components/ui';
 import {
   apiGetPublicProfile,
+  apiCheckIsFriend,
   apiSendFriendRequest,
   apiCancelFriendRequest,
   apiRemoveFriend,
+  apiAcceptFriendRequest,
+  apiRejectFriendRequest,
 } from '../../api';
 import { useAuth } from '../../context';
 
@@ -22,41 +25,61 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [friendStatus, setFriendStatus] = useState('none'); // 
+  const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'incoming' | 'friend'
+  const [friendshipId, setFriendshipId] = useState(null);
+  const [friendChecking, setFriendChecking] = useState(false);
   const [friendLoading, setFriendLoading] = useState(false);
+  const [friendError, setFriendError] = useState('');
 
   useEffect(() => {
-    if (profileData) {
-      const status = (
-        profileData.friendshipStatus ||
-        profileData.friendStatus ||
-        profileData.status ||
-        ''
-      ).toUpperCase();
-
-      if (
-        status === 'ACCEPTED' ||
-        status === 'FRIENDS' ||
-        status === 'FRIEND' ||
-        profileData.isFriend === true
-      ) {
-        setFriendStatus('friend');
-      } else if (
-        status === 'PENDING' ||
-        status === 'REQUESTED' ||
-        status === 'REQUEST_SENT' ||
-        profileData.isPending === true ||
-        profileData.hasPendingFriendRequest === true ||
-        profileData.isFriendRequestSent === true
-      ) {
-        setFriendStatus('pending');
-      } else if (profileData.isFollowing === true) {
-        setFriendStatus('friend');
-      } else {
-        setFriendStatus('none');
-      }
+    const targetId = profileData?.id;
+    if (!currentUser?.id || !targetId || String(currentUser.id) === String(targetId)) {
+      setFriendStatus('none');
+      setFriendshipId(null);
+      setFriendChecking(false);
+      return;
     }
-  }, [profileData]);
+
+    let isMounted = true;
+    setFriendChecking(true);
+    setFriendError('');
+
+    apiCheckIsFriend(targetId)
+      .then((res) => {
+        if (!isMounted) return;
+        if (res.ok && res.data?.data) {
+          const ship = res.data.data;
+          if (ship.status === 'ACCEPTED') {
+            setFriendStatus('friend');
+            setFriendshipId(ship.id || null);
+          } else if (ship.status === 'PENDING') {
+            const isIncoming = String(ship.addresseeId) === String(currentUser.id);
+            setFriendStatus(isIncoming ? 'incoming' : 'pending');
+            setFriendshipId(ship.id || null);
+          } else {
+            setFriendStatus('none');
+            setFriendshipId(null);
+          }
+        } else {
+          setFriendStatus('none');
+          setFriendshipId(null);
+          setFriendError(res.data?.error?.message || res.data?.message || t('errors.generic'));
+        }
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setFriendStatus('none');
+        setFriendshipId(null);
+        setFriendError(t('errors.networkError'));
+      })
+      .finally(() => {
+        if (isMounted) setFriendChecking(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser?.id, profileData?.id, t]);
 
   useEffect(() => {
     let isMounted = true;
@@ -64,7 +87,7 @@ export default function UserProfile() {
     setError(null);
 
     if (!id) {
-      setError('User not found');
+      setError('errors.userNotFound');
       setLoading(false);
       return;
     }
@@ -75,12 +98,12 @@ export default function UserProfile() {
         if (res.ok && res.data?.data) {
           setProfileData(res.data.data);
         } else {
-          setError(res.data?.error?.message || res.data?.message || 'User not found');
+          setError(res.data?.error?.message || res.data?.message || 'errors.userNotFound');
         }
       })
       .catch(() => {
         if (!isMounted) return;
-        setError('Failed to load profile. Please try again.');
+        setError('errors.profileLoadFailed');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -119,45 +142,60 @@ export default function UserProfile() {
 
 
 
-  const handleToggleFriend = async () => {
+  const runFriendAction = async (nextStatus, apiCall, onSuccess) => {
+    const prevStatus = friendStatus;
+    const prevFriendshipId = friendshipId;
+
+    setFriendError('');
+    setFriendLoading(true);
+    setFriendStatus(nextStatus);
+
+    try {
+      const res = await apiCall();
+      if (res?.ok) {
+        onSuccess?.(res);
+      } else {
+        setFriendStatus(prevStatus);
+        setFriendshipId(prevFriendshipId);
+        setFriendError(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
+      }
+    } catch {
+      setFriendStatus(prevStatus);
+      setFriendshipId(prevFriendshipId);
+      setFriendError(t('errors.networkError'));
+    } finally {
+      setFriendLoading(false);
+    }
+  };
+
+  const handleToggleFriend = () => {
     if (!currentUser) {
       navigate('/signin');
       return;
     }
     const targetUserId = profileData?.id || id;
-    setFriendLoading(true);
+    const nextStatus = friendStatus === 'none' ? 'pending' : 'none';
+    const apiCall = () => {
+      if (friendStatus === 'none') return apiSendFriendRequest(targetUserId);
+      if (friendStatus === 'pending') return apiCancelFriendRequest(friendshipId || targetUserId);
+      return apiRemoveFriend(friendshipId || targetUserId);
+    };
 
-    if (friendStatus === 'none') {
-      // 1. None -> Click "Add Friend" -> becomes "Cancel Request" (pending)
-      setFriendStatus('pending');
-      try {
-        await apiSendFriendRequest(targetUserId);
-      } catch {
-        // Backend logic will be handled by backend developer; keep optimistic state
-      } finally {
-        setFriendLoading(false);
+    return runFriendAction(nextStatus, apiCall, (res) => {
+      setFriendshipId(friendStatus === 'none' ? res.data?.data?.id || null : null);
+    });
+  };
+
+  const handleRespondRequest = (action) => {
+    if (!friendshipId) return;
+    const targetId = friendshipId;
+    return runFriendAction(
+      action === 'accept' ? 'friend' : 'none',
+      () => (action === 'accept' ? apiAcceptFriendRequest(targetId) : apiRejectFriendRequest(targetId)),
+      () => {
+        if (action === 'decline') setFriendshipId(null);
       }
-    } else if (friendStatus === 'pending') {
-      // 2. Pending -> Click "Cancel Request" -> reverts to "Add Friend" (none)
-      setFriendStatus('none');
-      try {
-        await apiCancelFriendRequest(targetUserId);
-      } catch {
-        // Backend logic will be handled by backend developer; keep optimistic state
-      } finally {
-        setFriendLoading(false);
-      }
-    } else if (friendStatus === 'friend') {
-      // 3. Friend -> Click "Friend" -> unfriend, reverts to "Add Friend" (none)
-      setFriendStatus('none');
-      try {
-        await apiRemoveFriend(targetUserId);
-      } catch {
-        // Backend logic will be handled by backend developer; keep optimistic state
-      } finally {
-        setFriendLoading(false);
-      }
-    }
+    );
   };
 
   return (
@@ -229,36 +267,61 @@ export default function UserProfile() {
 
                     {/* Action Buttons (only if not viewing self) */}
                     {currentUser?.id !== profileData.id && (
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start lg:justify-end gap-2 self-center sm:self-auto">
-                        {/* 1. Add Friend / Cancel Request / Friend Button */}
-                        <Button
-                          variant={
-                            friendStatus === 'friend'
-                              ? 'secondary'
+                      <div className="flex flex-col items-center sm:items-end gap-1.5 self-center sm:self-auto">
+                        {friendStatus === 'incoming' ? (
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              icon={<Check size={15} />}
+                              onClick={() => handleRespondRequest('accept')}
+                              disabled={friendLoading || friendChecking}
+                              className="font-bold cursor-pointer bg-emerald-600 hover:bg-emerald-700"
+                            >
+                              {t('profile.accept')}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              icon={<X size={15} />}
+                              onClick={() => handleRespondRequest('decline')}
+                              disabled={friendLoading || friendChecking}
+                              className="font-bold cursor-pointer text-rose-600 hover:bg-rose-50"
+                            >
+                              {t('profile.decline')}
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant={
+                              friendStatus === 'friend'
+                                ? 'secondary'
+                                : friendStatus === 'pending'
+                                  ? 'outline'
+                                  : 'primary'
+                            }
+                            size="sm"
+                            icon={
+                              friendStatus === 'friend' ? (
+                                <UserCheck size={15} />
+                              ) : friendStatus === 'pending' ? (
+                                <UserX size={15} />
+                              ) : (
+                                <UserPlus size={15} />
+                              )
+                            }
+                            onClick={handleToggleFriend}
+                            disabled={friendLoading || friendChecking}
+                            className="font-bold cursor-pointer"
+                          >
+                            {friendStatus === 'friend'
+                              ? t('profile.friend')
                               : friendStatus === 'pending'
-                                ? 'outline'
-                                : 'primary'
-                          }
-                          size="sm"
-                          icon={
-                            friendStatus === 'friend' ? (
-                              <UserCheck size={15} />
-                            ) : friendStatus === 'pending' ? (
-                              <UserX size={15} />
-                            ) : (
-                              <UserPlus size={15} />
-                            )
-                          }
-                          onClick={handleToggleFriend}
-                          disabled={friendLoading}
-                          className="font-bold cursor-pointer"
-                        >
-                          {friendStatus === 'friend'
-                            ? t('profile.friend')
-                            : friendStatus === 'pending'
-                              ? t('profile.cancelRequest')
-                              : t('profile.addFriend')}
-                        </Button>
+                                ? t('profile.cancelRequest')
+                                : t('profile.addFriend')}
+                          </Button>
+                        )}
+                        <FormError message={friendError} align="center" />
                       </div>
                     )}
                   </div>
