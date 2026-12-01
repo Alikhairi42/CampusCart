@@ -71,10 +71,10 @@ export default function SignUp() {
       if (res?.success) {
         navigate('/profile');
       } else {
-        setErrorMessage(res?.message || 'Registration failed. Please check your details.');
+        setErrorMessage(res?.message || t('errors.registrationFailed'));
       }
     } catch {
-      setErrorMessage('An unexpected error occurred. Please try again.');
+      setErrorMessage(t('errors.generic'));
     } finally {
       setIsSubmitting(false);
     }

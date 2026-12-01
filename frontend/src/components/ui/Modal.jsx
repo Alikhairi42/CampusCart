@@ -18,6 +18,8 @@ export default function Modal({
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
     >
       <div
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         className={`relative w-full ${size === 'xl' ? 'max-w-3xl' : 'max-w-lg'} bg-white rounded-2xl p-6 shadow-xl ${className}`}
       >

@@ -5,6 +5,7 @@ export default function Card({
   rounded = '3xl',
   className = '',
   children,
+  ...props
 }) {
   const paddingMap = {
     sm: 'p-4',
@@ -16,7 +17,7 @@ export default function Card({
   const r = rounded === '2xl' ? 'rounded-2xl' : 'rounded-3xl';
 
   return (
-    <div className={`bg-white border border-gray-200 shadow-sm ${r} ${p} ${className}`}>
+    <div className={`bg-white border border-gray-200 shadow-sm ${r} ${p} ${className}`} {...props}>
       {children}
     </div>
   );

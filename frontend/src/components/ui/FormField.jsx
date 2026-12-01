@@ -19,7 +19,7 @@ export default function FormField({
     <div className="w-full flex flex-col mb-4">
       {/* Label */}
       {label && (
-        <label className="text-xs font-bold text-gray-700 mb-1">
+        <label htmlFor={props.id} className="text-xs font-bold text-gray-700 mb-1">
           {label}
           {required && <span className="text-red-500 ml-1 rtl:ml-0 rtl:mr-1">*</span>}
         </label>

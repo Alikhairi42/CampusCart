@@ -55,6 +55,26 @@ export const apilogoutUser = () =>
     method: "POST",
   });
 
+export const apigenerate2FA = () => request("/auth/2fa/generate");
+
+export const apienable2FA = (code) =>
+  request("/auth/2fa/enable", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+
+export const apiverify2FALogin = (code) =>
+  request("/auth/2fa/verify-login", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+
+export const apidisable2FA = ({ password, code }) =>
+  request("/auth/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify({ password, code }),
+  });
+
 // ==================== User Profile API ====================
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
@@ -69,6 +89,9 @@ export const apiUpdateProfile = (profileData) => {
 
 // GET /api/friends → list all ACCEPTED friendships
 export const apiGetMyFriends = () => request("/friends");
+
+// GET /api/friends/checkisfriend/:id → check friendship status with target user
+export const apiCheckIsFriend = (userId) => request(`/friends/checkisfriend/${userId}`);
 
 // GET /api/friends/requests → list pending requests received
 export const apiGetFriendRequests = () => request("/friends/requests");
@@ -163,19 +186,6 @@ export const apiGetProductsByCampus = (campus = "ALL") =>
 
 export const apiGetProductsByCategory = (category, campus = "ALL") =>
   apiGetProducts({ category, categoryId: category, campus });
-
-export const apiUploadProductImage = async (file) => {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const res = await fetch(getBaseUrl() + "/products/upload", {
-    method: "POST",
-    credentials: "include",
-    body: formData,
-  });
-  const data = await res.json().catch(() => null);
-  return { ok: res.ok, status: res.status, data };
-};
 
 export const apiCreateProduct = (productData) => {
   const isFormData = typeof FormData !== "undefined" && productData instanceof FormData;
