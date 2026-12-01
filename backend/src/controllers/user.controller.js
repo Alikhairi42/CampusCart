@@ -1,4 +1,5 @@
 const userService = require("../services/user.service");
+const {isUserOnline} =  require("../services/presence.service");
 
 //===============this is ali's part===========================================
 
@@ -16,7 +17,7 @@ const getPublicProfile = async (req, res, next) => {
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
         campus: user.campus,
-        isOnline: user.isOnline, 
+        isOnline: isUserOnline(user.lastSeenAt),
         createdAt: user.createdAt,
         products: user.products
       } 

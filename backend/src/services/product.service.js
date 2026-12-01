@@ -3,6 +3,7 @@ const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
 const path = require("path");
 const fs = require("fs/promises");
+const {isUserOnline} =  require("../services/presence.service");
 
 const delete_images = async (images) => {
   const errors = [];
@@ -33,7 +34,7 @@ const PRODUCT_SELECT = {
       id: true,
       username: true,
       avatarUrl: true,
-      isOnline: true,
+      lastSeenAt: true,
     },
   },
 };
@@ -71,6 +72,8 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
   });
   for (const product of products) {
     product.price = Number(product.price);
+    if (product.seller)
+      product.seller.isOnline = isUserOnline(product.seller.lastSeenAt);
   }
   const totalPages = Math.ceil(totalProducts / 12);
   return { products, totalPages, totalProducts };

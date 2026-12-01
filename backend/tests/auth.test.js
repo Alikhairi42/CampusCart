@@ -2,8 +2,10 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const authService = require("../src/services/auth.service");
+const presenceService = require("../src/services/presence.service");
 
 jest.mock("../src/services/auth.service");
+jest.mock("../src/services/presence.service");
 
 const COOKIE_NAME = "token";
 
@@ -270,7 +272,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
-      expect(authService.setUserPresence).toHaveBeenCalledWith("1", false);
+      expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", false);
     });
 
     it("❌ Should return 401 if not authenticated", async () => {

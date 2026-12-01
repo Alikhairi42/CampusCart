@@ -51,7 +51,6 @@ enum Campus {
     campus            Campus?
     twoFactorSecret   String?   @map("two_factor_secret") @db.VarChar(255)
     istwofactore      Boolean   @default(false)
-    isOnline          Boolean   @default(false) @map("is_online")
     lastSeenAt        DateTime? @map("last_seen_at") @db.Timestamptz
     gdprConsentAt     DateTime? @map("gdpr_consent_at") @db.Timestamptz
     createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz

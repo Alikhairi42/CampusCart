@@ -9,6 +9,7 @@ const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
 const friendRoutes = require("./routes/friends.routes.js");
+const presenceRoutes = require("./routes/presence.routes");
 
 const path = require("path");
 
@@ -22,6 +23,8 @@ app.use(metricsMiddleware);
 
 //--------ali---------------------//
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", presenceRoutes);
+
 app.use("/api/users", userRoutes);
 app.use("/api/friends", friendRoutes);
 

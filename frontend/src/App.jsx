@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context';
 import { Footer } from './components';
+import PresenceHeartbeat from './components/PresenceHeartbeat';
 import {
   Home, Marketplace, Profile, UserProfile, PrivacyPolicy, TermsOfService, SignIn, SignUp,
   Status} from './pages';
@@ -19,6 +20,7 @@ function Layout() {
 export default function App() {
   return (
     <AuthProvider>
+      <PresenceHeartbeat />
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
