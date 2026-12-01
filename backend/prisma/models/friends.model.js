@@ -98,7 +98,7 @@ const getpendigrequest = async(id)=>{
 
     for (const user of all)
     {
-      user.isOnline = isUserOnline(user.requester.lastSeenAt);
+      user.requester.isOnline = isUserOnline(user.requester.lastSeenAt);
     }
     return all;
 }

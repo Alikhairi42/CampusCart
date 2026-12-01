@@ -227,7 +227,7 @@ const verify_2fa_login = async (req, res, next) => {
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
 
-    await authService.setUserPresence(user.id, true);
+    const onlineUser = await setUserPresence(user.id, true);
 
     res.clearCookie("2fa_token", {
       httpOnly: true,
@@ -250,7 +250,7 @@ const verify_2fa_login = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: isUserOnline(user.lastSeenAt),
+          isOnline: isUserOnline(onlineUser.lastSeenAt),
           phone: user.phone,
         },
       },

@@ -72,7 +72,8 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
   });
   for (const product of products) {
     product.price = Number(product.price);
-    product.seller.isOnline = isUserOnline(product.seller.lastSeenAt);
+    if (product.seller)
+      product.seller.isOnline = isUserOnline(product.seller.lastSeenAt);
   }
   const totalPages = Math.ceil(totalProducts / 12);
   return { products, totalPages, totalProducts };
