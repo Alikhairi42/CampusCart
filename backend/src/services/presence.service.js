@@ -26,8 +26,7 @@
 const AppError = require("../utils/AppError");
 const userModel = require("../../prisma/models/user.model");
 
-const PRESENCE_TIMEOUT_MS = 44_000;
-
+const PRESENCE_TIMEOUT_MS = 64_000;
 const setUserPresence = async (userId, isOnline) => {
   try {
     return await userModel.updateUser(userId, {

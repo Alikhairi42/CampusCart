@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { request } from '../api/client';
 import { useAuth } from '../context';
 
-const HEARTBEAT_INTERVAL_MS = 40_000;
+const HEARTBEAT_INTERVAL_MS = 30_000;
 
 export default function PresenceHeartbeat() {
   const { user } = useAuth();

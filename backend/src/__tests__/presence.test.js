@@ -30,7 +30,7 @@ describe("User presence", () => {
 
   it("computes online status from lastSeenAt within timeout", () => {
     expect(presenceService.isUserOnline(new Date())).toBe(true);
-    expect(presenceService.isUserOnline(new Date(Date.now() - 60_000))).toBe(false);
+    expect(presenceService.isUserOnline(new Date(Date.now() - 65_000))).toBe(false);
     expect(presenceService.isUserOnline(null)).toBe(false);
   });
 });
