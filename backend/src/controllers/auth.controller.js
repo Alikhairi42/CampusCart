@@ -3,6 +3,7 @@ const { authenticator } = require("otplib");
 const QRcode = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
+const {isUserOnline ,setUserPresence} =  require("../services/presence.service");
 
 //===============this is ali's part===========================================
 
@@ -46,7 +47,7 @@ const register = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           phone: user.phone,
         },
       },
@@ -96,7 +97,8 @@ const login = async (req, res, next) => {
           avatarUrl: user.avatarUrl,
           phone: user.phone,
           campus: user.campus,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
+        
         },
       },
     });
@@ -123,7 +125,7 @@ const getMe = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           products: user.products,
         },
       },
@@ -136,7 +138,7 @@ const getMe = async (req, res, next) => {
 
 const logout = async (req, res, next) => {
   try {
-    await authService.setUserPresence(req.user.userId, false);
+    await setUserPresence(req.user.userId, false);
     res.clearCookie("token", {
       httpOnly: true,
       secure: true,
@@ -248,7 +250,7 @@ const verify_2fa_login = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           phone: user.phone,
         },
       },

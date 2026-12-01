@@ -38,7 +38,6 @@ const registerUser = async({email, username, password, firstName, lastName, avat
   );
 
   await userModel.updateUser(newUser.id, {
-    isOnline: true,
     lastSeenAt: null,
   });
   newUser.isOnline = true;
@@ -66,7 +65,6 @@ const loginUser = async (email, password) => {
   const flag = user.istwofactore
   if (!flag) {
     await userModel.updateUser(user.id, {
-      isOnline: true,
       lastSeenAt: null,
     });
     user.isOnline = true;
@@ -74,23 +72,22 @@ const loginUser = async (email, password) => {
   return { user, token ,flag};
 };
 
-const setUserPresence = async (userId, isOnline) => {
-  try {
-    let lastSeenAt = null;
-    if (!isOnline) {
-      lastSeenAt = new Date();
-    }
-    return await userModel.updateUser(userId, {
-      isOnline,
-      lastSeenAt
-    });
-  } catch (error) {
-    if (error.code === "P2025")
-      throw new AppError("User not found", 404, "USER_NOT_FOUND");
+// const setUserPresence = async (userId, isOnline) => {
+//   try {
+//     let lastSeenAt = null;
+//     if (!isOnline) {
+//       lastSeenAt = new Date();
+//     }
+//     return await userModel.updateUser(userId, {
+//       lastSeenAt
+//     });
+//   } catch (error) {
+//     if (error.code === "P2025")
+//       throw new AppError("User not found", 404, "USER_NOT_FOUND");
 
-    throw error;
-  }
-};
+//     throw error;
+//   }
+// };
 
 const getUserProfile = async (userId) => {
   const user = await userModel.findUserById(userId);
@@ -150,6 +147,5 @@ module.exports = {
   loginUser,
   getUserProfile,
   setUp2FA,
-  disableTwoFactor,
-  setUserPresence,
+  disableTwoFactor
 };
