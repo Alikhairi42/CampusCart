@@ -117,7 +117,13 @@
     "gdprConsentRequired": "Vous devez accepter la politique de confidentialité pour continuer.",
     "username": "Nom d'utilisateur",
     "phone": "Numéro de téléphone",
-    "phoneRequired": "Le numéro de téléphone est obligatoire."
+    "phoneRequired": "Le numéro de téléphone est obligatoire.",
+    "twoFactorTitle": "Vérification à deux facteurs",
+    "twoFactorSubtitle": "Entrez le code à 6 chiffres depuis votre application d'authentification.",
+    "twoFactorCode": "Code de vérification",
+    "verifyCode": "Vérifier le code",
+    "backToSignIn": "Retour à la connexion",
+    "invalidTwoFactorCode": "Veuillez saisir un code de vérification valide à 6 chiffres."
   },
   "cart": {
     "tabTitle": "Panier",
@@ -323,11 +329,20 @@
     "uploadPhoto": "Télécharger une photo",
     "removePhoto": "Supprimer la photo",
     "categoryRequired": "Une catégorie valide est requise",
+    "profilePhotoAlt": "Photo de profil",
+    "productPreviewAlt": "Aperçu du produit",
     "confirmPasswordToDelete": "Veuillez saisir votre mot de passe pour confirmer la suppression du compte :",
     "passwordMinLength": "Le nouveau mot de passe doit comporter au moins 8 caractères.",
     "updating": "Mise à jour...",
     "downloading": "Téléchargement...",
-    "exportSuccess": "Données téléchargées avec succès sous forme de fichier JSON !"
+    "exportSuccess": "Données téléchargées avec succès sous forme de fichier JSON !",
+    "enableTwoFactor": "Activer la 2FA",
+    "twoFactorQrAlt": "Code QR d'authentification à deux facteurs",
+    "enterSixDigitCode": "Code à 6 chiffres",
+    "verifyAndEnable": "Vérifier et activer",
+    "twoFactorEnabledSuccess": "L'authentification à deux facteurs a été activée.",
+    "disableTwoFactor": "Désactiver la 2FA",
+    "twoFactorDisabledSuccess": "L'authentification à deux facteurs a été désactivée."
   },
   "productCard": {
     "contact": "Contacter"
@@ -369,6 +384,8 @@
     "updatePasswordFailed": "Échec de la mise à jour du mot de passe. Veuillez réessayer.",
     "deleteAccountFailed": "Échec de la suppression du compte. Veuillez réessayer.",
     "exportFailed": "Échec de l'exportation des données. Veuillez réessayer.",
+    "disableTwoFactorFailed": "Échec de la désactivation de la 2FA. Veuillez réessayer.",
+    "publishListingFailed": "Échec de la publication de l'annonce. Veuillez réessayer.",
     "generic": "Une erreur inattendue s'est produite. Veuillez réessayer.",
     "profileLoadFailed": "Échec du chargement du profil. Veuillez réessayer."
   },
@@ -408,5 +425,14 @@
   },
   "header": {
     "marketplace": "Explorer le marché"
+  },
+  "status": {
+    "title": "État du système",
+    "overall": "Global",
+    "backend": "Serveur",
+    "database": "Base de données",
+    "uptime": "Temps de fonctionnement",
+    "lastCheck": "Dernière vérification",
+    "down": "hors service"
   }
 }

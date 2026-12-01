@@ -10,13 +10,13 @@ export default function PrivacyPolicy() {
   return (
     <div className="font-sans min-h-screen bg-slate-50 pb-20">
       <Header />
-      <Card padding="lg" className="max-w-4xl mx-auto">
+      <Card padding="lg" className="max-w-4xl mx-auto" dir="ltr">
         <h1 className="text-4xl font-black text-slate-900 mb-4">Privacy Policy</h1>
-        <p className="text-slate-500 mb-8 italic">Last updated: 26 September 2026</p>
+        <p className="text-slate-500 mb-8 italic">Last updated: 1 December 2026</p>
 
         <div className="prose prose-slate max-w-none text-slate-700 space-y-6">
           <p>
-            CampusCart is a student marketplace built as an academic project at 42 Network. It lets students list items and services, message each other, and complete <strong>simulated</strong> purchases. This policy explains exactly what personal data we collect, why we collect it, how long we keep it, and how you can access or delete it.
+            CampusCart is a student marketplace built as an academic project at 42 Network. It lets students publish and browse campus listings and manage friend connections. This policy explains what personal data we collect, why we collect it, how long we keep it, and how you can export or delete it.
           </p>
           <p>
             We collect only what the marketplace needs to work. We do not sell your data, we do not share it with advertisers, and we do not use third-party tracking or analytics services.
@@ -30,12 +30,12 @@ export default function PrivacyPolicy() {
           <h2 className={h2}>2. What we collect</h2>
 
           <h3 className={h3}>2.1 Account information</h3>
-          <p>Created when you register, or when you sign in with Google:</p>
+          <p>Created when you register with email and password:</p>
           <ul className={ul}>
             <li>Email address</li>
             <li>Username, first name and last name</li>
-            <li>Password — stored only as a bcrypt hash with a per-user salt. We never store, log or display your password in readable form. Accounts created through Google sign-in have no password stored at all.</li>
-            <li>If you sign in with Google: the provider name and your Google account identifier. We do not receive or store your Google password.</li>
+            <li>Password — stored only as a bcrypt hash with a per-user salt. We never store, log or display your password in readable form.</li>
+            <li>Optional Two-Factor Authentication (2FA) TOTP secret, if you choose to enable 2FA</li>
             <li>The date and time you accepted this Privacy Policy</li>
           </ul>
 
@@ -45,115 +45,84 @@ export default function PrivacyPolicy() {
             <li>Profile picture</li>
             <li>Short biography</li>
             <li>Phone number</li>
-            <li>Campus or neighbourhood</li>
-            <li>Preferred language</li>
+            <li>Campus (Rabat, Khouribga, Benguerir or Tetouan)</li>
           </ul>
           <p>
-            Your username, profile picture, biography, campus, listings and average rating are visible to other signed-in users. Your email address and phone number are never shown on your public profile.
+            Your preferred interface language is stored locally in your browser. Your username, name, profile picture, biography, campus, online status, join date and active listings are visible on your public profile. Your email address and phone number are never shown on your public profile.
           </p>
 
           <h3 className={h3}>2.3 Listings and uploads</h3>
           <ul className={ul}>
-            <li>Title, description, price, category, condition, tags and location of each listing</li>
-            <li>Images you upload for your listings or profile. These are stored on the server hosting CampusCart, not on an external image service.</li>
-            <li>A view counter per listing</li>
+            <li>Title, description, price, category and campus location of each listing</li>
+            <li>Up to 6 uploaded images per listing (JPEG, PNG or WebP, max 5 MB each), plus your optional profile avatar, stored on the server hosting CampusCart rather than an external image host</li>
           </ul>
 
-          <h3 className={h3}>2.4 Messages and social activity</h3>
+          <h3 className={h3}>2.4 Friendships and online presence</h3>
           <ul className={ul}>
-            <li>The content of messages you send to other users, the conversation they belong to, when they were sent and when they were read</li>
-            <li>Friend requests you send or receive, and their status</li>
-            <li>Whether you are currently online and when you were last seen — shown to your friends so they know if you are available</li>
-            <li>Notifications generated for you (new message, order, friend request, review)</li>
+            <li>Friend requests you send or receive, and their status (pending or accepted)</li>
+            <li>Whether you are currently online and when you were last seen</li>
           </ul>
+
+          <h3 className={h3}>2.5 Technical data</h3>
           <p>
-            Messages are stored in plain text in our database so conversations survive a refresh or a lost connection. They are not end-to-end encrypted. Only you, the other participant, and a database administrator on the project team can technically read them. We do not read private conversations except where strictly necessary to investigate a reported abuse.
+            Our web server and reverse proxy keep standard access logs (IP address, requested path, timestamp, browser user agent) for security and debugging. Authentication uses HttpOnly session cookies (<code>token</code> and, during 2FA sign-in, a 5-minute <code>2fa_token</code>). We do not use advertising or tracking cookies.
           </p>
 
-          <h3 className={h3}>2.5 Simulated transactions</h3>
-          <p>
-            <strong>CampusCart processes no real payments.</strong> Checkout is a simulation for demonstration purposes. We record:
-          </p>
+          <h2 className={h2}>3. What we do not collect or run</h2>
           <ul className={ul}>
-            <li>Which listing was bought, by whom, from whom, for what amount, and the order status</li>
-            <li>The payment method label (for example <code>demo-card</code>)</li>
-            <li>The last four digits of the fake card number entered at checkout. We never collect or store a full card number, expiry date or CVC — those are validated in the browser and discarded, never sent to our database.</li>
-          </ul>
-          <p>Do not enter a real bank card. The checkout form is meant for obviously fake test numbers only.</p>
-
-          <h3 className={h3}>2.6 Reviews</h3>
-          <p>
-            After a completed purchase you may leave a rating from 1 to 5 and a written comment about the seller. Reviews are public on the reviewed user&apos;s profile and are attributed to your username.
-          </p>
-
-          <h3 className={h3}>2.7 Activity used for recommendations</h3>
-          <p>
-            To suggest listings you may be interested in, we record which listings you view, search, start a conversation about, or buy, with a timestamp. This is used only to build your personal recommendations inside CampusCart. It is not shared with anyone and is not used for advertising. Recommendations are produced by a scoring formula we wrote ourselves, based on your category and tag interests — not by an external service.
-          </p>
-
-          <h3 className={h3}>2.8 Technical data</h3>
-          <p>
-            Our web server keeps standard access logs (IP address, requested page, timestamp, browser user agent) for security and debugging. We use a session token stored in your browser to keep you signed in. We do not use advertising or tracking cookies.
-          </p>
-
-          <h2 className={h2}>3. What we do not collect</h2>
-          <ul className={ul}>
-            <li>Real payment card or bank account details</li>
-            <li>Government identification documents</li>
-            <li>Precise GPS location — the campus or neighbourhood you type in is free text you choose</li>
+            <li>Payment card or bank account details — CampusCart does not provide online checkout, order processing or payment handling</li>
+            <li>Third-party OAuth accounts (such as Google Sign-In) — only email/password registration is supported</li>
+            <li>In-app chat messages, seller reviews/ratings, notification feeds or recommendation tracking profiles — these features are not implemented</li>
+            <li>Government identification documents or precise GPS location</li>
             <li>Data from advertising networks or third-party trackers</li>
           </ul>
 
           <h2 className={h2}>4. Why we process this data</h2>
           <ul className={ul}>
-            <li><strong>To provide the service</strong> — you cannot have an account, publish a listing, or receive a message without the data attached to it.</li>
-            <li><strong>With your consent</strong> — profile details you add voluntarily, and the recommendation activity described in section 2.7.</li>
-            <li><strong>For security</strong> — access logs, rate limiting and password hashing protect the service and its users.</li>
+            <li><strong>To provide the service</strong> — you cannot maintain an account, publish listings or manage friend connections without the data attached to them.</li>
+            <li><strong>With your consent</strong> — optional profile details you add voluntarily and your acceptance of this policy at registration.</li>
+            <li><strong>For security</strong> — access logs, password hashing, input validation and optional 2FA protect the service and its users.</li>
           </ul>
 
           <h2 className={h2}>5. How long we keep it</h2>
           <ul className={ul}>
             <li><strong>Account and profile data</strong> — until you delete your account (see section 7).</li>
-            <li><strong>Listings</strong> — until you delete or archive them, or until your account is deleted.</li>
-            <li><strong>Messages</strong> — kept for as long as the conversation exists, so the other participant keeps their own history. See section 7 for what happens when you delete your account.</li>
-            <li><strong>Transaction and review records</strong> — kept as a record of the exchange between two users.</li>
-            <li><strong>Recommendation activity</strong> — used on a rolling basis, with older activity progressively losing weight.</li>
+            <li><strong>Listings and uploaded images</strong> — until you delete a listing or delete your account.</li>
+            <li><strong>Audit records</strong> — anonymized GDPR export/deletion request records may remain after account deletion with the user reference cleared.</li>
             <li><strong>Server access logs</strong> — kept short-term for debugging and security only.</li>
             <li><strong>This whole project</strong> — CampusCart is coursework. The database and all data in it are deleted when the project is finished and evaluated.</li>
           </ul>
 
           <h2 className={h2}>6. Who can see your data</h2>
           <ul className={ul}>
-            <li><strong>Other users</strong> — your public profile, your listings, your reviews, and the messages you send them.</li>
-            <li><strong>The project team</strong> — the five students building CampusCart have technical access to the database as administrators.</li>
-            <li><strong>Google</strong> — only if you choose to sign in with Google, and only to the extent of that sign-in. Their handling of your Google account is governed by Google&apos;s own privacy policy.</li>
+            <li><strong>Other users</strong> — your public profile, your listings, and your friendship/online status.</li>
+            <li><strong>The project team</strong> — the students building CampusCart have technical access to the database as administrators.</li>
             <li><strong>Nobody else.</strong> We do not sell, rent or share your data with advertisers, data brokers or analytics companies.</li>
           </ul>
 
           <h2 className={h2}>7. Your rights</h2>
           <p>
-            You can exercise all of the following yourself from the <strong>My data</strong> page in your account settings.
+            You can exercise your GDPR rights directly from <strong>Account Settings</strong> on your profile page:
           </p>
 
           <h3 className={h3}>Right of access and portability</h3>
           <p>
-            You can download a complete copy of your data as a JSON file at any time. The export includes your profile, your listings and image references, your messages, your transactions, your reviews, your notifications, and your recorded activity.
+            You can download a copy of your account data as a JSON file at any time. The export includes your profile fields and your listings with image references (excluding password hashes and 2FA secrets).
           </p>
 
           <h3 className={h3}>Right to rectification</h3>
-          <p>You can edit your profile and your listings directly in the application at any time.</p>
+          <p>You can edit your profile and manage your listings directly in the application at any time.</p>
 
           <h3 className={h3}>Right to erasure</h3>
-          <p>You can delete your account, confirming with your password. When you do:</p>
+          <p>You can request account deletion from Account Settings by entering your password and confirming via the time-limited email link. When confirmed:</p>
           <ul className={ul}>
-            <li>Your email is replaced with an anonymised value and you can no longer sign in</li>
-            <li>Your name, biography, phone number and profile picture are erased</li>
-            <li>Your listings are removed from the marketplace</li>
-            <li>Messages you sent remain in the other participant&apos;s conversation, shown as coming from a <em>deleted user</em>. We keep them because the other person has their own right to their conversation history, and deleting one side would destroy a record that is not only yours. They are no longer linked to an identifiable account.</li>
-            <li>Transaction records are kept in anonymised form, because they record an exchange involving another user.</li>
+            <li>Your user record, friend connections and listings are deleted from the database and you can no longer sign in</li>
+            <li>Your uploaded avatar and product image files are removed from the server</li>
+            <li>Your authentication session cookies are cleared</li>
+            <li>Any GDPR request audit entry is kept in anonymized form without linking back to your user account</li>
           </ul>
           <p>
-            If you want data removed beyond what the automatic deletion covers, write to privacy@campuscart.local.
+            If you want assistance with data removal, write to privacy@campuscart.local.
           </p>
 
           <h3 className={h3}>Right to withdraw consent</h3>
@@ -163,16 +132,15 @@ export default function PrivacyPolicy() {
 
           <h2 className={h2}>8. How we protect your data</h2>
           <ul className={ul}>
-            <li>All traffic between your browser and CampusCart is encrypted over HTTPS</li>
+            <li>Traffic between your browser and CampusCart is encrypted over HTTPS</li>
             <li>Passwords are hashed with bcrypt and a per-user salt — never stored in readable form</li>
-            <li>Sign-in uses signed tokens with a limited lifetime</li>
-            <li>All input is validated in the browser and again on the server</li>
-            <li>Uploads are limited in size and restricted to image files, with the file type verified rather than trusted</li>
-            <li>Sensitive endpoints are rate limited</li>
-            <li>The database is not reachable from the public internet</li>
+            <li>Sign-in uses HttpOnly signed JWT cookies and optional TOTP Two-Factor Authentication</li>
+            <li>Inputs are validated in the browser and on the server</li>
+            <li>Uploads are restricted to JPEG, PNG and WebP images up to 5 MB each</li>
+            <li>The database is not exposed to the public internet</li>
           </ul>
           <p>
-            No system is perfectly secure, and CampusCart is a student project rather than a hardened commercial platform. Please do not store anything in it that you would not want a classmate to read.
+            No system is perfectly secure, and CampusCart is a student project rather than a hardened commercial platform. Please do not store sensitive personal information in listings or profile fields.
           </p>
 
           <h2 className={h2}>9. Children</h2>
@@ -182,7 +150,7 @@ export default function PrivacyPolicy() {
 
           <h2 className={h2}>10. Changes to this policy</h2>
           <p>
-            If we change this policy, we will update the date at the top of this page. Significant changes will be announced in the application.
+            If we change this policy, we will update the date at the top of this page. Continuing to use CampusCart after a change means you accept the updated policy.
           </p>
 
           <h2 className={h2}>11. Contact</h2>
