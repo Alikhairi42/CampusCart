@@ -49,6 +49,9 @@ const Exportdata = async (id) => {
   }
   delete user.passwordHash;
   delete user.twoFactorSecret;
+  for (const product of user.products) {
+    product.price = Number(product.price);
+  }
   return user;
 };
 

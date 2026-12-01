@@ -1,4 +1,4 @@
-const { z, toUpperCase } = require("zod");
+const { z } = require("zod");
 
 const getProductSchema = z.object({
   campus: z.string()
