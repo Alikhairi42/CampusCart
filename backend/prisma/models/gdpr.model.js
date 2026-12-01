@@ -12,17 +12,37 @@ const creategdprrequest = async (id, requestType, Status) => {
 };
 
 const findFullUserData = async (id) => {
-  const data = await prisma.user.findUnique({
+  return await prisma.user.findUnique({
     where: { id },
-    include: {
+    select: {
+      id: true,
+      email: true,
+      username: true,
+      firstName: true,
+      lastName: true,
+      avatarUrl: true,
+      bio: true,
+      phone: true,
+      campus: true,
+      gdprConsentAt: true,
+      createdAt: true,
       products: {
-        include: {
-          images: true,
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          price: true,
+          location: true,
+          createdAt: true,
+          images: {
+            select: { url: true },
+            orderBy: { id: "asc" },
+          },
         },
       },
     },
   });
-  return data;
 };
 
 const deleteuser = async (id) => {
