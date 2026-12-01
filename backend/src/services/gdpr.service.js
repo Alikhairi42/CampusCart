@@ -13,7 +13,7 @@ const delete_avatar = async (avatarUrl) => {
   const avatarPath = path.join(__dirname, "../../", avatarUrl);
   try {
     await fs.unlink(avatarPath);
-  } catch (error) {
+  }catch (error) {
     if (error.code !== "ENOENT") {
       throw new AppError("Failed to delete avatar", 500, "AVATAR_DELETE_FAILED");
     }
