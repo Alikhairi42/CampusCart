@@ -21,5 +21,4 @@ async function statusHandler(req, res) {
   services: { backend: "up", database: "up" },
     });
 }
-
 module.exports = { statusHandler };
