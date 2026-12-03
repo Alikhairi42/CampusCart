@@ -45,7 +45,9 @@ const verifyUuid = z.object({
 const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
-  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
+  phone: z.string().trim().max(15, "Phone number must be at most 15 characters")
+  .min(10, "Phone number must be at least 10 characters")
+  .regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
