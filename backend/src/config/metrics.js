@@ -1,5 +1,4 @@
 const client = require("prom-client");
-const prisma = require("./prisma");
 
 // Node internals for free: memory, CPU, event loop lag...
 client.collectDefaultMetrics();
