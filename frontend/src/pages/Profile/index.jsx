@@ -28,6 +28,7 @@ export default function Profile() {
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(true);
+  const [friendsError, setFriendsError] = useState('');
   const [myListings, setMyListings] = useState(() => user?.products || []);
 
   useEffect(() => {
@@ -38,8 +39,14 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user?.id) return;
+    setLoadingFriends(true);
+    setFriendsError('');
     apiGetMyFriends()
       .then((res) => {
+        if (!res.ok) {
+          setFriendsError(res.data?.error?.message || res.data?.message || t('errors.generic'));
+          return;
+        }
         // Backend returns friendship records: { id, requester: {...}, addressee: {...} }
         // Extract the actual friend (the one who is NOT the current user)
         const rawFriendships = res.data?.data || [];
@@ -58,9 +65,11 @@ export default function Profile() {
           .filter(Boolean);
         setFriends(list);
       })
-      .catch(() => { })
+      .catch(() => {
+        setFriendsError(t('errors.networkError'));
+      })
       .finally(() => setLoadingFriends(false));
-  }, [user?.id]);
+  }, [user?.id, t]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/signin" replace />;
@@ -72,15 +81,28 @@ export default function Profile() {
     const nextState = !friend.isFriend;
     const oldFriends = friends;
 
+    setFriendsError('');
     setFriends(
       friends.map((f) =>
         f.id === friendId ? { ...f, isFriend: nextState, isFollowing: nextState } : f
       )
     );
     try {
-      await (nextState ? apiSendFriendRequest(friendId) : apiRemoveFriend(friendId));
+      const res = await (nextState
+        ? apiSendFriendRequest(friendId)
+        : apiRemoveFriend(friend.friendshipId || friendId));
+
+      if (!res?.ok) {
+        setFriends(oldFriends);
+        setFriendsError(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
+      } else if (nextState && res.data?.data?.id) {
+        setFriends((prev) =>
+          prev.map((f) => (f.id === friendId ? { ...f, friendshipId: res.data.data.id } : f))
+        );
+      }
     } catch {
       setFriends(oldFriends);
+      setFriendsError(t('errors.networkError'));
     }
   };
 
@@ -89,6 +111,10 @@ export default function Profile() {
       if (prev.some((f) => f.id === acceptedUser.id)) return prev;
       return [{ ...acceptedUser, isFriend: true, isFollowing: true }, ...prev];
     });
+  };
+
+  const handleFriendRollback = (userId) => {
+    setFriends((prev) => prev.filter((f) => f.id !== userId));
   };
 
   const handleSaveProduct = async (p) => {
@@ -118,7 +144,7 @@ export default function Profile() {
       }
       return { success: false, ...parseApiError(res.data) };
     } catch {
-      return { success: false, i18nKey: 'errors.networkError' };
+      return { success: false, message: t('errors.networkError') };
     }
   };
 
@@ -211,8 +237,10 @@ export default function Profile() {
             <ProfileFriends
               friends={friends}
               loading={loadingFriends}
+              error={friendsError}
               onToggleFriend={handleToggleFriend}
               onFriendAccepted={handleFriendAccepted}
+              onFriendRollback={handleFriendRollback}
             />
           </div>
 

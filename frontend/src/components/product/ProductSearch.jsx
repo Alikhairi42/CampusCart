@@ -41,14 +41,17 @@ export default function ProductSearch({
         
         {/* Search Input */}
         <div className="relative flex-1">
-          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          
+          <Search
+            size={18}
+            className="absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+
           <input
             type="text"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             placeholder={placeholder || t('marketplace.searchPlaceholder')}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-600"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 rtl:pl-4 rtl:pr-10 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-600"
           />
 
         </div>

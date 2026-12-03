@@ -1,16 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageSquare, CheckCircle, MapPin, ImageOff } from 'lucide-react';
+import { CheckCircle, MapPin, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context';
 import { Modal, Avatar, Button } from '../ui';
-
-import { openConversation } from '../../pages/Messages/chat';
 
 export default function ProductModal({ isOpen, product, onClose }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [activeImg, setActiveImg] = useState(0);
@@ -34,34 +30,6 @@ export default function ProductModal({ isOpen, product, onClose }) {
   };
 
   const images = product.images?.map((img) => img.url).filter(Boolean) || [];
-
-  const handleContact = () => {
-    if (!user) {
-      onClose();
-      navigate('/signin');
-      return;
-    }
-
-    const targetUserId = product.seller?.id;
-
-    if (!targetUserId) return;
-
-    function receiveConversationId(conversationId) {
-      console.log("ProductModal received the ID:", conversationId);
-
-      onClose();
-      navigate('/messages', {
-        state: {
-          conversationId,
-          seller,
-          productId: product.id,
-          initialMessage: t('checkout.autoMessageSample'),
-        },
-      });
-    }
-
-    openConversation(targetUserId, receiveConversationId);
-  };
   
   return (
     <Modal
@@ -103,6 +71,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
                   className="text-indigo-600"
                 />
               </div>
+
             </div>
           </div>
 
@@ -192,17 +161,21 @@ export default function ProductModal({ isOpen, product, onClose }) {
               </div>
             )}
 
-            {/* Contact Seller button - My handleContact */}
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              fullWidth
-              icon={<MessageSquare size={16} />}
-              onClick={handleContact}
-            >
-              {t('productModal.contactSeller')}
-            </Button>
+            {/* View Seller Profile button */}
+            {seller.id && (
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                fullWidth
+                onClick={() => {
+                  onClose();
+                  navigate(`/profile/${seller.id}`);
+                }}
+              >
+                {t('productModal.viewProfile')}
+              </Button>
+            )}
           </div>
 
         </div>

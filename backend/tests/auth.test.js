@@ -2,8 +2,10 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const authService = require("../src/services/auth.service");
+const presenceService = require("../src/services/presence.service");
 
 jest.mock("../src/services/auth.service");
+jest.mock("../src/services/presence.service");
 
 const COOKIE_NAME = "token";
 
@@ -27,6 +29,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           username: "new_user",
           firstName: "New",
           lastName: "User",
+          phone: "0612345678",
           avatarUrl: "https://example.com/avatar.png",
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
@@ -38,6 +41,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "new_user",
         firstName: "New",
         lastName: "User",
+        phone: "0612345678",
         avatarUrl: "https://example.com/avatar.png",
         gdprConsent: true,
       });
@@ -47,6 +51,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
+      expect(userData.phone).toBe("0612345678");
       expect(res.body.data?.token).toBeUndefined();
 
       const cookies = res.headers["set-cookie"];
@@ -84,6 +89,20 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "test",
         firstName: "Test",
         lastName: "Test",
+        gdprConsent: true,
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("❌ Should return 400 Validation Error for invalid phone format", async () => {
+      const res = await request(app).post("/api/auth/register").send({
+        email: "testphone@student.1337.ma",
+        password: "StrongPassword123!",
+        username: "testphone",
+        firstName: "Test",
+        lastName: "Phone",
+        phone: "invalid-phone",
         gdprConsent: true,
       });
 
@@ -195,6 +214,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         username: "abdelali",
         firstName: "Abdelali",
         lastName: "Khairi",
+        bio: "CampusCart project owner",
         avatarUrl: null,
       });
 
@@ -208,6 +228,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("abdelali");
+      expect(userData.bio).toBe("CampusCart project owner");
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -251,6 +272,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
+      expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", false);
     });
 
     it("❌ Should return 401 if not authenticated", async () => {

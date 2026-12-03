@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Store, Globe, Menu, X, User, LogOut, MessageSquare, ChevronDown, Check } from 'lucide-react';
+import { Store, Globe, Menu, X, User, LogOut, ChevronDown, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Avatar, Button } from '../ui';
@@ -73,11 +73,6 @@ export default function Header() {
               <span>{t('footer.marketplace')}</span>
             </NavLink>
 
-            <NavLink to="/messages" className={getNavTabClass}>
-              <MessageSquare size={18} />
-              <span>{t('navbar.messages')}</span>
-            </NavLink>
-
             <NavLink to="/profile" className={getNavTabClass}>
               <User size={18} />
               <span>{t('navbar.myProfile')}</span>
@@ -130,7 +125,7 @@ export default function Header() {
             {user ? (
               <div className="flex items-center gap-2">
                 <Link to="/profile" className="flex items-center">
-                  <Avatar size="sm" src={user?.avatarUrl} alt="Profile" />
+                  <Avatar size="sm" src={user?.avatarUrl} alt={t('navbar.myProfile')} />
                 </Link>
                 <Button
                   variant="ghost"
@@ -180,13 +175,8 @@ export default function Header() {
             <span>{t('footer.marketplace')}</span>
           </NavLink>
 
-          <NavLink to="/messages" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            <MessageSquare size={18} />
-            <span>{t('navbar.messages')}</span>
-          </NavLink>
-
           <NavLink to="/profile" onClick={() => setIsMenuOpen(false)} className={getMobileNavTabClass}>
-            <Avatar size="xs" src={user?.avatarUrl} alt="Profile" />
+            <Avatar size="xs" src={user?.avatarUrl} alt={t('navbar.myProfile')} />
             <span>{t('navbar.myProfile')}</span>
           </NavLink>
 

@@ -58,9 +58,6 @@ export default function Footer() {
               <Link to="/termsofservice" className="text-sm hover:text-white">
                 {t('footer.termsOfService')}
               </Link>
-              <Link to="/messages" className="text-sm hover:text-white">
-                {t('navbar.messages')}
-              </Link>
             </div>
           </div>
 

@@ -27,6 +27,8 @@ describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", (
         username: "abdelali",
         firstName: "Abdelali",
         lastName: "Khairi",
+        email: "private@example.com",
+        phone: "0612345678",
         bio: "PO of the project",
         campus: "Rabat",
         isOnline: true,
@@ -38,6 +40,8 @@ describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", (
       expect(res.statusCode).toBe(200);
       expect(res.body.data.username).toBe("abdelali");
       expect(res.body.data.passwordHash).toBeUndefined();
+      expect(res.body.data).not.toHaveProperty("email");
+      expect(res.body.data).not.toHaveProperty("phone");
     });
 
     it("❌ Should return 404 if user not found (Service throws 404)", async () => {

@@ -9,28 +9,24 @@ const gdprRoutes = require("./routes/gdpr.routes");
 const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
 const friendRoutes = require("./routes/friends.routes.js");
+const presenceRoutes = require("./routes/presence.routes");
 
 const path = require("path");
-
 
 const app = express();
 
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
-
+app.use(metricsMiddleware);
 // Routes
-
-
-
 
 //--------ali---------------------//
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", presenceRoutes);
+
 app.use("/api/users", userRoutes);
 app.use("/api/friends", friendRoutes);
-
-
-
 
 //--------salah---------------------//
 
@@ -42,9 +38,7 @@ app.use("/uploads", express.static(
 ));
 //--------------------------------------//
 
-
 //--------abdelilah---------------------//
-app.use(metricsMiddleware);
 app.get("/api/status", statusHandler);
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date() });
@@ -52,12 +46,11 @@ app.get("/api/health", (req, res) => {
 app.get("/api/metrics", metricsHandler);
 //---------------------------------------//
 
-
-
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    error: { code: "NOT_FOUND", message: "Route not found" },
+    message: "Requested endpoint not found",
+    error: { code: "NOT_FOUND", message: "Requested endpoint not found" },
   });
 });
 app.use(errorHandler);

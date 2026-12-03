@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CAMPUSES } from '../../constants/campuses';
+import { ACCEPTED_IMAGE_ATTR, MAX_PRODUCT_IMAGES, validateImageFile } from '../../utils/upload';
 import { useAuth } from '../../context';
 import { apiGetCategories } from '../../api';
 import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
@@ -97,21 +98,20 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
     const rawFiles = e.target.files ? Array.from(e.target.files) : [];
     if (rawFiles.length === 0) return;
 
-    if (productForm.images.length >= 6) {
-      alert(t('profile.maxPhotosAlert'));
+    const remainingSlots = MAX_PRODUCT_IMAGES - productForm.images.length;
+    if (remainingSlots <= 0) {
+      setError(t('profile.maxPhotosAlert'));
       e.target.value = '';
       return;
     }
 
     const newImages = [];
+    let firstError = '';
 
-    rawFiles.forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        alert(t('profile.uploadTypeError'));
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        alert(t('profile.uploadSizeError'));
+    rawFiles.slice(0, remainingSlots).forEach((file) => {
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        if (!firstError) firstError = t(validationError);
         return;
       }
 
@@ -122,17 +122,17 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       });
     });
 
+    if (rawFiles.length > remainingSlots && !firstError) {
+      firstError = t('profile.maxPhotosAlert');
+    }
+
+    setError(firstError);
+
     if (newImages.length > 0) {
-      setProductForm((prev) => {
-        const updatedImages = [...prev.images, ...newImages];
-        if (updatedImages.length > 6) {
-          alert(t('profile.maxPhotosAlert'));
-        }
-        return {
-          ...prev,
-          images: updatedImages.slice(0, 6),
-        };
-      });
+      setProductForm((prev) => ({
+        ...prev,
+        images: [...prev.images, ...newImages].slice(0, MAX_PRODUCT_IMAGES),
+      }));
     }
 
     e.target.value = '';
@@ -197,7 +197,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       if (onAdd) {
         const res = await onAdd(formData);
         if (res && res.success === false) {
-          setError((res.i18nKey && t(res.i18nKey)) || res.message || t('errors.generic'));
+          setError(res.message || t('errors.publishListingFailed'));
           setIsSubmitting(false);
           return;
         }
@@ -205,7 +205,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
       handleClose();
     } catch (err) {
-      setError(err?.message || t('errors.generic'));
+      setError(err?.message || t('errors.publishListingFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -215,8 +215,8 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const categoryOptions = backendCategories.map((cat) => ({
     value: cat.id,
     label: cat.name
-      ? t(`categories.${cat.name.toLowerCase()}`)
-      : `Category ${cat.id}`,
+      ? t(`categories.${cat.name.toLowerCase()}`, cat.name)
+      : t('marketplace.categories'),
   }));
 
   return (
@@ -231,7 +231,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
         <FormField
           size="sm"
           label={t('profile.productTitle')}
-          placeholder={t('profile.productTitlePlaceholder') || 'Title'}
+          placeholder={t('profile.productTitlePlaceholder')}
           value={productForm.title}
           onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
           required
@@ -308,7 +308,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
               {t('profile.productImages')}
             </label>
             <span className="text-xs font-semibold text-slate-400">
-              {productForm.images.length}/6
+              {productForm.images.length}/{MAX_PRODUCT_IMAGES}
             </span>
           </div>
 
@@ -318,7 +318,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
                 key={img.id}
                 className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden group bg-slate-50 shadow-2xs"
               >
-                <img src={img.previewUrl} alt="Product upload preview" className="w-full h-full object-cover" />
+                <img src={img.previewUrl} alt={t('profile.productPreviewAlt')} className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(img.id)}
@@ -329,13 +329,13 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
               </div>
             ))}
 
-            {productForm.images.length < 6 && (
+            {productForm.images.length < MAX_PRODUCT_IMAGES && (
               <label className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/20 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 cursor-pointer transition-colors bg-slate-50/50">
                 <Camera size={16} />
                 <span className="text-[10px] mt-0.5 font-bold">{t('profile.addPhoto')}</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPTED_IMAGE_ATTR}
                   multiple
                   className="hidden"
                   onChange={handleImageUpload}

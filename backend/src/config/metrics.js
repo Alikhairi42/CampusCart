@@ -62,4 +62,4 @@ function metricsMiddleware (req,res,next){
     res.end(await client.register.metrics());
   }
 
-module.exports = { metricsMiddleware, metricsHandler , updateBusinessMetrics };
+module.exports = { metricsMiddleware, metricsHandler};

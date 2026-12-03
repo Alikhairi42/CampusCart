@@ -1,8 +1,8 @@
-const { remove } = require("lodash");
-const { product } = require("../config/prisma");
 const userService = require("../services/user.service");
+const {isUserOnline} =  require("../services/presence.service");
 
 //===============this is ali's part===========================================
+
 const getPublicProfile = async (req, res, next) => {
   try {
     const user = await userService.getPublicProfile(req.params.id);
@@ -14,12 +14,10 @@ const getPublicProfile = async (req, res, next) => {
         username: user.username,
         firstName: user.firstName,
         lastName: user.lastName,
-        phone: user.phone, 
-        email: user.email,
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
         campus: user.campus,
-        isOnline: user.isOnline, 
+        isOnline: isUserOnline(user.lastSeenAt),
         createdAt: user.createdAt,
         products: user.products
       } 

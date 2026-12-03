@@ -26,6 +26,7 @@ const registerSchema = z.object({
       .trim()
       .min(2, "Min 2 characters")
       .max(50, "Max 50 characters"),
+  phone: z.string().trim().regex(/^\d+$/, "Invalid phone number").optional().or(z.literal("")),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default(""),
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
@@ -33,8 +34,8 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8, "Password is required"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
 });
 
 const verifyUuid = z.object({
@@ -44,7 +45,7 @@ const verifyUuid = z.object({
 const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
-  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").optional(),
+  phone: z.string().trim().regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
@@ -66,7 +67,7 @@ const twoFactorCodeSchema = z.object({
 })
 
 const disableTwoFactorSchema = z.object({
-  password: z.string().min(1, "Password is required"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
   code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
 })
 
