@@ -18,6 +18,7 @@ const Button = forwardRef(function Button(
 ) {
   const variants = {
     primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm',
+    orange: 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm',
     secondary: 'bg-gray-100 hover:bg-gray-200 text-gray-700',
     outline: 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm',
     danger: 'bg-red-50 hover:bg-red-100 text-red-600 font-semibold',

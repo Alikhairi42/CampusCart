@@ -15,19 +15,24 @@ async function request(path, options = {}) {
   }
 
   const res = await fetch(getBaseUrl() + path, {
-    credentials: "include", // essential for cookies set by backend
+    credentials: "include",
     ...options,
     headers,
   });
+
   const data = await res.json().catch(() => null);
   return { ok: res.ok, status: res.status, data };
 }
 
+
 // ==================== Status API ====================
+
 export const getStatus = () => request("/status");
 
+
 // ==================== Auth API ====================
-export const apiregisterUser = ({ email, password, username, firstName, lastName, gdprConsent, avatarUrl, avatar, phone }) =>
+
+export const apiregisterUser = ({ email, password, username, firstName, lastName, gdprConsent, avatarUrl, phone }) =>
   request("/auth/register", {
     method: "POST",
     body: JSON.stringify({
@@ -38,7 +43,7 @@ export const apiregisterUser = ({ email, password, username, firstName, lastName
       lastName,
       phone,
       gdprConsent,
-      avatarUrl: avatarUrl || avatar,
+      avatarUrl,
     }),
   });
 
@@ -54,6 +59,9 @@ export const apilogoutUser = () =>
   request("/auth/logout", {
     method: "POST",
   });
+
+
+// ==================== Two-Factor Auth API ====================
 
 export const apigenerate2FA = () => request("/auth/2fa/generate");
 
@@ -75,7 +83,9 @@ export const apidisable2FA = ({ password, code }) =>
     body: JSON.stringify({ password, code }),
   });
 
+
 // ==================== User Profile API ====================
+
 export const apiGetPublicProfile = (userId) =>
   request(`/users/${userId}`);
 
@@ -87,52 +97,41 @@ export const apiUpdateProfile = (profileData) => {
   });
 };
 
-// GET /api/friends → list all ACCEPTED friendships
+
+// ==================== Friends API ====================
+
 export const apiGetMyFriends = () => request("/friends");
 
-// GET /api/friends/checkisfriend/:id → check friendship status with target user
 export const apiCheckIsFriend = (userId) => request(`/friends/checkisfriend/${userId}`);
 
-// GET /api/friends/requests → list pending requests received
 export const apiGetFriendRequests = () => request("/friends/requests");
 
-// POST /api/friends/requests → send friend request (userId in body per docs)
 export const apiSendFriendRequest = (userId) =>
   request("/friends/requests", {
     method: "POST",
     body: JSON.stringify({ userId }),
   });
 
-// DELETE /api/friends/:id → remove or cancel friendship (id = friend userId OR friendship UUID)
 export const apiRemoveFriend = (userId) =>
   request(`/friends/${userId}`, {
     method: "DELETE",
   });
 
-// Cancel pending outgoing request = same DELETE endpoint
-export const apiCancelFriendRequest = (userId) =>
-  request(`/friends/${userId}`, {
-    method: "DELETE",
-  });
-
-// PUT /api/friends/requests/:id → accept (friendshipId = friendship UUID)
 export const apiAcceptFriendRequest = (friendshipId) =>
   request(`/friends/requests/${friendshipId}`, {
     method: "PUT",
     body: JSON.stringify({ action: "accept" }),
   });
 
-// PUT /api/friends/requests/:id → decline (friendshipId = friendship UUID)
 export const apiRejectFriendRequest = (friendshipId) =>
   request(`/friends/requests/${friendshipId}`, {
     method: "PUT",
     body: JSON.stringify({ action: "decline" }),
   });
 
-export const apiAddFriend = apiSendFriendRequest;
-export const apiUnfriendUser = apiRemoveFriend;
 
 // ==================== GDPR API ====================
+
 export const exportGdprData = () =>
   request("/gdpr/export", {
     method: "GET",
@@ -144,48 +143,23 @@ export const apideleteGdprAccount = (password) =>
     body: JSON.stringify({ password }),
   });
 
-// ==================== Categories API ====================
+
+// ==================== Categories & Products API ====================
+
 export const apiGetCategories = () => request("/category");
 
-// ==================== Products API ====================
+export function apiGetProducts({ campus = "ALL", categoryId = "ALL", search, sort, page } = {}) {
+  const params = new URLSearchParams({
+    campus: campus || "ALL",
+    categoryId: categoryId || "ALL",
+  });
 
-export const apiGetProducts = async ({ campus = "ALL", category, categoryId, search, sort, page } = {}) => {
-  const params = new URLSearchParams();
+  if (search?.trim()) params.append("search", search.trim());
+  if (sort && sort !== "default") params.append("sort", sort);
+  if (page) params.append("page", page);
 
-  const campusValue = (campus && campus.toUpperCase() !== "ALL") ? campus : "ALL";
-  params.append("campus", campusValue);
-
-  const selectedCat = categoryId !== undefined ? categoryId : category;
-  if (selectedCat !== undefined && selectedCat !== null && String(selectedCat).toUpperCase() !== "ALL") {
-    params.append("categoryId", String(selectedCat));
-  } else {
-    params.append("categoryId", "ALL");
-  }
-
-  // Optional search query passed to backend (e.g. ?search=laptop)
-  if (search && typeof search === "string" && search.trim()) {
-    params.append("search", search.trim());
-  }
-
-  // Optional sort option passed to backend (e.g. ?sort=price_asc or ?sort=price_desc)
-  if (sort && typeof sort === "string" && sort !== "default") {
-    params.append("sort", sort);
-  }
-
-  // Page parameter for pagination
-  if (page !== undefined && page !== null) {
-    params.append("page", String(page));
-  }
-
-  const query = params.toString();
-  return request(`/products${query ? `?${query}` : ""}`);
-};
-
-export const apiGetProductsByCampus = (campus = "ALL") =>
-  apiGetProducts({ campus });
-
-export const apiGetProductsByCategory = (category, campus = "ALL") =>
-  apiGetProducts({ category, categoryId: category, campus });
+  return request(`/products?${params}`);
+}
 
 export const apiCreateProduct = (productData) => {
   const isFormData = typeof FormData !== "undefined" && productData instanceof FormData;

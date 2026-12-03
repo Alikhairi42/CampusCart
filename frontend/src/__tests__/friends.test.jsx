@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '../i18n';
 import { AuthProvider } from '../context';
-import UserProfile from '../pages/UserProfile';
+import Profile from '../pages/Profile';
 import ProfileFriends from '../pages/Profile/ProfileFriends';
 
 const jsonRes = (body, status = 200) => ({
@@ -23,7 +23,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads checkisfriend state on UserProfile and rolls back with error on action failure', async () => {
+  it('loads checkisfriend state on public Profile and rolls back with error on action failure', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url, opts = {}) => {
@@ -50,7 +50,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
       <AuthProvider>
         <MemoryRouter initialEntries={['/profile/u2']}>
           <Routes>
-            <Route path="/profile/:id" element={<UserProfile />} />
+            <Route path="/profile/:id" element={<Profile />} />
           </Routes>
         </MemoryRouter>
       </AuthProvider>

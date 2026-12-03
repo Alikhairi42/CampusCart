@@ -14,12 +14,27 @@ import {
 
 const AuthContext = createContext();
 
+
 export function parseApiError(data, fallback = i18n.t('errors.generic')) {
   return {
     success: false,
     message: data?.error?.message || fallback,
   };
 }
+
+
+async function runAuthRequest(apiCall, fallbackMessage, onSuccess) {
+  try {
+    const res = await apiCall();
+    if (res.ok) {
+      return await onSuccess(res);
+    }
+    return parseApiError(res.data, fallbackMessage);
+  } catch {
+    return { success: false, message: i18n.t('errors.networkError') };
+  }
+}
+
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -36,7 +51,7 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const loadAuthenticatedUser = async (fallbackUser, twoFactorEnabled) => {
+  const loadAuthenticatedUser = async (fallbackUser) => {
     let nextUser = fallbackUser;
     try {
       const meRes = await apigetMe();
@@ -44,103 +59,59 @@ export function AuthProvider({ children }) {
     } catch {
       /* ignore */
     }
-    const resolved = nextUser.twoFactorEnabled ?? nextUser.istwofactore ?? twoFactorEnabled;
-    const finalUser = resolved === undefined ? nextUser : { ...nextUser, twoFactorEnabled: Boolean(resolved) };
     setPending2fa(false);
-    setUser(finalUser);
-    return finalUser;
+    setUser(nextUser);
+    return nextUser;
   };
 
-  const handleAuth = async (apiCall, fallbackMessage = i18n.t('errors.loginFailed')) => {
-    try {
-      const res = await apiCall();
-      if (res.ok && res.data?.data?.user) {
-        if (res.data.data.user.requires2fa) {
-          setUser(null);
-          setPending2fa(true);
-          return { success: true, requires2fa: true, data: res.data.data.user };
-        }
-        const finalUser = await loadAuthenticatedUser(res.data.data.user, false);
-        return { success: true, data: finalUser };
+
+  const handleAuth = (apiCall, fallback = i18n.t('errors.loginFailed')) =>
+    runAuthRequest(apiCall, fallback, async (res) => {
+      const authUser = res.data?.data?.user;
+      if (!authUser) return parseApiError(res.data, fallback);
+
+      if (authUser.requires2fa) {
+        setUser(null);
+        setPending2fa(true);
+        return { success: true, requires2fa: true, data: authUser };
       }
-      return parseApiError(res.data, fallbackMessage);
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
 
-  const login = (credentials) =>
-    handleAuth(() => apiloginUser(credentials), i18n.t('errors.invalidCredentials'));
-  const register = (regData) =>
-    handleAuth(() => apiregisterUser(regData), i18n.t('errors.registrationFailed'));
+      return { success: true, data: await loadAuthenticatedUser(authUser) };
+    });
 
-  const verify2faLogin = async (code) => {
-    try {
-      const res = await apiverify2FALogin(code);
-      if (res.ok && res.data?.data?.user) {
-        const finalUser = await loadAuthenticatedUser(res.data.data.user, true);
-        return { success: true, data: finalUser };
-      }
-      return parseApiError(res.data, i18n.t('auth.invalidTwoFactorCode'));
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
-
+  const login = (creds) => handleAuth(() => apiloginUser(creds), i18n.t('errors.invalidCredentials'));
+  const register = (data) => handleAuth(() => apiregisterUser(data), i18n.t('errors.registrationFailed'));
+  const verify2faLogin = (code) => handleAuth(() => apiverify2FALogin(code), i18n.t('auth.invalidTwoFactorCode'));
   const cancel2faChallenge = () => setPending2fa(false);
 
-  const toggle2FA = async (apiCall, enabled, fallback) => {
-    try {
-      const res = await apiCall();
-      if (res.ok && res.data?.success) {
-        setUser((prev) => (prev ? { ...prev, twoFactorEnabled: enabled } : prev));
-        return { success: true, message: res.data.message };
-      }
-      return parseApiError(res.data, fallback);
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
+  const toggle2FA = (apiCall, enabled, fallback) =>
+    runAuthRequest(apiCall, fallback, (res) => {
+      if (!res.data?.success) return parseApiError(res.data, fallback);
+      setUser((prev) => prev && { ...prev, twoFactorEnabled: enabled });
+      return { success: true, message: res.data.message };
+    });
 
-  const enable2FA = (code) =>
-    toggle2FA(() => apienable2FA(code), true, i18n.t('auth.invalidTwoFactorCode'));
-
-  const disable2FA = (payload) =>
-    toggle2FA(() => apidisable2FA(payload), false, i18n.t('errors.disableTwoFactorFailed'));
+  const enable2FA = (code) => toggle2FA(() => apienable2FA(code), true, i18n.t('auth.invalidTwoFactorCode'));
+  const disable2FA = (payload) => toggle2FA(() => apidisable2FA(payload), false, i18n.t('errors.disableTwoFactorFailed'));
 
   const logout = async () => {
-    try {
-      await apilogoutUser();
-    } catch {
-      /* ignore */
-    } finally {
-      setPending2fa(false);
-      setUser(null);
-    }
+    await apilogoutUser().catch(() => { });
+    setPending2fa(false);
+    setUser(null);
   };
 
-  const updateProfile = async (updates) => {
-    try {
-      const res = await apiUpdateProfile(updates);
-      if (res.ok && res.data?.data) {
-        setUser((prev) => ({ ...prev, ...res.data.data }));
-        return { success: true, data: res.data.data };
-      }
-      return parseApiError(res.data, i18n.t('errors.updateProfileFailed'));
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
+  const updateProfile = (updates) =>
+    runAuthRequest(() => apiUpdateProfile(updates), i18n.t('errors.updateProfileFailed'), (res) => {
+      if (!res.data?.data) return parseApiError(res.data, i18n.t('errors.updateProfileFailed'));
+      setUser((prev) => ({ ...prev, ...res.data.data }));
+      return { success: true, data: res.data.data };
+    });
 
-  const deleteAccount = async (password) => {
-    try {
-      const res = await apideleteGdprAccount(password);
-      if (res.ok && res.data?.success) return { success: true, data: res.data };
+  const deleteAccount = (password) =>
+    runAuthRequest(() => apideleteGdprAccount(password), i18n.t('errors.deleteAccountFailed'), (res) => {
+      if (res.data?.success) return { success: true, data: res.data };
       return parseApiError(res.data, i18n.t('errors.deleteAccountFailed'));
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
+    });
 
   return (
     <AuthContext.Provider

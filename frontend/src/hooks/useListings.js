@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import i18n from '../i18n';
-import { apiGetProducts, apiCreateProduct, apiDeleteProduct } from '../api/client';
+import { apiGetProducts } from '../api/client';
 import { parseApiError } from '../context';
 
 export default function useListings(filters = {}) {
@@ -42,32 +42,6 @@ export default function useListings(filters = {}) {
     fetchListings();
   }, [fetchListings]);
 
-  const addListing = async (productData) => {
-    try {
-      const res = await apiCreateProduct(productData);
-      if (res.ok) {
-        await fetchListings();
-        return { success: true, data: res.data?.data };
-      }
-      return { success: false, ...parseApiError(res.data) };
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
-
-  const deleteListing = async (productId) => {
-    try {
-      const res = await apiDeleteProduct(productId);
-      if (res.ok) {
-        await fetchListings()
-        return { success: true };
-      }
-      return { success: false, ...parseApiError(res.data) };
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
-
   return [
     listings,
     setListings,
@@ -76,8 +50,6 @@ export default function useListings(filters = {}) {
       error,
       pagination,
       refresh: fetchListings,
-      addListing,
-      deleteListing,
     },
   ];
 }

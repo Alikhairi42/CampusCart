@@ -1,21 +1,12 @@
 import React from 'react';
-import { Header } from '../../components';
-import { Card } from '../../components/ui';
+import LegalPageLayout, { legalStyles } from '../../components/layout/LegalPageLayout';
 
-const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
-const h3 = "text-xl font-semibold text-slate-800 mt-6 mb-3";
-const ul = "list-disc pl-6 rtl:pl-0 rtl:pr-6 space-y-2";
+const { h2, h3, ul } = legalStyles;
 
 export default function PrivacyPolicy() {
   return (
-    <div className="font-sans min-h-screen bg-slate-50 pb-20">
-      <Header />
-      <Card padding="lg" className="max-w-4xl mx-auto" dir="ltr">
-        <h1 className="text-4xl font-black text-slate-900 mb-4">Privacy Policy</h1>
-        <p className="text-slate-500 mb-8 italic">Last updated: 1 December 2026</p>
-
-        <div className="prose prose-slate max-w-none text-slate-700 space-y-6">
-          <p>
+    <LegalPageLayout title="Privacy Policy" lastUpdated="1 December 2026">
+      <p>
             CampusCart is a student marketplace built as an academic project at 42 Network. It lets students publish and browse campus listings and manage friend connections. This policy explains what personal data we collect, why we collect it, how long we keep it, and how you can export or delete it.
           </p>
           <p>
@@ -155,8 +146,6 @@ export default function PrivacyPolicy() {
 
           <h2 className={h2}>11. Contact</h2>
           <p>Questions, requests or complaints about your data: privacy@campuscart.local.</p>
-        </div>
-      </Card>
-    </div>
+    </LegalPageLayout>
   );
 }

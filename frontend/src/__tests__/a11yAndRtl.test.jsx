@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '../i18n';
 import ProductCard from '../components/product/ProductCard';
 import ProductSearch from '../components/product/ProductSearch';
+import Header from '../components/layout/Header';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
 import { AuthProvider } from '../context';
 
@@ -51,6 +52,7 @@ describe('ProductCard keyboard accessibility and i18n/RTL behavior', () => {
     const { container } = render(
       <AuthProvider>
         <MemoryRouter>
+          <Header />
           <PrivacyPolicy />
         </MemoryRouter>
       </AuthProvider>
