@@ -66,6 +66,51 @@ const saveDeleteToken = async (id, token, expiresAt) => {
   });
 };
 
+const createDeleteRequest = async (id, token, expiresAt) =>
+  prisma.$transaction(async (tx) => {
+    await tx.deleteToken.upsert({
+      where: { userId: id },
+      create: {
+        userId: id,
+        token,
+        expiresAt,
+      },
+      update: {
+        token,
+        expiresAt,
+      },
+    });
+
+    return tx.gdprRequest.create({
+      data: {
+        userId: id,
+        requestType: "DELETE",
+        status: "PENDING",
+      },
+    });
+  });
+
+const failDeleteRequest = async (id, requestId, token) =>
+  prisma.$transaction(async (tx) => {
+    await tx.deleteToken.deleteMany({
+      where: {
+        userId: id,
+        token,
+      },
+    });
+    await tx.gdprRequest.updateMany({
+      where: {
+        id: requestId,
+        userId: id,
+        requestType: "DELETE",
+        status: "PENDING",
+      },
+      data: {
+        status: "FAILED",
+      },
+    });
+  });
+
 const gettoken = async (token) => {
   return await prisma.deleteToken.findUnique({ where: { token: token } });
 };
@@ -118,6 +163,8 @@ module.exports = {
   findFullUserData,
   deleteuser,
   saveDeleteToken,
+  createDeleteRequest,
+  failDeleteRequest,
   deleteToken,
   gettoken,
   getUserImages,

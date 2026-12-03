@@ -59,6 +59,7 @@ const loginUser = async (email, password) => {
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
+  let updatedUser = user;
   const flag = user.istwofactore
   let authenticatedUser = user;
   if (!flag) {

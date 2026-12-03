@@ -35,7 +35,7 @@ const updateMyProfile = async (req, res, next) => {
     }
     if (req.file)
       req.body.avatarUrl = `/uploads/${req.file.filename}`;
-    const updatedUser = await userService.updateMyProfile(req.user.userId, req.body);
+    const updatedUser = await userService.updateMyProfile(req.user.userId, req.body, req.file?.path);
     res.status(200).json({ 
       success: true, 
       data: {

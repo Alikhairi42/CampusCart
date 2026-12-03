@@ -17,6 +17,7 @@ jest.mock("../src/config/prisma", () => {
     },
     deleteToken: {
       upsert: jest.fn(),
+      deleteMany: jest.fn(),
       findUnique: jest.fn(),
       delete: jest.fn(),
     },
@@ -247,6 +248,21 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
 
       expect(res.statusCode).toBe(503);
       expect(res.body.error.code).toBe("EMAIL_DELIVERY_FAILED");
+      expect(prisma.deleteToken.deleteMany).toHaveBeenCalledWith({
+        where: {
+          userId: USER_ID,
+          token: expect.any(String),
+        },
+      });
+      expect(prisma.gdprRequest.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: "req-1",
+          userId: USER_ID,
+          requestType: "DELETE",
+          status: "PENDING",
+        },
+        data: { status: "FAILED" },
+      });
     });
 
     it("❌ Returns configuration error if public base URL is missing", async () => {
