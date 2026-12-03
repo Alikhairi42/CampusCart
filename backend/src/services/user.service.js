@@ -1,5 +1,6 @@
 const userModel = require("../../prisma/models/user.model");
 const AppError = require("../utils/AppError")
+const { isUserOnline } = require("./presence.service");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -10,7 +11,7 @@ const getPublicProfile = async (userId) => {
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
   }
-  return user;
+  return { ...user, isOnline: isUserOnline(user.lastSeenAt) };
 };
 //====================this part edite by salah in avatar lines===================================
 const delete_avatar = async (url) =>{
@@ -70,23 +71,22 @@ const updateMyProfile = async (userId, updateData, uploadedAvatarPath) => {
   try {
     const user = await userModel.findUserById(userId);
     if (!user) {
-      throw new AppError("User not found", 404, "USER_NOT_FOUND");
-    }
-    const removeAvatar = isAvatarRemovalRequested(updateData.removeAvatar);
-    delete updateData.removeAvatar;
-    const oldavatarUrl = user.avatarUrl;
-    validateAvatarUpdate(removeAvatar, new_avatar);
-    if (removeAvatar) {
-      updateData.avatarUrl = null;
-    } else if (!updateData.avatarUrl) {
-      delete updateData.avatarUrl;
-    }
-    const updated_user = await userModel.updateUser(userId, updateData);
-    if (oldavatarUrl && (removeAvatar || updateData.avatarUrl)) {
-      //here we are deleting the old avatar if the user requested to remove it or if they uploaded a new one
-      await cleanupAvatar(oldavatarUrl, "Failed to delete old avatar");
-    }
-    return updated_user;
+    throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  }
+  const deleteavatar = updateData.removeAvatar === "true";
+  delete updateData.removeAvatar;
+  const oldavatarUrl = user.avatarUrl;
+  if (deleteavatar)
+    updateData.avatarUrl = null;
+  else if (!updateData.avatarUrl) 
+    delete updateData.avatarUrl;
+  const updated_user = await userModel.updateUser(userId, updateData);
+  if (oldavatarUrl && (deleteavatar || updateData.avatarUrl))
+    await delete_avatar(oldavatarUrl);
+  return {
+    ...updated_user,
+    isOnline: isUserOnline(updated_user.lastSeenAt),
+  };
   } catch (error) {
     console.error("updateMyProfile", error);
     // The failed update never references the new upload; preserve the original error.

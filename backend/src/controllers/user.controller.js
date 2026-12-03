@@ -47,7 +47,8 @@ const updateMyProfile = async (req, res, next) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        avatarUrl: updatedUser.avatarUrl
+        avatarUrl: updatedUser.avatarUrl,
+        isOnline: isUserOnline(updatedUser.lastSeenAt),
       } 
     });
   } catch (error) {
