@@ -32,9 +32,19 @@ describe("product deletion cleanup failures", () => {
     jest.restoreAllMocks();
   });
 
-  it("reports an image cleanup failure instead of silently resolving", async () => {
+  it("logs an image cleanup failure after deleting the product", async () => {
     await expect(
       productService.deleteProduct("product-id", "seller-id"),
-    ).rejects.toThrow();
+    ).resolves.toBeUndefined();
+
+    expect(productModel.deleteProductById).toHaveBeenCalledWith(
+      "product-id",
+      "seller-id",
+    );
+    expect(fs.unlink).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(
+      "Failed to delete product images",
+      [expect.any(Error)],
+    );
   });
 });

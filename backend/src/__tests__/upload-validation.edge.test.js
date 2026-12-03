@@ -11,7 +11,7 @@ describe("uploaded files on validation failures", () => {
     jest.clearAllMocks();
   });
 
-  it("removes staged files when a profile body fails validation", () => {
+  it("removes staged files when a profile body fails validation", async () => {
     const req = {
       body: { bio: 123 },
       file: { path: "/uploads/avatar.png" },
@@ -22,13 +22,13 @@ describe("uploaded files on validation failures", () => {
     };
     const next = jest.fn();
 
-    validate(z.object({ bio: z.string() }))(req, res, next);
+    await validate(z.object({ bio: z.string() }))(req, res, next);
 
     expect(fs.unlink).toHaveBeenCalledWith("/uploads/avatar.png");
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
-  it("removes all staged files when product body validation fails", () => {
+  it("removes all staged files when product body validation fails", async () => {
     const req = {
       body: { price: "invalid" },
       files: [
@@ -42,7 +42,7 @@ describe("uploaded files on validation failures", () => {
     };
     const next = jest.fn();
 
-    validate(z.object({ price: z.number() }))(req, res, next);
+    await validate(z.object({ price: z.number() }))(req, res, next);
 
     expect(fs.unlink).toHaveBeenCalledWith("/uploads/first.png");
     expect(fs.unlink).toHaveBeenCalledWith("/uploads/second.png");
