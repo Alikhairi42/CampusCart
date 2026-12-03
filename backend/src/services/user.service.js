@@ -1,5 +1,6 @@
 const userModel = require("../../prisma/models/user.model");
 const AppError = require("../utils/AppError")
+const { isUserOnline } = require("./presence.service");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -10,7 +11,7 @@ const getPublicProfile = async (userId) => {
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
   }
-  return user;
+  return { ...user, isOnline: isUserOnline(user.lastSeenAt) };
 };
 //====================this part edite by salah===================================
 const delete_avatar = async (url) =>{
@@ -45,7 +46,10 @@ const updateMyProfile = async (userId, updateData) => {
   const updated_user = await userModel.updateUser(userId, updateData);
   if (oldavatarUrl && (deleteavatar || updateData.avatarUrl))
     await delete_avatar(oldavatarUrl);
-  return updated_user ;
+  return {
+    ...updated_user,
+    isOnline: isUserOnline(updated_user.lastSeenAt),
+  };
   } catch (error) {
     console.error("updateMyProfile", error);  
     if (error.code === "P2025") {

@@ -1,17 +1,9 @@
 const prisma = require("../../src/config/prisma");
 
 //===============this is ali's part===========================================
-const findUserByEmail = async(email) =>{
-  return await prisma.user.findFirst({
-    where:{
-      email
-    }
-  });
-};
-
-const findUserByUsername = async (username) => {
+const FindUniqueUser = async (where) => {
   return await prisma.user.findUnique({
-    where: { username: username },
+    where,
   });
 };
 
@@ -67,10 +59,9 @@ const updateUser = async (id, updates) => {
 
 
 module.exports = {
-  findUserByEmail,
+  FindUniqueUser,
   findUserById,
   findUserForTwoFactorDisable,
   createUser,
-  updateUser,
-  findUserByUsername,
+  updateUser
 };
