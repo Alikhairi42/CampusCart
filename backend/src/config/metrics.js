@@ -33,7 +33,6 @@ function metricsMiddleware (req,res,next){
 // The endpoint handler: returns all metrics as text
   async function metricsHandler(req, res) {
     res.set("Content-Type", client.register.contentType);
-    await updateBusinessMetrics();
     res.end(await client.register.metrics());
   }
 module.exports = { metricsMiddleware, metricsHandler};
