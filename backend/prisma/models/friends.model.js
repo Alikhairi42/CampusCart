@@ -42,7 +42,7 @@ const updateFriend = async (id, updates) => {
     },
   });
 
-  update_user.isOnline = isUserOnline(update_user.lastSeenAt)
+  update_user.requester.isOnline = isUserOnline(update_user.requester.lastSeenAt)
   return update_user;
 };
 

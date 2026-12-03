@@ -140,6 +140,38 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies.join(";")).not.toMatch(new RegExp(`^token=|;\\s*token=`));
     });
 
+    it("clears an existing access cookie when the login requires 2FA", async () => {
+      authService.loginUser.mockResolvedValue({
+        user: {
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          avatarUrl: null,
+        },
+        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
+        flag: true,
+      });
+
+      const oldAccessToken = jwt.sign(
+        { userId: "previous-user" },
+        process.env.JWT_SECRET,
+      );
+      const res = await request(app)
+        .post("/api/auth/login")
+        .set("Cookie", [`token=${oldAccessToken}`])
+        .send({
+          email: "test@student.ma",
+          password: "MyPassword123!",
+        });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.headers["set-cookie"]).toEqual(
+        expect.arrayContaining([expect.stringMatching(/^token=;/)]),
+      );
+    });
+
     it("✅ Should login successfully (200) and set httpOnly cookie", async () => {
       authService.loginUser.mockResolvedValue({
         user: {

@@ -37,12 +37,10 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
-  await userModel.updateUser(newUser.id, {
-    lastSeenAt: null,
+  const updatedUser = await userModel.updateUser(newUser.id, {
+    lastSeenAt: new Date(),
   });
-  newUser.isOnline = true;
-
-  return { user: newUser, token };
+  return { user: updatedUser, token };
 };
 
 const loginUser = async (email, password) => {
@@ -62,32 +60,16 @@ const loginUser = async (email, password) => {
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
+  let updatedUser = user;
   const flag = user.istwofactore
   if (!flag) {
-    await userModel.updateUser(user.id, {
-      lastSeenAt: null,
+    updatedUser = await userModel.updateUser(user.id, {
+      lastSeenAt: new Date(),
     });
-    user.isOnline = true;
   }
-  return { user, token ,flag};
+  return { user: updatedUser, token ,flag};
 };
 
-// const setUserPresence = async (userId, isOnline) => {
-//   try {
-//     let lastSeenAt = null;
-//     if (!isOnline) {
-//       lastSeenAt = new Date();
-//     }
-//     return await userModel.updateUser(userId, {
-//       lastSeenAt
-//     });
-//   } catch (error) {
-//     if (error.code === "P2025")
-//       throw new AppError("User not found", 404, "USER_NOT_FOUND");
-
-//     throw error;
-//   }
-// };
 
 const getUserProfile = async (userId) => {
   const user = await userModel.findUserById(userId);
