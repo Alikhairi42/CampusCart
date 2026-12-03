@@ -1,5 +1,6 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
+const { authenticator } = require("otplib");
 const app = require("../src/app");
 const authService = require("../src/services/auth.service");
 const presenceService = require("../src/services/presence.service");
@@ -17,6 +18,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   // ================= REGISTER TESTS =================
@@ -216,7 +218,10 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         lastName: "Khairi",
         bio: "CampusCart project owner",
         avatarUrl: null,
+        lastSeenAt: new Date(),
+        isOnline: false,
       });
+      presenceService.isUserOnline.mockReturnValue(true);
 
       const res = await request(app)
         .get("/api/auth/me")
@@ -229,6 +234,10 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(userData).toBeDefined();
       expect(userData.username).toBe("abdelali");
       expect(userData.bio).toBe("CampusCart project owner");
+      expect(userData.isOnline).toBe(true);
+      expect(presenceService.isUserOnline).toHaveBeenCalledWith(
+        expect.any(Date),
+      );
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -330,6 +339,39 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(res.statusCode).toBe(400);
       expect(res.body.error.code).toBe("VALIDATION_ERROR");
       expect(authService.disableTwoFactor).not.toHaveBeenCalled();
+    });
+
+    describe("POST /api/auth/2fa/verify-login", () => {
+      it("marks the user online using the persisted timestamp after verification", async () => {
+        const twoFactorToken = jwt.sign(
+          { userId: "1", email: "test@student.ma", purpose: "2FA_LOGIN" },
+          process.env.JWT_SECRET,
+          { expiresIn: "5m" },
+        );
+        const lastSeenAt = new Date();
+        authService.getUserProfile.mockResolvedValue({
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          istwofactore: true,
+          twoFactorSecret: "test-secret",
+        });
+        presenceService.setUserPresence.mockResolvedValue({ lastSeenAt });
+        presenceService.isUserOnline.mockReturnValue(true);
+        jest.spyOn(authenticator, "check").mockReturnValue(true);
+
+        const res = await request(app)
+          .post("/api/auth/2fa/verify-login")
+          .set("Cookie", [`2fa_token=${twoFactorToken}`])
+          .send({ code: "123456" });
+
+        expect(res.statusCode).toBe(200);
+        expect(res.body.data.user.isOnline).toBe(true);
+        expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);
+        expect(presenceService.isUserOnline).toHaveBeenCalledWith(lastSeenAt);
+      });
     });
   });
 });
