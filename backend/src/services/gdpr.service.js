@@ -5,35 +5,7 @@ const AppError = require("../utils/AppError");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
-const fs = require("fs/promises");
-
-const delete_avatar = async (avatarUrl) => {
-  if (!avatarUrl) 
-    return;
-  const avatarPath = path.join(__dirname, "../../", avatarUrl);
-  try {
-    await fs.unlink(avatarPath);
-  }catch (error) {
-    if (error.code !== "ENOENT") {
-      throw new AppError("Failed to delete avatar", 500, "AVATAR_DELETE_FAILED");
-    }
-  }
-};
-
-const delete_images = async (images) => {
-  const errors = [];
-  for (const image of images) {
-    try {
-      const imagePath = path.join(__dirname, "../../", image);
-      await fs.unlink(imagePath);
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        errors.push(error);
-      }
-    }
-  }
-  return errors;
-};
+const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
 
 const Exportdata = async (id) => {
   const user = await gdprModel.findFullUserData(id);
@@ -105,13 +77,13 @@ const confirmDelete = async (token) => {
     user_info.email,
     user_info.username,
   );
-  const cleanupErrors = [];
-  try {
-    await delete_avatar(user.avatarUrl);
-  } catch (error) {
-    cleanupErrors.push(error);
+  const imagePaths = images.map((image) =>
+    path.join(__dirname, "../../", image),
+  );
+  if (user.avatarUrl) {
+    imagePaths.push(path.join(__dirname, "../../", user.avatarUrl));
   }
-  cleanupErrors.push(...await delete_images(images));
+  const cleanupErrors = await deleteUploadedFiles(imagePaths);
   if (!emailSent) {
     console.error("Account was deleted, but its the email was not sent");
   }

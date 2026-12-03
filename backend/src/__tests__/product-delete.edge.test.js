@@ -44,7 +44,7 @@ describe("product deletion cleanup failures", () => {
     expect(fs.unlink).toHaveBeenCalledTimes(1);
     expect(console.error).toHaveBeenCalledWith(
       "Failed to delete product images",
-      [expect.any(Error)],
+      [{ path: expect.any(String), error: expect.any(Error) }],
     );
   });
 });

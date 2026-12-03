@@ -1,23 +1,27 @@
 const fs = require("node:fs/promises");
 
 const deleteUploadedFiles = async (files) => {
-  if (!files) return;
+  if (!files) return [];
 
   const fileList = Array.isArray(files) ? files : [files];
+  const errors = [];
 
   await Promise.all(
     fileList.map(async (file) => {
-      if (!file.path) return;
+      const filePath = typeof file === "string" ? file : file?.path;
+      if (!filePath) return;
 
       try {
-        await fs.unlink(file.path);
+        await fs.unlink(filePath);
       } catch (err) {
         if (err.code !== "ENOENT") {
-          console.error("Failed to delete uploaded file:", err);
+          errors.push({ path: filePath, error: err });
         }
       }
     })
   );
+
+  return errors;
 };
 
 module.exports = deleteUploadedFiles;

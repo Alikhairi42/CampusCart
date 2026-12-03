@@ -5,7 +5,10 @@ const validate = (schema, source = "body") => async  (req, res, next) => {
   try
   {
       if (!result.success) {
-      await deleteUploadedFiles(req.files || req.file);
+      const cleanupErrors = await deleteUploadedFiles(req.files || req.file);
+      for (const cleanupError of cleanupErrors) {
+        console.error("Failed to delete uploaded file:", cleanupError);
+      }
       const fieldErrors = result.error.flatten().fieldErrors;
       const firstErrorMessage = Object.values(fieldErrors).flat()[0] || "Please check your input data";
       return res.status(400).json({

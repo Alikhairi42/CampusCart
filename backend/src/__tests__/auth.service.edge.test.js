@@ -1,6 +1,5 @@
 jest.mock("../../prisma/models/user.model", () => ({
-  findUserByEmail: jest.fn(),
-  findUserByUsername: jest.fn(),
+  FindUniqueUser: jest.fn(),
   createUser: jest.fn(),
   updateUser: jest.fn(),
 }));
@@ -28,8 +27,7 @@ describe("authentication presence edge cases", () => {
     jest.clearAllMocks();
     process.env.JWT_SECRET = "auth-service-edge-test";
     process.env.JWT_EXPIRES_IN = "1h";
-    userModel.findUserByEmail.mockResolvedValue({ ...USER });
-    userModel.findUserByUsername.mockResolvedValue(null);
+    userModel.FindUniqueUser.mockResolvedValue({ ...USER });
     userModel.createUser.mockResolvedValue({ ...USER, lastSeenAt: null });
     userModel.updateUser.mockImplementation(async (id, updates) => ({
       ...USER,
@@ -39,7 +37,7 @@ describe("authentication presence edge cases", () => {
   });
 
   it("records online presence at registration instead of returning conflicting state", async () => {
-    userModel.findUserByEmail.mockResolvedValue(null);
+    userModel.FindUniqueUser.mockResolvedValue(null);
     const { user } = await authService.registerUser({
       email: USER.email,
       username: USER.username,
