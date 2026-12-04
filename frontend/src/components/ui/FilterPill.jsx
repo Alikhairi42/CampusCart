@@ -13,10 +13,10 @@ export default function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs rounded-xl cursor-pointer select-none whitespace-nowrap transition ${
+      className={`inline-flex items-center gap-2 px-4 py-2 text-xs rounded-xl cursor-pointer whitespace-nowrap ${
         isSelected
           ? 'bg-indigo-600 text-white font-bold'
-          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
       } ${className}`}
     >
       {Icon && <Icon size={15} />}
@@ -24,7 +24,7 @@ export default function FilterPill({
       {label || children}
 
       {count !== undefined && count !== null && (
-        <span className="text-xs px-1.5 py-0.5 rounded-full bg-black/10">
+        <span className="text-xs px-2 rounded-full bg-black/10">
           {count}
         </span>
       )}

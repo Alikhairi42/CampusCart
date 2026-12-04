@@ -1,5 +1,6 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
+const { authenticator } = require("otplib");
 const app = require("../src/app");
 const authService = require("../src/services/auth.service");
 
@@ -15,6 +16,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   // ================= REGISTER TESTS =================
@@ -29,6 +31,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           lastName: "User",
           phone: "0612345678",
           avatarUrl: "https://example.com/avatar.png",
+          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -50,6 +53,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.phone).toBe("0612345678");
+      expect(userData.twoFactorEnabled).toBe(false);
       expect(res.body.data?.token).toBeUndefined();
 
       const cookies = res.headers["set-cookie"];
@@ -119,6 +123,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           firstName: "Test",
           lastName: "User",
           avatarUrl: null,
+          istwofactore: true,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
         flag: true,
@@ -131,6 +136,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       expect(res.statusCode).toBe(200);
       expect(res.body.data.user.requires2fa).toBe(true);
+      expect(res.body.data.user.twoFactorEnabled).toBe(true);
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -147,6 +153,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           firstName: "Test",
           lastName: "User",
           avatarUrl: null,
+          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -162,6 +169,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("test_user");
+      expect(userData.twoFactorEnabled).toBe(false);
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -214,6 +222,8 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         lastName: "Khairi",
         bio: "CampusCart project owner",
         avatarUrl: null,
+        isOnline: true,
+        istwofactore: true,
       });
 
       const res = await request(app)
@@ -227,6 +237,8 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(userData).toBeDefined();
       expect(userData.username).toBe("abdelali");
       expect(userData.bio).toBe("CampusCart project owner");
+      expect(userData.isOnline).toBe(true);
+      expect(userData.twoFactorEnabled).toBe(true);
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -328,6 +340,37 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(res.statusCode).toBe(400);
       expect(res.body.error.code).toBe("VALIDATION_ERROR");
       expect(authService.disableTwoFactor).not.toHaveBeenCalled();
+    });
+
+    describe("POST /api/auth/2fa/verify-login", () => {
+      it("returns the updated online status after verification", async () => {
+        const twoFactorToken = jwt.sign(
+          { userId: "1", email: "test@student.ma", purpose: "2FA_LOGIN" },
+          process.env.JWT_SECRET,
+          { expiresIn: "5m" },
+        );
+        authService.getUserProfile.mockResolvedValue({
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          istwofactore: true,
+          twoFactorSecret: "test-secret",
+        });
+        authService.setUserPresence.mockResolvedValue({ isOnline: true });
+        jest.spyOn(authenticator, "check").mockReturnValue(true);
+
+        const res = await request(app)
+          .post("/api/auth/2fa/verify-login")
+          .set("Cookie", [`2fa_token=${twoFactorToken}`])
+          .send({ code: "123456" });
+
+        expect(res.statusCode).toBe(200);
+        expect(res.body.data.user.isOnline).toBe(true);
+        expect(res.body.data.user.twoFactorEnabled).toBe(true);
+        expect(authService.setUserPresence).toHaveBeenCalledWith("1", true);
+      });
     });
   });
 });

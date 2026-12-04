@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Button, FormError, FormField } from '../../components/ui';
 
-/**
- * Password-confirmed account deletion modal.
- */
+
+
+
 export default function DeleteAccountModal({ onClose, onConfirmDelete, onSuccess }) {
   const { t } = useTranslation();
   const [password, setPassword] = useState('');

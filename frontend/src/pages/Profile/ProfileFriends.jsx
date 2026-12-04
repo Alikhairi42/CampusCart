@@ -5,9 +5,9 @@ import { Button, Card, EmptyState, FormError } from '../../components/ui';
 import useFriendRequests from './useFriendRequests';
 import FriendListItem from './FriendListItem';
 
-/**
- * Tabbed friends and incoming friend-requests panel on the owner's profile page.
- */
+
+
+
 export default function ProfileFriends({
   friends = [],
   loading = false,
@@ -29,18 +29,18 @@ export default function ProfileFriends({
 
   return (
     <Card className="h-full">
-      <div className="flex items-center gap-1.5 p-1 bg-slate-100/90 rounded-2xl mb-4 border border-slate-200/70">
+      <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl mb-4 border border-slate-200">
         <button
           type="button"
           onClick={() => setActiveTab('friends')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'friends' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'friends' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Users size={15} />
           <span>{t('profile.friends')}</span>
           <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+            className={`text-xs px-2 rounded-full font-bold ${
               activeTab === 'friends' ? 'bg-indigo-50 text-indigo-600' : 'bg-slate-200 text-slate-600'
             }`}
           >
@@ -51,14 +51,14 @@ export default function ProfileFriends({
         <button
           type="button"
           onClick={() => setActiveTab('requests')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'requests' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold cursor-pointer ${
+            activeTab === 'requests' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <UserPlus size={15} />
           <span>{t('profile.friendRequests')}</span>
           {requests.length > 0 && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-600 text-white font-bold">
+            <span className="text-xs px-2 rounded-full bg-indigo-600 text-white font-bold">
               {requests.length}
             </span>
           )}
@@ -74,7 +74,7 @@ export default function ProfileFriends({
           )}
 
           {!loading && friends.length > 0 ? (
-            <div className="flex flex-col gap-2.5 max-h-[580px] overflow-y-auto pr-1 rtl:pr-0 rtl:pl-1 scrollbar-thin">
+            <div className="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1 rtl:pr-0 rtl:pl-1">
               {friends.map((friend) => {
                 const isFriend = friend.isFriend !== false;
                 return (
@@ -88,7 +88,7 @@ export default function ProfileFriends({
                         size="sm"
                         icon={isFriend ? <UserCheck size={13} /> : <UserPlus size={13} />}
                         onClick={() => onToggleFriend?.(friend.id)}
-                        className="text-xs font-bold cursor-pointer px-2.5 py-1"
+                        className="text-xs font-bold cursor-pointer px-3 py-1"
                       >
                         {isFriend ? t('profile.friend') : t('profile.addFriend')}
                       </Button>
@@ -110,7 +110,7 @@ export default function ProfileFriends({
           )}
 
           {!loadingRequests && requests.length > 0 ? (
-            <div className="flex flex-col gap-2.5 max-h-[580px] overflow-y-auto pr-1 rtl:pr-0 rtl:pl-1 scrollbar-thin">
+            <div className="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1 rtl:pr-0 rtl:pl-1">
               {requests.map((reqUser) => {
                 const isProcessing = processingId === reqUser.id;
                 return (
@@ -126,7 +126,7 @@ export default function ProfileFriends({
                           icon={<Check size={13} />}
                           disabled={isProcessing}
                           onClick={() => handleAccept(reqUser)}
-                          className="text-xs font-bold cursor-pointer px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="text-xs font-bold cursor-pointer px-3 py-1 bg-green-600 hover:bg-green-700 text-white"
                         >
                           {t('profile.accept')}
                         </Button>
@@ -137,7 +137,7 @@ export default function ProfileFriends({
                           icon={<X size={13} />}
                           disabled={isProcessing}
                           onClick={() => handleDecline(reqUser)}
-                          className="text-xs font-bold cursor-pointer px-2 py-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                          className="text-xs font-bold cursor-pointer px-2 py-1 text-slate-500 hover:text-red-600 hover:bg-red-50"
                           title={t('profile.decline')}
                         >
                           {t('profile.decline')}

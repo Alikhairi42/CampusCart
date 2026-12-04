@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ImageOff } from 'lucide-react';
 
-/**
- * Product image viewer with thumbnail switcher and fallback placeholder.
- */
+
+
+
 export default function ProductImageGallery({ images = [], title = '', resetKey }) {
   const [activeImg, setActiveImg] = useState(0);
   const [imgError, setImgError] = useState(false);

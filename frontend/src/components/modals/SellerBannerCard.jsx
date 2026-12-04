@@ -3,9 +3,9 @@ import { CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../ui';
 
-/**
- * Clickable seller summary banner displayed at the top of ProductModal.
- */
+
+
+
 export default function SellerBannerCard({ seller, onViewSeller }) {
   const { t } = useTranslation();
 

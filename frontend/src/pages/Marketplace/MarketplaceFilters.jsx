@@ -7,9 +7,9 @@ import { FilterPill, Card } from '../../components/ui';
 
 const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
 
-/**
- * Search bar, sort selector, campus filter pills, and category filter bar.
- */
+
+
+
 export default function MarketplaceFilters({
   search,
   sort,
@@ -43,10 +43,10 @@ export default function MarketplaceFilters({
           <div className="flex items-center gap-2">
             <MapPin size={18} className="text-indigo-600 shrink-0" />
             <div>
-              <span className="text-xs font-bold text-slate-900 block leading-tight">
+              <span className="text-xs font-bold text-slate-900 block">
                 {t('campuses.title')}
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 {campus.toUpperCase() === 'ALL'
                   ? t('campuses.allSubtitle')
                   : `${t('campuses.filterSubtitle')}: ${t(`campuses.${campus.toLowerCase()}`)}`}
@@ -54,7 +54,7 @@ export default function MarketplaceFilters({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {CAMPUSES.map((c) => (
               <FilterPill
                 key={c.id}
@@ -68,7 +68,7 @@ export default function MarketplaceFilters({
       </Card>
 
       <Card rounded="2xl" padding="sm" className="mb-8">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
           {categoriesList.map((cat) => (
             <FilterPill
               key={cat.id}

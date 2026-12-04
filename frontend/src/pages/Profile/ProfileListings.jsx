@@ -15,7 +15,7 @@ export default function ProfileListings({
 
   const gridClass = readOnly
     ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
-    : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+    : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
 
   return (
     <Card>
@@ -26,7 +26,7 @@ export default function ProfileListings({
             <Store className="text-indigo-600" size={20} />
             <span>{readOnly ? t('profile.productsOnSale') : t('profile.myListings')}</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-400 mt-1">
             {listings.length} {t('profile.itemsListed')}
           </p>
         </div>

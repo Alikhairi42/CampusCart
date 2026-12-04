@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, FormField } from '../../components/ui';
 import useTwoFactorSettings from './useTwoFactorSettings';
 
-/**
- * Two-factor authentication setup (QR + verification) and disable controls inside SettingsModal.
- */
+
 export default function TwoFactorSettingsSection({ isOpen, onMessage }) {
   const { t } = useTranslation();
   const {
@@ -96,7 +94,7 @@ export default function TwoFactorSettingsSection({ isOpen, onMessage }) {
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {is2faEnabled !== true && (
         <Button type="button" variant="primary" size="sm" fullWidth isLoading={busy2fa} onClick={handleStartSetup}>
           {t('profile.enableTwoFactor')}

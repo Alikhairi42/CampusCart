@@ -4,9 +4,8 @@ import { UserPlus, UserCheck, UserX, Check, X } from 'lucide-react';
 import { Button, FormError } from '../../components/ui';
 import useFriendshipStatus from './useFriendshipStatus';
 
-/**
- * Renders friendship action controls when viewing another user's profile.
- */
+
+
 export default function FriendActionButton({ targetUserId, currentUser }) {
   const { t } = useTranslation();
   const {
@@ -27,7 +26,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
   const isDisabled = friendLoading || friendChecking;
 
   return (
-    <div className="flex flex-col items-center sm:items-end gap-1.5 shrink-0">
+    <div className="flex flex-col items-center sm:items-end gap-2 shrink-0">
       {friendStatus === 'incoming' ? (
         <div className="flex items-center gap-2">
           <Button
@@ -36,7 +35,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
             icon={<Check size={15} />}
             onClick={() => handleRespondRequest('accept')}
             disabled={isDisabled}
-            className="font-bold cursor-pointer bg-emerald-600 hover:bg-emerald-700"
+            className="font-bold cursor-pointer bg-green-600 hover:bg-green-700"
           >
             {t('profile.accept')}
           </Button>
@@ -46,7 +45,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
             icon={<X size={15} />}
             onClick={() => handleRespondRequest('decline')}
             disabled={isDisabled}
-            className="font-bold cursor-pointer text-rose-600 hover:bg-rose-50"
+            className="font-bold cursor-pointer text-red-600 hover:bg-red-50"
           >
             {t('profile.decline')}
           </Button>

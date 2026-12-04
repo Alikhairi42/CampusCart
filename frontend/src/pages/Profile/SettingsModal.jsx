@@ -8,9 +8,9 @@ import { Modal, Button, FormError } from '../../components/ui';
 import TwoFactorSettingsSection from './TwoFactorSettingsSection';
 import DeleteAccountModal from './DeleteAccountModal';
 
-/**
- * Account settings modal managing 2FA configuration, GDPR export, and account deletion.
- */
+
+
+
 export default function SettingsModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { deleteAccount } = useAuth();
@@ -61,18 +61,18 @@ export default function SettingsModal({ isOpen, onClose }) {
       isOpen={isOpen}
       onClose={handleClose}
       title={t('profile.accountSettings')}
-      className="max-h-[90vh] overflow-y-auto"
+      className="max-h-screen overflow-y-auto"
     >
       <div className="space-y-4">
         {msg?.type === 'success' ? (
-          <p className="text-xs font-medium text-green-600 text-center">{msg.text}</p>
+          <p className="text-xs font-bold text-green-600 text-center">{msg.text}</p>
         ) : (
           <FormError message={msg?.text} align="center" />
         )}
 
         <TwoFactorSettingsSection isOpen={isOpen} onMessage={setMsg} />
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <Button
             type="button"
             variant="secondary"

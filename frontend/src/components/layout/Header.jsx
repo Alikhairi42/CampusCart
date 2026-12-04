@@ -12,9 +12,7 @@ const getNavTabClass = ({ isActive }) =>
     isActive ? 'bg-indigo-50 text-indigo-600 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
   }`;
 
-/**
- * Sticky application header with navigation, language switcher, and auth actions.
- */
+
 export default function Header() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();

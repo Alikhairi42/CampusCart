@@ -4,9 +4,9 @@ import { Mail, Phone, Settings, LogOut, Pencil, MapPin, CheckCircle } from 'luci
 import { Avatar, Badge, Button, Card } from '../../components/ui';
 import FriendActionButton from './FriendActionButton';
 
-/**
- * Profile summary header showing user avatar, metadata, bio, and owner/visitor actions.
- */
+
+
+
 export default function ProfileHeaderCard({
   profileUser,
   isOwnProfile,
@@ -21,7 +21,7 @@ export default function ProfileHeaderCard({
     `${profileUser.firstName || ''} ${profileUser.lastName || ''}`.trim() || profileUser.username || '';
 
   return (
-    <Card className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+    <Card className="flex flex-col sm:flex-row items-center gap-6">
       <div className="shrink-0">
         <Avatar
           size="2xl"
@@ -31,28 +31,28 @@ export default function ProfileHeaderCard({
         />
       </div>
 
-      <div className="flex-grow text-center sm:text-left rtl:sm:text-right">
+      <div className="flex-1 text-center sm:text-left rtl:sm:text-right">
         <div className="flex items-center justify-center sm:justify-start gap-2">
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">{displayName}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{displayName}</h1>
           {!isOwnProfile && <CheckCircle size={18} className="text-indigo-600 shrink-0" />}
         </div>
 
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-500 mt-2">
           {isOwnProfile && profileUser.email && (
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <Mail size={14} className="text-slate-400" /> {profileUser.email}
             </span>
           )}
           {isOwnProfile && profileUser.phone && (
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <Phone size={14} className="text-slate-400" /> {profileUser.phone}
             </span>
           )}
           {!isOwnProfile && profileUser.username && (
-            <span className="font-medium">@{profileUser.username}</span>
+            <span>@{profileUser.username}</span>
           )}
           {profileUser.campus && (
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <MapPin size={14} className="text-slate-400" />{' '}
               {t(`campuses.${profileUser.campus.toLowerCase()}`, profileUser.campus)}
             </span>
@@ -61,7 +61,7 @@ export default function ProfileHeaderCard({
             <Badge
               variant={profileUser.isOnline ? 'success' : 'neutral'}
               size="sm"
-              className="py-0.5 px-2"
+              className="px-2 py-1"
             >
               {profileUser.isOnline ? t('profile.online') : t('profile.offline')}
             </Badge>
@@ -82,7 +82,7 @@ export default function ProfileHeaderCard({
             size="sm"
             icon={<Pencil size={14} />}
             onClick={onEditProfile}
-            className="bg-indigo-50 border-indigo-100 hover:bg-indigo-100 text-indigo-600 font-bold"
+            className="bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-600 font-bold"
           >
             {t('profile.editProfile')}
           </Button>
@@ -100,7 +100,7 @@ export default function ProfileHeaderCard({
             size="icon"
             icon={<LogOut size={18} />}
             onClick={onLogout}
-            className="hover:bg-rose-50 text-rose-500 hover:border-rose-200"
+            className="hover:bg-red-50 text-red-600 hover:border-red-200"
             title={t('profile.logOut')}
           />
         </div>

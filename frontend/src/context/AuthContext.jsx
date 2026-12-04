@@ -65,23 +65,42 @@ export function AuthProvider({ children }) {
   };
 
 
-  const handleAuth = (apiCall, fallback = i18n.t('errors.loginFailed')) =>
-    runAuthRequest(apiCall, fallback, async (res) => {
-      const authUser = res.data?.data?.user;
-      if (!authUser) return parseApiError(res.data, fallback);
-
-      if (authUser.requires2fa) {
-        setUser(null);
-        setPending2fa(true);
-        return { success: true, requires2fa: true, data: authUser };
+  const handleAuth = async (apiCall, fallbackMessage = i18n.t('errors.loginFailed')) => {
+    try {
+      const res = await apiCall();
+      if (res.ok && res.data?.data?.user) {
+        if (res.data.data.user.requires2fa) {
+          setUser(null);
+          setPending2fa(true);
+          return { success: true, requires2fa: true, data: res.data.data.user };
+        }
+        const finalUser = await loadAuthenticatedUser(res.data.data.user, false);
+        return { success: true, data: finalUser };
       }
+      return parseApiError(res.data, fallbackMessage);
+    } catch {
+      return { success: false, message: i18n.t('errors.networkError') };
+    }
+  };
 
-      return { success: true, data: await loadAuthenticatedUser(authUser) };
-    });
+  const login = (credentials) =>
+    handleAuth(() => apiloginUser(credentials), i18n.t('errors.invalidCredentials'));
+  const register = (regData) =>
+    handleAuth(() => apiregisterUser(regData), i18n.t('errors.registrationFailed'));
 
-  const login = (creds) => handleAuth(() => apiloginUser(creds), i18n.t('errors.invalidCredentials'));
-  const register = (data) => handleAuth(() => apiregisterUser(data), i18n.t('errors.registrationFailed'));
-  const verify2faLogin = (code) => handleAuth(() => apiverify2FALogin(code), i18n.t('auth.invalidTwoFactorCode'));
+  const verify2faLogin = async (code) => {
+    try {
+      const res = await apiverify2FALogin(code);
+      if (res.ok && res.data?.data?.user) {
+        const finalUser = await loadAuthenticatedUser(res.data.data.user, true);
+        return { success: true, data: finalUser };
+      }
+      return parseApiError(res.data, i18n.t('auth.invalidTwoFactorCode'));
+    } catch {
+      return { success: false, message: i18n.t('errors.networkError') };
+    }
+  };
+
   const cancel2faChallenge = () => setPending2fa(false);
 
   const toggle2FA = (apiCall, enabled, fallback) =>

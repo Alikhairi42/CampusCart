@@ -48,6 +48,7 @@ const register = async (req, res, next) => {
           avatarUrl: user.avatarUrl,
           isOnline: user.isOnline,
           phone: user.phone,
+          twoFactorEnabled: Boolean(user.istwofactore),
         },
       },
     });
@@ -97,6 +98,7 @@ const login = async (req, res, next) => {
           phone: user.phone,
           campus: user.campus,
           isOnline: user.isOnline,
+          twoFactorEnabled: Boolean(flag),
         },
       },
     });
@@ -124,6 +126,7 @@ const getMe = async (req, res, next) => {
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
           isOnline: user.isOnline,
+          twoFactorEnabled: Boolean(user.istwofactore),
           products: user.products,
         },
       },
@@ -225,7 +228,7 @@ const verify_2fa_login = async (req, res, next) => {
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
 
-    await authService.setUserPresence(user.id, true);
+    const updatedUser = await authService.setUserPresence(user.id, true);
 
     res.clearCookie("2fa_token", {
       httpOnly: true,
@@ -248,8 +251,9 @@ const verify_2fa_login = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: updatedUser.isOnline,
           phone: user.phone,
+          twoFactorEnabled: Boolean(user.istwofactore),
         },
       },
     });

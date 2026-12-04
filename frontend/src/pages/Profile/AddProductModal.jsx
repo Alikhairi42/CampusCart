@@ -5,9 +5,7 @@ import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } fro
 import useAddProductForm from './useAddProductForm';
 import ProductImageUploader from './ProductImageUploader';
 
-/**
- * Modal for publishing a new marketplace listing with campus, category, and photos.
- */
+
 export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
   const {
@@ -27,7 +25,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       isOpen={isOpen}
       onClose={handleClose}
       title={t('profile.addNewListing')}
-      className="max-h-[90vh] overflow-y-auto"
+      className="max-h-screen overflow-y-auto"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormField
@@ -40,11 +38,11 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
         />
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center justify-between mb-2">
             <label className="block text-xs font-bold text-slate-700">
               {t('campuses.title')}
             </label>
-            <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">
               {t(`campuses.${productForm.campus?.toLowerCase()}`)}
             </span>
           </div>
@@ -71,7 +69,6 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
             placeholder="0.00"
             value={productForm.price}
             onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
-            className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             required
           />
 

@@ -4,9 +4,8 @@ import { Modal, FormField, Textarea, Select, Button, FormError } from '../../com
 import useEditProfileForm from './useEditProfileForm';
 import ProfileAvatarPicker from './ProfileAvatarPicker';
 
-/**
- * Modal for editing the authenticated user's profile fields and avatar.
- */
+
+
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const {
@@ -27,7 +26,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
       onClose={onClose}
       title={t('profile.editProfile')}
       subtitle={t('profile.editProfileDesc')}
-      className="max-h-[90vh] overflow-y-auto"
+      className="max-h-screen overflow-y-auto"
     >
       <ProfileAvatarPicker
         avatarUrl={profileForm.avatarUrl}
@@ -36,7 +35,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
         onRemove={handleRemovePhoto}
       />
 
-      <form className="space-y-3.5" onSubmit={handleSubmit}>
+      <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="flex gap-3">
           <div className="w-1/2">
             <FormField

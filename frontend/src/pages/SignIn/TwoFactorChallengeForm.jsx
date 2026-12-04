@@ -5,9 +5,9 @@ import { useAuth } from '../../context';
 import { isValidTwoFactorCode } from '../../utils/validation';
 import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
 
-/**
- * Two-factor authentication challenge form shown after password login when 2FA is enabled.
- */
+
+
+
 export default function TwoFactorChallengeForm({ footer }) {
   const { t } = useTranslation();
   const { verify2faLogin, cancel2faChallenge } = useAuth();

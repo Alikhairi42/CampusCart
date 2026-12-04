@@ -5,9 +5,9 @@ import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError, Checkbox } from '../../components/ui';
 import useSignUpForm from './useSignUpForm';
 
-/**
- * Registration page for creating a new CampusCart student account.
- */
+
+
+
 export default function SignUp() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -26,7 +26,7 @@ export default function SignUp() {
   const footerContent = (
     <p className="text-sm text-slate-500">
       {t('auth.alreadyHaveAccount')}{' '}
-      <Link to="/signin" className="text-indigo-600 font-semibold hover:underline">
+      <Link to="/signin" className="text-indigo-600 font-bold hover:underline">
         {t('auth.signIn')}
       </Link>
     </p>
@@ -109,7 +109,7 @@ export default function SignUp() {
             to="/privacypolicy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 font-semibold hover:underline"
+            className="text-indigo-600 font-bold hover:underline"
           >
             {t('auth.privacyPolicy')}
           </Link>

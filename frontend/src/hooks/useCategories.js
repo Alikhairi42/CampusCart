@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { apiGetCategories } from '../api';
 
-/**
- * Fetch product categories from `/api/category` when `enabled` is true.
- */
+
+
 export default function useCategories(enabled = true) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(Boolean(enabled));

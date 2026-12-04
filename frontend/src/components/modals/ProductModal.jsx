@@ -6,9 +6,9 @@ import { Modal, Button } from '../ui';
 import SellerBannerCard from './SellerBannerCard';
 import ProductImageGallery from './ProductImageGallery';
 
-/**
- * Product details modal showing seller info, image gallery, and listing details.
- */
+
+
+
 export default function ProductModal({ isOpen, product, onClose }) {
   const { t } = useTranslation();
   const navigate = useNavigate();

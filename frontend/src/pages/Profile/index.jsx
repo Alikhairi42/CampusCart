@@ -13,10 +13,10 @@ import SettingsModal from './SettingsModal';
 import AddProductModal from './AddProductModal';
 import EditProfileModal from './EditProfileModal';
 
-/**
- * Unified Profile page: renders editable owner dashboard on `/profile` (or `/profile/:ownId`)
- * and public seller/friend view on `/profile/:id`.
- */
+
+
+
+
 export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -52,13 +52,13 @@ export default function Profile() {
   const profileUser = isOwnProfile ? currentUser : publicProfile;
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans pb-20">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+    <div className="min-h-screen bg-slate-50 pb-20">
+      <main className="max-w-7xl mx-auto px-6 pt-8 space-y-8">
         {!isOwnProfile && (
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer transition-colors"
+            className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 cursor-pointer"
           >
             <ArrowLeft size={16} className="rtl:rotate-180" />
             <span>{t('common.back')}</span>
@@ -67,7 +67,7 @@ export default function Profile() {
 
         {!isOwnProfile && publicLoading && (
           <div className="py-20 flex justify-center items-center text-slate-400">
-            <span className="text-sm font-medium">{t('common.loading')}</span>
+            <span className="text-sm">{t('common.loading')}</span>
           </div>
         )}
 
@@ -93,8 +93,8 @@ export default function Profile() {
             />
 
             {isOwnProfile ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-5 xl:col-span-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="lg:col-span-1">
                   <ProfileFriends
                     friends={friends}
                     loading={loadingFriends}
@@ -105,7 +105,7 @@ export default function Profile() {
                   />
                 </div>
 
-                <div className="lg:col-span-7 xl:col-span-8">
+                <div className="lg:col-span-2">
                   <ProfileListings
                     listings={myListings}
                     onNewListing={() => setIsAddProductOpen(true)}

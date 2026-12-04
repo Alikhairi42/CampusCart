@@ -14,9 +14,7 @@ const resolveCurrentLang = (lang) => {
   return 'en';
 };
 
-/**
- * Language switcher supporting both desktop dropdown and mobile grid layouts.
- */
+
 export default function LanguageSwitcher({ variant = 'dropdown', onSelect }) {
   const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);

@@ -12,7 +12,7 @@ export default function Select({
   return (
     <div className="w-full flex flex-col mb-4">
       {label && (
-        <label className="block text-xs font-bold text-gray-700 mb-1">
+        <label className="text-xs font-bold text-slate-700 mb-1">
           {label}
         </label>
       )}
@@ -20,8 +20,8 @@ export default function Select({
       <select
         value={value}
         onChange={onChange}
-        className={`w-full bg-white border border-gray-200 rounded-xl ${
-          size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
+        className={`w-full bg-white border border-slate-200 rounded-xl ${
+          size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
         } outline-none cursor-pointer focus:border-indigo-600 ${className}`}
         {...props}
       >

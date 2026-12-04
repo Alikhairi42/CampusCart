@@ -5,9 +5,9 @@ import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
 import TwoFactorChallengeForm from './TwoFactorChallengeForm';
 
-/**
- * Sign-in page supporting email/password login and optional 2FA challenge step.
- */
+
+
+
 export default function SignIn() {
   const { t } = useTranslation();
   const { user, pending2fa, login } = useAuth();
@@ -45,7 +45,7 @@ export default function SignIn() {
   const footerContent = (
     <p className="text-sm text-slate-500">
       {t('auth.dontHaveAccount')}{' '}
-      <Link to="/signup" className="text-indigo-600 font-semibold hover:underline">
+      <Link to="/signup" className="text-indigo-600 font-bold hover:underline">
         {t('auth.signUp')}
       </Link>
     </p>
