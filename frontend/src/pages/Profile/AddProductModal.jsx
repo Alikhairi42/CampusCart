@@ -204,6 +204,9 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
       }
 
       handleClose();
+      if (onAdd) {
+        window.location.reload();
+      }
     } catch (err) {
       setError(err?.message || t('errors.publishListingFailed'));
     } finally {

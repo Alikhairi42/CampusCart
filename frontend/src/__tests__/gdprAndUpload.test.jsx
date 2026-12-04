@@ -50,7 +50,7 @@ describe('GDPR flows and upload validation', () => {
             : jsonRes({ success: true, data: { user: { id: 'u1', email: 'a@b.com' } } });
         }
         if (url.endsWith('/gdpr/export')) return jsonRes({ id: 'u1', email: 'a@b.com' });
-        if (url.endsWith('/gdpr/delete')) {
+        if (url.endsWith('/gdpr')) {
           return JSON.parse(opts.body).password === 'Password123!'
             ? jsonRes({ success: true, pendingConfirmation: true })
             : jsonRes({ success: false, error: { message: 'Incorrect password' } }, 401);

@@ -139,7 +139,7 @@ export const exportGdprData = () =>
   });
 
 export const apideleteGdprAccount = (password) =>
-  request("/gdpr/delete", {
+  request("/gdpr", {
     method: "DELETE",
     body: JSON.stringify({ password }),
   });

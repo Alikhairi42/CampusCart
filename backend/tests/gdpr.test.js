@@ -133,9 +133,9 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
   });
 
   // ================= DELETE ACCOUNT TESTS =================
-  describe("DELETE /api/gdpr/delete", () => {
+  describe("DELETE /api/gdpr", () => {
     it("❌ Returns 401 if unauthenticated", async () => {
-      const res = await request(app).delete("/api/gdpr/delete").send({ password: VALID_PASSWORD });
+      const res = await request(app).delete("/api/gdpr").send({ password: VALID_PASSWORD });
       expect(res.statusCode).toBe(401);
     });
 
@@ -143,7 +143,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       prisma.user.findUnique.mockResolvedValue(null);
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
@@ -159,7 +159,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({});
 
@@ -175,7 +175,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: "WrongPassword!" });
 
@@ -192,7 +192,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
@@ -242,7 +242,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       emailService.sendDeletionLinkEmail.mockResolvedValue(false);
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
@@ -269,7 +269,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       delete process.env.PUBLIC_BASE_URL;
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 

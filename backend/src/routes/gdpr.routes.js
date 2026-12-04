@@ -6,7 +6,7 @@ const gdprController = require("../controllers/gdpr.controller");
 router.get("/export", verifyToken, gdprController.Exportdata);
 
 
-router.delete("/delete", verifyToken, gdprController.DeleteAccount);
+router.delete("/", verifyToken, gdprController.DeleteAccount);
 router.get("/confirm-delete", gdprController.confirmDeletePage);
 router.post("/confirm-delete", gdprController.confirmDelete);
 
