@@ -48,6 +48,7 @@ const register = async (req, res, next) => {
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(user.lastSeenAt),
           phone: user.phone,
+          twoFactorEnabled: Boolean(user.istwofactore),
         },
       },
     });
@@ -97,6 +98,7 @@ const login = async (req, res, next) => {
           phone: user.phone,
           campus: user.campus,
           isOnline: isUserOnline(user.lastSeenAt),
+          twoFactorEnabled: Boolean(flag || user.istwofactore),
         },
       },
     });
@@ -124,6 +126,7 @@ const getMe = async (req, res, next) => {
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(user.lastSeenAt),
+          twoFactorEnabled: Boolean(user.istwofactore),
           products: user.products,
         },
       },
@@ -247,6 +250,7 @@ const verify_2fa_login = async (req, res, next) => {
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(updatedUser.lastSeenAt),
           phone: user.phone,
+          twoFactorEnabled: true,
         },
       },
     });
