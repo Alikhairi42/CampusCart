@@ -2,21 +2,8 @@ const AppError = require("../utils/AppError");
 const productModel = require("../../prisma/models/product.model");
 const categoryModel = require("../../prisma/models/category.model");
 const path = require("path");
-const fs = require("fs/promises");
-
-const delete_images = async (images) => {
-  const errors = [];
-  for (const image of images) {
-    try {
-      await fs.unlink(image.path);
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        errors.push(error);
-      }
-    }
-  }
-  return errors;
-};
+const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
+const {isUserOnline} =  require("../services/presence.service");
 
 const PRODUCT_SELECT = {
   id: true,
@@ -33,7 +20,7 @@ const PRODUCT_SELECT = {
       id: true,
       username: true,
       avatarUrl: true,
-      isOnline: true,
+      lastSeenAt: true,
     },
   },
 };
@@ -71,6 +58,8 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
   });
   for (const product of products) {
     product.price = Number(product.price);
+    if (product.seller)
+      product.seller.isOnline = isUserOnline(product.seller.lastSeenAt);
   }
   const totalPages = Math.ceil(totalProducts / 12);
   return { products, totalPages, totalProducts };
@@ -102,9 +91,9 @@ const postProduct = async (sellerId, body, files = []) => {
     product.price = Number(product.price);
     return product;
   } catch (error) {
-    const errors = await delete_images(files);
+    const errors = await deleteUploadedFiles(files);
     if (errors.length > 0) 
-      console.error("Error is deleting images " + errors);
+      console.error("Failed to delete uploaded product images", errors);
     throw error;
   }
 };
@@ -123,7 +112,7 @@ const deleteProduct = async (productId, sellerId) => {
   }
   try {
     await productModel.deleteProductById(productId, sellerId);
-    const errors = await delete_images(
+    const errors = await deleteUploadedFiles(
       product.images.map((image) => ({
         path: path.join(__dirname, "../../", image.url),
       })),

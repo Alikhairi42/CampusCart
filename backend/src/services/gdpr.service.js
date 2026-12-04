@@ -5,35 +5,7 @@ const AppError = require("../utils/AppError");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
-const fs = require("fs/promises");
-
-const delete_avatar = async (avatarUrl) => {
-  if (!avatarUrl) 
-    return;
-  const avatarPath = path.join(__dirname, "../../", avatarUrl);
-  try {
-    await fs.unlink(avatarPath);
-  }catch (error) {
-    if (error.code !== "ENOENT") {
-      throw new AppError("Failed to delete avatar", 500, "AVATAR_DELETE_FAILED");
-    }
-  }
-};
-
-const delete_images = async (images) => {
-  const errors = [];
-  for (const image of images) {
-    try {
-      const imagePath = path.join(__dirname, "../../", image);
-      await fs.unlink(imagePath);
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        errors.push(error);
-      }
-    }
-  }
-  return errors;
-};
+const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
 
 const Exportdata = async (id) => {
   const user = await gdprModel.findFullUserData(id);
@@ -66,15 +38,15 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
   const token = crypto.randomBytes(32).toString("hex");
   const expiresAt = new Date();
   expiresAt.setMinutes(expiresAt.getMinutes() + 15);
-  await gdprModel.saveDeleteToken(id, token, expiresAt);
+  const deletionRequest = await gdprModel.createDeleteRequest(id, token, expiresAt);
   const link = `${baseUrl}/api/gdpr/confirm-delete?token=${token}`;
-  await gdprModel.creategdprrequest(id, "DELETE", "PENDING");
   const emailSent = await emailService.sendDeletionLinkEmail(
     user.email,
     user.username,
     link,
   );
   if (!emailSent) {
+    await gdprModel.failDeleteRequest(id, deletionRequest.id, token);
     throw new AppError(
       "Could not send the deletion confirmation email. Please try again.",
       503,
@@ -94,24 +66,30 @@ const confirmDelete = async (token) => {
   const user = await userModel.findUserById(saved_token.userId);
   if (!user) 
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
-  await delete_avatar(user.avatarUrl);
-  const images = await gdprModel.getUserImages(user.id);
-  const errors = await delete_images(images);
-  if (errors.length > 0) {
-    throw new AppError("Failed to delete some images", 500, "IMAGE_DELETE_FAILED");
-  }
   const user_info = {
     email: user.email,
     username: user.username,
     id: user.id,
   };
+  const images = await gdprModel.getUserImages(user.id);
   await gdprModel.completeDelete(saved_token.userId, token);
   const emailSent = await emailService.sendDeletionEmail(
     user_info.email,
     user_info.username,
   );
+  const imagePaths = images.map((image) =>
+    path.join(__dirname, "../../", image),
+  );
+  if (user.avatarUrl) {
+    imagePaths.push(path.join(__dirname, "../../", user.avatarUrl));
+  }
+  const cleanupErrors = await deleteUploadedFiles(imagePaths);
   if (!emailSent) {
     console.error("Account was deleted, but its the email was not sent");
+  }
+  if (cleanupErrors.length > 0) {
+    console.error("Some cleanup operations failed during account deletion:", cleanupErrors);
+    throw new AppError("Failed to delete some images", 500, "IMAGE_DELETE_FAILED");
   }
   return { success: true };
 };

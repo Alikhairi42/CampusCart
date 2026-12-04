@@ -3,17 +3,18 @@ const jwt = require("jsonwebtoken");
 const { authenticator } = require("otplib");
 const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
+const { setUserPresence } = require("./presence.service");
 
 //===============this is ali's part===========================================
 
 const registerUser = async({email, username, password, firstName, lastName, avatarUrl , gdprConsent, phone}) =>{
   
-  const existingUser = await userModel.findUserByEmail(email);
+  const existingUser = await userModel.FindUniqueUser({ email });
   if (existingUser) {
     throw new AppError("Email already registered", 409, "EMAIL_EXISTS");
   }
 
-  const existingUsername = await userModel.findUserByUsername(username);
+  const existingUsername = await userModel.FindUniqueUser({ username });
   if (existingUsername) {
     throw new AppError("Username already taken", 409, "USERNAME_EXISTS");
   }
@@ -36,19 +37,14 @@ const registerUser = async({email, username, password, firstName, lastName, avat
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
+  const updatedUser = await setUserPresence(newUser.id, true);
 
-  await userModel.updateUser(newUser.id, {
-    isOnline: true,
-    lastSeenAt: null,
-  });
-  newUser.isOnline = true;
-
-  return { user: newUser, token };
+  return { user: updatedUser, token };
 };
 
 const loginUser = async (email, password) => {
 
-  const user = await userModel.findUserByEmail(email);
+  const user = await userModel.FindUniqueUser({ email });
   if (!user) {
     throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
   }
@@ -63,37 +59,19 @@ const loginUser = async (email, password) => {
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 
+  let updatedUser = user;
   const flag = user.istwofactore
+  let authenticatedUser = user;
   if (!flag) {
-    await userModel.updateUser(user.id, {
-      isOnline: true,
-      lastSeenAt: null,
-    });
-    user.isOnline = true;
+    authenticatedUser = await setUserPresence(user.id, true);
   }
-  return { user, token ,flag};
+  return { user: authenticatedUser, token ,flag};
 };
 
-const setUserPresence = async (userId, isOnline) => {
-  try {
-    let lastSeenAt = null;
-    if (!isOnline) {
-      lastSeenAt = new Date();
-    }
-    return await userModel.updateUser(userId, {
-      isOnline,
-      lastSeenAt
-    });
-  } catch (error) {
-    if (error.code === "P2025")
-      throw new AppError("User not found", 404, "USER_NOT_FOUND");
 
-    throw error;
-  }
-};
-
+//=============salah edited this part========================//
 const getUserProfile = async (userId) => {
-  const user = await userModel.findUserById(userId);
+  const user = await userModel.findUserById( userId );
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND") ;
   }
@@ -102,6 +80,8 @@ const getUserProfile = async (userId) => {
   }
   return user;
 };
+//===========================================================//
+
 
 const setUp2FA = async(id,update)=>{
   try{
@@ -150,6 +130,5 @@ module.exports = {
   loginUser,
   getUserProfile,
   setUp2FA,
-  disableTwoFactor,
-  setUserPresence,
+  disableTwoFactor
 };

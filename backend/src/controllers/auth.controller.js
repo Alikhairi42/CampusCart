@@ -3,6 +3,7 @@ const { authenticator } = require("otplib");
 const QRcode = require("qrcode");
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
+const {isUserOnline ,setUserPresence} =  require("../services/presence.service");
 
 //===============this is ali's part===========================================
 
@@ -35,7 +36,6 @@ const register = async (req, res, next) => {
       secure: true,
       path: "/",
     });
-
     res.status(201).json({
       success: true,
       data: {
@@ -46,7 +46,7 @@ const register = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           phone: user.phone,
           twoFactorEnabled: Boolean(user.istwofactore),
         },
@@ -97,7 +97,7 @@ const login = async (req, res, next) => {
           avatarUrl: user.avatarUrl,
           phone: user.phone,
           campus: user.campus,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           twoFactorEnabled: Boolean(flag),
         },
       },
@@ -125,7 +125,7 @@ const getMe = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: user.isOnline,
+          isOnline: isUserOnline(user.lastSeenAt),
           twoFactorEnabled: Boolean(user.istwofactore),
           products: user.products,
         },
@@ -139,7 +139,7 @@ const getMe = async (req, res, next) => {
 
 const logout = async (req, res, next) => {
   try {
-    await authService.setUserPresence(req.user.userId, false);
+    await setUserPresence(req.user.userId, false);
     res.clearCookie("token", {
       httpOnly: true,
       secure: true,
@@ -166,7 +166,12 @@ const generate2FA = async (req, res, next) => {
     const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
 
     const qrcode = await QRcode.toDataURL(otpauth);
-    res.json({ success: true, data: { qrcode, secret } });
+    res.json({ 
+      success: true, 
+      data: { 
+        qrcode, 
+        secret } 
+    });
   } catch (error) {
     console.error("generate2FA :", error);
     next(error);
@@ -178,10 +183,7 @@ const enable2FA = async (req, res, next) => {
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId);
     if (!user.twoFactorSecret) {
-      throw new AppError(
-        "Two-factor authentication secret not found",
-        400,
-        "2FA_NOT_SETUP",
+        throw new AppError("Two-factor authentication secret not found",400,"2FA_NOT_SETUP",
       );
     }
 
@@ -209,11 +211,7 @@ const verify_2fa_login = async (req, res, next) => {
     const { code } = req.body;
     const user = await authService.getUserProfile(req.user.userId);
     if (!user.istwofactore) {
-      throw new AppError(
-        "Two-factor authentication is not enabled",
-        400,
-        "2FA_NOT_ENABLED",
-      );
+      throw new AppError("Two-factor authentication is not enabled",400,"2FA_NOT_ENABLED",);
     }
 
     const secret = user.twoFactorSecret;
@@ -227,8 +225,7 @@ const verify_2fa_login = async (req, res, next) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
-
-    const updatedUser = await authService.setUserPresence(user.id, true);
+    const updatedUser = await setUserPresence(user.id, true);
 
     res.clearCookie("2fa_token", {
       httpOnly: true,
@@ -251,7 +248,7 @@ const verify_2fa_login = async (req, res, next) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
-          isOnline: updatedUser.isOnline,
+          isOnline: isUserOnline(updatedUser.lastSeenAt),
           phone: user.phone,
           twoFactorEnabled: Boolean(user.istwofactore),
         },

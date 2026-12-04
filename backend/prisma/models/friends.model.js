@@ -1,4 +1,5 @@
 const prisma = require("../../src/config/prisma");
+const {isUserOnline} =  require("../../src/services/presence.service");
 
 
 const checkship = async(sender, recv)=>{
@@ -24,10 +25,24 @@ const createFriendship = async(sender, recv, status) =>{
 };
 
 const updateFriend = async (id, updates) => {
-  const update_user = await prisma.friendship.update({
+    const update_user = await prisma.friendship.update({
     where: { id },
-    data: updates
+    data: updates,
+    include: {
+      requester: {
+        select: {
+          id: true,
+          username: true,
+          firstName: true,
+          lastName: true,
+          avatarUrl: true,
+          lastSeenAt: true,
+        },
+      },
+    },
   });
+
+  update_user.requester.isOnline = isUserOnline(update_user.requester.lastSeenAt)
   return update_user;
 };
 
@@ -62,7 +77,7 @@ const deleteFriend = async(id)=>{
 }
 
 const getpendigrequest = async(id)=>{
-    return await prisma.friendship.findMany({
+    const  all = await prisma.friendship.findMany({
       where: {
         addresseeId: id,
         status: "PENDING",
@@ -75,16 +90,22 @@ const getpendigrequest = async(id)=>{
             firstName: true,
             lastName: true,
             avatarUrl: true,
-            isOnline: true,
+            lastSeenAt: true
           },
         },
       },
     });
+
+    for (const user of all)
+    {
+      user.requester.isOnline = isUserOnline(user.requester.lastSeenAt);
+    }
+    return all;
 }
 
 const get_my_frinds = async(id)=>{
 
-    return await prisma.friendship.findMany({
+    const all = await prisma.friendship.findMany({
       where:{
         status: "ACCEPTED",
         OR:[
@@ -100,7 +121,8 @@ const get_my_frinds = async(id)=>{
             firstName: true,
             lastName: true,
             avatarUrl: true,
-            isOnline: true,
+            lastSeenAt: true
+
           } 
         },
         addressee: {
@@ -109,12 +131,19 @@ const get_my_frinds = async(id)=>{
               username: true,
               firstName: true,
               lastName: true,
+            lastSeenAt: true,
               avatarUrl: true,
-              isOnline: true,
           }, 
         },
       },
     });
+
+     for (const user of all)
+    {
+      user.requester.isOnline = isUserOnline(user.requester.lastSeenAt);
+      user.addressee.isOnline = isUserOnline(user.addressee.lastSeenAt);
+    }
+    return all;
 }
 
 

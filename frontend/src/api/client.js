@@ -6,7 +6,7 @@ const getBaseUrl = () => {
 };
 
 // One helper that every API call goes through
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = { ...options.headers };
 
@@ -138,7 +138,7 @@ export const exportGdprData = () =>
   });
 
 export const apideleteGdprAccount = (password) =>
-  request("/gdpr/delete", {
+  request("/gdpr", {
     method: "DELETE",
     body: JSON.stringify({ password }),
   });

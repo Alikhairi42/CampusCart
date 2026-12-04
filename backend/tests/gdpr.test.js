@@ -17,6 +17,7 @@ jest.mock("../src/config/prisma", () => {
     },
     deleteToken: {
       upsert: jest.fn(),
+      deleteMany: jest.fn(),
       findUnique: jest.fn(),
       delete: jest.fn(),
     },
@@ -132,9 +133,9 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
   });
 
   // ================= DELETE ACCOUNT TESTS =================
-  describe("DELETE /api/gdpr/delete", () => {
+  describe("DELETE /api/gdpr", () => {
     it("❌ Returns 401 if unauthenticated", async () => {
-      const res = await request(app).delete("/api/gdpr/delete").send({ password: VALID_PASSWORD });
+      const res = await request(app).delete("/api/gdpr").send({ password: VALID_PASSWORD });
       expect(res.statusCode).toBe(401);
     });
 
@@ -142,7 +143,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       prisma.user.findUnique.mockResolvedValue(null);
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
@@ -158,7 +159,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({});
 
@@ -174,7 +175,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: "WrongPassword!" });
 
@@ -191,7 +192,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       });
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
@@ -241,19 +242,34 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       emailService.sendDeletionLinkEmail.mockResolvedValue(false);
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 
       expect(res.statusCode).toBe(503);
       expect(res.body.error.code).toBe("EMAIL_DELIVERY_FAILED");
+      expect(prisma.deleteToken.deleteMany).toHaveBeenCalledWith({
+        where: {
+          userId: USER_ID,
+          token: expect.any(String),
+        },
+      });
+      expect(prisma.gdprRequest.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: "req-1",
+          userId: USER_ID,
+          requestType: "DELETE",
+          status: "PENDING",
+        },
+        data: { status: "FAILED" },
+      });
     });
 
     it("❌ Returns configuration error if public base URL is missing", async () => {
       delete process.env.PUBLIC_BASE_URL;
 
       const res = await request(app)
-        .delete("/api/gdpr/delete")
+        .delete("/api/gdpr")
         .set("Cookie", [`token=${validToken}`])
         .send({ password: VALID_PASSWORD });
 

@@ -1,4 +1,5 @@
 const userService = require("../services/user.service");
+const {isUserOnline} =  require("../services/presence.service");
 
 //===============this is ali's part===========================================
 
@@ -15,8 +16,9 @@ const getPublicProfile = async (req, res, next) => {
         lastName: user.lastName,
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
+        phone: user.phone,
         campus: user.campus,
-        isOnline: user.isOnline, 
+        isOnline: isUserOnline(user.lastSeenAt),
         createdAt: user.createdAt,
         products: user.products
       } 
@@ -34,7 +36,7 @@ const updateMyProfile = async (req, res, next) => {
     }
     if (req.file)
       req.body.avatarUrl = `/uploads/${req.file.filename}`;
-    const updatedUser = await userService.updateMyProfile(req.user.userId, req.body);
+    const updatedUser = await userService.updateMyProfile(req.user.userId, req.body, req.file?.path);
     res.status(200).json({ 
       success: true, 
       data: {
@@ -46,7 +48,8 @@ const updateMyProfile = async (req, res, next) => {
         bio: updatedUser.bio,
         phone: updatedUser.phone, 
         campus: updatedUser.campus,
-        avatarUrl: updatedUser.avatarUrl
+        avatarUrl: updatedUser.avatarUrl,
+        isOnline: isUserOnline(updatedUser.lastSeenAt),
       } 
     });
   } catch (error) {
