@@ -1,7 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import i18n from '../i18n';
-import { apiGetProducts } from '../api/client';
-import { parseApiError } from '../context';
+import { api } from '../api';
 
 export default function useListings(filters = {}) {
   const [listings, setListings] = useState([]);
@@ -20,22 +18,24 @@ export default function useListings(filters = {}) {
     try {
       setLoading(true);
       setError(null);
-      const res = await apiGetProducts(filters);
+      const { campus, categoryId, search, sort, page } = filters;
+      const params = {
+        campus: campus || 'ALL',
+        categoryId: categoryId || 'ALL',
+        ...(search?.trim() && { search: search.trim() }),
+        ...(sort && sort !== 'default' && { sort }),
+        ...(page && { page }),
+      };
 
-      if (res.ok) {
-        setListings(Array.isArray(res.data?.data) ? res.data.data : []);
-        if (res.data?.pagination) {
-          setPagination(res.data.pagination);
-        }
-      } else {
-        setError(parseApiError(res.data).message);
-      }
-    } catch {
-      setError(i18n.t('errors.networkError'));
+      const res = await api.get('/products', { params });
+      setListings(Array.isArray(res?.data) ? res.data : []);
+      if (res?.pagination) setPagination(res.pagination);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [filterKey]);
+  }, [filterKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchListings();

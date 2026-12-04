@@ -3,15 +3,20 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '../i18n';
+import { AxiosError } from 'axios';
 import { AuthProvider } from '../context';
+import { api } from '../api';
 import Profile from '../pages/Profile';
 import ProfileFriends from '../pages/Profile/ProfileFriends';
 
-const jsonRes = (body, status = 200) => ({
-  ok: status >= 200 && status < 300,
-  status,
-  json: async () => body,
-});
+const origAdapter = api.defaults.adapter;
+const apiRes = (config, data, status = 200) => {
+  const res = { status, statusText: status < 300 ? 'OK' : 'Error', headers: {}, config, data };
+  if (status >= 400) {
+    return Promise.reject(new AxiosError(data?.error?.message || 'Error', 'ERR_BAD_RESPONSE', config, {}, res));
+  }
+  return res;
+};
 
 describe('Friend UI backend loading, rollback, and errors', () => {
   beforeEach(async () => {
@@ -19,32 +24,32 @@ describe('Friend UI backend loading, rollback, and errors', () => {
   });
 
   afterEach(() => {
+    api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();
   });
 
   it('loads checkisfriend state on public Profile and rolls back with error on action failure', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url, opts = {}) => {
-        if (url.endsWith('/auth/me')) {
-          return jsonRes({ success: true, data: { user: { id: 'u1', email: 'me@1337.ma' } } });
-        }
-        if (url.endsWith('/users/u2')) {
-          return jsonRes({ success: true, data: { id: 'u2', firstName: 'Sara', lastName: 'User', products: [] } });
-        }
-        if (url.endsWith('/friends/checkisfriend/u2')) {
-          return jsonRes({
-            success: true,
-            data: { id: 'f1', requesterId: 'u1', addresseeId: 'u2', status: 'PENDING' },
-          });
-        }
-        if (url.endsWith('/friends/f1') && opts.method === 'DELETE') {
-          return jsonRes({ success: false, error: { message: 'Could not cancel request' } }, 500);
-        }
-        return jsonRes({ success: false }, 404);
-      })
-    );
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      const method = (config.method || 'get').toUpperCase();
+      if (url.endsWith('/auth/me')) {
+        return apiRes(config, { success: true, data: { user: { id: 'u1', email: 'me@1337.ma' } } });
+      }
+      if (url.endsWith('/users/u2')) {
+        return apiRes(config, { success: true, data: { id: 'u2', firstName: 'Sara', lastName: 'User', products: [] } });
+      }
+      if (url.endsWith('/friends/checkisfriend/u2')) {
+        return apiRes(config, {
+          success: true,
+          data: { id: 'f1', requesterId: 'u1', addresseeId: 'u2', status: 'PENDING' },
+        });
+      }
+      if (url.endsWith('/friends/f1') && method === 'DELETE') {
+        return apiRes(config, { success: false, error: { message: 'Could not cancel request' } }, 500);
+      }
+      return apiRes(config, { success: false }, 404);
+    });
 
     render(
       <AuthProvider>
@@ -67,21 +72,20 @@ describe('Friend UI backend loading, rollback, and errors', () => {
   });
 
   it('rolls back friend request accept on failure and shows backend error in ProfileFriends', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url, opts = {}) => {
-        if (url.endsWith('/friends/requests') && (!opts.method || opts.method === 'GET')) {
-          return jsonRes({
-            success: true,
-            data: [{ id: 'req-1', requester: { id: 'u3', firstName: 'Omar', lastName: 'K', username: 'omar' } }],
-          });
-        }
-        if (url.endsWith('/friends/requests/req-1') && opts.method === 'PUT') {
-          return jsonRes({ success: false, error: { message: 'Failed to accept request' } }, 500);
-        }
-        return jsonRes({ success: false }, 404);
-      })
-    );
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      const method = (config.method || 'get').toUpperCase();
+      if (url.endsWith('/friends/requests') && method === 'GET') {
+        return apiRes(config, {
+          success: true,
+          data: [{ id: 'req-1', requester: { id: 'u3', firstName: 'Omar', lastName: 'K', username: 'omar' } }],
+        });
+      }
+      if (url.endsWith('/friends/requests/req-1') && method === 'PUT') {
+        return apiRes(config, { success: false, error: { message: 'Failed to accept request' } }, 500);
+      }
+      return apiRes(config, { success: false }, 404);
+    });
 
     const onAccepted = vi.fn();
     const onRollback = vi.fn();

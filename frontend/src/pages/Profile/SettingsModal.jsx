@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { useAuth } from '../../context';
-import { exportGdprData } from '../../api';
+import { api, getErrorMessage } from '../../api';
 import { downloadJsonFile } from '../../utils/downloadJson';
 import { Modal, Button, FormError } from '../../components/ui';
 import TwoFactorSettingsSection from './TwoFactorSettingsSection';
@@ -23,15 +23,11 @@ export default function SettingsModal({ isOpen, onClose }) {
     setMsg(null);
     setIsDownloading(true);
     try {
-      const res = await exportGdprData();
-      if (res?.ok && res?.data) {
-        downloadJsonFile(res.data, 'campuscart_data.json');
-        setMsg({ type: 'success', text: t('profile.exportSuccess') });
-      } else {
-        setMsg({ type: 'error', text: res?.data?.error?.message || t('errors.exportFailed') });
-      }
-    } catch {
-      setMsg({ type: 'error', text: t('errors.exportFailed') });
+      const data = await api.get('/gdpr/export');
+      downloadJsonFile(data, 'campuscart_data.json');
+      setMsg({ type: 'success', text: t('profile.exportSuccess') });
+    } catch (err) {
+      setMsg({ type: 'error', text: getErrorMessage(err, t('errors.exportFailed')) });
     } finally {
       setIsDownloading(false);
     }

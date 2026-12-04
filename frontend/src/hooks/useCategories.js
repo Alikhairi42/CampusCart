@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiGetCategories } from '../api';
-
-
+import { api } from '../api';
 
 export default function useCategories(enabled = true) {
   const [categories, setCategories] = useState([]);
@@ -13,11 +11,9 @@ export default function useCategories(enabled = true) {
     let isMounted = true;
     setLoading(true);
 
-    apiGetCategories()
+    api.get('/category')
       .then((res) => {
-        if (isMounted && res.ok && Array.isArray(res.data?.data)) {
-          setCategories(res.data.data);
-        }
+        if (isMounted && Array.isArray(res?.data)) setCategories(res.data);
       })
       .catch(() => {
         if (isMounted) setCategories([]);

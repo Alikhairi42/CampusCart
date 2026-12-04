@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { apiGetPublicProfile } from '../../api';
+import { api } from '../../api';
 
 /**
  * Fetches a public user profile by ID and normalizes its listings with seller metadata.
@@ -21,14 +21,16 @@ export default function usePublicProfile(id, currentUserId) {
     setPublicLoading(true);
     setPublicError(null);
 
-    apiGetPublicProfile(id)
+    api.get(`/users/${id}`)
       .then((res) => {
         if (!isMounted) return;
-        if (res.ok && res.data?.data) setPublicProfile(res.data.data);
-        else setPublicError(res.data?.error?.message || res.data?.message || 'errors.userNotFound');
+        if (res?.data) setPublicProfile(res.data);
+        else setPublicError('errors.userNotFound');
       })
-      .catch(() => {
-        if (isMounted) setPublicError('errors.profileLoadFailed');
+      .catch((err) => {
+        if (!isMounted) return;
+        const serverMsg = err?.response?.data?.error?.message || err?.response?.data?.message;
+        setPublicError(serverMsg || (err?.response ? 'errors.userNotFound' : 'errors.profileLoadFailed'));
       })
       .finally(() => {
         if (isMounted) setPublicLoading(false);

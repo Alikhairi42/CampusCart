@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { request } from '../api/client';
+import { api } from '../api';
 import { useAuth } from '../context';
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
@@ -13,7 +13,7 @@ export default function PresenceHeartbeat() {
 
     const controller = new AbortController();
     const sendHeartbeat = () => {
-      request('/auth/heartbeat', { method: 'POST', signal: controller.signal }).catch(() => {
+      api.post('/auth/heartbeat', null, { signal: controller.signal }).catch(() => {
         // The next heartbeat retries after a network failure.
       });
     };

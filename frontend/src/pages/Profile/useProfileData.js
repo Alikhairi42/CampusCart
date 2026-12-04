@@ -2,13 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseApiError } from '../../context';
 import { buildProductFormData } from '../../utils/productForm';
-import {
-  apiGetMyFriends,
-  apiSendFriendRequest,
-  apiRemoveFriend,
-  apiCreateProduct,
-  apiDeleteProduct,
-} from '../../api';
+import { api } from '../../api';
 import usePublicProfile from './usePublicProfile';
 
 const mapFriendships = (rawFriendships, currentUserId) =>
@@ -41,15 +35,9 @@ export default function useProfileData({ id, isOwnProfile, currentUser }) {
     if (!isOwnProfile || !currentUser?.id) return;
     setLoadingFriends(true);
     setFriendsError('');
-    apiGetMyFriends()
-      .then((res) => {
-        if (!res.ok) {
-          setFriendsError(res.data?.error?.message || res.data?.message || t('errors.generic'));
-          return;
-        }
-        setFriends(mapFriendships(res.data?.data || [], currentUser.id));
-      })
-      .catch(() => setFriendsError(t('errors.networkError')))
+    api.get('/friends')
+      .then((res) => setFriends(mapFriendships(res?.data || [], currentUser.id)))
+      .catch((err) => setFriendsError(err.message))
       .finally(() => setLoadingFriends(false));
   }, [isOwnProfile, currentUser?.id, t]);
 
@@ -62,17 +50,14 @@ export default function useProfileData({ id, isOwnProfile, currentUser }) {
     setFriends(friends.map((f) => (f.id === friendId ? { ...f, isFriend: nextState, isFollowing: nextState } : f)));
     try {
       const res = await (nextState
-        ? apiSendFriendRequest(friendId)
-        : apiRemoveFriend(friend.friendshipId || friendId));
-      if (!res?.ok) {
-        setFriends(oldFriends);
-        setFriendsError(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
-      } else if (nextState && res.data?.data?.id) {
-        setFriends((prev) => prev.map((f) => (f.id === friendId ? { ...f, friendshipId: res.data.data.id } : f)));
+        ? api.post('/friends/requests', { userId: friendId })
+        : api.delete(`/friends/${friend.friendshipId || friendId}`));
+      if (nextState && res?.data?.id) {
+        setFriends((prev) => prev.map((f) => (f.id === friendId ? { ...f, friendshipId: res.data.id } : f)));
       }
-    } catch {
+    } catch (err) {
       setFriends(oldFriends);
-      setFriendsError(t('errors.networkError'));
+      setFriendsError(err.message);
     }
   };
 
@@ -91,15 +76,12 @@ export default function useProfileData({ id, isOwnProfile, currentUser }) {
   const handleSaveProduct = async (p) => {
     const payload = typeof FormData !== 'undefined' && p instanceof FormData ? p : buildProductFormData(p);
     try {
-      const res = await apiCreateProduct(payload);
-      if (res.ok) {
-        const newProd = res.data?.data;
-        if (newProd) setMyListings((prev) => [newProd, ...prev]);
-        return { success: true, data: newProd };
-      }
-      return { success: false, ...parseApiError(res.data) };
-    } catch {
-      return { success: false, message: t('errors.networkError') };
+      const res = await api.post('/products', payload);
+      const newProd = res?.data;
+      if (newProd) setMyListings((prev) => [newProd, ...prev]);
+      return { success: true, data: newProd };
+    } catch (err) {
+      return parseApiError(err);
     }
   };
 
@@ -107,8 +89,8 @@ export default function useProfileData({ id, isOwnProfile, currentUser }) {
     const listingId = itemOrId?.id || itemOrId;
     if (!listingId) return;
     try {
-      const res = await apiDeleteProduct(listingId);
-      if (res.ok) setMyListings((prev) => prev.filter((item) => item.id !== listingId));
+      await api.delete(`/products/${listingId}`);
+      setMyListings((prev) => prev.filter((item) => item.id !== listingId));
     } catch {
       // network error
     }

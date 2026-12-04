@@ -1,13 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  apiCheckIsFriend,
-  apiSendFriendRequest,
-  apiRemoveFriend,
-  apiAcceptFriendRequest,
-  apiRejectFriendRequest,
-} from '../../api';
+import { api } from '../../api';
 
 /**
  * Manages friendship status lookup and optimistic add/remove/accept/decline mutations.
@@ -34,33 +28,27 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
     setFriendChecking(true);
     setFriendError('');
 
-    apiCheckIsFriend(targetUserId)
+    api.get(`/friends/checkisfriend/${targetUserId}`)
       .then((res) => {
         if (!isMounted) return;
-        if (res.ok && res.data?.data) {
-          const ship = res.data.data;
-          if (ship.status === 'ACCEPTED') {
-            setFriendStatus('friend');
-            setFriendshipId(ship.id || null);
-          } else if (ship.status === 'PENDING') {
-            const isIncoming = String(ship.addresseeId) === String(currentUser.id);
-            setFriendStatus(isIncoming ? 'incoming' : 'pending');
-            setFriendshipId(ship.id || null);
-          } else {
-            setFriendStatus('none');
-            setFriendshipId(null);
-          }
+        const ship = res?.data;
+        if (ship?.status === 'ACCEPTED') {
+          setFriendStatus('friend');
+          setFriendshipId(ship.id || null);
+        } else if (ship?.status === 'PENDING') {
+          const isIncoming = String(ship.addresseeId) === String(currentUser.id);
+          setFriendStatus(isIncoming ? 'incoming' : 'pending');
+          setFriendshipId(ship.id || null);
         } else {
           setFriendStatus('none');
           setFriendshipId(null);
-          setFriendError(res.data?.error?.message || res.data?.message || t('errors.generic'));
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!isMounted) return;
         setFriendStatus('none');
         setFriendshipId(null);
-        setFriendError(t('errors.networkError'));
+        setFriendError(err.message);
       })
       .finally(() => {
         if (isMounted) setFriendChecking(false);
@@ -81,17 +69,11 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
 
     try {
       const res = await apiCall();
-      if (res?.ok) {
-        onSuccess?.(res);
-      } else {
-        setFriendStatus(prevStatus);
-        setFriendshipId(prevFriendshipId);
-        setFriendError(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
-      }
-    } catch {
+      onSuccess?.(res);
+    } catch (err) {
       setFriendStatus(prevStatus);
       setFriendshipId(prevFriendshipId);
-      setFriendError(t('errors.networkError'));
+      setFriendError(err.message);
     } finally {
       setFriendLoading(false);
     }
@@ -105,11 +87,11 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
     const nextStatus = friendStatus === 'none' ? 'pending' : 'none';
     const apiCall = () =>
       friendStatus === 'none'
-        ? apiSendFriendRequest(targetUserId)
-        : apiRemoveFriend(friendshipId || targetUserId);
+        ? api.post('/friends/requests', { userId: targetUserId })
+        : api.delete(`/friends/${friendshipId || targetUserId}`);
 
     return runFriendAction(nextStatus, apiCall, (res) => {
-      setFriendshipId(friendStatus === 'none' ? res.data?.data?.id || null : null);
+      setFriendshipId(friendStatus === 'none' ? res?.data?.id || null : null);
     });
   };
 
@@ -118,7 +100,7 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
     const targetId = friendshipId;
     return runFriendAction(
       action === 'accept' ? 'friend' : 'none',
-      () => (action === 'accept' ? apiAcceptFriendRequest(targetId) : apiRejectFriendRequest(targetId)),
+      () => api.put(`/friends/requests/${targetId}`, { action }),
       () => {
         if (action === 'decline') setFriendshipId(null);
       }

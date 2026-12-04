@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
-import { apigenerate2FA } from '../../api';
+import { api } from '../../api';
 import { isValidTwoFactorCode } from '../../utils/validation';
 
 /**
@@ -32,16 +32,16 @@ export default function useTwoFactorSettings({ isOpen, onMessage }) {
     onMessage(null);
     setBusy2fa(true);
     try {
-      const res = await apigenerate2FA();
-      if (res.ok && res.data?.data?.qrcode) {
-        setQrData(res.data.data);
+      const res = await api.get('/auth/2fa/generate');
+      if (res?.data?.qrcode) {
+        setQrData(res.data);
         setCode('');
         setMode2fa('setup');
       } else {
-        onMessage({ type: 'error', text: res.data?.error?.message || t('errors.generic') });
+        onMessage({ type: 'error', text: t('errors.generic') });
       }
-    } catch {
-      onMessage({ type: 'error', text: t('errors.networkError') });
+    } catch (err) {
+      onMessage({ type: 'error', text: err.message });
     } finally {
       setBusy2fa(false);
     }

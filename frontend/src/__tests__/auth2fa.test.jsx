@@ -3,16 +3,21 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '../i18n';
+import { AxiosError } from 'axios';
 import { AuthProvider, useAuth } from '../context';
+import { api } from '../api';
 import SignIn from '../pages/SignIn';
 import Profile from '../pages/Profile';
 import SettingsModal from '../pages/Profile/SettingsModal';
 
-const jsonRes = (body, status = 200) => ({
-  ok: status >= 200 && status < 300,
-  status,
-  json: async () => body,
-});
+const origAdapter = api.defaults.adapter;
+const apiRes = (config, data, status = 200) => {
+  const res = { status, statusText: status < 300 ? 'OK' : 'Error', headers: {}, config, data };
+  if (status >= 400) {
+    return Promise.reject(new AxiosError(data?.error?.message || 'Error', 'ERR_BAD_RESPONSE', config, {}, res));
+  }
+  return res;
+};
 
 function AuthProbe() {
   const { user, pending2fa, loading } = useAuth();
@@ -38,6 +43,7 @@ describe('2FA login challenge and setup UI', () => {
   });
 
   afterEach(() => {
+    api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();
   });
@@ -53,26 +59,26 @@ describe('2FA login challenge and setup UI', () => {
       products: [],
     };
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url, opts = {}) => {
-        if (url.endsWith('/auth/me')) {
-          return authed ? jsonRes({ success: true, data: { user: fullUser } }) : jsonRes({ success: false }, 401);
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      if (url.endsWith('/auth/me')) {
+        return authed
+          ? apiRes(config, { success: true, data: { user: fullUser } })
+          : apiRes(config, { success: false }, 401);
+      }
+      if (url.endsWith('/auth/login')) {
+        return apiRes(config, { success: true, data: { user: { requires2fa: true, id: 'u1', email: 'ali@1337.ma' } } });
+      }
+      if (url.endsWith('/auth/2fa/verify-login')) {
+        if (JSON.parse(config.data).code === '654321') {
+          authed = true;
+          return apiRes(config, { success: true, data: { user: fullUser } });
         }
-        if (url.endsWith('/auth/login')) {
-          return jsonRes({ success: true, data: { user: { requires2fa: true, id: 'u1', email: 'ali@1337.ma' } } });
-        }
-        if (url.endsWith('/auth/2fa/verify-login')) {
-          if (JSON.parse(opts.body).code === '654321') {
-            authed = true;
-            return jsonRes({ success: true, data: { user: fullUser } });
-          }
-          return jsonRes({ success: false, error: { message: 'Invalid verification code' } }, 401);
-        }
-        if (url.endsWith('/friends')) return jsonRes({ success: true, data: [] });
-        return jsonRes({ success: false }, 404);
-      })
-    );
+        return apiRes(config, { success: false, error: { message: 'Invalid verification code' } }, 401);
+      }
+      if (url.endsWith('/friends')) return apiRes(config, { success: true, data: [] });
+      return apiRes(config, { success: false }, 404);
+    });
 
     render(
       <AuthProvider>
@@ -112,29 +118,27 @@ describe('2FA login challenge and setup UI', () => {
   });
 
   it('generates 2FA QR setup, rejects invalid codes, enables and disables 2FA', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url, opts = {}) => {
-        if (url.endsWith('/auth/me')) {
-          return jsonRes({ success: true, data: { user: { id: 'u1', email: 'ali@1337.ma', twoFactorEnabled: false } } });
-        }
-        if (url.endsWith('/auth/2fa/generate')) {
-          return jsonRes({ success: true, data: { qrcode: 'data:image/png;base64,QR', secret: 'SECRET32' } });
-        }
-        if (url.endsWith('/auth/2fa/enable')) {
-          return JSON.parse(opts.body).code === '123456'
-            ? jsonRes({ success: true, message: '2FA enabled successfully' })
-            : jsonRes({ success: false, error: { message: 'Invalid verification code' } }, 401);
-        }
-        if (url.endsWith('/auth/2fa/disable')) {
-          const { password, code } = JSON.parse(opts.body);
-          return password === 'Password123!' && code === '654321'
-            ? jsonRes({ success: true, message: '2FA has been disabled successfully' })
-            : jsonRes({ success: false, error: { message: 'Invalid verification code' } }, 400);
-        }
-        return jsonRes({ success: false }, 404);
-      })
-    );
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      if (url.endsWith('/auth/me')) {
+        return apiRes(config, { success: true, data: { user: { id: 'u1', email: 'ali@1337.ma', twoFactorEnabled: false } } });
+      }
+      if (url.endsWith('/auth/2fa/generate')) {
+        return apiRes(config, { success: true, data: { qrcode: 'data:image/png;base64,QR', secret: 'SECRET32' } });
+      }
+      if (url.endsWith('/auth/2fa/enable')) {
+        return JSON.parse(config.data).code === '123456'
+          ? apiRes(config, { success: true, message: '2FA enabled successfully' })
+          : apiRes(config, { success: false, error: { message: 'Invalid verification code' } }, 401);
+      }
+      if (url.endsWith('/auth/2fa/disable')) {
+        const { password, code } = JSON.parse(config.data);
+        return password === 'Password123!' && code === '654321'
+          ? apiRes(config, { success: true, message: '2FA has been disabled successfully' })
+          : apiRes(config, { success: false, error: { message: 'Invalid verification code' } }, 400);
+      }
+      return apiRes(config, { success: false }, 404);
+    });
 
     render(
       <AuthProvider>

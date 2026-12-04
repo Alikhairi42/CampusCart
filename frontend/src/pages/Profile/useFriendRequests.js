@@ -1,10 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  apiGetFriendRequests,
-  apiAcceptFriendRequest,
-  apiRejectFriendRequest,
-} from '../../api';
+import { api } from '../../api';
 
 /**
  * Fetches incoming friend requests and handles optimistic accept/decline actions.
@@ -21,16 +17,11 @@ export default function useFriendRequests({ onFriendAccepted, onFriendRollback }
     setLoadingRequests(true);
     setRequestError('');
 
-    apiGetFriendRequests()
+    api.get('/friends/requests')
       .then((res) => {
         if (!isMounted) return;
-        if (!res.ok) {
-          setRequestError(res.data?.error?.message || res.data?.message || t('errors.generic'));
-          setRequests([]);
-          return;
-        }
         // Backend returns: { data: [ { id: friendshipId, requester: { id, firstName, ... } } ] }
-        const raw = res.data?.data || [];
+        const raw = res?.data || [];
         const mapped = Array.isArray(raw)
           ? raw
               .map((r) => ({
@@ -41,10 +32,10 @@ export default function useFriendRequests({ onFriendAccepted, onFriendRollback }
           : [];
         setRequests(mapped);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!isMounted) return;
         setRequests([]);
-        setRequestError(t('errors.networkError'));
+        setRequestError(err.message);
       })
       .finally(() => {
         if (isMounted) setLoadingRequests(false);
@@ -70,14 +61,9 @@ export default function useFriendRequests({ onFriendAccepted, onFriendRollback }
 
     try {
       const targetId = requestUser.friendshipId || requestUser.id;
-      const res = await (action === 'accept'
-        ? apiAcceptFriendRequest(targetId)
-        : apiRejectFriendRequest(targetId));
-      if (!res?.ok) {
-        rollback(res?.data?.error?.message || res?.data?.message || t('errors.generic'));
-      }
-    } catch {
-      rollback(t('errors.networkError'));
+      await api.put(`/friends/requests/${targetId}`, { action });
+    } catch (err) {
+      rollback(err.message);
     } finally {
       setProcessingId(null);
     }

@@ -7,10 +7,15 @@ import ProductCard from '../components/product/ProductCard';
 import ProductSearch from '../components/product/ProductSearch';
 import Header from '../components/layout/Header';
 import PrivacyPolicy from '../pages/PrivacyPolicy';
+import { AxiosError } from 'axios';
 import { AuthProvider } from '../context';
+import { api } from '../api';
+
+const origAdapter = api.defaults.adapter;
 
 describe('ProductCard keyboard accessibility and i18n/RTL behavior', () => {
   afterEach(() => {
+    api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();
   });
@@ -39,7 +44,9 @@ describe('ProductCard keyboard accessibility and i18n/RTL behavior', () => {
   });
 
   it('applies RTL direction for Arabic while keeping legal prose LTR', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) })));
+    api.defaults.adapter = vi.fn(async (config) =>
+      Promise.reject(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', config, {}, { status: 401, data: {}, config, headers: {} }))
+    );
     await i18n.changeLanguage('ar');
 
     expect(document.documentElement.dir).toBe('rtl');
