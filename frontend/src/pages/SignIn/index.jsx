@@ -3,7 +3,7 @@ import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
-import TwoFactorChallengeForm from './TwoFactorChallengeForm';
+import { TwoFactorChallengeForm } from '../../components/2FA';
 
 
 

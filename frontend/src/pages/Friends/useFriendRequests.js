@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api';
 
+
 /**
  * Fetches incoming friend requests and handles optimistic accept/decline actions.
  */

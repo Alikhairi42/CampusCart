@@ -1,11 +1,9 @@
 import React from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ACCEPTED_IMAGE_ATTR, MAX_PRODUCT_IMAGES } from '../../utils/upload';
+import { ACCEPTED_IMAGE_ATTR, MAX_PRODUCT_IMAGES } from '../../../utils/upload';
 
-
-
-
+// Shows product previews and controls for adding or removing photos.
 export default function ProductImageUploader({ images, onUpload, onRemove }) {
   const { t } = useTranslation();
 

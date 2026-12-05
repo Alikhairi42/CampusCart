@@ -1,11 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, FormField, Textarea, Select, Button, FormError } from '../../components/ui';
+import { Modal, FormField, Select, Button, FormError } from '../../../components/ui';
 import useEditProfileForm from './useEditProfileForm';
 import ProfileAvatarPicker from './ProfileAvatarPicker';
 
-
-
+// Displays the form for editing profile information.
 export default function EditProfileModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const {
@@ -56,14 +55,6 @@ export default function EditProfileModal({ isOpen, onClose }) {
             />
           </div>
         </div>
-
-        <Textarea
-          rows={3}
-          label={t('profile.bio')}
-          placeholder={t('profile.bioPlaceholder')}
-          value={profileForm.bio}
-          onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-        />
 
         <Select
           size="sm"

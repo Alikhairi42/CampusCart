@@ -6,22 +6,14 @@ import { ProductModal } from '../../components';
 import { useAuth } from '../../context';
 import { Button, Card } from '../../components/ui';
 import useProfileData from './useProfileData';
-import ProfileHeaderCard from './ProfileHeaderCard';
-import ProfileListings from './ProfileListings';
-import ProfileFriends from './ProfileFriends';
-import SettingsModal from './SettingsModal';
-import AddProductModal from './AddProductModal';
-import EditProfileModal from './EditProfileModal';
-
-
-
-
+import { ProfileHeaderCard, EditProfileModal, SettingsModal } from './ProfileCard';
+import { ProfileListings, AddProductModal } from './ListingCard';
 
 export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { user: currentUser, loading: authLoading, logout } = useAuth();
+  const { user: currentUser, loading: authLoading } = useAuth();
 
   const isOwnProfile = !id || (Boolean(currentUser?.id) && String(currentUser.id) === String(id));
 
@@ -31,20 +23,14 @@ export default function Profile() {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const {
-    friends,
-    loadingFriends,
-    friendsError,
     myListings,
     publicProfile,
     publicLoading,
     publicError,
     publicProducts,
-    handleToggleFriend,
-    handleFriendAccepted,
-    handleFriendRollback,
     handleSaveProduct,
     handleDeleteListing,
-  } = useProfileData({ id, isOwnProfile, currentUser });
+  } = useProfileData({ id, currentUser });
 
   if (!id && authLoading) return null;
   if (!id && !currentUser) return <Navigate to="/signin" replace />;
@@ -86,41 +72,17 @@ export default function Profile() {
               profileUser={profileUser}
               isOwnProfile={isOwnProfile}
               currentUser={currentUser}
-              targetUserId={id}
               onEditProfile={() => setIsEditProfileOpen(true)}
               onOpenSettings={() => setIsSettingsOpen(true)}
-              onLogout={logout}
             />
 
-            {isOwnProfile ? (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <div className="lg:col-span-1">
-                  <ProfileFriends
-                    friends={friends}
-                    loading={loadingFriends}
-                    error={friendsError}
-                    onToggleFriend={handleToggleFriend}
-                    onFriendAccepted={handleFriendAccepted}
-                    onFriendRollback={handleFriendRollback}
-                  />
-                </div>
-
-                <div className="lg:col-span-2">
-                  <ProfileListings
-                    listings={myListings}
-                    onNewListing={() => setIsAddProductOpen(true)}
-                    onDeleteListing={handleDeleteListing}
-                    onSelectListing={setSelectedProduct}
-                  />
-                </div>
-              </div>
-            ) : (
-              <ProfileListings
-                listings={publicProducts}
-                onSelectListing={setSelectedProduct}
-                readOnly
-              />
-            )}
+            <ProfileListings
+              listings={isOwnProfile ? myListings : publicProducts}
+              onNewListing={isOwnProfile ? () => setIsAddProductOpen(true) : undefined}
+              onDeleteListing={isOwnProfile ? handleDeleteListing : undefined}
+              onSelectListing={setSelectedProduct}
+              readOnly={!isOwnProfile}
+            />
           </>
         )}
       </main>

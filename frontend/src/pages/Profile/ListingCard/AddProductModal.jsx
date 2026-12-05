@@ -1,11 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { SELECTABLE_CAMPUSES } from '../../constants/campuses';
-import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../components/ui';
+import { SELECTABLE_CAMPUSES } from '../../../constants/campuses';
+import { Modal, FormField, Textarea, Select, Button, FormError, FilterPill } from '../../../components/ui';
 import useAddProductForm from './useAddProductForm';
 import ProductImageUploader from './ProductImageUploader';
 
-
+// Displays the form for creating a product.
 export default function AddProductModal({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
   const {

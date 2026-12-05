@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
-import { useAuth } from '../../context';
-import { api, getErrorMessage } from '../../api';
-import { downloadJsonFile } from '../../utils/downloadJson';
-import { Modal, Button, FormError } from '../../components/ui';
+import { useAuth } from '../../../context';
+import { api, getErrorMessage } from '../../../api';
+import { downloadJsonFile } from '../../../utils/downloadJson';
+import { Button, FormError, Modal } from '../../../components/ui';
 import TwoFactorSettingsSection from './TwoFactorSettingsSection';
 import DeleteAccountModal from './DeleteAccountModal';
 
-
-
-
+// Displays account settings, data export, and account security actions.
 export default function SettingsModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { deleteAccount } = useAuth();

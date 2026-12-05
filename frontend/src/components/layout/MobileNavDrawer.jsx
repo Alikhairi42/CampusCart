@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Store } from 'lucide-react';
+import { Store, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../ui';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -26,6 +26,13 @@ export default function MobileNavDrawer({ user, onClose }) {
         <Avatar size="xs" src={user?.avatarUrl} alt={t('navbar.myProfile')} />
         <span>{t('navbar.myProfile')}</span>
       </NavLink>
+
+      {user && (
+        <NavLink to="/friends" onClick={onClose} className={getMobileNavTabClass}>
+          <Users size={18} />
+          <span>{t('navbar.friends')}</span>
+        </NavLink>
+      )}
 
       <LanguageSwitcher variant="grid" onSelect={onClose} />
     </div>

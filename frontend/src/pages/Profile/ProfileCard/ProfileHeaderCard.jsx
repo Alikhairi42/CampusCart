@@ -1,20 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, Settings, LogOut, Pencil } from 'lucide-react';
-import { Avatar, Button, Card } from '../../components/ui';
+import { Mail, Phone, Settings, Pencil } from 'lucide-react';
+import { Avatar, Button, Card } from '../../../components/ui';
 import FriendActionButton from './FriendActionButton';
-
-
 
 
 export default function ProfileHeaderCard({
   profileUser,
   isOwnProfile,
   currentUser,
-  targetUserId,
   onEditProfile,
   onOpenSettings,
-  onLogout,
 }) {
   const { t } = useTranslation();
   const displayName = `${profileUser.firstName} ${profileUser.lastName}`.trim();
@@ -68,15 +64,6 @@ export default function ProfileHeaderCard({
             icon={<Settings size={18} />}
             onClick={onOpenSettings}
             title={t('profile.accountSettings')}
-          />
-
-          <Button
-            variant="outline"
-            size="icon"
-            icon={<LogOut size={18} />}
-            onClick={onLogout}
-            className="hover:bg-red-50 text-red-600 hover:border-red-200"
-            title={t('profile.logOut')}
           />
         </div>
       ) : (

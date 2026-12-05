@@ -5,10 +5,7 @@ import { Button, Card, EmptyState, FormError } from '../../components/ui';
 import useFriendRequests from './useFriendRequests';
 import FriendListItem from './FriendListItem';
 
-
-
-
-export default function ProfileFriends({
+export default function FriendsPanel({
   friends = [],
   loading = false,
   error = '',

@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SELECTABLE_CAMPUSES } from '../../constants/campuses';
-import { validateImageFile } from '../../utils/upload';
-import { useAuth } from '../../context';
+import { SELECTABLE_CAMPUSES } from '../../../constants/campuses';
+import { useAuth } from '../../../context';
+import { validateImageFile } from '../../../utils/upload';
 
-/**
- * Manages edit-profile form state, avatar upload/removal, and profile update submission.
- */
+// Manages profile form values, photo validation, and saving changes.
 export default function useEditProfileForm({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
@@ -15,7 +13,6 @@ export default function useEditProfileForm({ isOpen, onClose }) {
   const [profileForm, setProfileForm] = useState({
     firstName: '',
     lastName: '',
-    bio: '',
     phone: '',
     campus: '',
     avatarUrl: '',
@@ -30,7 +27,6 @@ export default function useEditProfileForm({ isOpen, onClose }) {
       setProfileForm({
         firstName: user.firstName || '',
         lastName: user.lastName || '',
-        bio: user.bio || '',
         phone: user.phone || '',
         campus: (user.campus || '').toUpperCase(),
         avatarUrl: user.avatarUrl || '',
@@ -87,7 +83,6 @@ export default function useEditProfileForm({ isOpen, onClose }) {
       const fields = {
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
-        bio: profileForm.bio.trim(),
         phone: profileForm.phone.trim(),
         campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
       };

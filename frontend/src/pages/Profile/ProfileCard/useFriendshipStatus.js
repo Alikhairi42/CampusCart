@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../api';
+import { api } from '../../../api';
 
 /**
  * Manages friendship status lookup and optimistic add/remove/accept/decline mutations.

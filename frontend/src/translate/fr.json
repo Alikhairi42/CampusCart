@@ -1,6 +1,7 @@
 {
   "navbar": {
     "myProfile": "Profil",
+    "friends": "Amis",
     "signIn": "Se Connecter",
     "signUp": "S'inscrire",
     "signOut": "Se déconnecter"
@@ -82,6 +83,8 @@
     "editProfile": "Modifier le profil",
     "accountSettings": "Paramètres du compte",
     "logOut": "Se déconnecter",
+    "products": "Produits",
+    "browseProducts": "Découvrez les produits disponibles sur le campus",
     "myListings": "Mes Annonces",
     "productsOnSale": "Produits en vente",
     "noUserProducts": "Cet utilisateur n'a aucun article en vente.",
@@ -118,8 +121,6 @@
     "phonePlaceholder": "Téléphone",
     "defaultName": "Étudiant du Campus",
     "itemsListed": "articles mis en vente sur le campus",
-    "bio": "Biographie",
-    "bioPlaceholder": "Parlez-nous un peu de vous...",
     "campus": "Campus",
     "phone": "Téléphone",
     "editProfileDesc": "Mettez à jour vos informations personnelles et votre photo de profil",

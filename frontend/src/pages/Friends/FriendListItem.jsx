@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../components/ui';
 
-
-
 export default function FriendListItem({ user, actions }) {
   const { t } = useTranslation();
   const navigate = useNavigate();

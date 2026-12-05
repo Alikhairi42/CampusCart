@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from '../context';
 import { api } from '../api';
 import SignIn from '../pages/SignIn';
 import Profile from '../pages/Profile';
-import SettingsModal from '../pages/Profile/SettingsModal';
+import SettingsModal from '../pages/Profile/ProfileCard/SettingsModal';
 
 const origAdapter = api.defaults.adapter;
 const apiRes = (config, data, status = 200) => {

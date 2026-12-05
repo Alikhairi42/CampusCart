@@ -3,7 +3,7 @@ import { AuthProvider } from './context';
 import { Header, Footer } from './components';
 import PresenceHeartbeat from './components/PresenceHeartbeat';
 import {
-  Marketplace, Profile, PrivacyPolicy, TermsOfService, SignIn, SignUp,
+  Marketplace, Profile, Friends, PrivacyPolicy, TermsOfService, SignIn, SignUp,
   Status} from './pages';
 
 function Layout() {
@@ -29,6 +29,7 @@ export default function App() {
             <Route path="/marketplace" element={<Navigate to="/" replace />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/:id" element={<Profile />} />
+            <Route path="/friends" element={<Friends />} />
 
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />

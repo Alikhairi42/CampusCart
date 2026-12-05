@@ -1,9 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, FormField } from '../../components/ui';
+import { Button, FormField } from '../../../components/ui';
 import useTwoFactorSettings from './useTwoFactorSettings';
 
-
+// Shows the available two-factor setup and security actions.
 export default function TwoFactorSettingsSection({ isOpen, onMessage }) {
   const { t } = useTranslation();
   const {

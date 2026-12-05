@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { isValidTwoFactorCode } from '../../utils/validation';
-import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
-
-
+import { AuthCardLayout, FormField, Button, FormError } from '../ui';
 
 
 export default function TwoFactorChallengeForm({ footer }) {

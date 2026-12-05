@@ -7,7 +7,8 @@ import { AxiosError } from 'axios';
 import { AuthProvider } from '../context';
 import { api } from '../api';
 import Profile from '../pages/Profile';
-import ProfileFriends from '../pages/Profile/ProfileFriends';
+import Friends from '../pages/Friends';
+import FriendsPanel from '../pages/Friends/FriendsPanel';
 
 const origAdapter = api.defaults.adapter;
 const apiRes = (config, data, status = 200) => {
@@ -37,7 +38,10 @@ describe('Friend UI backend loading, rollback, and errors', () => {
         return apiRes(config, { success: true, data: { user: { id: 'u1', email: 'me@1337.ma' } } });
       }
       if (url.endsWith('/users/u2')) {
-        return apiRes(config, { success: true, data: { id: 'u2', firstName: 'Sara', lastName: 'User', products: [] } });
+        return apiRes(config, {
+          success: true,
+          data: { id: 'u2', firstName: 'Sara', lastName: 'User', phone: '+1 555 0100', products: [] },
+        });
       }
       if (url.endsWith('/friends/checkisfriend/u2')) {
         return apiRes(config, {
@@ -61,6 +65,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
       </AuthProvider>
     );
 
+    await waitFor(() => expect(screen.getByText('+1 555 0100')).toBeTruthy());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel Request' })).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel Request' }));
@@ -71,7 +76,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
     });
   });
 
-  it('rolls back friend request accept on failure and shows backend error in ProfileFriends', async () => {
+  it('rolls back friend request accept on failure and shows backend error in FriendsPanel', async () => {
     api.defaults.adapter = vi.fn(async (config) => {
       const url = config.url || '';
       const method = (config.method || 'get').toUpperCase();
@@ -92,7 +97,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
 
     render(
       <MemoryRouter>
-        <ProfileFriends friends={[]} onFriendAccepted={onAccepted} onFriendRollback={onRollback} />
+        <FriendsPanel friends={[]} onFriendAccepted={onAccepted} onFriendRollback={onRollback} />
       </MemoryRouter>
     );
 
@@ -107,5 +112,41 @@ describe('Friend UI backend loading, rollback, and errors', () => {
     });
     expect(onAccepted).toHaveBeenCalledTimes(1);
     expect(onRollback).toHaveBeenCalledWith('u3');
+  });
+
+  it('loads the friend list from the dedicated Friends page', async () => {
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      if (url.endsWith('/auth/me')) {
+        return apiRes(config, { success: true, data: { user: { id: 'u1' } } });
+      }
+      if (url.endsWith('/friends')) {
+        return apiRes(config, {
+          success: true,
+          data: [{
+            id: 'friendship-1',
+            requester: { id: 'u1' },
+            addressee: { id: 'u2', firstName: 'Sara', lastName: 'Friend' },
+          }],
+        });
+      }
+      if (url.endsWith('/friends/requests')) {
+        return apiRes(config, { success: true, data: [] });
+      }
+      return apiRes(config, { success: false }, 404);
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/friends']}>
+          <Routes>
+            <Route path="/friends" element={<Friends />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Friends' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Sara Friend')).toBeTruthy());
   });
 });

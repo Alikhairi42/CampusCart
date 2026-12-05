@@ -5,9 +5,9 @@ import i18n from '../i18n';
 import { AxiosError } from 'axios';
 import { AuthProvider } from '../context';
 import { api } from '../api';
-import SettingsModal from '../pages/Profile/SettingsModal';
-import EditProfileModal from '../pages/Profile/EditProfileModal';
-import AddProductModal from '../pages/Profile/AddProductModal';
+import SettingsModal from '../pages/Profile/ProfileCard/SettingsModal';
+import EditProfileModal from '../pages/Profile/ProfileCard/EditProfileModal';
+import AddProductModal from '../pages/Profile/ListingCard/AddProductModal';
 
 const origAdapter = api.defaults.adapter;
 const apiRes = (config, data, status = 200) => {

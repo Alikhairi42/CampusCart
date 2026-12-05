@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Store, Menu, X, User, LogOut } from 'lucide-react';
+import { Store, Menu, X, User, Users, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { Avatar, Button } from '../ui';
@@ -40,6 +40,13 @@ export default function Header() {
               <User size={18} />
               <span>{t('navbar.myProfile')}</span>
             </NavLink>
+
+            {user && (
+              <NavLink to="/friends" className={getNavTabClass}>
+                <Users size={18} />
+                <span>{t('navbar.friends')}</span>
+              </NavLink>
+            )}
           </nav>
 
           <div className="flex items-center gap-3">

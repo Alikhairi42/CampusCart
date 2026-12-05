@@ -1,6 +1,7 @@
 {
   "navbar": {
     "myProfile": "Profile",
+    "friends": "Friends",
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "signOut": "Sign Out"
@@ -82,6 +83,8 @@
     "editProfile": "Edit Profile",
     "accountSettings": "Account Settings",
     "logOut": "Log Out",
+    "products": "Products",
+    "browseProducts": "Browse products available on campus",
     "myListings": "My Listings",
     "productsOnSale": "Products for Sale",
     "noUserProducts": "This user has no active listings.",
@@ -118,8 +121,6 @@
     "phonePlaceholder": "Phone",
     "defaultName": "Campus Student",
     "itemsListed": "items listed for sale on campus",
-    "bio": "Bio",
-    "bioPlaceholder": "Tell others a bit about yourself...",
     "campus": "Campus",
     "phone": "Phone",
     "editProfileDesc": "Update your personal details and avatar",

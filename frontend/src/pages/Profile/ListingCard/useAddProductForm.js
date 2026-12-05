@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SELECTABLE_CAMPUSES } from '../../constants/campuses';
-import { MAX_PRODUCT_IMAGES, validateImageFile } from '../../utils/upload';
-import { buildProductFormData, validateProductFields } from '../../utils/productForm';
-import { useAuth } from '../../context';
-import useCategories from '../../hooks/useCategories';
+import { SELECTABLE_CAMPUSES } from '../../../constants/campuses';
+import { useAuth } from '../../../context';
+import useCategories from '../../../hooks/useCategories';
+import { MAX_PRODUCT_IMAGES, validateImageFile } from '../../../utils/upload';
+import { buildProductFormData, validateProductFields } from '../../../utils/productForm';
 
 const INITIAL_PRODUCT_FORM = {
   title: '',
@@ -23,9 +23,7 @@ const revokePreviews = (images) => {
   });
 };
 
-/**
- * Manages product creation form state, multi-image previews, validation, and submission.
- */
+// Manages product form state, validation, image uploads, and submission.
 export default function useAddProductForm({ isOpen, onClose, onAdd }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -51,10 +49,9 @@ export default function useAddProductForm({ isOpen, onClose, onAdd }) {
         ...INITIAL_PRODUCT_FORM,
         campus: defaultCampus,
         location: defaultCampus,
-        categoryId: backendCategories[0]?.id ? String(backendCategories[0].id) : '',
       };
     });
-  }, [isOpen, user?.campus]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, user?.campus]);
 
   useEffect(() => {
     if (isOpen && backendCategories.length > 0) {

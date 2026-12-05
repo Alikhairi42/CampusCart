@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserPlus, UserCheck, UserX, Check, X } from 'lucide-react';
-import { Button, FormError } from '../../components/ui';
+import { Button, FormError } from '../../../components/ui';
 import useFriendshipStatus from './useFriendshipStatus';
 
 

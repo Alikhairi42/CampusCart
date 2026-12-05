@@ -1,17 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context';
-import { api } from '../../api';
-import { isValidTwoFactorCode } from '../../utils/validation';
+import { useAuth } from '../../../context';
+import { api } from '../../../api';
+import { isValidTwoFactorCode } from '../../../utils/validation';
 
-/**
- * Manages 2FA setup (QR code generation & verification) and disable flows.
- */
+// Manages setup, verification, and disabling of two-factor authentication.
 export default function useTwoFactorSettings({ isOpen, onMessage }) {
   const { t } = useTranslation();
   const { user, enable2FA, disable2FA } = useAuth();
 
-  const [mode2fa, setMode2fa] = useState(null); // null | 'setup' | 'disable'
+  const [mode2fa, setMode2fa] = useState(null);
   const [qrData, setQrData] = useState(null);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
