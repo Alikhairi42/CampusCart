@@ -28,7 +28,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       authService.registerUser.mockResolvedValue({
         user: {
           id: "1",
-          email: "new@student.1337.ma",
+          email: "New@Student.1337.MA",
           username: "new_user",
           firstName: "New",
           lastName: "User",
@@ -39,7 +39,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       });
 
       const res = await request(app).post("/api/auth/register").send({
-        email: "new@student.1337.ma",
+        email: "New@Student.1337.MA",
         password: "StrongPassword123!",
         username: "new_user",
         firstName: "New",
@@ -54,6 +54,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
+      expect(userData.email).toBe("new@student.1337.ma");
       expect(userData.phone).toBe("0612345678");
       expect(res.body.data?.token).toBeUndefined();
 
@@ -61,6 +62,9 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(authService.registerUser).toHaveBeenCalledWith(
+        expect.objectContaining({ email: "new@student.1337.ma" }),
+      );
     });
 
     it("❌ Should return 409 if email already exists (Service throws 409)", async () => {
@@ -117,7 +121,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       authService.loginUser.mockResolvedValue({
         user: {
           id: "1",
-          email: "test@student.ma",
+          email: "Test@Student.MA",
           username: "test_user",
           firstName: "Test",
           lastName: "User",
@@ -128,7 +132,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       });
 
       const res = await request(app).post("/api/auth/login").send({
-        email: "test@student.ma",
+        email: "Test@Student.MA",
         password: "MyPassword123!",
       });
 
@@ -165,11 +169,16 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("test_user");
+      expect(userData.email).toBe("test@student.ma");
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(authService.loginUser).toHaveBeenCalledWith(
+        "test@student.ma",
+        "MyPassword123!",
+      );
     });
 
     it("❌ Should return 401 for wrong credentials thrown by service", async () => {
@@ -391,7 +400,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         const lastSeenAt = new Date();
         authService.getUserProfile.mockResolvedValue({
           id: "1",
-          email: "test@student.ma",
+          email: "Test@Student.MA",
           username: "test_user",
           firstName: "Test",
           lastName: "User",
@@ -409,6 +418,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
         expect(res.statusCode).toBe(200);
         expect(res.body.data.user.isOnline).toBe(true);
+        expect(res.body.data.user.email).toBe("test@student.ma");
         expect(res.body.data.user.twoFactorEnabled).toBe(true);
         expect(res.headers["set-cookie"].join(";")).toMatch(/token=/);
         expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);

@@ -41,7 +41,7 @@ const register = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -66,7 +66,7 @@ const login = async (req, res, next) => {
 
     if (flag) {
       const tempToken = jwt.sign(
-        { userId: user.id, email: user.email, purpose: "2FA_LOGIN" },
+        { userId: user.id, email, purpose: "2FA_LOGIN" },
         process.env.JWT_SECRET,
         { expiresIn: "5m" },
       );
@@ -90,7 +90,7 @@ const login = async (req, res, next) => {
         user: {
           requires2fa: flag,
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -217,8 +217,9 @@ const verify_2fa_login = async (req, res, next) => {
     if (!isValid)
       throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE");
 
+    const email = req.user.email;
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
+      { userId: user.id, email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
@@ -240,7 +241,7 @@ const verify_2fa_login = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,

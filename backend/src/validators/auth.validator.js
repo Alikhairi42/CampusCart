@@ -3,7 +3,7 @@ const { z } = require("zod");
 //===============this is ali's part===========================================
 
 const registerSchema = z.object({
-  email: z.string().email("Invalid email format"),
+  email: z.string().email("Invalid email format").toLowerCase(),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Must contain an uppercase letter")
@@ -33,7 +33,7 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().email("Please enter a valid email address").toLowerCase(),
   password: z.string().min(1, "Password is required"),
 });
 
