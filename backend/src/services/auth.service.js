@@ -93,6 +93,22 @@ const setUp2FA = async(id,update)=>{
   }
 }
 
+const generateTwoFactorSecret = async (userId, secret) => {
+  const updatedCount = await userModel.setTwoFactorSecretIfDisabled(userId, secret);
+  if (updatedCount > 0) {
+    return;
+  }
+
+  const user = await userModel.findUserForTwoFactorDisable(userId);
+  if (!user) {
+    throw new AppError("User not found", 404, "USER_NOT_FOUND");
+  }
+  if (user.istwofactore) {
+    throw new AppError("Two-factor authentication is already enabled", 409, "2FA_ALREADY_ENABLED");
+  }
+  throw new AppError("Could not generate two-factor authentication secret", 409, "2FA_SETUP_CONFLICT");
+};
+
 const disableTwoFactor = async (userId, password, code) => {
   const user = await userModel.findUserForTwoFactorDisable(userId);
   if (!user) {
@@ -130,5 +146,6 @@ module.exports = {
   loginUser,
   getUserProfile,
   setUp2FA,
+  generateTwoFactorSecret,
   disableTwoFactor
 };

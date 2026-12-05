@@ -318,6 +318,25 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(res.statusCode).toBe(401);
     });
 
+    it("returns 409 instead of a new QR secret when 2FA is already enabled", async () => {
+      authService.generateTwoFactorSecret.mockRejectedValue(
+        new AppError("Two-factor authentication is already enabled", 409, "2FA_ALREADY_ENABLED"),
+      );
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+
+      const res = await request(app)
+        .get("/api/auth/2fa/generate")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      expect(res.statusCode).toBe(409);
+      expect(res.body.error.code).toBe("2FA_ALREADY_ENABLED");
+      expect(res.body.data).toBeUndefined();
+      expect(authService.generateTwoFactorSecret).toHaveBeenCalledWith(
+        "1",
+        expect.any(String),
+      );
+    });
+
     it("❌ /2fa/enable should return 401 without cookie", async () => {
       const res = await request(app).post("/api/auth/2fa/enable").send({ code: "123456" });
       expect(res.statusCode).toBe(401);

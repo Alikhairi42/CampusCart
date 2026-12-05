@@ -158,10 +158,7 @@ const generate2FA = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     const secret = authenticator.generateSecret();
-    const data = {
-      twoFactorSecret: secret,
-    };
-    await authService.setUp2FA(userId, data);
+    await authService.generateTwoFactorSecret(userId, secret);
 
     const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
 

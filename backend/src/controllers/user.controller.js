@@ -17,7 +17,6 @@ const getPublicProfile = async (req, res, next) => {
         lastName: user.lastName,
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
-        phone: user.phone,
         campus: user.campus,
         isOnline: isUserOnline(user.lastSeenAt),
         createdAt: user.createdAt,

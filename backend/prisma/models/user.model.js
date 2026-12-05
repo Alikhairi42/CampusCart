@@ -32,6 +32,14 @@ const findUserForTwoFactorDisable = async (id) => {
   });
 };
 
+const setTwoFactorSecretIfDisabled = async (id, secret) => {
+  const result = await prisma.user.updateMany({
+    where: { id, istwofactore: false },
+    data: { twoFactorSecret: secret },
+  });
+  return result.count;
+};
+
 
 const createUser = async (userData) => {
   return await prisma.user.create({
@@ -62,6 +70,7 @@ module.exports = {
   FindUniqueUser,
   findUserById,
   findUserForTwoFactorDisable,
+  setTwoFactorSecretIfDisabled,
   createUser,
   updateUser
 };
