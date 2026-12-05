@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/AppError");
 
-
+//===============this is ali's part===========================================
 const verifyToken = (req, res, next) => {
   
   const token = req.cookies.token;

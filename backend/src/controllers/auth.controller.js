@@ -42,7 +42,7 @@ const register = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email,
+          email: user.email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -93,7 +93,7 @@ const login = async (req, res, next) => {
         user: {
           requires2fa: flag,
           id: user.id,
-          email,
+          email: user.email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -247,7 +247,7 @@ const verify_2fa_login = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email,
+          email: user.email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,

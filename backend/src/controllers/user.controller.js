@@ -12,6 +12,7 @@ const getPublicProfile = async (req, res, next) => {
       success: true, 
       data: {
         id: user.id, 
+        email: user.email,
         username: user.username,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -28,7 +29,7 @@ const getPublicProfile = async (req, res, next) => {
     next(error);
   }
 };
-
+//================================ali part edited by salah===========================================
 const updateMyProfile = async (req, res, next) => {
   try {
     if (req.body.campus === "") {
