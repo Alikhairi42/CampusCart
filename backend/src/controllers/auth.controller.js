@@ -34,6 +34,7 @@ const register = async (req, res, next) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(201).json({
@@ -41,13 +42,14 @@ const register = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(user.lastSeenAt),
           phone: user.phone,
+          twoFactorEnabled: Boolean(user.istwofactore),
         },
       },
     });
@@ -65,7 +67,7 @@ const login = async (req, res, next) => {
 
     if (flag) {
       const tempToken = jwt.sign(
-        { userId: user.id, email: user.email, purpose: "2FA_LOGIN" },
+        { userId: user.id, email, purpose: "2FA_LOGIN" },
         process.env.JWT_SECRET,
         { expiresIn: "5m" },
       );
@@ -73,12 +75,14 @@ const login = async (req, res, next) => {
       res.cookie("2fa_token", tempToken, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     } else {
       res.cookie("token", token, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     }
@@ -89,7 +93,7 @@ const login = async (req, res, next) => {
         user: {
           requires2fa: flag,
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -97,6 +101,7 @@ const login = async (req, res, next) => {
           phone: user.phone,
           campus: user.campus,
           isOnline: isUserOnline(user.lastSeenAt),
+          twoFactorEnabled: Boolean(flag || user.istwofactore),
         },
       },
     });
@@ -124,6 +129,7 @@ const getMe = async (req, res, next) => {
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(user.lastSeenAt),
+          twoFactorEnabled: Boolean(user.istwofactore),
           products: user.products,
         },
       },
@@ -140,6 +146,7 @@ const logout = async (req, res, next) => {
     res.clearCookie("token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(200).json({
@@ -155,10 +162,7 @@ const generate2FA = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     const secret = authenticator.generateSecret();
-    const data = {
-      twoFactorSecret: secret,
-    };
-    await authService.setUp2FA(userId, data);
+    await authService.generateTwoFactorSecret(userId, secret);
 
     const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
 
@@ -217,8 +221,9 @@ const verify_2fa_login = async (req, res, next) => {
     if (!isValid)
       throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE");
 
+    const email = req.user.email;
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
+      { userId: user.id, email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
@@ -227,11 +232,13 @@ const verify_2fa_login = async (req, res, next) => {
     res.clearCookie("2fa_token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
 
@@ -240,13 +247,14 @@ const verify_2fa_login = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
           avatarUrl: user.avatarUrl,
           isOnline: isUserOnline(updatedUser.lastSeenAt),
           phone: user.phone,
+          twoFactorEnabled: true,
         },
       },
     });

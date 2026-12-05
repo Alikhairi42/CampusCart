@@ -5,6 +5,7 @@ const AppError = require("../utils/AppError");
 const cookieOptions = {
   httpOnly: true,
   secure: true,
+  sameSite: "strict",
   path: "/",
 };
 
