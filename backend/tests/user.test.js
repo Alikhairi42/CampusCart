@@ -61,5 +61,21 @@ describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", (
       expect(res.body.error.code).toBe("VALIDATION_ERROR");
       expect(userService.getPublicProfile).not.toHaveBeenCalled();
     });
-});
+  });
+
+  describe("PUT /api/users/me", () => {
+    it.each(["123456789", "1234567890123456", "123456789012345678901"])(
+      "rejects phone numbers outside 10 to 15 digits before updating: %s",
+      async (phone) => {
+        const res = await request(app)
+          .put("/api/users/me")
+          .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
+          .send({ phone });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error.code).toBe("VALIDATION_ERROR");
+        expect(userService.updateMyProfile).not.toHaveBeenCalled();
+      },
+    );
+  });
 });

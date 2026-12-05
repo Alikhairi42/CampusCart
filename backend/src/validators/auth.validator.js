@@ -2,6 +2,12 @@ const { z } = require("zod");
 
 //===============this is ali's part===========================================
 
+const phoneSchema = z.string()
+  .trim()
+  .regex(/^\d{10,15}$/, "Phone number must contain 10 to 15 digits")
+  .optional()
+  .or(z.literal(""));
+
 const registerSchema = z.object({
   email: z.string().email("Invalid email format").toLowerCase(),
   password: z.string()
@@ -26,7 +32,7 @@ const registerSchema = z.object({
       .trim()
       .min(2, "Min 2 characters")
       .max(50, "Max 50 characters"),
-  phone: z.string().trim().regex(/^\d+$/, "Invalid phone number").optional().or(z.literal("")),
+  phone: phoneSchema,
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
   }),
@@ -44,9 +50,7 @@ const verifyUuid = z.object({
 const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
-  phone: z.string().trim().max(15, "Phone number must be at most 15 characters")
-  .min(10, "Phone number must be at least 10 characters")
-  .regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
+  phone: phoneSchema,
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   bio: z.string().trim().max(250, "Bio must be at most 250 characters").optional(),
