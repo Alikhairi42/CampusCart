@@ -1,16 +1,31 @@
 const multer = require("multer");
-
+const AppError = require("../utils/AppError");
 
 const errorHandler = (err, req, res, next) => {
-  
-  let statusCode = err.statusCode || 500;
-  let code = err.code || "SERVER_ERROR";
-  let message = err.message || "An unexpected error occurred. Please try again.";
+  let statusCode = 500;
+  let code = "INTERNAL_SERVER_ERROR";
+  let message = "An unexpected error occurred. Please try again.";
 
-  if (err instanceof multer.MulterError)
-  {
+  const isSafe =
+    (err instanceof AppError && err.statusCode >= 400 && err.statusCode < 500) ||
+    (err.statusCode === 503 && err.code === "EMAIL_DELIVERY_FAILED");
+
+  if (err.type === "entity.parse.failed") {
     statusCode = 400;
-    message = err.message || "File upload error";
+    code = "INVALID_JSON";
+    message = "Request body contains invalid JSON.";
+  } else if (err.type === "entity.too.large") {
+    statusCode = 413;
+    code = "PAYLOAD_TOO_LARGE";
+    message = "Request body exceeds the size limit.";
+  } else if (isSafe) {
+    statusCode = err.statusCode;
+    code = err.code;
+    message = err.message;
+  } else if (err instanceof multer.MulterError) {
+    statusCode = 400;
+    code = err.code;
+    message = err.message;
   }
   res.status(statusCode).json({
     success: false,

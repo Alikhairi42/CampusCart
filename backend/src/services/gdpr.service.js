@@ -89,7 +89,6 @@ const confirmDelete = async (token) => {
   }
   if (cleanupErrors.length > 0) {
     console.error("Some cleanup operations failed during account deletion:", cleanupErrors);
-    throw new AppError("Failed to delete some images", 500, "IMAGE_DELETE_FAILED");
   }
   return { success: true };
 };

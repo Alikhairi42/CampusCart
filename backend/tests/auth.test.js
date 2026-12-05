@@ -2,6 +2,7 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const { authenticator } = require("otplib");
 const app = require("../src/app");
+const AppError = require("../src/utils/AppError");
 const authService = require("../src/services/auth.service");
 const presenceService = require("../src/services/presence.service");
 
@@ -63,11 +64,9 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
     });
 
     it("❌ Should return 409 if email already exists (Service throws 409)", async () => {
-      authService.registerUser.mockRejectedValue({
-        statusCode: 409,
-        code: "EMAIL_EXISTS",
-        message: "Email already registered",
-      });
+      authService.registerUser.mockRejectedValue(
+        new AppError("Email already registered", 409, "EMAIL_EXISTS")
+      );
 
       const res = await request(app).post("/api/auth/register").send({
         email: "exist@student.1337.ma",
@@ -174,11 +173,9 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
     });
 
     it("❌ Should return 401 for wrong credentials thrown by service", async () => {
-      authService.loginUser.mockRejectedValue({
-        statusCode: 401,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid email or password",
-      });
+      authService.loginUser.mockRejectedValue(
+        new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS")
+      );
 
       const res = await request(app).post("/api/auth/login").send({
         email: "test@student.ma",
