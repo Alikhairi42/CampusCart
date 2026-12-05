@@ -16,7 +16,8 @@ The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vi
 - GNU Make
 - OpenSSL
 - A modern browser (Chrome is the reference browser; Firefox and Brave are also tested)
-- Ports `8443`, `8080`, `5433`, `9090`, `9093`, `3001`, `9101`, and `9187` available
+- `curl`
+- Ports `8443`, `8080`, `5433`, `5555`, `9090`, `9093`, `3001`, `9101` and `9187` free; `make install` also needs `9200`, `5601` and `12201/udp`
 
 ### Configuration
 
@@ -27,51 +28,95 @@ cp .env.example .env
 cp backend/.env.example backend/.env
 ```
 
-At minimum, set PostgreSQL credentials, `JWT_SECRET`, `JWT_EXPIRES_IN`, Grafana credentials, SMTP settings (for GDPR confirmation emails), and ELK passwords.
+At minimum, set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `GRAFANA_ADMIN_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY` and `LOGSTASH_PASSWORD`.
 
 ### Start
-
-```bash
-make up
-```
-
-Open `https://localhost:8443`.
-
-The HTTP endpoint is redirected to HTTPS. The project starts with:
-
-```bash
-docker compose up --build -d --wait
-```
-
-### ELK setup
-
-ELK services use the `elk` Compose profile:
 
 ```bash
 make install
 ```
 
-This starts Elasticsearch, Kibana and Logstash, configures secured users, imports the ILM policy and loads the Kibana dashboard.
+Open `https://localhost:8443`. HTTP on port `8080` redirects to HTTPS.
+
+`make install` starts the whole stack, ELK included, and runs the one-time ELK setup:
+
+1. generates the self-signed certificate;
+2. starts Elasticsearch alone and waits until it is healthy;
+3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed;
+4. starts every other service, Logstash and Kibana included, and waits for their healthchecks;
+5. polls Kibana's `/api/status` until it answers;
+6. imports the Kibana dashboard from `monitoring/kibana/dashboards.ndjson`;
+7. restarts nginx.
+
+`make up` starts the application and monitoring without ELK (no Elasticsearch, Logstash or Kibana). It is used by CI and for day-to-day development.
+
+### Services
+
+| Service | URL | Login |
+|---|---|---|
+| Application | `https://localhost:8443` | — |
+| Grafana | `http://127.0.0.1:3001` | `admin` / `GRAFANA_ADMIN_PASSWORD` |
+| Prometheus | `http://127.0.0.1:9090` | none |
+| Alertmanager | `http://127.0.0.1:9093` | none |
+| Kibana (`make install` only) | `http://127.0.0.1:5601` | `elastic` / `ELASTIC_PASSWORD` |
+| Prisma Studio | `http://127.0.0.1:5555` | none |
+
+Everything except the application is bound to `127.0.0.1` and served over plain HTTP.
+
+### Health, status and metrics
+
+| Endpoint | Through nginx | Response |
+|---|---|---|
+| `/api/health` | yes | `200 {"status":"ok"}` whenever the backend process answers. Used by the Docker healthcheck and CI. |
+| `/api/status` | yes | Runs `SELECT 1` against PostgreSQL. `200`, `services: {backend: "up", database: "up"}` if it succeeds; `503`, `status: "degraded"`, `services: {backend: "up", database: "down"}` if it fails. |
+| `/api/metrics` | no (`404`) | Prometheus text format. Blocked at nginx with a case-insensitive match (`location ~* ^/api/+metrics`), so `/api/Metrics` and `/api//metrics` are blocked too. Prometheus scrapes `backend:3000` directly on the Docker network. |
+
+```bash
+curl -k https://localhost:8443/api/health
+curl -k https://localhost:8443/api/status
+curl -k -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/Metrics
+```
+
+### Monitoring
+
+- Prometheus scrapes every 5 s: backend, node-exporter, postgres-exporter, Prometheus, Alertmanager and Grafana (`monitoring/prometheus/prometheus.yml`).
+- Backend metrics: Node.js defaults, `http_requests_total`, `http_request_duration_seconds`, and two gauges refreshed on each scrape, `campuscart_users_total` and `campuscart_products_total`.
+- Grafana provisions the Prometheus datasource and the dashboard in `monitoring/grafana/dashboards/backend-overview.json`, which includes one panel per gauge.
+- Alert rules (`monitoring/prometheus/alerts.yml`): `BackendDown` (backend scrape fails for 1 min) and `HighHeapUsage` (heap above 90% for 5 min). Firing alerts are sent to Alertmanager.
+
+### ELK
+
+Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`. The ILM policy is in `monitoring/elasticsearch/ilm-policy.json`.
 
 ### Database backup and restore
 
-```bash
-make backup
-make restore BACKUP_FILE=backups/manual-YYYYMMDD-HHMMSS.dump
-```
+The `db-backup` service writes `backups/campuscart-YYYY-MM-DD-HHMMSS.dump` 60 s after it starts, then every 24 h, and deletes dumps older than 7 days. A failed dump leaves no `.dump` file.
 
-The `db-backup` service creates daily PostgreSQL dumps and removes dumps older than seven days. See [Docs/disaster-recovery.md](Docs/disaster-recovery.md) for restore verification notes.
+Before any restore, inspect the dump: an empty dump restored with `make restore` deletes the live data. Follow [Docs/disaster-recovery.md](Docs/disaster-recovery.md).
 
-### Useful commands
+### CI
 
-```bash
-make ps
-make logs
-make down
-make re
-make clean
-make fclean
-```
+`.github/workflows/ci.yaml` runs lint and tests for backend and frontend, then runs `make ci` (`certs` + `up`) and checks `/api/health`, `/` and `/products` through nginx. ELK is not started in CI.
+
+### Makefile reference
+
+| Target | Action |
+|---|---|
+| `make install` | Full stack with ELK and one-time ELK setup (see above) |
+| `make up` | Generate certificate, `docker compose up --build -d --wait` without ELK, restart nginx |
+| `make ci` | `certs` + `up` (used by CI) |
+| `make down` | Stop and remove containers; volumes are kept |
+| `make clean` | Same as `make down` |
+| `make fclean` | Stop and remove containers and volumes (database, Prometheus, Grafana, Alertmanager, Elasticsearch data). `./backups/` is kept |
+| `make re` | `clean` then `up` |
+| `make build` | Build images |
+| `make ps` | List containers |
+| `make logs` | Follow logs of all services |
+| `make seed` | Run `prisma/seed.js` in the backend container |
+| `make certs` | Regenerate the self-signed certificate |
+| `make backup` | Write `backups/manual-YYYY-MM-DD-HHMMSS.dump` |
+| `make restore BACKUP_FILE=<file>` | `pg_restore --clean --if-exists` into the live database. Inspect the file first ([Docs/disaster-recovery.md](Docs/disaster-recovery.md)) |
+| `make elk-users`, `make elk-ilm`, `make kibana-import` | Individual ELK setup steps run by `make install`; need Elasticsearch / Kibana running |
 
 ## Team Information
 
@@ -186,7 +231,7 @@ The main route groups are:
 - `/api/gdpr`
 - `/api/status`
 - `/api/health`
-- `/api/metrics`
+- `/api/metrics` (internal only — nginx returns 404; scraped directly by Prometheus)
 - `/uploads`
 
 All browser-facing traffic is served through nginx over HTTPS.
@@ -209,11 +254,15 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 
 ## Known Limitations
 
-- `apideleteGdprAccount` in `frontend/src/api/client.js` sends `DELETE /api/gdpr`, while `backend/src/routes/gdpr.routes.js` listens on `DELETE /api/gdpr/delete`, causing a 404 on account deletion requests.
-- `monitoring/alertmanager/alertmanager.yml` has a placeholder `default` receiver without an email or webhook target configured.
-- `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the database is not available after a fresh setup.
-- The ELK profile must be started with `make install`; it is not part of `make up`.
-- Automated frontend tests do not exist yet (`npm test` runs Vitest with `--passWithNoTests`), and backend unit/integration tests should be re-run inside Docker after aligning `gdpr.routes.js` / `gdpr.controller.js` with `gdpr.test.js`.
+- Chat and real-time notifications are not implemented.
+- nginx resolves the `backend` upstream once at startup; if the backend container is recreated alone, run `docker compose restart nginx`.
+- Alertmanager's only receiver has no integration: alerts reach Alertmanager but are not sent to any external channel.
+- Grafana, Kibana and Prometheus are plain HTTP, reachable only on `127.0.0.1`.
+- The TLS certificate is self-signed, because no certificate authority issues certificates for `localhost`; browsers show a warning.
+- CI runs `make up`, so ELK is not tested in CI.
+- `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
+- The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
+- Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.
 
 ## Privacy and Terms
 
