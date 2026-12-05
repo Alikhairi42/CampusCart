@@ -24,7 +24,14 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
         }
     }
 
-    return await friendModul.createFriendship(requesterId, addresseeId, "PENDING");
+    try {
+        return await friendModul.createFriendship(requesterId, addresseeId, "PENDING");
+    } catch (error) {
+        if (error && error.code === "P2002") {
+            throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
+        }
+        throw error;
+    }dn 
 }
 
 const handleFriendRequest = async(Id_fr, action, revc)=>{
