@@ -42,7 +42,11 @@ Open `https://localhost:8443`. HTTP on port `8080` redirects to HTTPS.
 
 1. generates the self-signed certificate;
 2. starts Elasticsearch alone and waits until it is healthy;
+<<<<<<< HEAD
 3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed;
+=======
+3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed, and registers the snapshot repository `campuscart-backups` and the SLM policy `logstash-snapshots`;
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 4. starts every other service, Logstash and Kibana included, and waits for their healthchecks;
 5. polls Kibana's `/api/status` until it answers;
 6. imports the Kibana dashboard from `monitoring/kibana/dashboards.ndjson`;
@@ -86,7 +90,16 @@ curl -k -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/Metrics
 
 ### ELK
 
+<<<<<<< HEAD
 Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`. The ILM policy is in `monitoring/elasticsearch/ilm-policy.json`.
+=======
+Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`.
+
+- Retention: the ILM policy (`monitoring/elasticsearch/ilm-policy.json`) keeps indices in Elasticsearch for 7 days.
+- Archiving: the SLM policy `logstash-snapshots` (`monitoring/elasticsearch/slm-policy.json`) snapshots `logstash-*` daily at 01:30 (Elasticsearch cron, UTC) to the filesystem repository `campuscart-backups`, stored in the `es_snapshots` volume at `/snapshots`. Snapshots expire after 30 days.
+- The ILM delete phase has `wait_for_snapshot` on `logstash-snapshots`, so an index is not deleted before a snapshot of it exists.
+- `make elk-snapshots` registers the repository and the SLM policy.
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 
 ### Database backup and restore
 
@@ -116,7 +129,11 @@ Before any restore, inspect the dump: an empty dump restored with `make restore`
 | `make certs` | Regenerate the self-signed certificate |
 | `make backup` | Write `backups/manual-YYYY-MM-DD-HHMMSS.dump` |
 | `make restore BACKUP_FILE=<file>` | `pg_restore --clean --if-exists` into the live database. Inspect the file first ([Docs/disaster-recovery.md](Docs/disaster-recovery.md)) |
+<<<<<<< HEAD
 | `make elk-users`, `make elk-ilm`, `make kibana-import` | Individual ELK setup steps run by `make install`; need Elasticsearch / Kibana running |
+=======
+| `make elk-users`, `make elk-ilm`, `make elk-snapshots`, `make kibana-import` | Individual ELK setup steps run by `make install`; need Elasticsearch / Kibana running |
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 
 ## Team Information
 
@@ -189,6 +206,7 @@ The points below reflect the verified code state as of **2026-12-04**. Only modu
 
 | Module | Type | Points | Owner | Verified Status & Evidence |
 |---|---|---:|---|---|
+<<<<<<< HEAD
 | Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | ✅ Validated — React 18 / Vite 5 frontend and Express 4 backend |
 | Standard user management and authentication | Major | 2 | Abdelali (+ Mohammed UI) | ✅ Validated — profile, avatar, friends (`checkisfriend`, accept/decline/cancel/remove), presence heartbeat |
 | ORM | Minor | 1 | Salah | ✅ Validated — Prisma 7 schema, migrations and Prisma models |
@@ -200,6 +218,19 @@ The points below reflect the verified code state as of **2026-12-04**. Only modu
 | Complete 2FA | Minor | 1 | Abdelali and Mohammed | ✅ Validated — QR setup, enable, 6-digit login challenge, disable, and `twoFactorEnabled` persisted via `/api/auth/me` |
 | GDPR compliance | Minor | 0 (1 potential) | Salah and Mohammed | ❌ Not validated yet — export works, but delete hits 404 (`DELETE /gdpr` vs `DELETE /gdpr/delete`) and controller/routes are out of sync with `gdpr.test.js` |
 | **Total** | | **13 validated / 14 target** | | **1 more validated point is required** (fixing GDPR delete reaches 14) |
+=======
+| Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | React/Vite frontend and Express backend |
+| Standard user management and authentication | Major | 2 | Abdelali | profile, avatar, friends, online/last-seen presence, secure login |
+| 2FA (frontend incomplete) | Minor | 1 potential (not validated) | Abdelali | Backend TOTP routes exist; frontend setup and login challenge are missing |
+| ORM | Minor | 1 | Salah | Prisma schema, migrations and Prisma models |
+| Advanced search | Minor | 1 | Salah and Mohammed | search text, category/campus filters, sort and pagination |
+| GDPR compliance | Minor | 1 potential (not validated) | Salah | Export and confirmation-based deletion APIs exist; complete browser flow is not verified |
+| Health check/status with backups | Minor | 1 | Abdelilah | `/api/health`, `/api/status`, frontend `/status`, database health, daily backup and `make restore` |
+| Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
+| ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security, 7-day ILM retention and daily SLM snapshots kept 30 days |
+| Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
+| **Total** | | **14 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 
 ### Browser compatibility
 
@@ -260,6 +291,10 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 - Grafana, Kibana and Prometheus are plain HTTP, reachable only on `127.0.0.1`.
 - The TLS certificate is self-signed, because no certificate authority issues certificates for `localhost`; browsers show a warning.
 - CI runs `make up`, so ELK is not tested in CI.
+<<<<<<< HEAD
+=======
+- Elasticsearch stops allocating shards above 90% disk use, so a full disk puts the cluster in a red state; `docker builder prune` is part of the runbook.
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 - `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
 - The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
 - Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.

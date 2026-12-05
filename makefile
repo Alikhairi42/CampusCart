@@ -2,7 +2,7 @@ include .env
 export
 
 .PHONY: certs up down logs build seed clean fclean ps re install \
-        kibana-import elk-ilm elk-users restore
+        kibana-import elk-ilm elk-users restore elk-snapshots
 
 certs:
 	sh nginx/certs/generate-certs.sh
@@ -41,6 +41,10 @@ install: certs
 	docker compose --profile elk up -d --build --wait elasticsearch
 	$(MAKE) elk-users
 	$(MAKE) elk-ilm
+<<<<<<< HEAD
+=======
+	$(MAKE) elk-snapshots 
+>>>>>>> ade5eae4002da2ac6a6f21963199844bc00e9061
 	docker compose --profile elk up -d --build --wait
 	@echo "waiting for kibana..."
 	@until curl -sfu "elastic:$(ELASTIC_PASSWORD)" http://127.0.0.1:5601/api/status -o /dev/null; do sleep 5; done
@@ -73,6 +77,15 @@ elk-users:
 	curl -sf -X POST "http://127.0.0.1:9200/_security/user/logstash_internal" \
 	  -u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
 	  -d '{"password":"$(LOGSTASH_PASSWORD)","roles":["logstash_writer"]}'
+
+elk-snapshots:
+	docker compose exec -u root elasticsearch chown -R 1000:0 /snapshots
+	curl -sf -X PUT "http://127.0.0.1:9200/_snapshot/campuscart-backups" \
+		-u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
+		-d '{"type":"fs","settings":{"location":"/snapshots"}}'
+	curl -sf -X PUT "http://127.0.0.1:9200/_slm/policy/logstash-snapshots" \
+		-u "elastic:$(ELASTIC_PASSWORD)" -H 'Content-Type: application/json' \
+		-d @monitoring/elasticsearch/slm-policy.json
 backup:
 	docker compose exec -T db pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c > backups/manual-$$(date +%F-%H%M%S).dump
 	@echo "wrote backups/manual-*.dump"

@@ -24,9 +24,7 @@ const getPublicProfile = async (req, res, next) => {
       } 
     });
   } catch (error) {
-    if (!(error instanceof AppError && error.statusCode === 404)) {
       console.error("getPublicProfile:", error);
-    }
     next(error);
   }
 };
