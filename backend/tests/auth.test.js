@@ -62,6 +62,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(authService.registerUser).toHaveBeenCalledWith(
         expect.objectContaining({ email: "new@student.1337.ma" }),
       );
@@ -142,6 +143,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(/2fa_token=/);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(cookies.join(";")).not.toMatch(new RegExp(`^token=|;\\s*token=`));
     });
 
@@ -175,6 +177,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(authService.loginUser).toHaveBeenCalledWith(
         "test@student.ma",
         "MyPassword123!",
@@ -311,6 +314,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", false);
     });
 
@@ -421,6 +425,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         expect(res.body.data.user.email).toBe("test@student.ma");
         expect(res.body.data.user.twoFactorEnabled).toBe(true);
         expect(res.headers["set-cookie"].join(";")).toMatch(/token=/);
+        expect(res.headers["set-cookie"].every((cookie) => /SameSite=Strict/i.test(cookie))).toBe(true);
         expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);
         expect(presenceService.isUserOnline).toHaveBeenCalledWith(lastSeenAt);
       });

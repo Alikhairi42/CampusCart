@@ -34,6 +34,7 @@ const register = async (req, res, next) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(201).json({
@@ -74,12 +75,14 @@ const login = async (req, res, next) => {
       res.cookie("2fa_token", tempToken, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     } else {
       res.cookie("token", token, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     }
@@ -143,6 +146,7 @@ const logout = async (req, res, next) => {
     res.clearCookie("token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(200).json({
@@ -228,11 +232,13 @@ const verify_2fa_login = async (req, res, next) => {
     res.clearCookie("2fa_token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
 
