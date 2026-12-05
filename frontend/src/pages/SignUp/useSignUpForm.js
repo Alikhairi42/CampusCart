@@ -13,9 +13,7 @@ const INITIAL_FORM = {
   password: '',
 };
 
-/**
- * Manages sign-up form state, client-side validation, and account registration.
- */
+
 export default function useSignUpForm() {
   const { t } = useTranslation();
   const { register } = useAuth();

@@ -15,9 +15,7 @@ const mapFriendships = (rawFriendships, currentUserId) =>
     })
     .filter(Boolean);
 
-/**
- * Fetches and manages profile friends, listings, and public profile data.
- */
+
 export default function useProfileData({ id, isOwnProfile, currentUser }) {
   const { t } = useTranslation();
   const [friends, setFriends] = useState([]);
