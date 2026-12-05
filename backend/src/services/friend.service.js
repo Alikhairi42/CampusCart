@@ -31,7 +31,7 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
             throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
         }
         throw error;
-    }dn 
+    }
 }
 
 const handleFriendRequest = async(Id_fr, action, revc)=>{
