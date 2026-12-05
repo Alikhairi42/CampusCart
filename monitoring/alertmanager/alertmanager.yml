@@ -1,5 +1,12 @@
+global:
+  smtp_smarthost: 'mailpit:1025'
+  smtp_from: 'alerts@campuscart.local'
+  smtp_require_tls: false
+
 route:
-  receiver: default  #ndiro l email wla tel for example
+  receiver: default
 
 receivers:
-  - name: default # hna nconfigiriw dakchi  email wla tel  to  from 
+  - name: default
+    email_configs:
+      - to: 'team@campuscart.local'
