@@ -1,6 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const { PrismaPg } = require("@prisma/adapter-pg");
-
+//===============this is salah's part and ali's part===========================================
 const connectionString =
   process.env.DOCKER === "true"
     ? process.env.DATABASE_URL
