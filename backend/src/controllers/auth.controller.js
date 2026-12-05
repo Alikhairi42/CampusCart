@@ -221,9 +221,8 @@ const verify_2fa_login = async (req, res, next) => {
     if (!isValid)
       throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE");
 
-    const email = req.user.email;
     const token = jwt.sign(
-      { userId: user.id, email },
+      { userId: user.id, email: req.user.email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
@@ -247,7 +246,7 @@ const verify_2fa_login = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email,
+          email: req.user.email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,

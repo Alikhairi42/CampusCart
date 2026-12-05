@@ -41,12 +41,10 @@ const updateMyProfile = async (req, res, next) => {
       success: true, 
       data: {
         id: updatedUser.id,
-        email: updatedUser.email,
         username: updatedUser.username,
         firstName: updatedUser.firstName,
         lastName: updatedUser.lastName,
         bio: updatedUser.bio,
-        phone: updatedUser.phone, 
         campus: updatedUser.campus,
         avatarUrl: updatedUser.avatarUrl,
         isOnline: isUserOnline(updatedUser.lastSeenAt),

@@ -4,8 +4,8 @@ const AppError = require("../utils/AppError");
 const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
 const { fromFile } = require("file-type");
 
+//===============================this is salah's part===========================================
 const upload_path = path.join(__dirname, "../../uploads");
-
 const Storage = multer.diskStorage({
   destination : upload_path
 })

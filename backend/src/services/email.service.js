@@ -1,5 +1,5 @@
 const nodemailer = require("nodemailer");
-
+//===============this is salah's part===========================================
 const smtpPort = Number(process.env.SMTP_PORT) || 465;
 
 const options = {

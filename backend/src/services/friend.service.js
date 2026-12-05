@@ -2,7 +2,7 @@ const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
 const friendModul = require("../../prisma/models/friends.model");
 
-
+//===============this is ali's part===========================================
 const sendFriendRequest = async(requesterId, addresseeId) =>{
 
     if(requesterId === addresseeId){
