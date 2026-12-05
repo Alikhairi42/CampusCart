@@ -1,14 +1,4 @@
-# Critical issues and unfinished work
 
-Project recheck: 30/11/2026. Findings are grouped by the team member responsible for the relevant area. Items marked shared need coordination between backend and frontend.
-## Salah-Eddine El Himeur (`sel-hime`)
-
-**Technical Lead / Backend** — Prisma/PostgreSQL, products/categories, search/filter/pagination, GDPR and upload backend.
-
-- **Upload security:** the backend checks `file.mimetype` but does not verify file signatures. Spoofed image types may pass; implement server-side content validation and tests. Coordinate the accepted formats with Mohammed's UI.
-- **Demo seed is unfinished:** `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo data.
-- **Prisma dependency security:** backend `npm audit` reports 22 findings (3 high, 19 moderate); `npm audit --omit=dev` reports 3 high findings in the Prisma/effect dependency chain. Review compatible upgrades and rerun tests.
-- **GDPR backend is implemented and tested**, but the end-to-end browser flow is not verified; see Mohammed's section.
 
 ## Abdelilah Ismaili Alaoui (`abismail`)
 
