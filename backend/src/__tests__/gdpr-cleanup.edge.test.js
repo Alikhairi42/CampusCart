@@ -86,4 +86,20 @@ describe("GDPR deletion edge cases", () => {
 
     expect(fs.unlink).not.toHaveBeenCalled();
   });
+
+  it("reports success and logs file cleanup failures after account deletion", async () => {
+    const unlinkError = Object.assign(new Error("Permission denied"), { code: "EACCES" });
+    fs.unlink.mockRejectedValueOnce(unlinkError);
+    emailService.sendDeletionEmail.mockResolvedValueOnce(true);
+
+    await expect(gdprService.confirmDelete("confirmation-token")).resolves.toEqual({
+      success: true,
+    });
+
+    expect(gdprModel.completeDelete).toHaveBeenCalledWith(USER_ID, "confirmation-token");
+    expect(console.error).toHaveBeenCalledWith(
+      "Some cleanup operations failed during account deletion:",
+      [{ path: expect.stringContaining("product-image.png"), error: unlinkError }],
+    );
+  });
 });

@@ -1,5 +1,6 @@
 const userService = require("../services/user.service");
 const {isUserOnline} =  require("../services/presence.service");
+const AppError = require("../utils/AppError");
 
 //===============this is ali's part===========================================
 
@@ -24,7 +25,9 @@ const getPublicProfile = async (req, res, next) => {
       } 
     });
   } catch (error) {
-    console.error("getPublicProfile :",error);
+    if (!(error instanceof AppError && error.statusCode === 404)) {
+      console.error("getPublicProfile:", error);
+    }
     next(error);
   }
 };
