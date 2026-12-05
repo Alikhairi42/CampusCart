@@ -1,15 +1,6 @@
 # Critical issues and unfinished work
 
 Project recheck: 30/11/2026. Findings are grouped by the team member responsible for the relevant area. Items marked shared need coordination between backend and frontend.
-
-## Abdelali Khairi (`a-khairi`)
-
-**Product Owner / Backend** — Express, authentication, JWT, 2FA, profile API, friends API, validation and API documentation.
-
-- **No critical backend auth or friends API failure was found in the checks performed.** Backend auth/friend tests passed, including the 2FA challenge-cookie guard and friendship-check route.
-- **2FA verification coverage is incomplete:** add backend tests for valid and invalid TOTP login codes. The frontend login challenge is missing; see Mohammed's section.
-- **Friendship integration is shared:** the backend `GET /api/friends/checkisfriend/:id` endpoint exists, but the public profile response does not carry friendship state. Mohammed's UI should call the dedicated endpoint and display/rollback state based on its response.
-
 ## Salah-Eddine El Himeur (`sel-hime`)
 
 **Technical Lead / Backend** — Prisma/PostgreSQL, products/categories, search/filter/pagination, GDPR and upload backend.
