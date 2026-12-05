@@ -42,7 +42,7 @@ Open `https://localhost:8443`. HTTP on port `8080` redirects to HTTPS.
 
 1. generates the self-signed certificate;
 2. starts Elasticsearch alone and waits until it is healthy;
-3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed;
+3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed, and registers the snapshot repository `campuscart-backups` and the SLM policy `logstash-snapshots`;
 4. starts every other service, Logstash and Kibana included, and waits for their healthchecks;
 5. polls Kibana's `/api/status` until it answers;
 6. imports the Kibana dashboard from `monitoring/kibana/dashboards.ndjson`;
@@ -86,7 +86,12 @@ curl -k -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/Metrics
 
 ### ELK
 
-Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`. The ILM policy is in `monitoring/elasticsearch/ilm-policy.json`.
+Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`.
+
+- Retention: the ILM policy (`monitoring/elasticsearch/ilm-policy.json`) keeps indices in Elasticsearch for 7 days.
+- Archiving: the SLM policy `logstash-snapshots` (`monitoring/elasticsearch/slm-policy.json`) snapshots `logstash-*` daily at 01:30 (Elasticsearch cron, UTC) to the filesystem repository `campuscart-backups`, stored in the `es_snapshots` volume at `/snapshots`. Snapshots expire after 30 days.
+- The ILM delete phase has `wait_for_snapshot` on `logstash-snapshots`, so an index is not deleted before a snapshot of it exists.
+- `make elk-snapshots` registers the repository and the SLM policy.
 
 ### Database backup and restore
 
@@ -116,7 +121,7 @@ Before any restore, inspect the dump: an empty dump restored with `make restore`
 | `make certs` | Regenerate the self-signed certificate |
 | `make backup` | Write `backups/manual-YYYY-MM-DD-HHMMSS.dump` |
 | `make restore BACKUP_FILE=<file>` | `pg_restore --clean --if-exists` into the live database. Inspect the file first ([Docs/disaster-recovery.md](Docs/disaster-recovery.md)) |
-| `make elk-users`, `make elk-ilm`, `make kibana-import` | Individual ELK setup steps run by `make install`; need Elasticsearch / Kibana running |
+| `make elk-users`, `make elk-ilm`, `make elk-snapshots`, `make kibana-import` | Individual ELK setup steps run by `make install`; need Elasticsearch / Kibana running |
 
 ## Team Information
 
@@ -197,7 +202,7 @@ The points below are potential points; count a module only after its full user-f
 | GDPR compliance | Minor | 1 potential (not validated) | Salah | Export and confirmation-based deletion APIs exist; complete browser flow is not verified |
 | Health check/status with backups | Minor | 1 | Abdelilah | `/api/health`, `/api/status`, frontend `/status`, database health, daily backup and `make restore` |
 | Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
-| ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security and 7-day ILM |
+| ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security, 7-day ILM retention and daily SLM snapshots kept 30 days |
 | Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
 | **Total** | | **14 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
 
@@ -259,6 +264,7 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 - Grafana, Kibana and Prometheus are plain HTTP, reachable only on `127.0.0.1`.
 - The TLS certificate is self-signed, because no certificate authority issues certificates for `localhost`; browsers show a warning.
 - CI runs `make up`, so ELK is not tested in CI.
+- Elasticsearch stops allocating shards above 90% disk use, so a full disk puts the cluster in a red state; `docker builder prune` is part of the runbook.
 - `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
 - The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
 - Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.

@@ -143,6 +143,7 @@ services:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
     profiles: ["elk"] 
     environment:
+      path.repo: /snapshots
       discovery.type: single-node # katgol l elastic search  rah  solo matsnch ta node akhour
       node.store.allow_mmap: "false" # matkhdemch b mmap la79ach aslan ma3ndnach  access l vm.max.map-count bach nbdlouh
       xpack.security.enabled: "true" #  daba wla khassek mdp bach tlogalo
@@ -151,6 +152,7 @@ services:
       ES_JAVA_OPTS: "-Xms512m -Xmx512m" # kansetiw  JVM heap 512  initial w max bach manresiziwch  resize kaydirna stopes
     volumes:
       - es_data:/usr/share/elasticsearch/data
+      - ./snapshots:/snapshots
     ports:
       - "127.0.0.1:9200:9200"
     healthcheck:
@@ -204,7 +206,11 @@ services:
       retries:  10
       start_period: 90s
     restart: unless-stopped
-
+#
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
 volumes:
   db_data:
   prometheus_data:
