@@ -183,7 +183,7 @@ describe("GET /api/products", () => {
     });
   });
 
-  it("forwards database errors to the error handler", async () => {
+  it("returns a generic response for database errors", async () => {
     prisma.product.findMany.mockRejectedValue(
       new Error("Database unavailable")
     );
@@ -191,8 +191,10 @@ describe("GET /api/products", () => {
     const res = await request(app).get("/api/products");
 
     expect(res.statusCode).toBe(500);
-    expect(res.body.error.message)
-      .toBe("Database unavailable");
+    expect(res.body.error).toEqual({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "An unexpected error occurred. Please try again.",
+    });
   });
 });
 

@@ -13,6 +13,7 @@ const transporter = nodemailer.createTransport({
 const sendEmail = async (to, subject, text) => {
   try {
     const info = await transporter.sendMail({
+      from : process.env.SMTP_USER,
       to,
       subject,
       text,
@@ -20,7 +21,10 @@ const sendEmail = async (to, subject, text) => {
     console.log("Email sent " + info.messageId);
     return true;
   } catch (error) {
-    console.error("Email error : " + error.message);
+    console.error("Email delivery failed:", {
+  message: error.message,
+  code: error.code,
+});
     return false;
   }
 };

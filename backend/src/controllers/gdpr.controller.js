@@ -1,4 +1,5 @@
 const gdprService = require("../services/gdpr.service");
+const escapeHtml = require("escape-html");
 const AppError = require("../utils/AppError");
 
 const cookieOptions = {
@@ -6,35 +7,6 @@ const cookieOptions = {
   secure: true,
   path: "/",
 };
-
-const getPublicBaseUrl = () => {
-  const configuredUrl = process.env.PUBLIC_BASE_URL;
-  if (!configuredUrl) {
-    throw new AppError("PUBLIC_BASE_URL is not configured", 500, "CONFIGURATION_ERROR");
-  }
-
-  let url;
-  try {
-    url = new URL(configuredUrl);
-  } catch {
-    throw new AppError("PUBLIC_BASE_URL must be a valid HTTP(S) URL", 500, "CONFIGURATION_ERROR");
-  }
-
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new AppError("PUBLIC_BASE_URL must be a valid HTTP(S) URL", 500, "CONFIGURATION_ERROR");
-  }
-
-  return url.origin;
-};
-
-const escapeHtml = (value) =>
-  value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]);
 
 const Exportdata = async (req, res, next) => {
   try {
@@ -48,7 +20,9 @@ const Exportdata = async (req, res, next) => {
 
 const DeleteAccount = async (req, res, next) => {
   try {
-    const baseUrl = getPublicBaseUrl();
+    const baseUrl = process.env.PUBLIC_BASE_URL;
+    if (!baseUrl)
+    throw new AppError("PUBLIC_BASE_URL is not configured", 500, "CONFIGURATION_ERROR");
     const result = await gdprService.RequestDeleteAccount(req.user.userId, req.body.password, baseUrl);
     res.status(200).json({ success: true, pendingConfirmation: true, data: result.message });
   } catch (err) {
@@ -57,14 +31,15 @@ const DeleteAccount = async (req, res, next) => {
 };
 
 
-const confirmDeletePage = async(req, res) =>{
+const confirmDeletePage = async (req, res) => {
   const token = req.query.token;
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
     return res.status(400).send("Verification token is missing or invalid");
   }
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
 
-  res.set("Cache-Control", "no-store");
-  res.type("html").send(`
+  res.send(`
     <h2>Delete Your Account?</h2>
     <p>this action can not be undone.</p>
     <form method="POST" action="/api/gdpr/confirm-delete">
@@ -92,4 +67,3 @@ const confirmDelete = async(req, res, next)=>{
 };
 
 module.exports = {Exportdata, DeleteAccount, confirmDeletePage, confirmDelete};
-

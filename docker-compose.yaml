@@ -38,7 +38,6 @@ services:
     env_file: backend/.env
     environment:
       DOCKER: true
-      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost:8443}"
     depends_on:
       db:
         condition: service_healthy
@@ -56,20 +55,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
-#
-  studio:
-    build:
-      context: ./backend
-    restart: unless-stopped
-    env_file: backend/.env
-    environment:
-      DOCKER : true
-    depends_on:
-      db:
-        condition: service_healthy
-    command: sh -c "npx prisma studio --port 5555 --browser none & socat TCP-LISTEN:5556,fork,reuseaddr TCP:127.0.0.1:5555"
-    ports:
-      - "127.0.0.1:5555:5556"
+
 #
   nginx:
     build:
