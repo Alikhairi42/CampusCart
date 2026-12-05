@@ -7,11 +7,12 @@ async function statusHandler(req, res) {
     await prisma.$queryRaw`SELECT 1`; // ping  db 
   }
   catch(err){
+    console.error("status check failed:", err.message);
     return res.status(503).json({
       status: "degraded",
       uptime: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
-      services: { database: "down" },
+      services: { backend: "up", database: "down" },
     });
   }
   res.status(200).json({

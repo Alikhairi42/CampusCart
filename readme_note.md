@@ -24,9 +24,10 @@ Project recheck: 30/11/2026. Findings are grouped by the team member responsible
 **Project Manager / DevOps** — Docker Compose, Nginx HTTPS, health/status, ELK, Prometheus/Grafana, alerting and Make targets.
 
 - **Custom HTTPS port mismatch:** default HTTP 8080 -> HTTPS 8443 redirect was tested and works. Nginx hardcodes 8443 while Compose allows `NGINX_HTTPS_PORT` to change; custom port configurations will redirect incorrectly.
-- **Backend restart/DNS lifecycle is unverified:** Nginx's `backend` upstream is static (`backend:3000`). Backend and Prometheus are currently healthy, but no restart lifecycle test was run.
-- **Backup recovery is unverified:** scheduled backups are running, but no restore test was performed. Test restore in an isolated database/volume, not the live DB.
-- **Monitoring currently looks healthy:** backend scrape and heap metric are present; no Prometheus alerts were firing during the check. This is a snapshot, not load-test validation.
+- **Backend restart/DNS lifecycle (known limitation):** nginx resolves the static `backend:3000` upstream once at startup. If the backend container is recreated alone, `docker compose restart nginx` is required. Listed in the README's Known Limitations.
+- **Backup recovery tested 2026-12-05:** a restore was run against the live database with real data. Restoring an empty automated dump deleted the data; restoring a dump containing data recovered it. `Docs/disaster-recovery.md` now requires checking a dump's row counts before `make restore`. `backup.sh` now writes to a `.tmp` file and renames it only on success, and `BACKUP_FILE` was removed from `.env`/`.env.example`.
+- **`/api/metrics` exposure fixed 2026-12-05:** nginx previously blocked only the exact path `/api/metrics`, so `/api/Metrics` returned the metrics publicly. The block is now case-insensitive (`location ~* ^/api/+metrics`); `/api/metrics`, `/api/Metrics`, `/api/METRICS`, `/api//metrics` and `/api/metrics/` return 404.
+- **Monitoring snapshot (30/11/2026):** backend scrape and heap metric were present; no Prometheus alerts were firing. Not load-test validation. Alertmanager has no external receiver, so alerts are not delivered outside Alertmanager.
 
 ## Mohammed Laidi (`mlaidi`)
 
