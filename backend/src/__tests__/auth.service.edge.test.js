@@ -1,7 +1,5 @@
 jest.mock("../../prisma/models/user.model", () => ({
   FindUniqueUser: jest.fn(),
-  findUserForTwoFactorDisable: jest.fn(),
-  setTwoFactorSecretIfDisabled: jest.fn(),
   createUser: jest.fn(),
   updateUser: jest.fn(),
 }));
@@ -21,7 +19,6 @@ const USER = {
   firstName: "Online",
   lastName: "User",
   passwordHash: "hashed-password",
-  istwofactore: false,
 };
 
 describe("authentication presence edge cases", () => {
@@ -67,44 +64,4 @@ describe("authentication presence edge cases", () => {
     expect(result.updatedUser).toBeUndefined();
   });
 
-  it("saves a generated secret when 2FA is disabled", async () => {
-    userModel.setTwoFactorSecretIfDisabled.mockResolvedValue(1);
-
-    await expect(
-      authService.generateTwoFactorSecret(USER.id, "new-secret"),
-    ).resolves.toBeUndefined();
-
-    expect(userModel.setTwoFactorSecretIfDisabled).toHaveBeenCalledWith(
-      USER.id,
-      "new-secret",
-    );
-    expect(userModel.findUserForTwoFactorDisable).not.toHaveBeenCalled();
-  });
-
-  it("rejects generating a secret when 2FA is already enabled", async () => {
-    userModel.setTwoFactorSecretIfDisabled.mockResolvedValue(0);
-    userModel.findUserForTwoFactorDisable.mockResolvedValue({
-      id: USER.id,
-      istwofactore: true,
-    });
-
-    await expect(
-      authService.generateTwoFactorSecret(USER.id, "new-secret"),
-    ).rejects.toMatchObject({
-      statusCode: 409,
-      code: "2FA_ALREADY_ENABLED",
-    });
-  });
-
-  it("returns not found when the user does not exist", async () => {
-    userModel.setTwoFactorSecretIfDisabled.mockResolvedValue(0);
-    userModel.findUserForTwoFactorDisable.mockResolvedValue(null);
-
-    await expect(
-      authService.generateTwoFactorSecret(USER.id, "new-secret"),
-    ).rejects.toMatchObject({
-      statusCode: 404,
-      code: "USER_NOT_FOUND",
-    });
-  });
 });

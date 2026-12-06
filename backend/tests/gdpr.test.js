@@ -84,7 +84,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(res.body.error.code).toBe("USER_NOT_FOUND");
     });
 
-    it("✅ Successfully exports data without exposing passwordHash or twoFactorSecret", async () => {
+    it("✅ Successfully exports data without exposing passwordHash", async () => {
       prisma.user.findUnique.mockResolvedValue({
         id: USER_ID,
         userId: USER_ID,
@@ -93,7 +93,6 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
         firstName: "GDPR",
         lastName: "Tester",
         passwordHash: hashedPassword,
-        twoFactorSecret: "SECRET2FA123",
         products: [{ id: "prod-1", title: "Book", price: 10, images: [] }],
       });
 
@@ -111,7 +110,6 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
 
       // Sensitive security fields must be stripped
       expect(exported.passwordHash).toBeUndefined();
-      expect(exported.twoFactorSecret).toBeUndefined();
 
       // Should log COMPLETED export request
       expect(prisma.gdprRequest.create).toHaveBeenCalledWith(

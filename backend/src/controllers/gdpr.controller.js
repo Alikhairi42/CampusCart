@@ -55,7 +55,6 @@ const confirmDelete = async(req, res, next)=>{
   try {
     await gdprService.confirmDelete(req.body.token);
     res.clearCookie("token", cookieOptions);
-    res.clearCookie("2fa_token", cookieOptions);
     res.send(`
       <h2>Account successfully deleted!</h2>
       <a href='/'>Return Home</a>

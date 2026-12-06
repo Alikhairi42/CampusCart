@@ -43,12 +43,11 @@ describe("Authentication presence", () => {
     expect(result.user).toBe(updatedUser);
   });
 
-  it("persists online presence after a login without 2FA", async () => {
+  it("persists online presence after login", async () => {
     const user = {
       id: "user-1",
       email: "student@example.com",
       passwordHash: "hashed-password",
-      istwofactore: false,
     };
     const updatedUser = { ...user, lastSeenAt: new Date() };
     userModel.FindUniqueUser.mockResolvedValue(user);
@@ -59,24 +58,5 @@ describe("Authentication presence", () => {
 
     expect(presenceService.setUserPresence).toHaveBeenCalledWith(user.id, true);
     expect(result.user).toBe(updatedUser);
-    expect(result.flag).toBe(false);
-  });
-
-  it("does not mark a user online before a pending 2FA login is verified", async () => {
-    const user = {
-      id: "user-1",
-      email: "student@example.com",
-      passwordHash: "hashed-password",
-      istwofactore: true,
-      lastSeenAt: null,
-    };
-    userModel.FindUniqueUser.mockResolvedValue(user);
-    bcrypt.compare.mockResolvedValue(true);
-
-    const result = await authService.loginUser(user.email, "password");
-
-    expect(presenceService.setUserPresence).not.toHaveBeenCalled();
-    expect(result.user.lastSeenAt).toBeNull();
-    expect(result.flag).toBe(true);
   });
 });

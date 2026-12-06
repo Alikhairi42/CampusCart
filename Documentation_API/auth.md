@@ -115,7 +115,6 @@ Kay-checki email/password ou kay-seti JWT cookie.
   "success": true,
   "data": {
     "user": {
-      "requires2fa": false,
       "id": "uuid",
       "email": "ahmed@mail.com",
       "username": "ahmed_dev",
@@ -127,8 +126,6 @@ Kay-checki email/password ou kay-seti JWT cookie.
   }
 }
 ```
-
-Ila `requires2fa` howa `true`, backend **ma kay-setich** cookie `token`. Kay-seti ghi short-lived HttpOnly cookie `2fa_token` (5 minutes). Frontend khasso ydour l-page dyal 2FA code, bad ma ykmmel login b `/api/auth/2fa/verify-login`.
 
 ---
 
@@ -170,124 +167,14 @@ Kay-clear JWT cookie.
 }
 ```
 
----
-
-## 2FA (TOTP)
-
-L-2FA kaystakhdem otplib. Flow l-maktoub:
-
-1. `GET /api/auth/2fa/generate`
-2. Frontend kay-qr code w kayjme3 code 6 digits
-3. `POST /api/auth/2fa/enable` b code bach activate
-4. F login: ila `requires2fa === true`, sift code l `POST /api/auth/2fa/verify-login`
-
-### GET /api/auth/2fa/generate
-
-Kaygenerawi TOTP secret, kaykhbih f DB, kayreturni QR image base64 w secret.
-
-**Auth:** Required
-
-**Response 200**
-```json
-{
-  "success": true,
-  "data": {
-    "qrcode": "data:image/png;base64,...",
-    "secret": "BASE32SECRET"
-  }
-}
-```
-
-### POST /api/auth/2fa/enable
-
-Kayverify code dyal authenticator app.
-
-**Auth:** Required
-
-**Request body**
-```json
-{
-  "code": "123456"
-}
-```
-
-**Response 200**
-```json
-{
-  "success": true,
-  "message": "2FA enabled successfully"
-}
-```
-
-### POST /api/auth/2fa/verify-login
-
-Kayverify TOTP code.
-
-**Auth:** Temporary 2FA cookie (`2fa_token`)
-
-**Request body**
-```json
-{
-  "code": "123456"
-}
-```
-
-**Response 200**
-```json
-{
-  "success": true,
-  "data": {
-    "user": {
-      "id": "uuid",
-      "email": "ahmed@mail.com",
-      "username": "ahmed_dev",
-      "firstName": "Ahmed",
-      "lastName": "Alami",
-      "avatarUrl": "https://i.pravatar.cc/150?img=3"
-    }
-  }
-}
-```
-
-### POST /api/auth/2fa/disable
-
-Kaydisable 2FA ghir ila password w authenticator code s7a7.
-
-**Auth:** Required
-
-**Request body**
-```json
-{
-  "password": "Password123!",
-  "code": "123456"
-}
-```
-
-**Response 200**
-```json
-{
-  "success": true,
-  "message": "2FA has been disabled successfully"
-}
-```
-
-**Errors:** `2FA_NOT_ENABLED` (400), `INVALID_CREDENTIALS` (401), `INVALID_2FA_CODE` (400).
-
----
-
 ## Auth & validation errors
 
 | Status | Code | Message | Ila chnu|
 |---:|---|---|---|
 | 400 | VALIDATION_ERROR | Invalid input | Email/password/UUID/data invalid |
-| 400 | 2FA_NOT_SETUP | 2FA secret not found | Enable qbel ma generate |
 | 401 | NO_TOKEN | No token provided | Ma kaynch `token` cookie |
 | 401 | INVALID_TOKEN | Invalid or expired token | Cookie ma validach |
 | 401 | INVALID_CREDENTIALS | Invalid email or password | Email wella password ghalat |
-| 400 | 2FA_NOT_ENABLED | 2FA is not enabled | User ma mrasslsh 2FA |
-| 401 | 2FA_TOKEN_REQUIRED | 2FA verification required | 2FA login cookie ma kaynch |
-| 401 | INVALID_2FA_TOKEN | Invalid or expired 2FA token | 2FA token invalid wella salat moddat 5 minutes |
-| 401 | INVALID_2FA_CODE | Invalid 2FA code | 2FA code ghalat |
 | 404 | USER_NOT_FOUND | User not found | User ma kaynch |
 | 409 | EMAIL_EXISTS | Email already registered | Email deja mstajel |
 | 409 | USERNAME_EXISTS | Username already taken | Username deja mstajel |
