@@ -20,7 +20,6 @@ const Exportdata = async (id) => {
     console.error("Data export completed, but its notification email was not sent");
   }
   delete user.passwordHash;
-  delete user.twoFactorSecret;
   for (const product of user.products) {
     product.price = Number(product.price);
   }

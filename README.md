@@ -4,7 +4,7 @@
 
 ## Description
 
-CampusCart is a student marketplace for discovering, publishing and managing local campus listings. Users can create accounts, manage profiles and avatars, enable TOTP Two-Factor Authentication (2FA), browse listings by category/campus/search/sort with pagination, publish listings with images, manage friend connections with live presence heartbeats, export their GDPR data, and monitor service health.
+CampusCart is a student marketplace for discovering, publishing and managing local campus listings. Users can create accounts, manage profiles and avatars, browse listings by category/campus/search/sort with pagination, publish listings with images, manage friend connections with live presence heartbeats, export their GDPR data, and monitor service health.
 
 The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vite and Tailwind CSS. Nginx terminates HTTPS, Docker Compose starts the complete stack, and Prometheus/Grafana plus an optional ELK stack provide monitoring and log management.
 
@@ -127,10 +127,10 @@ Before any restore, inspect the dump: an empty dump restored with `make restore`
 
 | Member | Login | Role | Main responsibilities |
 |---|---|---|---|
-| Abdelali Khairi | `a-khairi` | Product Owner / Backend | Express architecture, authentication, 2FA, users, friends, presence heartbeat, API validation |
+| Abdelali Khairi | `a-khairi` | Product Owner / Backend | Express architecture, authentication, users, friends, presence heartbeat, API validation |
 | Salah-Eddine El Himeur | `sel-hime` | Technical Lead / Backend | Prisma/PostgreSQL, products, upload backend, GDPR, search/filter/pagination |
 | Abdelilah Ismaili Alaoui | `abismail` | Project Manager / DevOps | Docker Compose, nginx HTTPS, `/api/health`, `/api/status`, status page, Prometheus, Grafana, ELK, CI-oriented Make targets |
-| Mohammed Laidi | `mlaidi` | Developer / Frontend | React/Vite frontend, Tailwind UI, marketplace pages, 2FA/friends/GDPR UI, i18n, RTL and upload UI |
+| Mohammed Laidi | `mlaidi` | Developer / Frontend | React/Vite frontend, Tailwind UI, marketplace pages, friends/GDPR UI, i18n, RTL and upload UI |
 
 ### Project Management
 
@@ -148,7 +148,7 @@ Git history attributes 18 commits to `yael-bar` / `Yelbara` across multiple auth
 - **Frontend:** React 18, Vite 5, React Router, Tailwind CSS 4, i18next
 - **Backend:** Node.js, Express 4
 - **Database:** PostgreSQL 16 with Prisma 7 ORM
-- **Security:** bcrypt, HttpOnly JWT cookies, TOTP/otplib, Zod validation
+- **Security:** bcrypt, HttpOnly JWT cookies, Zod validation
 - **Uploads:** Multer, server-side MIME/size validation, cleanup on failed validation
 - **Proxy:** nginx with HTTP-to-HTTPS redirect
 - **Containers:** Docker and Docker Compose
@@ -161,7 +161,7 @@ Express was chosen for its routing/controller ecosystem, while Prisma provides t
 
 The Prisma schema is at [backend/prisma/schema.prisma](backend/prisma/schema.prisma). It defines:
 
-- `User`: account credentials, profile fields, avatar, 2FA secret (`twoFactorSecret`, `istwofactore`), GDPR consent and `lastSeenAt` online tracking
+- `User`: account credentials, profile fields, avatar, GDPR consent and `lastSeenAt` online tracking
 - `Category`: category names and icons
 - `Product`: seller, category, title, description, price and campus location
 - `ProductImage`: image URL linked to a product
@@ -176,9 +176,8 @@ Main relations: a user creates products, a product belongs to a category, a prod
 | Feature | Owner | Implementation |
 |---|---|---|
 | Registration and login | Abdelali | bcrypt password hashing, HttpOnly JWT cookies, Zod validation |
-| 2FA | Abdelali and Mohammed | Backend TOTP setup, login-verification and disable routes + frontend QR setup (`SettingsModal`), 6-digit login challenge (`SignIn`), and `twoFactorEnabled` in `/api/auth/me` |
 | Profile and public profile | Abdelali | profile update, public profile, bio/phone/campus fields |
-| Online presence | Abdelali and Mohammed | login/register/2FA login and 30s frontend `PresenceHeartbeat` (`POST /api/auth/heartbeat`) update `lastSeenAt`; logout clears it |
+| Online presence | Abdelali and Mohammed | login/register and 30s frontend `PresenceHeartbeat` (`POST /api/auth/heartbeat`) update `lastSeenAt`; logout clears it |
 | Avatar management | Abdelali and Salah | multipart upload, default avatar, replace/remove and file cleanup |
 | Friends | Abdelali and Mohammed | API + UI support send/accept/decline/cancel/remove/list and `checkisfriend/:id` status check with optimistic rollback |
 | Products and categories | Salah | create/list/detail/delete listings and category API |
@@ -200,7 +199,6 @@ The points below reflect the verified code state as of **2026-12-04**. Only modu
 |---|---|---:|---|---|
 | Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | React/Vite frontend and Express backend |
 | Standard user management and authentication | Major | 2 | Abdelali | profile, avatar, friends, online/last-seen presence, secure login |
-| 2FA (frontend incomplete) | Minor | 1 potential (not validated) | Abdelali | Backend TOTP routes exist; frontend setup and login challenge are missing |
 | ORM | Minor | 1 | Salah | Prisma schema, migrations and Prisma models |
 | Advanced search | Minor | 1 | Salah and Mohammed | search text, category/campus filters, sort and pagination |
 | GDPR compliance | Minor | 1 potential (not validated) | Salah | Export and confirmation-based deletion APIs exist; complete browser flow is not verified |
@@ -208,13 +206,13 @@ The points below reflect the verified code state as of **2026-12-04**. Only modu
 | Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
 | ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security, 7-day ILM retention and daily SLM snapshots kept 30 days |
 | Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
-| **Total** | | **14 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
+| **Total** | | **13 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
 
 ### Browser compatibility
 
 Manual checks were run on 2026-11-29 with Chrome 157.0.8103.50, Firefox 160.0, and Brave 157.1.99.56. Firefox and Brave passed checks for marketplace rendering, category filtering, search, price sorting, pagination, product details, login/profile navigation, edit-profile/new-listing/account-settings modals, status and legal pages, French and Arabic language switching, and a 390px mobile-sized viewport with no horizontal overflow. The Chrome reference check also covered marketplace filtering/search/sort/pagination, language switching, responsive layout, and signup.
 
-No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. This matrix should be re-run for the newly wired 2FA, friend-state, and fixed GDPR flows.
+No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. This matrix should be re-run for the friend-state and fixed GDPR flows.
 
 ### Modules not claimed
 

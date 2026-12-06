@@ -1,7 +1,7 @@
 # 1337 ft_transcendence --- Backend Defense Preparation
 
 A practical study guide for defending the backend work:
-**Authentication, User Management, 2FA (TOTP), Authorization with JWT in
+**Authentication, User Management, Authorization with JWT in
 HttpOnly cookies, AppError, Express.js, Prisma ORM, PostgreSQL,
 migrations, security, and testing.**
 
@@ -24,21 +24,19 @@ migrations, security, and testing.**
 4.  [Express.js fundamentals](#4-expressjs-fundamentals)
 5.  [Authentication](#5-authentication)
 6.  [JWT, cookies, and authorization](#6-jwt-cookies-and-authorization)
-7.  [Two-factor authentication ---
-    TOTP](#7-two-factor-authentication--totp)
-8.  [User management](#8-user-management)
-9.  [AppError and centralized error
-    handling](#9-apperror-and-centralized-error-handling)
-10. [Prisma ORM](#10-prisma-orm)
-11. [PostgreSQL](#11-postgresql)
-12. [HTTP, REST, CORS, and Nginx](#12-http-rest-cors-and-nginx)
-13. [Security questions](#13-security-questions)
-14. [Testing and debugging](#14-testing-and-debugging)
-15. [Docker and deployment](#15-docker-and-deployment)
-16. [Code-reading questions](#16-code-reading-questions)
-17. [Scenario-based jury questions](#17-scenario-based-jury-questions)
-18. [Quick revision sheet](#18-quick-revision-sheet)
-19. [Mock defense questions](#19-mock-defense-questions)
+7.  [User management](#7-user-management)
+8.  [AppError and centralized error
+    handling](#8-apperror-and-centralized-error-handling)
+9.  [Prisma ORM](#9-prisma-orm)
+10. [PostgreSQL](#10-postgresql)
+11. [HTTP, REST, CORS, and Nginx](#11-http-rest-cors-and-nginx)
+12. [Security questions](#12-security-questions)
+13. [Testing and debugging](#13-testing-and-debugging)
+14. [Docker and deployment](#14-docker-and-deployment)
+15. [Code-reading questions](#15-code-reading-questions)
+16. [Scenario-based jury questions](#16-scenario-based-jury-questions)
+17. [Quick revision sheet](#17-quick-revision-sheet)
+18. [Mock defense questions](#18-mock-defense-questions)
 
 ------------------------------------------------------------------------
 
@@ -50,7 +48,7 @@ You can adapt this answer to the exact code in your branch:
 
 > My main responsibility was the backend part related to user management
 > and security. I worked on authentication, user-related operations,
-> two-factor authentication using TOTP, and authorization using JWT
+> authorization using JWT
 > stored in an HttpOnly cookie. I also worked with Express.js for
 > routing and middleware, Prisma as the ORM, and PostgreSQL as the
 > database. For error handling, we use a centralized error-handling
@@ -67,9 +65,6 @@ If the jury asks what happens during login:
 > attaches the decoded user information to the request. The route can
 > then continue to the controller.
 
-Only describe the 2FA step according to your real implementation. If
-login requires a TOTP code after password verification, explain that as
-an additional verification step.
 
 ## 1.2 Know the difference
 
@@ -78,8 +73,6 @@ an additional verification step.
     do.
 -   **User management:** operations on user data, such as retrieving or
     updating a profile.
--   **2FA:** adds another verification factor to the authentication
-    process.
 -   **ORM:** maps application-level operations to database queries.
 -   **Migration:** a versioned change to the database schema.
 
@@ -476,10 +469,6 @@ Create JWT and set cookie (if this is the implemented flow)
 Return response
 ```
 
-If 2FA is enabled, the login flow may require a TOTP verification step
-before issuing the fully authenticated session. Explain the exact
-sequence implemented in your code.
-
 ### Questions
 
 **Q39. What is authentication?**
@@ -785,212 +774,7 @@ trust a user ID supplied by the client.
 
 ------------------------------------------------------------------------
 
-# 7. Two-factor authentication --- TOTP
-
-## 7.1 What is 2FA?
-
-Two-factor authentication adds another independent factor to the login
-process. A common combination is:
-
-1.  Something the user knows: password.
-2.  Something the user has: access to an authenticator application
-    holding a shared secret.
-
-Two passwords are not two different factors.
-
-## 7.2 What is TOTP?
-
-TOTP means Time-Based One-Time Password. It is standardized in RFC 6238.
-
-The authenticator app and backend share a secret. Both calculate a short
-numeric code using the secret and the current time interval. The code
-changes periodically.
-
-Important concepts:
-
--   Shared secret: key known to the server and authenticator app.
--   Time step: commonly 30 seconds, depending on configuration.
--   OTP: one-time password generated for a time interval.
--   Verification window: may allow a small time drift, depending on
-    configuration.
-
-## 7.3 Typical TOTP enrollment flow
-
-``` text
-User requests 2FA setup
-          |
-          v
-Backend generates a TOTP secret
-          |
-          v
-Backend creates an otpauth URI / QR code
-          |
-          v
-User scans QR code with authenticator app
-          |
-          v
-Authenticator app starts generating TOTP codes
-          |
-          v
-User submits a code to verify setup
-          |
-          v
-Backend verifies the code
-          |
-          v
-If valid, 2FA can be marked as enabled
-```
-
-The exact order of saving the secret, confirming it, and enabling 2FA
-must match the actual implementation. A safer enrollment design does not
-treat 2FA as fully enabled until the user proves they can generate a
-valid code.
-
-## 7.4 TOTP login flow
-
-``` text
-User submits password
-          |
-          v
-Backend verifies password
-          |
-          v
-Is 2FA enabled?
-       /       \
-      No        Yes
-      |          |
- Create session  Ask for TOTP code
-                 |
-                 v
-          Verify TOTP code
-                 |
-                 v
-          Create authenticated session
-```
-
-## 7.5 otplib
-
-`otplib` is a JavaScript/TypeScript library used to generate and verify
-HOTP and TOTP codes.
-
-Common concepts:
-
--   Generate a secret.
--   Generate an authenticator URI.
--   Verify a submitted token against the secret.
--   Configure the algorithm, digits, period, and verification window as
-    supported by the installed version.
-
-The exact API can differ between otplib versions. Check the version and
-code used in the project before explaining a specific function
-signature.
-
-### Questions
-
-**Q72. What is 2FA?**
-
-2FA means two-factor authentication. It requires two different types of
-proof to verify a user's identity.
-
-**Q73. What is TOTP?**
-
-TOTP is a time-based one-time password algorithm. It generates temporary
-codes from a shared secret and the current time.
-
-**Q74. What is the difference between OTP and TOTP?**
-
-OTP is a general term for a one-time password. TOTP is a specific type
-of OTP based on time.
-
-**Q75. What is HOTP?**
-
-HOTP is an HMAC-based one-time password algorithm that uses a counter
-instead of time as its moving factor.
-
-**Q76. What is the difference between HOTP and TOTP?**
-
-HOTP uses a counter. TOTP uses the current time, divided into configured
-time steps.
-
-**Q77. Why does a TOTP code change?**
-
-Because the calculation uses the current time step. When the time step
-changes, a new code is generated.
-
-**Q78. Does the authenticator app need an internet connection to
-generate TOTP codes?**
-
-Usually no. Once the shared secret is configured, the app can generate
-codes locally using its clock.
-
-**Q79. Does the backend need to know the user's current TOTP code?**
-
-No. The backend has the shared secret and independently calculates or
-verifies whether the submitted code is valid for the allowed time
-window.
-
-**Q80. What is a QR code used for in 2FA?**
-
-It allows the user to scan an `otpauth://` URI and configure an
-authenticator app with the account information and shared secret.
-
-**Q81. What is an `otpauth://` URI?**
-
-It is a URI format commonly used to transfer authenticator
-configuration, including the secret and TOTP parameters, to an
-authenticator app.
-
-**Q82. What is the shared secret?**
-
-It is the secret key used by both the backend and authenticator app to
-generate or verify TOTP codes.
-
-**Q83. Should the TOTP secret be public?**
-
-No. It must be protected because anyone who obtains it may be able to
-generate valid codes for that account.
-
-**Q84. Why is the TOTP secret more sensitive than the QR code image?**
-
-The QR code usually contains the secret in encoded URI form. Anyone who
-can read the QR code may recover the secret. Both must be protected.
-
-**Q85. What happens if the user loses their phone?**
-
-A recovery mechanism is needed, such as securely generated one-time
-recovery codes or a verified account recovery process. Explain only the
-recovery mechanism actually implemented.
-
-**Q86. What is a time window in TOTP verification?**
-
-It is the range of adjacent time steps accepted during verification to
-account for small clock differences. A larger window improves tolerance
-but also increases the number of valid codes at a given moment.
-
-**Q87. Why should we rate-limit 2FA verification attempts?**
-
-Because TOTP codes are short. Rate limiting reduces the risk of
-brute-force guessing.
-
-**Q88. What is the difference between enabling and disabling 2FA?**
-
-Enabling registers and verifies the second factor. Disabling removes or
-deactivates that requirement, and should normally require strong proof
-of the user's identity.
-
-**Q89. Why should 2FA setup be confirmed before activation?**
-
-It proves that the user has successfully configured an authenticator app
-and can generate a valid code.
-
-**Q90. What is otplib?**
-
-otplib is a library for generating and verifying HOTP and TOTP values in
-JavaScript and TypeScript environments.
-
-------------------------------------------------------------------------
-
-# 8. User management
+# 7. User management
 
 User management is separate from authentication, although both often use
 the same user table.
@@ -1002,7 +786,6 @@ Typical user-related operations can include:
 -   Retrieve a user by ID.
 -   Check whether a user exists.
 -   Update account settings.
--   Enable or disable 2FA.
 -   Protect private fields from being returned to the client.
 
 ### Questions
@@ -1020,8 +803,8 @@ attribute that may also have a uniqueness constraint.
 **Q93. Why should the backend select only the fields needed by the
 frontend?**
 
-To avoid exposing private information such as password hashes, TOTP
-secrets, or internal fields.
+To avoid exposing private information such as password hashes or
+internal fields.
 
 **Q94. Why should we not return the password hash in a profile
 response?**
@@ -1064,7 +847,7 @@ of fields that the user is allowed to modify.
 
 ------------------------------------------------------------------------
 
-# 9. AppError and centralized error handling
+# 8. AppError and centralized error handling
 
 ## 9.1 Why create AppError?
 
@@ -1238,7 +1021,7 @@ responses.
 
 ------------------------------------------------------------------------
 
-# 10. Prisma ORM
+# 9. Prisma ORM
 
 ## 10.1 What is an ORM?
 
@@ -1529,7 +1312,7 @@ It is a graphical interface for viewing and editing database records.
 
 ------------------------------------------------------------------------
 
-# 11. PostgreSQL
+# 10. PostgreSQL
 
 ## 11.1 What is PostgreSQL?
 
@@ -1641,7 +1424,7 @@ table, such as one user having many sessions.
 
 ------------------------------------------------------------------------
 
-# 12. HTTP, REST, CORS, and Nginx
+# 11. HTTP, REST, CORS, and Nginx
 
 ## 12.1 HTTP
 
@@ -1768,7 +1551,7 @@ separate network addresses.
 
 ------------------------------------------------------------------------
 
-# 13. Security questions
+# 12. Security questions
 
 **Q179. What is XSS?**
 
@@ -1827,7 +1610,7 @@ credentials. If exposed, attackers may gain access to the system.
 **Q189. Why should sensitive data be excluded from logs?**
 
 Logs may be accessible to operators or monitoring systems. Logging
-passwords, tokens, or TOTP secrets can expose accounts.
+passwords or tokens can expose accounts.
 
 **Q190. What is password spraying?**
 
@@ -1848,7 +1631,7 @@ only over HTTPS.
 
 ------------------------------------------------------------------------
 
-# 14. Testing and debugging
+# 13. Testing and debugging
 
 ## 14.1 Jest
 
@@ -1901,8 +1684,7 @@ Supertest is a library used to test HTTP servers and API endpoints.
 **Q200. What should you test in authentication?**
 
 Valid login, invalid password, unknown account, missing token, invalid
-token, expired token, logout behavior, and 2FA success/failure paths,
-depending on the implemented features.
+token, expired token, logout behavior, and validation/error cases.
 
 **Q201. What should you test in user management?**
 
@@ -1927,7 +1709,7 @@ equality of object or array contents.
 
 ------------------------------------------------------------------------
 
-# 15. Docker and deployment
+# 14. Docker and deployment
 
 **Q205. What is Docker?**
 
@@ -1980,7 +1762,7 @@ host port maps traffic from the host to a container port.
 
 ------------------------------------------------------------------------
 
-# 16. Code-reading questions
+# 15. Code-reading questions
 
 These are especially important because a jury may open your code and ask
 you to explain individual lines.
@@ -2104,21 +1886,7 @@ It updates the username of the user identified by the unique ID.
 A read query may not find a matching record. The controller or service
 must handle that case before accessing its properties.
 
-## 16.5 TOTP
-
-**Q229. What is the purpose of generating a secret?**
-
-The secret is the shared key used by the backend and authenticator app
-to generate and verify TOTP codes.
-
-**Q230. What is the purpose of verifying a submitted token?**
-
-It checks whether the code submitted by the user is valid for the secret
-and allowed time window.
-
-------------------------------------------------------------------------
-
-# 17. Scenario-based jury questions
+# 16. Scenario-based jury questions
 
 Do not memorize only definitions. The jury may ask what happens in a
 real situation.
@@ -2164,23 +1932,6 @@ It should handle the database failure safely, return an appropriate
 server error, and log enough information for debugging without exposing
 secrets or internal details.
 
-**Q238. The user enters a wrong TOTP code. What should happen?**
-
-The backend should reject the verification, avoid creating a fully
-authenticated session, and apply appropriate rate limiting.
-
-**Q239. The user's phone clock is slightly different from the server
-clock. What can happen?**
-
-The generated TOTP codes may not match. A carefully configured small
-verification window can tolerate limited clock drift.
-
-**Q240. What if someone steals the TOTP secret?**
-
-They may be able to generate valid codes. The secret must be protected
-at rest and in transit, never exposed in normal profile responses or
-logs, and access should be restricted.
-
 **Q241. What if a user logs out but still has a copied JWT?**
 
 Clearing the browser cookie removes it from that browser's future
@@ -2225,22 +1976,9 @@ meaningful not-found application error.
 The backend should reject or ignore fields that are not on the allowed
 update list. It must never trust client-supplied privileged fields.
 
-**Q249. What if a user disables 2FA without proving their identity?**
-
-An attacker with access to an active session might remove an important
-security factor. Sensitive security changes should require appropriate
-re-authentication or verification.
-
-**Q250. What if the same TOTP code is submitted repeatedly?**
-
-TOTP is time-based, so a code may remain valid during its time step.
-Replay prevention can be added by tracking accepted time steps or
-another suitable mechanism. Do not claim replay prevention unless it is
-implemented.
-
 ------------------------------------------------------------------------
 
-# 18. Quick revision sheet
+# 17. Quick revision sheet
 
   Concept          Short answer
   ---------------- ---------------------------------------------
@@ -2256,9 +1994,6 @@ implemented.
   HttpOnly         Prevents JavaScript from reading a cookie
   Secure cookie    Sent only over HTTPS
   SameSite         Controls cross-site cookie sending
-  2FA              Two different authentication factors
-  TOTP             Time-based one-time password
-  otplib           HOTP/TOTP library
   AppError         Custom application error class
   ORM              Maps application objects to relational data
   Prisma           ORM/database toolkit
@@ -2302,7 +2037,7 @@ implemented.
 
 ------------------------------------------------------------------------
 
-# 19. Mock defense questions
+# 18. Mock defense questions
 
 Practice answering these aloud in English without reading the answers.
 
@@ -2332,91 +2067,76 @@ Practice answering these aloud in English without reading the answers.
 19. How does logout work?
 20. Does clearing a cookie revoke a copied JWT?
 
-## Round 3 --- 2FA / TOTP
-
-21. What is two-factor authentication?
-22. What is TOTP?
-23. How does TOTP work?
-24. What is the shared secret?
-25. What is otplib?
-26. Why do you generate a QR code?
-27. What is an `otpauth://` URI?
-28. How does the backend verify the code?
-29. What happens when the code is wrong?
-30. What happens if the user loses the authenticator device?
-31. How do you protect the TOTP secret?
-32. What is the difference between HOTP and TOTP?
-
 ## Round 4 --- Authorization and security
 
-33. What is the difference between authentication and authorization?
-34. What is the difference between 401 and 403?
-35. How do you protect a private route?
-36. How do you ensure a user can only update their own profile?
-37. What is XSS?
-38. What is CSRF?
-39. Does HttpOnly prevent CSRF?
-40. What is CORS?
-41. What is the difference between CORS and SameSite?
-42. Why do we need HTTPS?
-43. Why should we rate-limit login and 2FA endpoints?
+21. What is the difference between authentication and authorization?
+22. What is the difference between 401 and 403?
+23. How do you protect a private route?
+24. How do you ensure a user can only update their own profile?
+25. What is XSS?
+26. What is CSRF?
+27. Does HttpOnly prevent CSRF?
+28. What is CORS?
+29. What is the difference between CORS and SameSite?
+30. Why do we need HTTPS?
+31. Why should we rate-limit login endpoints?
 
 ## Round 5 --- AppError
 
-44. Why did you create AppError?
-45. Why does AppError extend Error?
-46. What does `super(message)` do?
-47. What does `this` refer to?
-48. Why do you need `new`?
-49. How does centralized error handling work?
-50. What is the difference between 404 and 500?
-51. What is Prisma P2002?
-52. What is Prisma P2025?
-53. Why should you not expose stack traces?
+32. Why did you create AppError?
+33. Why does AppError extend Error?
+34. What does `super(message)` do?
+35. What does `this` refer to?
+36. Why do you need `new`?
+37. How does centralized error handling work?
+38. What is the difference between 404 and 500?
+39. What is Prisma P2002?
+40. What is Prisma P2025?
+41. Why should you not expose stack traces?
 
 ## Round 6 --- Prisma and PostgreSQL
 
-54. What is an ORM?
-55. Why did you use Prisma?
-56. What is PostgreSQL?
-57. What is a Prisma model?
-58. What is a primary key?
-59. What is a foreign key?
-60. What does `@unique` do?
-61. What is the difference between `findUnique` and `findFirst`?
-62. What is the difference between `findFirst` and `findMany`?
-63. What is the difference between `select` and `include`?
-64. What is `upsert`?
-65. What is a migration?
-66. Why do we need migrations?
-67. What is the difference between `prisma migrate dev` and
+42. What is an ORM?
+43. Why did you use Prisma?
+44. What is PostgreSQL?
+45. What is a Prisma model?
+46. What is a primary key?
+47. What is a foreign key?
+48. What does `@unique` do?
+49. What is the difference between `findUnique` and `findFirst`?
+50. What is the difference between `findFirst` and `findMany`?
+51. What is the difference between `select` and `include`?
+52. What is `upsert`?
+53. What is a migration?
+54. Why do we need migrations?
+55. What is the difference between `prisma migrate dev` and
     `prisma migrate deploy`?
-68. What is Prisma Client?
-69. What is a database transaction?
-70. What are ACID properties?
-71. What is an index?
-72. What is a JOIN?
+56. What is Prisma Client?
+57. What is a database transaction?
+58. What are ACID properties?
+59. What is an index?
+60. What is a JOIN?
 
 ## Round 7 --- Project and debugging
 
-73. Why are frontend and backend separated?
-74. Why use Nginx?
-75. Why use Docker?
-76. What is a Docker image?
-77. What is a container?
-78. How do containers communicate?
-79. How do you test your endpoints?
-80. What is Jest?
-81. What is Supertest?
-82. Why mock Prisma?
-83. What happens if the database is unavailable?
-84. What happens if a middleware does not call `next()`?
-85. How would you debug a 500 error?
-86. What would you improve in your authentication system?
+61. Why are frontend and backend separated?
+62. Why use Nginx?
+63. Why use Docker?
+64. What is a Docker image?
+65. What is a container?
+66. How do containers communicate?
+67. How do you test your endpoints?
+68. What is Jest?
+69. What is Supertest?
+70. Why mock Prisma?
+71. What happens if the database is unavailable?
+72. What happens if a middleware does not call `next()`?
+73. How would you debug a 500 error?
+74. What would you improve in your authentication system?
 
 ------------------------------------------------------------------------
 
-# 20. Prisma migrations --- commands you should understand
+# 19. Prisma migrations --- commands you should understand
 
 The exact commands depend on the Prisma version and project setup.
 Common Prisma CLI workflows include:
@@ -2475,7 +2195,7 @@ database during that evaluation.
 
 ------------------------------------------------------------------------
 
-# 21. Final defense strategy
+# 20. Final defense strategy
 
 1.  Be able to draw the request lifecycle from the browser to Express,
     Prisma, and PostgreSQL.
@@ -2483,14 +2203,12 @@ database during that evaluation.
     from your code.
 3.  Explain where the JWT is created, where the cookie is set, and where
     the cookie is verified.
-4.  Explain exactly when the 2FA secret is generated, stored, confirmed,
-    and verified.
-5.  Know the difference between authentication and authorization.
-6.  Be able to explain every line of your AppError class and error
+4.  Know the difference between authentication and authorization.
+5.  Be able to explain every line of your AppError class and error
     middleware.
-7.  Know the Prisma methods used in your own controllers and services.
-8.  Know which migrations exist and what schema changes they introduce.
-9.  Be honest about limitations. If a feature is not implemented, say so
+6.  Know the Prisma methods used in your own controllers and services.
+7.  Know which migrations exist and what schema changes they introduce.
+8.  Be honest about limitations. If a feature is not implemented, say so
     and explain how you would implement it.
 10. Practice short answers first, then expand when the jury asks
     follow-up questions.
@@ -2500,8 +2218,6 @@ database during that evaluation.
 -   Node.js: https://nodejs.org/en/learn
 -   Express: https://expressjs.com/en/guide/
 -   JSON Web Tokens: https://www.jwt.io/introduction
--   otplib: https://otplib.yeojz.dev/
--   TOTP standard (RFC 6238): https://www.rfc-editor.org/rfc/rfc6238
 -   Prisma: https://www.prisma.io/docs
 -   Prisma Client reference:
     https://www.prisma.io/docs/orm/prisma-client

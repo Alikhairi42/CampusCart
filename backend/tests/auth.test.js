@@ -1,6 +1,5 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
-const { authenticator } = require("otplib");
 const app = require("../src/app");
 const AppError = require("../src/utils/AppError");
 const authService = require("../src/services/auth.service");
@@ -34,7 +33,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           lastName: "User",
           phone: "0612345678",
           avatarUrl: "https://example.com/avatar.png",
-          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -57,7 +55,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(userData).toBeDefined();
       expect(userData.email).toBe("new@student.1337.ma");
       expect(userData.phone).toBe("0612345678");
-      expect(userData.twoFactorEnabled).toBe(false);
       expect(res.body.data?.token).toBeUndefined();
 
       const cookies = res.headers["set-cookie"];
@@ -120,37 +117,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   // ================= LOGIN TESTS =================
   describe("POST /api/auth/login", () => {
-    it("✅ Should use a temporary 2FA cookie and not set the normal token cookie", async () => {
-      authService.loginUser.mockResolvedValue({
-        user: {
-          id: "1",
-          email: "Test@Student.MA",
-          username: "test_user",
-          firstName: "Test",
-          lastName: "User",
-          avatarUrl: null,
-          istwofactore: true,
-        },
-        token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
-        flag: true,
-      });
-
-      const res = await request(app).post("/api/auth/login").send({
-        email: "Test@Student.MA",
-        password: "MyPassword123!",
-      });
-
-      expect(res.statusCode).toBe(200);
-      expect(res.body.data.user.requires2fa).toBe(true);
-      expect(res.body.data.user.twoFactorEnabled).toBe(true);
-
-      const cookies = res.headers["set-cookie"];
-      expect(cookies).toBeDefined();
-      expect(cookies[0]).toMatch(/2fa_token=/);
-      expect(cookies[0]).toMatch(/SameSite=Strict/i);
-      expect(cookies.join(";")).not.toMatch(new RegExp(`^token=|;\\s*token=`));
-    });
-
     it("✅ Should login successfully (200) and set httpOnly cookie", async () => {
       authService.loginUser.mockResolvedValue({
         user: {
@@ -160,7 +126,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           firstName: "Test",
           lastName: "User",
           avatarUrl: null,
-          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -176,7 +141,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("test_user");
-      expect(userData.twoFactorEnabled).toBe(false);
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -206,16 +170,16 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
   // ================= GET ME TESTS =================
   describe("GET /api/auth/me", () => {
-    it("❌ Should reject a 2FA challenge token used as a normal access token", async () => {
-      const challengeToken = jwt.sign(
-        { userId: "1", purpose: "2FA_LOGIN" },
+    it("❌ Should reject a token with a non-access purpose", async () => {
+      const nonAccessToken = jwt.sign(
+        { userId: "1", purpose: "RESET" },
         process.env.JWT_SECRET,
         { expiresIn: "5m" }
       );
 
       const res = await request(app)
         .get("/api/auth/me")
-        .set("Cookie", [`${COOKIE_NAME}=${challengeToken}`]);
+        .set("Cookie", [`${COOKIE_NAME}=${nonAccessToken}`]);
 
       expect(res.statusCode).toBe(401);
       expect(res.body.error.code).toBe("INVALID_TOKEN");
@@ -232,7 +196,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         lastName: "Khairi",
         bio: "CampusCart project owner",
         avatarUrl: null,
-        istwofactore: true,
         lastSeenAt: new Date(),
       });
       presenceService.isUserOnline.mockReturnValue(true);
@@ -249,32 +212,9 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(userData.username).toBe("abdelali");
       expect(userData.bio).toBe("CampusCart project owner");
       expect(userData.isOnline).toBe(true);
-      expect(userData.twoFactorEnabled).toBe(true);
       expect(presenceService.isUserOnline).toHaveBeenCalledWith(
         expect.any(Date),
       );
-    });
-
-    it("✅ Should return twoFactorEnabled: false when 2FA is disabled", async () => {
-      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
-      authService.getUserProfile.mockResolvedValue({
-        id: "1",
-        email: "abdelali@student.1337.ma",
-        username: "abdelali",
-        firstName: "Abdelali",
-        lastName: "Khairi",
-        avatarUrl: null,
-        istwofactore: false,
-        lastSeenAt: new Date(),
-      });
-      presenceService.isUserOnline.mockReturnValue(true);
-
-      const res = await request(app)
-        .get("/api/auth/me")
-        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
-
-      expect(res.statusCode).toBe(200);
-      expect(res.body.data.user.twoFactorEnabled).toBe(false);
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -328,136 +268,4 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
     });
   });
 
-  // ================= 2FA AUTH CHECKS =================
-  describe("2FA Endpoints require authentication", () => {
-    it("❌ /2fa/generate should return 401 without cookie", async () => {
-      const res = await request(app).get("/api/auth/2fa/generate");
-      expect(res.statusCode).toBe(401);
-    });
-
-    it("returns 409 instead of a new QR secret when 2FA is already enabled", async () => {
-      authService.generateTwoFactorSecret.mockRejectedValue(
-        new AppError("Two-factor authentication is already enabled", 409, "2FA_ALREADY_ENABLED"),
-      );
-      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
-
-      const res = await request(app)
-        .get("/api/auth/2fa/generate")
-        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
-
-      expect(res.statusCode).toBe(409);
-      expect(res.body.error.code).toBe("2FA_ALREADY_ENABLED");
-      expect(res.body.data).toBeUndefined();
-      expect(authService.generateTwoFactorSecret).toHaveBeenCalledWith(
-        "1",
-        expect.any(String),
-      );
-    });
-
-    it("❌ /2fa/enable should return 401 without cookie", async () => {
-      const res = await request(app).post("/api/auth/2fa/enable").send({ code: "123456" });
-      expect(res.statusCode).toBe(401);
-    });
-
-    it("❌ /2fa/verify-login should return 401 without cookie", async () => {
-      const res = await request(app).post("/api/auth/2fa/verify-login").send({ code: "123456" });
-      expect(res.statusCode).toBe(401);
-    });
-
-    it("✅ /2fa/disable should verify and disable 2FA for an authenticated user", async () => {
-      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
-      authService.disableTwoFactor.mockResolvedValue();
-
-      const res = await request(app)
-        .post("/api/auth/2fa/disable")
-        .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
-        .send({ password: "Password123!", code: "123456" });
-
-      expect(res.statusCode).toBe(200);
-      expect(res.body).toEqual({
-        success: true,
-        message: "2FA has been disabled successfully",
-      });
-      expect(authService.disableTwoFactor).toHaveBeenCalledWith(
-        "1",
-        "Password123!",
-        "123456"
-      );
-    });
-
-    it("❌ /2fa/disable should reject malformed codes before calling the service", async () => {
-      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
-
-      const res = await request(app)
-        .post("/api/auth/2fa/disable")
-        .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
-        .send({ password: "Password123!", code: "123" });
-
-      expect(res.statusCode).toBe(400);
-      expect(res.body.error.code).toBe("VALIDATION_ERROR");
-      expect(authService.disableTwoFactor).not.toHaveBeenCalled();
-    });
-
-    describe("POST /api/auth/2fa/verify-login", () => {
-      it("marks the user online using the persisted timestamp after verification", async () => {
-        const twoFactorToken = jwt.sign(
-          { userId: "1", email: "test@student.ma", purpose: "2FA_LOGIN" },
-          process.env.JWT_SECRET,
-          { expiresIn: "5m" },
-        );
-        const lastSeenAt = new Date();
-        authService.getUserProfile.mockResolvedValue({
-          id: "1",
-          email: "Test@Student.MA",
-          username: "test_user",
-          firstName: "Test",
-          lastName: "User",
-          istwofactore: true,
-          twoFactorSecret: "test-secret",
-        });
-        presenceService.setUserPresence.mockResolvedValue({ lastSeenAt });
-        presenceService.isUserOnline.mockReturnValue(true);
-        jest.spyOn(authenticator, "check").mockReturnValue(true);
-
-        const res = await request(app)
-          .post("/api/auth/2fa/verify-login")
-          .set("Cookie", [`2fa_token=${twoFactorToken}`])
-          .send({ code: "123456" });
-
-        expect(res.statusCode).toBe(200);
-        expect(res.body.data.user.isOnline).toBe(true);
-        expect(res.body.data.user.twoFactorEnabled).toBe(true);
-        expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);
-        expect(presenceService.isUserOnline).toHaveBeenCalledWith(lastSeenAt);
-      });
-
-      it("❌ Should reject an invalid TOTP code on /2fa/verify-login (401)", async () => {
-        const twoFactorToken = jwt.sign(
-          { userId: "1", email: "test@student.ma", purpose: "2FA_LOGIN" },
-          process.env.JWT_SECRET,
-          { expiresIn: "5m" },
-        );
-        authService.getUserProfile.mockResolvedValue({
-          id: "1",
-          email: "test@student.ma",
-          username: "test_user",
-          firstName: "Test",
-          lastName: "User",
-          istwofactore: true,
-          twoFactorSecret: "test-secret",
-        });
-        jest.spyOn(authenticator, "check").mockReturnValue(false);
-
-        const res = await request(app)
-          .post("/api/auth/2fa/verify-login")
-          .set("Cookie", [`2fa_token=${twoFactorToken}`])
-          .send({ code: "000000" });
-
-        expect(res.statusCode).toBe(401);
-        expect(res.body.error.code).toBe("INVALID_2FA_CODE");
-        expect(res.headers["set-cookie"]).toBeUndefined();
-        expect(presenceService.setUserPresence).not.toHaveBeenCalled();
-      });
-    });
-  });
 });

@@ -1,6 +1,6 @@
-# CampusCart — Team Responsibilities & 17-Point Defense Roadmap
+# CampusCart — Team Responsibilities & 16-Point Defense Roadmap
 
-This file records team responsibilities, currently validated module points (**13 / 14**), and the exact fixes required to reach **17 points** (**14 mandatory + 3 bonus/buffer**).
+This file records team responsibilities, currently validated module points (**12 / 14**), and the exact fixes required to reach **16 points** (**14 mandatory + 2 bonus/buffer**).
 
 ---
 
@@ -8,10 +8,10 @@ This file records team responsibilities, currently validated module points (**13
 
 | Member | 42 login | Role | Responsibilities |
 |---|---|---|---|
-| Abdelali Khairi | `a-khairi` | Product Owner / Backend | Express structure, authentication, JWT, 2FA, profile API, friends API, presence heartbeat, validation & API docs |
+| Abdelali Khairi | `a-khairi` | Product Owner / Backend | Express structure, authentication, JWT, profile API, friends API, presence heartbeat, validation & API docs |
 | Salah-Eddine El Himeur | `sel-hime` | Technical Lead / Backend | Prisma/PostgreSQL, products/categories, search/filter/pagination, GDPR, upload backend & cleanup |
 | Abdelilah Ismaili Alaoui | `abismail` | Project Manager / DevOps | Docker Compose, Nginx HTTPS, health/status APIs & `/status` page, ELK, Prometheus, Grafana, Alertmanager, backups & Make targets |
-| Mohammed Laidi | `mlaidi` | Developer / Frontend | React/Vite UI, 14 reusable UI components, marketplace pages, 2FA/friends/GDPR UI, i18n, RTL & upload UI |
+| Mohammed Laidi | `mlaidi` | Developer / Frontend | React/Vite UI, 14 reusable UI components, marketplace pages, friends/GDPR UI, i18n, RTL & upload UI |
 
 ---
 
@@ -20,11 +20,11 @@ This file records team responsibilities, currently validated module points (**13
 - Feature work is divided by backend, frontend, and DevOps ownership.
 - GitHub branches, pull requests, and merge commits track all changes.
 - Every team member must be able to explain their own code and perform live-coding modifications during evaluation.
-- **Subject minimum:** `14 points`. **Target with buffer:** `17 points` (`13 validated now + 4 points from targeted fixes/polish`).
+- **Subject minimum:** `14 points`. **Target with buffer:** `16 points` (`12 validated now + 4 points from targeted fixes/polish`).
 
 ---
 
-## Module Score Roadmap (13 Validated → 17 Target)
+## Module Score Roadmap (12 Validated → 16 Target)
 
 | # | Member(s) | Module (Subject Ref) | Type | Pts | Current Status | What Needs to Be Fixed / Completed |
 |---:|---|---|---|---:|---|---|
@@ -35,49 +35,46 @@ This file records team responsibilities, currently validated module points (**13
 | 5 | Abdelilah | Health/status & automated backups/DR (`IV.7`) | Minor | 1 | ✅ **PASS (1)** | Complete — `/api/health`, `/api/status`, `/status` UI, `db-backup`, `make backup`/`restore` |
 | 6 | Abdelilah | Prometheus & Grafana (`IV.7`) | Major | 2 | ✅ **PASS (2)** | Complete — `/api/metrics`, exporters, dashboard, `alerts.yml` (add receiver in `alertmanager.yml` to polish) |
 | 7 | Abdelilah | ELK log management (`IV.7`) | Major | 2 | ✅ **PASS (2)** | Complete — Elasticsearch, Logstash, Kibana, xpack security, ILM via `make install` |
-| 8 | Team | Additional browsers (`IV.2`) | Minor | 1 | ✅ **PASS (1)** | Chrome, Firefox, Brave tested (re-test 2FA, GDPR, i18n/RTL across browsers after fixes; optionally add Edge) |
-| 9 | Abdelali + Mohammed | Complete 2FA (`IV.3`) | Minor | 1 | ✅ **PASS (1)** | Complete — QR setup, enable, 6-digit login challenge, disable & `twoFactorEnabled` in `/api/auth/me` (run `auth.test.js` in Docker) |
-| 10 | Salah + Mohammed | GDPR compliance (`IV.8`) | Minor | 1 | ❌ **FIX → +1** | Align `DELETE /api/gdpr` vs `/gdpr/delete`, sync `gdpr.controller.js`/`gdpr.routes.js` with `gdpr.test.js`, configure SMTP |
-| 11 | Mohammed | Custom-made design system (`IV.1`) | Minor | 1 | ⚠️ **DOC → +1** | 14 UI components already exist in `frontend/src/components/ui/` — document palette, typography & components in `README.md` |
-| 12 | Mohammed | Multiple languages (`IV.2`) | Minor | 1 | ❌ **FIX → +1** | `en.json`/`fr.json`/`ar.json` all have 394 keys; translate `PrivacyPolicy` & `TermsOfService` (remove hardcoded English) |
-| 13 | Mohammed | Right-to-left (RTL) support (`IV.2`) | Minor | 1 | ❌ **FIX → +1** | Remove `dir="ltr"` on `PrivacyPolicy` & `TermsOfService` after translating, and verify full RTL mirroring on every page |
-| | **Current Validated** | | | **13** | **1 pt below minimum** | |
-| | **After Fix #10** | | | **14** | **Minimum reached** | Fix #10 (GDPR) unlocks the mandatory 14 points |
-| | **After #11 + #12 + #13** | | | **17** | **14 + 3 Bonus/Buffer** | Safe margin if any single module is contested during evaluation |
+| 8 | Team | Additional browsers (`IV.2`) | Minor | 1 | ✅ **PASS (1)** | Chrome, Firefox, Brave tested (re-test GDPR and i18n/RTL across browsers after fixes; optionally add Edge) |
+| 9 | Salah + Mohammed | GDPR compliance (`IV.8`) | Minor | 1 | ❌ **FIX → +1** | Configure SMTP and verify the full export/deletion browser flow and tests |
+| 10 | Mohammed | Custom-made design system (`IV.1`) | Minor | 1 | ⚠️ **DOC → +1** | 14 UI components already exist in `frontend/src/components/ui/` — document palette, typography & components in `README.md` |
+| 11 | Mohammed | Multiple languages (`IV.2`) | Minor | 1 | ❌ **FIX → +1** | `en.json`/`fr.json`/`ar.json` have matching keys; translate `PrivacyPolicy` & `TermsOfService` (remove hardcoded English) |
+| 12 | Mohammed | Right-to-left (RTL) support (`IV.2`) | Minor | 1 | ❌ **FIX → +1** | Remove `dir="ltr"` on `PrivacyPolicy` & `TermsOfService` after translating, and verify full RTL mirroring on every page |
+| | **Current Validated** | | | **12** | **2 pts below minimum** | |
+| | **After Fix #9 + one of #10–#12** | | | **14** | **Minimum reached** | Validate GDPR and one additional module |
+| | **After Fix #9–#12** | | | **16** | **14 + 2 Bonus/Buffer** | Safe margin if any single module is contested during evaluation |
 
 ---
 
-## Exact Fix Checklist to Reach 17 Points
+## Exact Fix Checklist to Reach 16 Points
 
 ### Step 1: Reach 14 Points (Mandatory Minimum)
 
-#### Fix A — End-to-End GDPR Account Deletion (`+1 pt` → 14 pts) — Owners: `Salah` + `Mohammed`
+#### Fix A — End-to-End GDPR Account Deletion (`+1 pt` → 13 pts) — Owners: `Salah` + `Mohammed`
 - **Problem:**
-  1. `apideleteGdprAccount` in [client.js](frontend/src/api/client.js#L141-L145) calls `DELETE /gdpr`, while [gdpr.routes.js](backend/src/routes/gdpr.routes.js#L9) defines `router.delete("/delete", ...)`, causing a `404` when clicking Delete Account in the browser.
-  2. [gdpr.controller.js](backend/src/controllers/gdpr.controller.js#L21) hardcodes `baseUrl = "https://localhost:8443"` and lacks the `PUBLIC_BASE_URL`, `EMAIL_DELIVERY_FAILED`, XSS escaping on `confirmDeletePage`, and `gdpr.service.js` transaction/image cleanup expected by [gdpr.test.js](backend/tests/gdpr.test.js).
-  3. [email.service.js](backend/src/services/email.service.js#L23-L27) catches SMTP failures and returns `null` silently; `backend/.env` must also have working SMTP credentials (`SMTP_USER`, `SMTP_PASS`) to send real confirmation emails during defense.
+  1. The client and backend delete routes now match, and the controller/service use `PUBLIC_BASE_URL`, escape the confirmation token, record failed email delivery, and clean up user images.
+  2. The remaining requirement is valid SMTP configuration and verification of the full browser flow and tests.
 - **What to fix:**
-  1. Unify the endpoint path across `gdpr.routes.js`, `client.js`, and `gdpr.test.js` (e.g., `DELETE /api/gdpr`).
-  2. Update `gdpr.controller.js` and `gdpr.service.js` so `gdpr.test.js` passes 100%, including reading `PUBLIC_BASE_URL` from env, HTML-escaping `token` in `confirmDeletePage`, and returning `503` if confirmation email fails to send.
-  3. Set valid SMTP credentials in `backend/.env` and test the full browser flow (`SettingsModal` → Download JSON Export → Request Delete → Click Email Link → Confirm Delete).
+  1. Set valid SMTP credentials in the deployment environment.
+  2. Test the full browser flow (Download JSON Export → Request Delete → Click Email Link → Confirm Delete) and run the GDPR tests.
 
 ---
 
-### Step 2: Reach 17 Points (3-Point Buffer / Bonus)
+### Step 2: Reach 16 Points (2-Point Buffer / Bonus)
 
-#### Fix C — Custom-Made Design System (`+1 pt` → 15 pts) — Owner: `Mohammed`
+#### Fix C — Custom-Made Design System (`+1 pt` → 14 pts) — Owner: `Mohammed`
 - **Current state:** You already have **14 reusable UI components** in `frontend/src/components/ui/` (`AuthCardLayout`, `Avatar`, `Badge`, `Button`, `Card`, `Checkbox`, `EmptyState`, `FilterPill`, `FormError`, `FormField`, `Modal`, `Pagination`, `Select`, `Textarea`), Tailwind `@theme` typography (`Inter`) in `frontend/src/App.css`, and Lucide React icons.
 - **What to do:**
   1. Define explicit design tokens (primary/secondary/semantic color variables and typography scale) in `frontend/src/App.css` (`@theme`) and ensure all pages use the `components/ui` primitives consistently.
   2. Add a **Design System** subsection to `README.md` documenting the color palette, typography, icon set, and list of 14 reusable components with justification.
 
-#### Fix D — Complete Multiple Languages (`+1 pt` → 16 pts) — Owner: `Mohammed`
-- **Current state:** `en.json`, `fr.json`, and `ar.json` all contain **394 matching translation keys** (`0` missing keys) with a working language switcher in `Header.jsx`.
+#### Fix D — Complete Multiple Languages (`+1 pt` → 15 pts) — Owner: `Mohammed`
+- **Current state:** `en.json`, `fr.json`, and `ar.json` contain **391 matching leaf keys** (`0` missing keys) with a working language switcher in `Header.jsx`.
 - **What to fix:**
   1. Move all text in [PrivacyPolicy/index.jsx](frontend/src/pages/PrivacyPolicy/index.jsx) and [TermsOfService/index.jsx](frontend/src/pages/TermsOfService/index.jsx) into `en.json`, `fr.json`, and `ar.json` and render them with `useTranslation()` (`t(...)`).
   2. Audit remaining pages (`Status`, `Marketplace`, `Profile`, `UserProfile`, `ProductModal`, `SignIn`, `SignUp`) to confirm zero hardcoded user-facing strings remain (including fallback error strings).
 
-#### Fix E — Complete RTL Support (`+1 pt` → 17 pts) — Owner: `Mohammed`
+#### Fix E — Complete RTL Support (`+1 pt` → 16 pts) — Owner: `Mohammed`
 - **Current state:** [i18n.js](frontend/src/i18n.js#L25-L37) switches `document.documentElement.dir = "rtl"` automatically when Arabic (`ar`) is selected, and core layouts use `rtl:` classes.
 - **What to fix:**
   1. Remove hardcoded `dir="ltr"` on line 13 of both `PrivacyPolicy/index.jsx` and `TermsOfService/index.jsx` once their Arabic translations are added.
@@ -91,8 +88,8 @@ This file records team responsibilities, currently validated module points (**13
 - **`Mohammed` — Upload Alignment (`AddProductModal.jsx`):** Update [AddProductModal.jsx](frontend/src/pages/Profile/AddProductModal.jsx#L109) (`accept="image/*"` → `ACCEPTED_IMAGE_ATTR` and `validateImageFile` from `frontend/src/utils/upload.js`) to match `EditProfileModal.jsx` and backend Multer rules (`JPEG/PNG/WebP`, max 5 MB).
 - **`Mohammed` — Accessibility (`ProductCard.jsx`):** Make product card selection keyboard-accessible (`role="button"`, `tabIndex={0}`, `onKeyDown` for Enter/Space).
 - **`Abdelilah` — Alertmanager & Nginx Port:** Add a real receiver in [alertmanager.yml](monitoring/alertmanager/alertmanager.yml) and verify `make install` (ELK) + `make test` inside Docker.
-- **`Team` — Security Hardening:** Review critical items in [readme_attack.md](readme_attack.md) (especially reflected XSS in `gdpr.controller.js`, cookie `SameSite` flags, rate limiting on auth/2FA, and removing `phone` from public unauthenticated `GET /api/users/:id`).
-- **`Team` — Re-test Matrix:** Run `npm test` in `backend/`, `npm run build` in `frontend/`, and re-verify Chrome + Firefox + Edge/Brave across all fixed flows (2FA, Friends, GDPR, EN/FR/AR + RTL).
+- **`Team` — Security Hardening:** Review critical items in [readme_attack.md](readme_attack.md) (especially rate limiting on authentication, and re-checking public unauthenticated `GET /api/users/:id`).
+- **`Team` — Re-test Matrix:** Run `npm test` in `backend/`, `npm run build` in `frontend/`, and re-verify Chrome + Firefox + Edge/Brave across Friends, GDPR, EN/FR/AR + RTL.
 
 ---
 
@@ -101,7 +98,6 @@ This file records team responsibilities, currently validated module points (**13
 ### Abdelali Khairi (`a-khairi`)
 - Implemented Express routing/controller/service structure for authentication.
 - Implemented registration, login, HttpOnly JWT cookies, bcrypt password hashing, and logout.
-- Implemented TOTP 2FA secret generation, QR code, enable, login verification (`2fa_token` challenge cookie), and 2FA disable.
 - Implemented public profile, profile update, and friends add/accept/decline/cancel/remove/check/list APIs.
 - Implemented online presence tracking (`lastSeenAt` + `presence.service.js` + `POST /api/auth/heartbeat`).
 - **Evidence:** [auth.routes.js](backend/src/routes/auth.routes.js), [auth.controller.js](backend/src/controllers/auth.controller.js), [auth.service.js](backend/src/services/auth.service.js), [friends.routes.js](backend/src/routes/friends.routes.js), [presence.routes.js](backend/src/routes/presence.routes.js)
@@ -125,7 +121,7 @@ This file records team responsibilities, currently validated module points (**13
 
 ### Mohammed Laidi (`mlaidi`)
 - Built the React/Vite frontend and 14 reusable Tailwind UI components (`frontend/src/components/ui/`).
-- Implemented Marketplace search/filter/sort/pagination UI, `UserProfile` friendship state & error rollback, 2FA QR setup & login challenge UI, and GDPR export/delete confirmation modals.
+- Implemented Marketplace search/filter/sort/pagination UI, `UserProfile` friendship state & error rollback, and GDPR export/delete confirmation modals.
 - Implemented `PresenceHeartbeat` client polling (`POST /api/auth/heartbeat`).
 - Implemented English, French, and Arabic i18n resources (394 keys each) + RTL layout switching.
 - Implemented upload preview and client-side validation (`utils/upload.js`, `EditProfileModal.jsx`).

@@ -10,7 +10,7 @@ For authenticated endpoints, frontend khasso ysift `token` cookie.
 ## GET /api/users/:id
 
 Kayjib public profile dyal user.
-L-response ma kaychdch email, password, phone, wla 2FA secret.
+L-response ma kaychdch email, password, wla phone.
 
 **Auth:** Not required
 

@@ -66,15 +66,6 @@ const friendRequestActionSchema = z.object({
   action: z.enum(["accept", "decline"]),
 })
 
-const twoFactorCodeSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
-})
-
-const disableTwoFactorSchema = z.object({
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  code: z.string().regex(/^\d{6}$/, "2FA code must be 6 digits"),
-})
-
 module.exports = {
   registerSchema,
   loginSchema,
@@ -82,6 +73,4 @@ module.exports = {
   updatePofile,
   friendRequestSchema,
   friendRequestActionSchema,
-  twoFactorCodeSchema,
-  disableTwoFactorSchema,
 };
