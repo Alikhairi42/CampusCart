@@ -1,11 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import i18n from '../i18n';
-import { apiGetProducts, apiCreateProduct, apiDeleteProduct } from '../api/client';
-import { parseApiError } from '../context';
+import { api } from '../api';
 
 export default function useListings(filters = {}) {
   const [listings, setListings] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -18,66 +15,35 @@ export default function useListings(filters = {}) {
 
   const fetchListings = useCallback(async () => {
     try {
-      setLoading(true);
       setError(null);
-      const res = await apiGetProducts(filters);
+      const { campus, categoryId, search, sort, page } = filters;
+      const params = {
+        campus: campus || 'ALL',
+        categoryId: categoryId || 'ALL',
+        ...(search?.trim() && { search: search.trim() }),
+        ...(sort && sort !== 'default' && { sort }),
+        ...(page && { page }),
+      };
 
-      if (res.ok) {
-        setListings(Array.isArray(res.data?.data) ? res.data.data : []);
-        if (res.data?.pagination) {
-          setPagination(res.data.pagination);
-        }
-      } else {
-        setError(parseApiError(res.data).message);
-      }
-    } catch {
-      setError(i18n.t('errors.networkError'));
-    } finally {
-      setLoading(false);
+      const res = await api.get('/products', { params });
+      setListings(Array.isArray(res?.data) ? res.data : []);
+      if (res?.pagination) setPagination(res.pagination);
+    } catch (err) {
+      setError(err.message);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterKey]);
+  }, [filterKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchListings();
   }, [fetchListings]);
 
-  const addListing = async (productData) => {
-    try {
-      const res = await apiCreateProduct(productData);
-      if (res.ok) {
-        await fetchListings();
-        return { success: true, data: res.data?.data };
-      }
-      return { success: false, ...parseApiError(res.data) };
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
-
-  const deleteListing = async (productId) => {
-    try {
-      const res = await apiDeleteProduct(productId);
-      if (res.ok) {
-        await fetchListings()
-        return { success: true };
-      }
-      return { success: false, ...parseApiError(res.data) };
-    } catch {
-      return { success: false, message: i18n.t('errors.networkError') };
-    }
-  };
-
   return [
     listings,
     setListings,
     {
-      loading,
       error,
       pagination,
       refresh: fetchListings,
-      addListing,
-      deleteListing,
     },
   ];
 }

@@ -19,7 +19,7 @@ export default function FormField({
     <div className="w-full flex flex-col mb-4">
       {/* Label */}
       {label && (
-        <label htmlFor={props.id} className="text-xs font-bold text-gray-700 mb-1">
+        <label htmlFor={props.id} className="text-xs font-bold text-slate-700 mb-1">
           {label}
           {required && <span className="text-red-500 ml-1 rtl:ml-0 rtl:mr-1">*</span>}
         </label>
@@ -30,11 +30,11 @@ export default function FormField({
         <input
           type={showPasswordToggle && showPass ? 'text' : type}
           required={required}
-          className={`w-full bg-white border border-gray-200 rounded-xl ${
-            size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'
+          className={`w-full bg-white border border-slate-200 rounded-xl ${
+            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
           } outline-none focus:border-indigo-600 ${
             showPasswordToggle ? 'pr-10 rtl:pr-4 rtl:pl-10' : ''
-          } ${error ? 'border-red-400 bg-red-50/50 text-red-900 focus:border-red-500' : ''} ${className}`}
+          } ${error ? 'border-red-400 bg-red-50 text-red-900 focus:border-red-500' : ''} ${className}`}
           {...props}
         />
 
@@ -42,7 +42,7 @@ export default function FormField({
           <button
             type="button"
             onClick={() => setShowPass(!showPass)}
-            className="absolute right-3 rtl:right-auto rtl:left-3 text-gray-400 hover:text-gray-600 cursor-pointer"
+            className="absolute right-3 rtl:right-auto rtl:left-3 text-slate-400 hover:text-slate-600 cursor-pointer"
           >
             {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -52,7 +52,7 @@ export default function FormField({
       {/* Error or Helper */}
       {error && <FormError message={error} className="mt-1" />}
       {helperText && !error && (
-        <p className="text-xs text-gray-400 mt-1">{helperText}</p>
+        <p className="text-xs text-slate-400 mt-1">{helperText}</p>
       )}
     </div>
   );

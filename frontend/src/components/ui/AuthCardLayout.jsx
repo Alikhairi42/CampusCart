@@ -1,20 +1,16 @@
 import React from 'react';
-import Header from '../layout/Header';
 
 export default function AuthCardLayout({
   title,
   subtitle,
   footer,
-  withHeader = true,
   cardClassName = '',
   className = '',
   children,
 }) {
   return (
-    <div className={`min-h-screen bg-gray-50 flex flex-col font-sans ${className}`}>
-      {withHeader && <Header />}
-
-      <div className="flex-grow flex items-center justify-center p-4 my-6">
+    <div className={`min-h-screen bg-gray-50 flex flex-col ${className}`}>
+      <div className="flex-1 flex items-center justify-center p-4 my-6">
         <div className={`w-full max-w-md bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8 ${cardClassName}`}>
           {(title || subtitle) && (
             <div className="text-center mb-6">

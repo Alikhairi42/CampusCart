@@ -10,7 +10,7 @@ export default function Textarea({
   return (
     <div className="w-full flex flex-col mb-4">
       {label && (
-        <label className="block text-xs font-bold text-gray-700 mb-1">
+        <label className="text-xs font-bold text-slate-700 mb-1">
           {label}
         </label>
       )}
@@ -18,7 +18,7 @@ export default function Textarea({
       <textarea
         rows={rows}
         className={`w-full bg-white border rounded-xl p-3 text-sm outline-none resize-none ${
-          error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus:border-indigo-600'
+          error ? 'border-red-400 bg-red-50' : 'border-slate-200 focus:border-indigo-600'
         } ${className}`}
         {...props}
       />

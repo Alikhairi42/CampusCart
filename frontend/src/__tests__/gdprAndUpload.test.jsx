@@ -2,10 +2,21 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import i18n from '../i18n';
+import { AxiosError } from 'axios';
 import { AuthProvider } from '../context';
-import SettingsModal from '../pages/Profile/SettingsModal';
-import EditProfileModal from '../pages/Profile/EditProfileModal';
-import AddProductModal from '../pages/Profile/AddProductModal';
+import { api } from '../api';
+import SettingsModal from '../pages/Profile/ProfileCard/SettingsModal';
+import EditProfileModal from '../pages/Profile/ProfileCard/EditProfileModal';
+import AddProductModal from '../pages/Profile/ListingCard/AddProductModal';
+
+const origAdapter = api.defaults.adapter;
+const apiRes = (config, data, status = 200) => {
+  const res = { status, statusText: status < 300 ? 'OK' : 'Error', headers: {}, config, data };
+  if (status >= 400) {
+    return Promise.reject(new AxiosError(data?.error?.message || 'Error', 'ERR_BAD_RESPONSE', config, {}, res));
+  }
+  return res;
+};
 
 const jsonRes = (body, status = 200) => ({
   ok: status >= 200 && status < 300,
@@ -24,10 +35,13 @@ describe('GDPR flows and upload validation', () => {
   const origRevoke = URL.revokeObjectURL;
 
   beforeEach(async () => {
+    localStorage.setItem('campuscart_has_session', '1');
     await i18n.changeLanguage('en');
   });
 
   afterEach(() => {
+    localStorage.clear();
+    api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();
     URL.createObjectURL = origCreate;
@@ -41,6 +55,22 @@ describe('GDPR flows and upload validation', () => {
     const token = 'a'.repeat(64);
     let deleted = false;
 
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      if (url.endsWith('/auth/me')) {
+        return deleted
+          ? apiRes(config, { success: false }, 401)
+          : apiRes(config, { success: true, data: { user: { id: 'u1', email: 'a@b.com' } } });
+      }
+      if (url.endsWith('/gdpr/export')) return apiRes(config, { id: 'u1', email: 'a@b.com' });
+      if (url.endsWith('/gdpr')) {
+        return JSON.parse(config.data).password === 'Password123!'
+          ? apiRes(config, { success: true, pendingConfirmation: true })
+          : apiRes(config, { success: false, error: { message: 'Incorrect password' } }, 401);
+      }
+      return apiRes(config, { success: false }, 404);
+    });
+
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url, opts = {}) => {
@@ -48,12 +78,6 @@ describe('GDPR flows and upload validation', () => {
           return deleted
             ? jsonRes({ success: false }, 401)
             : jsonRes({ success: true, data: { user: { id: 'u1', email: 'a@b.com' } } });
-        }
-        if (url.endsWith('/gdpr/export')) return jsonRes({ id: 'u1', email: 'a@b.com' });
-        if (url.endsWith('/gdpr')) {
-          return JSON.parse(opts.body).password === 'Password123!'
-            ? jsonRes({ success: true, pendingConfirmation: true })
-            : jsonRes({ success: false, error: { message: 'Incorrect password' } }, 401);
         }
         if (url === `/api/gdpr/confirm-delete?token=${token}`) {
           return {
@@ -114,16 +138,14 @@ describe('GDPR flows and upload validation', () => {
   it('enforces JPEG/PNG/WebP, 5MB limit, and max 6 photos across upload modals', async () => {
     URL.createObjectURL = vi.fn(() => 'blob:preview');
     URL.revokeObjectURL = vi.fn();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url) => {
-        if (url.endsWith('/auth/me')) {
-          return jsonRes({ success: true, data: { user: { id: 'u1', firstName: 'Ali', lastName: 'Dev', campus: 'RABAT' } } });
-        }
-        if (url.endsWith('/category')) return jsonRes({ success: true, data: [{ id: 1, name: 'Electronics' }] });
-        return jsonRes({ success: false }, 404);
-      })
-    );
+    api.defaults.adapter = vi.fn(async (config) => {
+      const url = config.url || '';
+      if (url.endsWith('/auth/me')) {
+        return apiRes(config, { success: true, data: { user: { id: 'u1', firstName: 'Ali', lastName: 'Dev', campus: 'RABAT' } } });
+      }
+      if (url.endsWith('/category')) return apiRes(config, { success: true, data: [{ id: 1, name: 'Electronics' }] });
+      return apiRes(config, { success: false }, 404);
+    });
 
     render(
       <AuthProvider>

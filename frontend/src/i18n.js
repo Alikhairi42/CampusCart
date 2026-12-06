@@ -21,17 +21,14 @@ i18n
     },
   });
 
-// Handle RTL text direction for Arabic (42 i18n module requirement)
 const updateHtmlDirection = (lng) => {
   const isRtl = Boolean(lng?.startsWith('ar'));
   document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   document.documentElement.lang = isRtl ? 'ar' : lng;
 };
 
-// Update on initial load
 updateHtmlDirection(i18n.language || 'en');
 
-// Update on language change
 i18n.on('languageChanged', (lng) => {
   updateHtmlDirection(lng);
 });
