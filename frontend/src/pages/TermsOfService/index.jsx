@@ -1,21 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Header } from '../../components';
-import { Card } from '../../components/ui';
+import LegalPageLayout, { legalStyles } from '../../components/layout/LegalPageLayout';
 
-const h2 = "text-2xl font-bold text-slate-900 mt-8 mb-4";
-const ul = "list-disc pl-6 rtl:pl-0 rtl:pr-6 space-y-2";
+const { h2, ul } = legalStyles;
 
 export default function TermsOfService() {
   return (
-    <div className="font-sans min-h-screen bg-slate-50 pb-20">
-      <Header />
-      <Card padding="lg" className="max-w-4xl mx-auto" dir="ltr">
-        <h1 className="text-4xl font-black text-slate-900 mb-4">Terms of Service</h1>
-        <p className="text-slate-500 mb-8 italic">Last updated: 1 December 2026</p>
-
-        <div className="prose prose-slate max-w-none text-slate-700 space-y-6">
-          <p>
+    <LegalPageLayout title="Terms of Service" lastUpdated="1 December 2026">
+      <p>
             CampusCart is a student marketplace built as an academic project at 42 Network. It lets students publish and browse campus listings and connect with fellow students.
           </p>
 
@@ -33,7 +25,7 @@ export default function TermsOfService() {
           <h2 className={h2}>3. Eligibility and accounts</h2>
           <ul className={ul}>
             <li>You must be at least 16 years old to use CampusCart.</li>
-            <li>You register with an email address and password, and you can optionally enable Two-Factor Authentication (2FA). Third-party OAuth sign-in (such as Google) is not provided.</li>
+            <li>You register with an email address and password. Third-party OAuth sign-in (such as Google) is not provided.</li>
             <li>Give accurate information when you register, and keep your password secret. You are responsible for everything done through your account.</li>
             <li>One person, one account. Tell us at privacy@campuscart.local if you think your account was compromised.</li>
             <li>You can export your data or request account deletion at any time from <strong>Account Settings</strong> on your profile page.</li>
@@ -88,8 +80,6 @@ export default function TermsOfService() {
 
           <h2 className={h2}>11. Contact</h2>
           <p>Questions about these terms: privacy@campuscart.local.</p>
-        </div>
-      </Card>
-    </div>
+    </LegalPageLayout>
   );
 }

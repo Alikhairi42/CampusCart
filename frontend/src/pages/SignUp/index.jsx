@@ -1,89 +1,32 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import React from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError, Checkbox } from '../../components/ui';
+import useSignUpForm from './useSignUpForm';
+
+
+
 
 export default function SignUp() {
   const { t } = useTranslation();
-  const { user, register } = useAuth();
-  const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    username: '',
-    email: '',
-    phone: '',
-    password: '',
-  });
-  const [gdprConsent, setGdprConsent] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user } = useAuth();
+  const {
+    formData,
+    gdprConsent,
+    setGdprConsent,
+    errorMessage,
+    isSubmitting,
+    updateField,
+    handleSubmit,
+  } = useSignUpForm();
 
   if (user) return <Navigate to="/profile" replace />;
-
-  const updateField = (field) => (e) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setErrorMessage('');
-
-    const email = formData.email?.trim() || '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setErrorMessage(t('auth.invalidEmail'));
-      return;
-    }
-
-    const password = formData.password || '';
-    if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-      setErrorMessage(t('auth.passwordRequirements'));
-      return;
-    }
-
-    const phone = formData.phone?.trim() || '';
-    if (!phone) {
-      setErrorMessage(t('auth.phoneRequired'));
-      return;
-    }
-
-    if (!gdprConsent) {
-      setErrorMessage(t('auth.gdprConsentRequired'));
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const res = await register({
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        username: formData.username.trim(),
-        email: formData.email.trim().toLowerCase(),
-        phone,
-        password: formData.password,
-        gdprConsent: true,
-        avatarUrl: '',
-      });
-
-      if (res?.success) {
-        navigate('/profile');
-      } else {
-        setErrorMessage(res?.message || t('errors.registrationFailed'));
-      }
-    } catch {
-      setErrorMessage(t('errors.generic'));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const footerContent = (
     <p className="text-sm text-slate-500">
       {t('auth.alreadyHaveAccount')}{' '}
-      <Link to="/signin" className="text-indigo-600 font-semibold hover:underline">
+      <Link to="/signin" className="text-indigo-600 font-bold hover:underline">
         {t('auth.signIn')}
       </Link>
     </p>
@@ -96,7 +39,6 @@ export default function SignUp() {
       footer={footerContent}
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
-        {/* First & Last Name side by side */}
         <div className="flex gap-4">
           <div className="w-1/2">
             <FormField
@@ -141,6 +83,7 @@ export default function SignUp() {
           placeholder="0612345678"
           value={formData.phone}
           onChange={updateField('phone')}
+          maxLength={15}
           required
         />
 
@@ -155,7 +98,6 @@ export default function SignUp() {
           required
         />
 
-        {/* GDPR & Privacy Policy Checkbox */}
         <Checkbox
           id="gdprConsentCheckbox"
           checked={gdprConsent}
@@ -168,7 +110,7 @@ export default function SignUp() {
             to="/privacypolicy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 font-semibold hover:underline"
+            className="text-indigo-600 font-bold hover:underline"
           >
             {t('auth.privacyPolicy')}
           </Link>

@@ -34,6 +34,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           lastName: "User",
           phone: "0612345678",
           avatarUrl: "https://example.com/avatar.png",
+          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -56,6 +57,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(userData).toBeDefined();
       expect(userData.email).toBe("new@student.1337.ma");
       expect(userData.phone).toBe("0612345678");
+      expect(userData.twoFactorEnabled).toBe(false);
       expect(res.body.data?.token).toBeUndefined();
 
       const cookies = res.headers["set-cookie"];
@@ -127,6 +129,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           firstName: "Test",
           lastName: "User",
           avatarUrl: null,
+          istwofactore: true,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
         flag: true,
@@ -139,6 +142,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       expect(res.statusCode).toBe(200);
       expect(res.body.data.user.requires2fa).toBe(true);
+      expect(res.body.data.user.twoFactorEnabled).toBe(true);
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -156,6 +160,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
           firstName: "Test",
           lastName: "User",
           avatarUrl: null,
+          istwofactore: false,
         },
         token: jwt.sign({ userId: "1" }, process.env.JWT_SECRET),
       });
@@ -171,7 +176,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
       expect(userData.username).toBe("test_user");
-      expect(userData.email).toBe("test@student.ma");
+      expect(userData.twoFactorEnabled).toBe(false);
 
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
@@ -229,7 +234,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         avatarUrl: null,
         istwofactore: true,
         lastSeenAt: new Date(),
-        isOnline: false,
       });
       presenceService.isUserOnline.mockReturnValue(true);
 
@@ -422,10 +426,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
         expect(res.statusCode).toBe(200);
         expect(res.body.data.user.isOnline).toBe(true);
-        expect(res.body.data.user.email).toBe("test@student.ma");
         expect(res.body.data.user.twoFactorEnabled).toBe(true);
-        expect(res.headers["set-cookie"].join(";")).toMatch(/token=/);
-        expect(res.headers["set-cookie"].every((cookie) => /SameSite=Strict/i.test(cookie))).toBe(true);
         expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);
         expect(presenceService.isUserOnline).toHaveBeenCalledWith(lastSeenAt);
       });

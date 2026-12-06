@@ -1,14 +1,15 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context';
-import { Footer } from './components';
+import { Header, Footer } from './components';
 import PresenceHeartbeat from './components/PresenceHeartbeat';
 import {
-  Home, Marketplace, Profile, UserProfile, PrivacyPolicy, TermsOfService, SignIn, SignUp,
+  Marketplace, Profile, Friends, PrivacyPolicy, TermsOfService, SignIn, SignUp,
   Status} from './pages';
 
 function Layout() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
+      <Header />
       <main className="flex-grow">
         <Outlet />
       </main>
@@ -24,12 +25,11 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/" element={<Marketplace />} />
+            <Route path="/marketplace" element={<Navigate to="/" replace />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/profile/:id" element={<UserProfile />} />
-            <Route path="/profil_user/:id" element={<UserProfile />} />
-            <Route path="/user/:id" element={<UserProfile />} />
+            <Route path="/profile/:id" element={<Profile />} />
+            <Route path="/friends" element={<Friends />} />
 
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />

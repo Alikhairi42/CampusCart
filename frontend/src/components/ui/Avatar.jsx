@@ -62,11 +62,11 @@ export default function Avatar({
         {editable && (
           <div
             onClick={onEdit}
-            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full bg-black/40 transition-opacity"
+            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full bg-black/50"
           >
             <Camera
               size={size === 'xl' || size === '2xl' ? 28 : 18}
-              className="text-white drop-shadow-md"
+              className="text-white"
             />
           </div>
         )}
@@ -74,8 +74,8 @@ export default function Avatar({
 
       {typeof isOnline === 'boolean' && (
         <span
-          className={`absolute bottom-0.5 right-0.5 rtl:right-auto rtl:left-0.5 w-3 h-3 rounded-full border-2 border-white ${
-            isOnline ? 'bg-green-500' : 'bg-gray-400'
+          className={`absolute bottom-0 right-0 rtl:right-auto rtl:left-0 w-3 h-3 rounded-full border-2 border-white ${
+            isOnline ? 'bg-green-500' : 'bg-slate-400'
           }`}
         />
       )}
