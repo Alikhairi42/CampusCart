@@ -2067,7 +2067,7 @@ Practice answering these aloud in English without reading the answers.
 19. How does logout work?
 20. Does clearing a cookie revoke a copied JWT?
 
-## Round 4 --- Authorization and security
+## Round 3 --- Authorization and security
 
 21. What is the difference between authentication and authorization?
 22. What is the difference between 401 and 403?
@@ -2081,7 +2081,7 @@ Practice answering these aloud in English without reading the answers.
 30. Why do we need HTTPS?
 31. Why should we rate-limit login endpoints?
 
-## Round 5 --- AppError
+## Round 4 --- AppError
 
 32. Why did you create AppError?
 33. Why does AppError extend Error?
@@ -2094,7 +2094,7 @@ Practice answering these aloud in English without reading the answers.
 40. What is Prisma P2025?
 41. Why should you not expose stack traces?
 
-## Round 6 --- Prisma and PostgreSQL
+## Round 5 --- Prisma and PostgreSQL
 
 42. What is an ORM?
 43. Why did you use Prisma?
@@ -2117,7 +2117,7 @@ Practice answering these aloud in English without reading the answers.
 59. What is an index?
 60. What is a JOIN?
 
-## Round 7 --- Project and debugging
+## Round 6 --- Project and debugging
 
 61. Why are frontend and backend separated?
 62. Why use Nginx?
