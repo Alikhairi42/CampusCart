@@ -11,3 +11,4 @@ nginx/certs/*.key
 backend/uploads/backend/backup/
 backend/backup/
 backups/*.dump
+snapshots/

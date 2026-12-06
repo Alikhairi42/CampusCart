@@ -2,8 +2,14 @@ const { z } = require("zod");
 
 //===============this is ali's part===========================================
 
+const phoneSchema = z.string()
+  .trim()
+  .regex(/^\d{10,15}$/, "Phone number must contain 10 to 15 digits")
+  .optional()
+  .or(z.literal(""));
+
 const registerSchema = z.object({
-  email: z.string().email("Invalid email format"),
+  email: z.string().trim().email("Invalid email format").toLowerCase(),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Must contain an uppercase letter")
@@ -26,15 +32,14 @@ const registerSchema = z.object({
       .trim()
       .min(2, "Min 2 characters")
       .max(50, "Max 50 characters"),
-  phone: z.string().trim().regex(/^\d+$/, "Invalid phone number").optional().or(z.literal("")),
-  avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default(""),
+  phone: phoneSchema,
   gdprConsent: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Privacy Policy to register" }),
   }),
 });
 
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().trim().email("Please enter a valid email address").toLowerCase(),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -45,12 +50,9 @@ const verifyUuid = z.object({
 const updatePofile = z.object({
 
   campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
-  phone: z.string().trim().max(15, "Phone number must be at most 15 characters")
-  .min(10, "Phone number must be at least 10 characters")
-  .regex(/^\d+$/,"Invalid phone number").or(z.literal("")).optional(),
+  phone: phoneSchema,
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
-  avatarUrl: z.string().url("Invalid URL format").or(z.literal("")).default("").optional(),
   bio: z.string().trim().max(250, "Bio must be at most 250 characters").optional(),
   removeAvatar : z.union([z.boolean(), z.enum(["true", "false"])]).optional(),
   

@@ -1,5 +1,6 @@
 const userService = require("../services/user.service");
 const {isUserOnline} =  require("../services/presence.service");
+const AppError = require("../utils/AppError");
 
 //===============this is ali's part===========================================
 
@@ -16,7 +17,6 @@ const getPublicProfile = async (req, res, next) => {
         lastName: user.lastName,
         avatarUrl: user.avatarUrl, 
         bio: user.bio,
-        phone: user.phone,
         campus: user.campus,
         isOnline: isUserOnline(user.lastSeenAt),
         createdAt: user.createdAt,
@@ -24,7 +24,7 @@ const getPublicProfile = async (req, res, next) => {
       } 
     });
   } catch (error) {
-    console.error("getPublicProfile :",error);
+      console.error("getPublicProfile:", error);
     next(error);
   }
 };
@@ -41,12 +41,10 @@ const updateMyProfile = async (req, res, next) => {
       success: true, 
       data: {
         id: updatedUser.id,
-        email: updatedUser.email,
         username: updatedUser.username,
         firstName: updatedUser.firstName,
         lastName: updatedUser.lastName,
         bio: updatedUser.bio,
-        phone: updatedUser.phone, 
         campus: updatedUser.campus,
         avatarUrl: updatedUser.avatarUrl,
         isOnline: isUserOnline(updatedUser.lastSeenAt),

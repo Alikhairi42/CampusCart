@@ -1,18 +1,24 @@
 const nodemailer = require("nodemailer");
+//===============this is salah's part===========================================
+const smtpPort = Number(process.env.SMTP_PORT) || 465;
 
-const transporter = nodemailer.createTransport({
+const options = {
   host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: Number(process.env.SMTP_PORT) || 465,
-  secure: true,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+  port: smtpPort,
+  secure: smtpPort === 465, // true for 465, false for other ports
+}
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    options.auth = {
+      user: process.env.SMTP_USER,
+      pass : process.env.SMTP_PASS
+    };
+  }
+const transporter = nodemailer.createTransport(options);
 
 const sendEmail = async (to, subject, text) => {
   try {
     const info = await transporter.sendMail({
+      from : process.env.SMTP_FROM || process.env.SMTP_USER,
       to,
       subject,
       text,
@@ -20,7 +26,10 @@ const sendEmail = async (to, subject, text) => {
     console.log("Email sent " + info.messageId);
     return true;
   } catch (error) {
-    console.error("Email error : " + error.message);
+    console.error("Email delivery failed:", {
+  message: error.message,
+  code: error.code,
+});
     return false;
   }
 };

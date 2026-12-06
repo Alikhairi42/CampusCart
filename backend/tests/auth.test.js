@@ -2,6 +2,7 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const { authenticator } = require("otplib");
 const app = require("../src/app");
+const AppError = require("../src/utils/AppError");
 const authService = require("../src/services/auth.service");
 const presenceService = require("../src/services/presence.service");
 
@@ -27,7 +28,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       authService.registerUser.mockResolvedValue({
         user: {
           id: "1",
-          email: "new@student.1337.ma",
+          email: "New@Student.1337.MA",
           username: "new_user",
           firstName: "New",
           lastName: "User",
@@ -39,7 +40,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       });
 
       const res = await request(app).post("/api/auth/register").send({
-        email: "new@student.1337.ma",
+        email: "New@Student.1337.MA",
         password: "StrongPassword123!",
         username: "new_user",
         firstName: "New",
@@ -54,6 +55,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
 
       const userData = res.body.data?.user || res.body.data;
       expect(userData).toBeDefined();
+      expect(userData.email).toBe("new@student.1337.ma");
       expect(userData.phone).toBe("0612345678");
       expect(userData.twoFactorEnabled).toBe(false);
       expect(res.body.data?.token).toBeUndefined();
@@ -62,14 +64,16 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
+      expect(authService.registerUser).toHaveBeenCalledWith(
+        expect.objectContaining({ email: "new@student.1337.ma" }),
+      );
     });
 
     it("❌ Should return 409 if email already exists (Service throws 409)", async () => {
-      authService.registerUser.mockRejectedValue({
-        statusCode: 409,
-        code: "EMAIL_EXISTS",
-        message: "Email already registered",
-      });
+      authService.registerUser.mockRejectedValue(
+        new AppError("Email already registered", 409, "EMAIL_EXISTS")
+      );
 
       const res = await request(app).post("/api/auth/register").send({
         email: "exist@student.1337.ma",
@@ -120,7 +124,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       authService.loginUser.mockResolvedValue({
         user: {
           id: "1",
-          email: "test@student.ma",
+          email: "Test@Student.MA",
           username: "test_user",
           firstName: "Test",
           lastName: "User",
@@ -132,7 +136,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       });
 
       const res = await request(app).post("/api/auth/login").send({
-        email: "test@student.ma",
+        email: "Test@Student.MA",
         password: "MyPassword123!",
       });
 
@@ -143,6 +147,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(/2fa_token=/);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(cookies.join(";")).not.toMatch(new RegExp(`^token=|;\\s*token=`));
     });
 
@@ -177,14 +182,17 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=`));
       expect(cookies[0]).toMatch(/HttpOnly/i);
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
+      expect(authService.loginUser).toHaveBeenCalledWith(
+        "test@student.ma",
+        "MyPassword123!",
+      );
     });
 
     it("❌ Should return 401 for wrong credentials thrown by service", async () => {
-      authService.loginUser.mockRejectedValue({
-        statusCode: 401,
-        code: "INVALID_CREDENTIALS",
-        message: "Invalid email or password",
-      });
+      authService.loginUser.mockRejectedValue(
+        new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS")
+      );
 
       const res = await request(app).post("/api/auth/login").send({
         email: "test@student.ma",
@@ -224,6 +232,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         lastName: "Khairi",
         bio: "CampusCart project owner",
         avatarUrl: null,
+        istwofactore: true,
         lastSeenAt: new Date(),
         istwofactore: true,
       });
@@ -245,6 +254,28 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       expect(presenceService.isUserOnline).toHaveBeenCalledWith(
         expect.any(Date),
       );
+    });
+
+    it("✅ Should return twoFactorEnabled: false when 2FA is disabled", async () => {
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+      authService.getUserProfile.mockResolvedValue({
+        id: "1",
+        email: "abdelali@student.1337.ma",
+        username: "abdelali",
+        firstName: "Abdelali",
+        lastName: "Khairi",
+        avatarUrl: null,
+        istwofactore: false,
+        lastSeenAt: new Date(),
+      });
+      presenceService.isUserOnline.mockReturnValue(true);
+
+      const res = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.data.user.twoFactorEnabled).toBe(false);
     });
 
     it("❌ Should return 401 if no cookie provided", async () => {
@@ -288,6 +319,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
       const cookies = res.headers["set-cookie"];
       expect(cookies).toBeDefined();
       expect(cookies[0]).toMatch(new RegExp(`${COOKIE_NAME}=;`));
+      expect(cookies[0]).toMatch(/SameSite=Strict/i);
       expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", false);
     });
 
@@ -302,6 +334,25 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
     it("❌ /2fa/generate should return 401 without cookie", async () => {
       const res = await request(app).get("/api/auth/2fa/generate");
       expect(res.statusCode).toBe(401);
+    });
+
+    it("returns 409 instead of a new QR secret when 2FA is already enabled", async () => {
+      authService.generateTwoFactorSecret.mockRejectedValue(
+        new AppError("Two-factor authentication is already enabled", 409, "2FA_ALREADY_ENABLED"),
+      );
+      const validToken = jwt.sign({ userId: "1" }, process.env.JWT_SECRET);
+
+      const res = await request(app)
+        .get("/api/auth/2fa/generate")
+        .set("Cookie", [`${COOKIE_NAME}=${validToken}`]);
+
+      expect(res.statusCode).toBe(409);
+      expect(res.body.error.code).toBe("2FA_ALREADY_ENABLED");
+      expect(res.body.data).toBeUndefined();
+      expect(authService.generateTwoFactorSecret).toHaveBeenCalledWith(
+        "1",
+        expect.any(String),
+      );
     });
 
     it("❌ /2fa/enable should return 401 without cookie", async () => {
@@ -358,7 +409,7 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         const lastSeenAt = new Date();
         authService.getUserProfile.mockResolvedValue({
           id: "1",
-          email: "test@student.ma",
+          email: "Test@Student.MA",
           username: "test_user",
           firstName: "Test",
           lastName: "User",
@@ -379,6 +430,34 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         expect(res.body.data.user.twoFactorEnabled).toBe(true);
         expect(presenceService.setUserPresence).toHaveBeenCalledWith("1", true);
         expect(presenceService.isUserOnline).toHaveBeenCalledWith(lastSeenAt);
+      });
+
+      it("❌ Should reject an invalid TOTP code on /2fa/verify-login (401)", async () => {
+        const twoFactorToken = jwt.sign(
+          { userId: "1", email: "test@student.ma", purpose: "2FA_LOGIN" },
+          process.env.JWT_SECRET,
+          { expiresIn: "5m" },
+        );
+        authService.getUserProfile.mockResolvedValue({
+          id: "1",
+          email: "test@student.ma",
+          username: "test_user",
+          firstName: "Test",
+          lastName: "User",
+          istwofactore: true,
+          twoFactorSecret: "test-secret",
+        });
+        jest.spyOn(authenticator, "check").mockReturnValue(false);
+
+        const res = await request(app)
+          .post("/api/auth/2fa/verify-login")
+          .set("Cookie", [`2fa_token=${twoFactorToken}`])
+          .send({ code: "000000" });
+
+        expect(res.statusCode).toBe(401);
+        expect(res.body.error.code).toBe("INVALID_2FA_CODE");
+        expect(res.headers["set-cookie"]).toBeUndefined();
+        expect(presenceService.setUserPresence).not.toHaveBeenCalled();
       });
     });
   });

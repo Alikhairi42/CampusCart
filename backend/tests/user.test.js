@@ -1,6 +1,7 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const app = require("../src/app");
+const AppError = require("../src/utils/AppError");
 const userService = require("../src/services/user.service");
 
 jest.mock("../src/services/user.service");
@@ -41,15 +42,13 @@ describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", (
       expect(res.body.data.username).toBe("abdelali");
       expect(res.body.data.passwordHash).toBeUndefined();
       expect(res.body.data).not.toHaveProperty("email");
-      expect(res.body.data.phone).toBe("0612345678");
+      expect(res.body.data).not.toHaveProperty("phone");
     });
 
     it("❌ Should return 404 if user not found (Service throws 404)", async () => {
-      userService.getPublicProfile.mockRejectedValue({
-        statusCode: 404,
-        code: "USER_NOT_FOUND",
-        message: "User not found",
-      });
+      userService.getPublicProfile.mockRejectedValue(
+        new AppError("User not found", 404, "USER_NOT_FOUND")
+      );
 
       const res = await request(app).get(`/api/users/${NOT_FOUND_UUID}`);
       expect(res.statusCode).toBe(404);
@@ -62,5 +61,21 @@ describe("👤 User Profile API Tests (Thin Controller + User Service Layer)", (
       expect(res.body.error.code).toBe("VALIDATION_ERROR");
       expect(userService.getPublicProfile).not.toHaveBeenCalled();
     });
-});
+  });
+
+  describe("PUT /api/users/me", () => {
+    it.each(["123456789", "1234567890123456", "123456789012345678901"])(
+      "rejects phone numbers outside 10 to 15 digits before updating: %s",
+      async (phone) => {
+        const res = await request(app)
+          .put("/api/users/me")
+          .set("Cookie", [`${COOKIE_NAME}=${validToken}`])
+          .send({ phone });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error.code).toBe("VALIDATION_ERROR");
+        expect(userService.updateMyProfile).not.toHaveBeenCalled();
+      },
+    );
+  });
 });

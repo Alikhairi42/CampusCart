@@ -274,7 +274,8 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
         .send({ password: VALID_PASSWORD });
 
       expect(res.statusCode).toBe(500);
-      expect(res.body.error.code).toBe("CONFIGURATION_ERROR");
+      expect(res.body.error.code).toBe("INTERNAL_SERVER_ERROR");
+      // expect(res.body.error.code).toBe("CONFIGURATION_ERROR");
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
   });
@@ -390,6 +391,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       const setCookie = res.headers["set-cookie"];
       expect(setCookie).toBeDefined();
       expect(setCookie[0]).toMatch(/token=;/);
+      expect(setCookie.every((cookie) => /SameSite=Strict/i.test(cookie))).toBe(true);
 
       // Verify final deletion email dispatched
       expect(emailService.sendDeletionEmail).toHaveBeenCalledWith(

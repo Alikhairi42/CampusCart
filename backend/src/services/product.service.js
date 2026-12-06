@@ -4,7 +4,7 @@ const categoryModel = require("../../prisma/models/category.model");
 const path = require("path");
 const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
 const {isUserOnline} =  require("../services/presence.service");
-
+//===============this is salah's part===========================================
 const PRODUCT_SELECT = {
   id: true,
   title: true,

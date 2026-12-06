@@ -2,7 +2,7 @@ const AppError = require("../utils/AppError")
 const userModel = require("../../prisma/models/user.model");
 const friendModul = require("../../prisma/models/friends.model");
 
-
+//===============this is ali's part===========================================
 const sendFriendRequest = async(requesterId, addresseeId) =>{
 
     if(requesterId === addresseeId){
@@ -24,7 +24,14 @@ const sendFriendRequest = async(requesterId, addresseeId) =>{
         }
     }
 
-    return await friendModul.createFriendship(requesterId, addresseeId, "PENDING");
+    try {
+        return await friendModul.createFriendship(requesterId, addresseeId, "PENDING");
+    } catch (error) {
+        if (error && error.code === "P2002") {
+            throw new AppError("A friend request is already pending", 409, "REQUEST_ALREADY_PENDING");
+        }
+        throw error;
+    }
 }
 
 const handleFriendRequest = async(Id_fr, action, revc)=>{

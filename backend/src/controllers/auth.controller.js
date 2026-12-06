@@ -34,6 +34,7 @@ const register = async (req, res, next) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(201).json({
@@ -41,7 +42,7 @@ const register = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -66,7 +67,7 @@ const login = async (req, res, next) => {
 
     if (flag) {
       const tempToken = jwt.sign(
-        { userId: user.id, email: user.email, purpose: "2FA_LOGIN" },
+        { userId: user.id, email, purpose: "2FA_LOGIN" },
         process.env.JWT_SECRET,
         { expiresIn: "5m" },
       );
@@ -74,12 +75,14 @@ const login = async (req, res, next) => {
       res.cookie("2fa_token", tempToken, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     } else {
       res.cookie("token", token, {
         httpOnly: true,
         secure: true,
+        sameSite: "strict",
         path: "/",
       });
     }
@@ -90,7 +93,7 @@ const login = async (req, res, next) => {
         user: {
           requires2fa: flag,
           id: user.id,
-          email: user.email,
+          email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,
@@ -143,6 +146,7 @@ const logout = async (req, res, next) => {
     res.clearCookie("token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.status(200).json({
@@ -158,10 +162,7 @@ const generate2FA = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     const secret = authenticator.generateSecret();
-    const data = {
-      twoFactorSecret: secret,
-    };
-    await authService.setUp2FA(userId, data);
+    await authService.generateTwoFactorSecret(userId, secret);
 
     const otpauth = authenticator.keyuri(req.user.email, "CampusCart", secret);
 
@@ -221,7 +222,7 @@ const verify_2fa_login = async (req, res, next) => {
       throw new AppError("Invalid verification code", 401, "INVALID_2FA_CODE");
 
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
+      { userId: user.id, email: req.user.email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
@@ -230,11 +231,13 @@ const verify_2fa_login = async (req, res, next) => {
     res.clearCookie("2fa_token", {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
+      sameSite: "strict",
       path: "/",
     });
 
@@ -243,7 +246,7 @@ const verify_2fa_login = async (req, res, next) => {
       data: {
         user: {
           id: user.id,
-          email: user.email,
+          email: req.user.email,
           username: user.username,
           firstName: user.firstName,
           lastName: user.lastName,

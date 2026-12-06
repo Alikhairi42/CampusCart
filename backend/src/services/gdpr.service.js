@@ -6,7 +6,7 @@ const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
 const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
-
+//===============this is salah's part===========================================
 const Exportdata = async (id) => {
   const user = await gdprModel.findFullUserData(id);
   if (!user) 
@@ -89,7 +89,6 @@ const confirmDelete = async (token) => {
   }
   if (cleanupErrors.length > 0) {
     console.error("Some cleanup operations failed during account deletion:", cleanupErrors);
-    throw new AppError("Failed to delete some images", 500, "IMAGE_DELETE_FAILED");
   }
   return { success: true };
 };

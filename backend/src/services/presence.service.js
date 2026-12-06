@@ -1,6 +1,6 @@
 const AppError = require("../utils/AppError");
 const userModel = require("../../prisma/models/user.model");
-
+//===============this is ali's part and salah's part===========================================
 const PRESENCE_TIMEOUT_MS = 64_000;
 const setUserPresence = async (userId, isOnline) => {
   let lastSeenAt;

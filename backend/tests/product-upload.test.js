@@ -1,11 +1,26 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const mockUploadDir = fs.mkdtempSync(path.join(os.tmpdir(), "product-upload-test-"));
+jest.mock("multer", () => {
+  const multer = jest.requireActual("multer");
+  const diskStorage = multer.diskStorage;
+  return Object.assign((options) => multer(options), multer, {
+    diskStorage: (options) => diskStorage({ ...options, destination: mockUploadDir }),
+  });
+});
+
+afterAll(() => {
+  fs.rmSync(mockUploadDir, { recursive: true, force: true });
+});
 jest.mock("../src/config/prisma", () => ({
   product: { create: jest.fn(), findMany: jest.fn() },
   category: { findUnique: jest.fn() },
   user: { findFirst: jest.fn() },
 }));
-jest.mock("fs/promises", () => ({ mkdir: jest.fn().mockResolvedValue(), writeFile: jest.fn().mockResolvedValue(), access: jest.fn().mockResolvedValue() }));
 const prisma = require("../src/config/prisma");
 const app = require("../src/app");
 const sellerId = "b088338a-a598-49f4-bf76-ed1bbc3a67de";
@@ -22,7 +37,7 @@ test("upload and product creation require authentication", async () => {
   const uploadRes = await request(app).post("/api/products")
     .attach("images", Buffer.from("not an image"), { filename: "fake.jpg", contentType: "image/jpeg" });
   expect(uploadRes.status).toBe(401);
-  expect(require("fs/promises").writeFile).not.toHaveBeenCalled();
+  expect(fs.readdirSync(mockUploadDir)).toEqual([]);
   expect(prisma.product.create).not.toHaveBeenCalled();
   expect((await request(app).post("/api/products").send({})).status).toBe(401);
 });
@@ -130,6 +145,7 @@ test("rejects non-allowed image types (e.g. text/plain)", async () => {
     .attach("images", Buffer.from("plain text"), { filename: "notes.txt", contentType: "text/plain" });
 
   expect(res.status).toBe(400);
+  expect(res.body.error.code).toBe("INVALID_IMAGE_TYPE");
   expect(prisma.product.create).not.toHaveBeenCalled();
 });
 
@@ -157,10 +173,11 @@ test("rejects when uploading more than 6 images", async () => {
 });
 
 test('rejects invalid base64 image content without saving it', async () => {
+  const filesBeforeRequest = fs.readdirSync(mockUploadDir);
   const res = await request(app).post('/api/products').set('Cookie', cookie)
     .send({ title: 'Book', price: 1, categoryId: 5, images: ['data:image/jpeg;base64,bm90IGFuIGltYWdl'] });
   expect(res.status).toBe(400);
-  expect(require('fs/promises').writeFile).not.toHaveBeenCalled();
+  expect(fs.readdirSync(mockUploadDir)).toEqual(filesBeforeRequest);
   expect(prisma.product.create).not.toHaveBeenCalled();
 });
 
