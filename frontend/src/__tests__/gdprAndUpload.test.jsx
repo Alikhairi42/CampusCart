@@ -35,10 +35,12 @@ describe('GDPR flows and upload validation', () => {
   const origRevoke = URL.revokeObjectURL;
 
   beforeEach(async () => {
+    localStorage.setItem('campuscart_has_session', '1');
     await i18n.changeLanguage('en');
   });
 
   afterEach(() => {
+    localStorage.clear();
     api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();

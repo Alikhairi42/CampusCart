@@ -53,7 +53,7 @@
     "welcomeBack": "Welcome Back",
     "createAccount": "Create Account",
     "enterDetails": "Enter your details to access your account.",
-    "signUpToGetStarted": "Sign up to get started with compus_cart.",
+    "signUpToGetStarted": "Sign up to get started with CampusCart.",
     "firstName": "First Name",
     "lastName": "Last Name",
     "emailAddress": "Email Address",
@@ -70,12 +70,7 @@
     "username": "Username",
     "phone": "Phone Number",
     "phoneRequired": "Phone number is required.",
-    "twoFactorTitle": "Two-Factor Verification",
-    "twoFactorSubtitle": "Enter the 6-digit code from your authenticator app.",
-    "twoFactorCode": "Verification Code",
-    "verifyCode": "Verify Code",
-    "backToSignIn": "Back to Sign In",
-    "invalidTwoFactorCode": "Please enter a valid 6-digit verification code."
+    "phoneInvalid": "Phone number must be 10 to 15 digits."
   },
   "profile": {
     "online": "Online",
@@ -132,16 +127,8 @@
     "profilePhotoAlt": "Profile photo",
     "productPreviewAlt": "Product upload preview",
     "confirmPasswordToDelete": "Please enter your password to confirm account deletion:",
-    "passwordMinLength": "New password must be at least 8 characters long.",
     "downloading": "Downloading...",
-    "exportSuccess": "Data downloaded successfully as JSON!",
-    "enableTwoFactor": "Enable 2FA",
-    "twoFactorQrAlt": "Two-factor authentication QR code",
-    "enterSixDigitCode": "6-Digit Code",
-    "verifyAndEnable": "Verify & Enable",
-    "twoFactorEnabledSuccess": "Two-factor authentication has been enabled.",
-    "disableTwoFactor": "Disable 2FA",
-    "twoFactorDisabledSuccess": "Two-factor authentication has been disabled."
+    "exportSuccess": "Data downloaded successfully as JSON!"
   },
   "common": {
     "item": "Item",
@@ -172,7 +159,6 @@
     "updatePasswordFailed": "Failed to update password. Please try again.",
     "deleteAccountFailed": "Failed to delete account. Please try again.",
     "exportFailed": "Failed to export data. Please try again.",
-    "disableTwoFactorFailed": "Failed to disable 2FA. Please try again.",
     "publishListingFailed": "Failed to publish listing. Please try again.",
     "generic": "An unexpected error occurred. Please try again.",
     "profileLoadFailed": "Failed to load profile. Please try again."

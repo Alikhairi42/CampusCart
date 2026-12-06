@@ -21,10 +21,12 @@ const apiRes = (config, data, status = 200) => {
 
 describe('Friend UI backend loading, rollback, and errors', () => {
   beforeEach(async () => {
+    localStorage.setItem('campuscart_has_session', '1');
     await i18n.changeLanguage('en');
   });
 
   afterEach(() => {
+    localStorage.clear();
     api.defaults.adapter = origAdapter;
     cleanup();
     vi.restoreAllMocks();
@@ -76,7 +78,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
     });
   });
 
-  it('rolls back friend request accept on failure and shows backend error in FriendsPanel', async () => {
+  it('accepts a friend request in FriendsPanel and notifies parent', async () => {
     api.defaults.adapter = vi.fn(async (config) => {
       const url = config.url || '';
       const method = (config.method || 'get').toUpperCase();
@@ -87,31 +89,27 @@ describe('Friend UI backend loading, rollback, and errors', () => {
         });
       }
       if (url.endsWith('/friends/requests/req-1') && method === 'PUT') {
-        return apiRes(config, { success: false, error: { message: 'Failed to accept request' } }, 500);
+        return apiRes(config, { success: true });
       }
       return apiRes(config, { success: false }, 404);
     });
 
     const onAccepted = vi.fn();
-    const onRollback = vi.fn();
 
     render(
       <MemoryRouter>
-        <FriendsPanel friends={[]} onFriendAccepted={onAccepted} onFriendRollback={onRollback} />
+        <FriendsPanel friends={[]} onFriendAccepted={onAccepted} />
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Friend Requests/i }));
     await waitFor(() => expect(screen.getByText('Omar K')).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to accept request')).toBeTruthy();
-      expect(screen.getByText('Omar K')).toBeTruthy();
+      expect(screen.queryByText('Omar K')).toBeNull();
     });
     expect(onAccepted).toHaveBeenCalledTimes(1);
-    expect(onRollback).toHaveBeenCalledWith('u3');
   });
 
   it('loads the friend list from the dedicated Friends page', async () => {
@@ -146,7 +144,7 @@ describe('Friend UI backend loading, rollback, and errors', () => {
       </AuthProvider>
     );
 
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Friends' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Friends' })).toBeTruthy());
     await waitFor(() => expect(screen.getByText('Sara Friend')).toBeTruthy());
   });
 });

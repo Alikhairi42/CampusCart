@@ -3,14 +3,13 @@ import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
 import { AuthCardLayout, FormField, Button, FormError } from '../../components/ui';
-import { TwoFactorChallengeForm } from '../../components/2FA';
 
 
 
 
 export default function SignIn() {
   const { t } = useTranslation();
-  const { user, pending2fa, login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -26,10 +25,7 @@ export default function SignIn() {
     setIsSubmitting(true);
 
     try {
-      const res = await login({ email, password });
-      if (res?.requires2fa) {
-        return;
-      }
+      const res = await login({ email: email.trim().toLowerCase(), password });
       if (res?.success) {
         navigate('/profile');
       } else {
@@ -50,10 +46,6 @@ export default function SignIn() {
       </Link>
     </p>
   );
-
-  if (pending2fa) {
-    return <TwoFactorChallengeForm footer={footerContent} />;
-  }
 
   return (
     <AuthCardLayout

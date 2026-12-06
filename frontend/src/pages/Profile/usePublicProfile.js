@@ -1,24 +1,20 @@
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '../../api';
 
-/**
- * Fetches a public user profile by ID and normalizes its listings with seller metadata.
- */
+
 export default function usePublicProfile(id, currentUserId) {
   const [publicProfile, setPublicProfile] = useState(null);
-  const [publicLoading, setPublicLoading] = useState(false);
   const [publicError, setPublicError] = useState(null);
 
   useEffect(() => {
     if (!id || (currentUserId && String(currentUserId) === String(id))) {
       setPublicProfile(null);
       setPublicError(null);
-      setPublicLoading(false);
       return;
     }
 
     let isMounted = true;
-    setPublicLoading(true);
+    setPublicProfile(null);
     setPublicError(null);
 
     api.get(`/users/${id}`)
@@ -29,11 +25,8 @@ export default function usePublicProfile(id, currentUserId) {
       })
       .catch((err) => {
         if (!isMounted) return;
-        const serverMsg = err?.response?.data?.error?.message || err?.response?.data?.message;
+        const serverMsg = err?.response?.data?.error?.message ;
         setPublicError(serverMsg || (err?.response ? 'errors.userNotFound' : 'errors.profileLoadFailed'));
-      })
-      .finally(() => {
-        if (isMounted) setPublicLoading(false);
       });
 
     return () => {
@@ -50,7 +43,7 @@ export default function usePublicProfile(id, currentUserId) {
       lastName: publicProfile.lastName,
       avatarUrl: publicProfile.avatarUrl || '',
       isOnline: Boolean(publicProfile.isOnline),
-      location: publicProfile.campus || publicProfile.location,
+      location: publicProfile.campus,
     };
     return publicProfile.products.map((product) => ({
       ...product,
@@ -59,5 +52,5 @@ export default function usePublicProfile(id, currentUserId) {
     }));
   }, [publicProfile, id]);
 
-  return { publicProfile, publicLoading, publicError, publicProducts };
+  return { publicProfile, publicError, publicProducts };
 }

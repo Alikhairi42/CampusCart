@@ -8,7 +8,11 @@ export default function Status() {
   const [status, setStatus] = useState(null);
 
   useEffect(() => {
-    const load = () => api.get('/status').then(setStatus).catch(() => {});
+    const load = () =>
+      api.get('/status')
+        .then(setStatus)
+        .catch(() => setStatus({}));
+
     load();
     const id = setInterval(load, 5000);
     return () => clearInterval(id);

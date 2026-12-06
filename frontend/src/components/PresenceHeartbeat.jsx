@@ -6,7 +6,7 @@ const HEARTBEAT_INTERVAL_MS = 30_000;
 
 export default function PresenceHeartbeat() {
   const { user } = useAuth();
-  const authenticatedUserId = user?.requires2fa ? null : user?.id;
+  const authenticatedUserId = user?.id;
 
   useEffect(() => {
     if (!authenticatedUserId) return;

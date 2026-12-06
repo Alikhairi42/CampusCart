@@ -3,13 +3,11 @@ import { api } from '../api';
 
 export default function useCategories(enabled = true) {
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(Boolean(enabled));
 
   useEffect(() => {
     if (!enabled) return;
 
     let isMounted = true;
-    setLoading(true);
 
     api.get('/category')
       .then((res) => {
@@ -17,9 +15,6 @@ export default function useCategories(enabled = true) {
       })
       .catch(() => {
         if (isMounted) setCategories([]);
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
       });
 
     return () => {
@@ -27,5 +22,5 @@ export default function useCategories(enabled = true) {
     };
   }, [enabled]);
 
-  return { categories, loading };
+  return { categories };
 }

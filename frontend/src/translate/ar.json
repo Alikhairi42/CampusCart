@@ -70,12 +70,7 @@
     "username": "اسم المستخدم",
     "phone": "رقم الهاتف",
     "phoneRequired": "رقم الهاتف مطلوب.",
-    "twoFactorTitle": "التحقق بخطوتين",
-    "twoFactorSubtitle": "أدخل رمز التحقق المكون من 6 أرقام من تطبيق المصادقة الخاص بك.",
-    "twoFactorCode": "رمز التحقق",
-    "verifyCode": "تأكيد الرمز",
-    "backToSignIn": "العودة لتسجيل الدخول",
-    "invalidTwoFactorCode": "يرجى إدخال رمز تحقق صحيح مكون من 6 أرقام."
+    "phoneInvalid": "يجب أن يتكون رقم الهاتف من 10 إلى 15 رقماً."
   },
   "profile": {
     "online": "متصل",
@@ -132,16 +127,8 @@
     "profilePhotoAlt": "الصورة الشخصية",
     "productPreviewAlt": "معاينة صورة المنتج",
     "confirmPasswordToDelete": "يرجى إدخال كلمة المرور لتأكيد حذف الحساب:",
-    "passwordMinLength": "يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.",
     "downloading": "جاري التحميل...",
-    "exportSuccess": "تم تحميل البيانات بنجاح كملف JSON!",
-    "enableTwoFactor": "تفعيل المصادقة الثنائية",
-    "twoFactorQrAlt": "رمز QR للمصادقة الثنائية",
-    "enterSixDigitCode": "رمز من 6 أرقام",
-    "verifyAndEnable": "تحقق وتفعيل",
-    "twoFactorEnabledSuccess": "تم تفعيل المصادقة الثنائية بنجاح.",
-    "disableTwoFactor": "تعطيل المصادقة الثنائية",
-    "twoFactorDisabledSuccess": "تم تعطيل المصادقة الثنائية بنجاح."
+    "exportSuccess": "تم تحميل البيانات بنجاح كملف JSON!"
   },
   "common": {
     "item": "سلعة",
@@ -172,7 +159,6 @@
     "updatePasswordFailed": "فشل تحديث كلمة المرور. يرجى المحاولة مجدداً.",
     "deleteAccountFailed": "فشل حذف الحساب. يرجى المحاولة مجدداً.",
     "exportFailed": "فشل تصدير البيانات. يرجى المحاولة مرة أخرى.",
-    "disableTwoFactorFailed": "فشل تعطيل المصادقة الثنائية. يرجى المحاولة مرة أخرى.",
     "publishListingFailed": "فشل نشر الإعلان. يرجى المحاولة مرة أخرى.",
     "generic": "حدث خطأ غير متوقع. يرجى المحاولة مجدداً.",
     "profileLoadFailed": "فشل تحميل الملف الشخصي. يرجى المحاولة مرة أخرى."

@@ -17,10 +17,7 @@ export function buildProductFormData({ title, price, categoryId, location, descr
   return formData;
 }
 
-/**
- * Validate product form fields before submission.
- * Returns `{ errorKey }` on failure, or `{ title, price, categoryId }` on success.
- */
+
 export function validateProductFields(productForm) {
   const title = productForm.title.trim();
   if (!title) return { errorKey: 'profile.titleRequired' };

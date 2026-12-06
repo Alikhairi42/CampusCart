@@ -21,7 +21,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
     friend: { variant: 'secondary', icon: <UserCheck size={15} />, label: t('profile.friend') },
     pending: { variant: 'outline', icon: <UserX size={15} />, label: t('profile.cancelRequest') },
     none: { variant: 'primary', icon: <UserPlus size={15} />, label: t('profile.addFriend') },
-  }[friendStatus] || { variant: 'primary', icon: <UserPlus size={15} />, label: t('profile.addFriend') };
+  }[friendStatus];
 
   const isDisabled = friendLoading || friendChecking;
 

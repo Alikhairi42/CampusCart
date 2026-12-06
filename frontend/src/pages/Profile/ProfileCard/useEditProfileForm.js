@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SELECTABLE_CAMPUSES } from '../../../constants/campuses';
 import { useAuth } from '../../../context';
 import { validateImageFile } from '../../../utils/upload';
+import { isValidPhone } from '../../../utils/validation';
 
 // Manages profile form values, photo validation, and saving changes.
 export default function useEditProfileForm({ isOpen, onClose }) {
@@ -76,14 +77,21 @@ export default function useEditProfileForm({ isOpen, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setError('');
+
+    const trimmedPhone = profileForm.phone.trim();
+    if (trimmedPhone && !isValidPhone(trimmedPhone)) {
+      setError(t('auth.phoneInvalid'));
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       const fields = {
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
-        phone: profileForm.phone.trim(),
+        phone: trimmedPhone,
         campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
       };
 

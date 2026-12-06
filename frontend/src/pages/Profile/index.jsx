@@ -25,7 +25,6 @@ export default function Profile() {
   const {
     myListings,
     publicProfile,
-    publicLoading,
     publicError,
     publicProducts,
     handleSaveProduct,
@@ -51,13 +50,7 @@ export default function Profile() {
           </button>
         )}
 
-        {!isOwnProfile && publicLoading && (
-          <div className="py-20 flex justify-center items-center text-slate-400">
-            <span className="text-sm">{t('common.loading')}</span>
-          </div>
-        )}
-
-        {!isOwnProfile && publicError && !publicLoading && (
+        {!isOwnProfile && publicError && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
             <p className="text-slate-500 text-sm mb-4">{t(publicError, publicError)}</p>
             <Button variant="primary" onClick={() => navigate('/')}>
@@ -66,7 +59,7 @@ export default function Profile() {
           </Card>
         )}
 
-        {profileUser && (isOwnProfile || (!publicLoading && !publicError)) && (
+        {profileUser && (isOwnProfile || !publicError) && (
           <>
             <ProfileHeaderCard
               profileUser={profileUser}

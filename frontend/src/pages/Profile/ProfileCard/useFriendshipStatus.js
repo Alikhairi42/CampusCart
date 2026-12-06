@@ -1,13 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { api } from '../../../api';
 
-/**
- * Manages friendship status lookup and optimistic add/remove/accept/decline mutations.
- */
+
+
 export default function useFriendshipStatus({ targetUserId, currentUser }) {
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [friendStatus, setFriendStatus] = useState('none'); // 'none' | 'pending' | 'incoming' | 'friend'
@@ -57,7 +54,7 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
     return () => {
       isMounted = false;
     };
-  }, [currentUser?.id, targetUserId, t]);
+  }, [currentUser?.id, targetUserId]);
 
   const runFriendAction = async (nextStatus, apiCall, onSuccess) => {
     const prevStatus = friendStatus;

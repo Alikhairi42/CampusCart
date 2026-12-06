@@ -83,6 +83,7 @@ export default function SignUp() {
           placeholder="0612345678"
           value={formData.phone}
           onChange={updateField('phone')}
+          maxLength={15}
           required
         />
 

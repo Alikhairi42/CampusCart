@@ -25,8 +25,8 @@ export default function PrivacyPolicy() {
           <ul className={ul}>
             <li>Email address</li>
             <li>Username, first name and last name</li>
+            <li>Phone number (required at registration)</li>
             <li>Password — stored only as a bcrypt hash with a per-user salt. We never store, log or display your password in readable form.</li>
-            <li>Optional Two-Factor Authentication (2FA) TOTP secret, if you choose to enable 2FA</li>
             <li>The date and time you accepted this Privacy Policy</li>
           </ul>
 
@@ -35,11 +35,10 @@ export default function PrivacyPolicy() {
           <ul className={ul}>
             <li>Profile picture</li>
             <li>Short biography</li>
-            <li>Phone number</li>
             <li>Campus (Rabat, Khouribga, Benguerir or Tetouan)</li>
           </ul>
           <p>
-            Your preferred interface language is stored locally in your browser. Your username, name, profile picture, biography, campus, online status, join date and active listings are visible on your public profile. Your email address and phone number are never shown on your public profile.
+            Your preferred interface language is stored locally in your browser. Your username, name, phone number, profile picture, biography, campus, online status, join date and active listings are visible on your public profile so other students can contact you about listings. Your email address is never shown on your public profile.
           </p>
 
           <h3 className={h3}>2.3 Listings and uploads</h3>
@@ -56,7 +55,7 @@ export default function PrivacyPolicy() {
 
           <h3 className={h3}>2.5 Technical data</h3>
           <p>
-            Our web server and reverse proxy keep standard access logs (IP address, requested path, timestamp, browser user agent) for security and debugging. Authentication uses HttpOnly session cookies (<code>token</code> and, during 2FA sign-in, a 5-minute <code>2fa_token</code>). We do not use advertising or tracking cookies.
+            Our web server and reverse proxy keep standard access logs (IP address, requested path, timestamp, browser user agent) for security and debugging. Authentication uses HttpOnly session cookies (<code>token</code>). We do not use advertising or tracking cookies.
           </p>
 
           <h2 className={h2}>3. What we do not collect or run</h2>
@@ -72,7 +71,7 @@ export default function PrivacyPolicy() {
           <ul className={ul}>
             <li><strong>To provide the service</strong> — you cannot maintain an account, publish listings or manage friend connections without the data attached to them.</li>
             <li><strong>With your consent</strong> — optional profile details you add voluntarily and your acceptance of this policy at registration.</li>
-            <li><strong>For security</strong> — access logs, password hashing, input validation and optional 2FA protect the service and its users.</li>
+            <li><strong>For security</strong> — access logs, password hashing and input validation protect the service and its users.</li>
           </ul>
 
           <h2 className={h2}>5. How long we keep it</h2>
@@ -98,7 +97,7 @@ export default function PrivacyPolicy() {
 
           <h3 className={h3}>Right of access and portability</h3>
           <p>
-            You can download a copy of your account data as a JSON file at any time. The export includes your profile fields and your listings with image references (excluding password hashes and 2FA secrets).
+            You can download a copy of your account data as a JSON file at any time. The export includes your profile fields and your listings with image references (excluding password hashes).
           </p>
 
           <h3 className={h3}>Right to rectification</h3>
@@ -125,7 +124,7 @@ export default function PrivacyPolicy() {
           <ul className={ul}>
             <li>Traffic between your browser and CampusCart is encrypted over HTTPS</li>
             <li>Passwords are hashed with bcrypt and a per-user salt — never stored in readable form</li>
-            <li>Sign-in uses HttpOnly signed JWT cookies and optional TOTP Two-Factor Authentication</li>
+            <li>Sign-in uses HttpOnly signed JWT cookies</li>
             <li>Inputs are validated in the browser and on the server</li>
             <li>Uploads are restricted to JPEG, PNG and WebP images up to 5 MB each</li>
             <li>The database is not exposed to the public internet</li>

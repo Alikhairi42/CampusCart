@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { ACCEPTED_IMAGE_ATTR } from '../../../utils/upload';
 import { Avatar, Button } from '../../../components/ui';
 
-// Shows the current profile photo and upload/remove controls.
 export default function ProfileAvatarPicker({
   avatarUrl,
   fileInputRef,

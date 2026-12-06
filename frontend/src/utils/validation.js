@@ -18,10 +18,10 @@ export function isStrongPassword(password) {
 }
 
 /**
- * Validate a 6-digit TOTP two-factor authentication code.
- * @param {string} code
+ * Validate phone number (10 to 15 digits).
+ * @param {string} phone
  * @returns {boolean}
  */
-export function isValidTwoFactorCode(code) {
-  return /^\d{6}$/.test((code || '').trim());
+export function isValidPhone(phone) {
+  return /^\d{10,15}$/.test((phone || '').trim());
 }

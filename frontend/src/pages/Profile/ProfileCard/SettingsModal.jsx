@@ -5,7 +5,6 @@ import { useAuth } from '../../../context';
 import { api, getErrorMessage } from '../../../api';
 import { downloadJsonFile } from '../../../utils/downloadJson';
 import { Button, FormError, Modal } from '../../../components/ui';
-import TwoFactorSettingsSection from './TwoFactorSettingsSection';
 import DeleteAccountModal from './DeleteAccountModal';
 
 // Displays account settings, data export, and account security actions.
@@ -63,8 +62,6 @@ export default function SettingsModal({ isOpen, onClose }) {
         ) : (
           <FormError message={msg?.text} align="center" />
         )}
-
-        <TwoFactorSettingsSection isOpen={isOpen} onMessage={setMsg} />
 
         <div className="space-y-3">
           <Button

@@ -16,14 +16,10 @@ export default function FriendListItem({ user, actions }) {
 
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 gap-3">
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         onClick={openProfile}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') openProfile();
-        }}
-        className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1"
+        className="flex items-center gap-3 cursor-pointer group min-w-0 flex-1 text-left rtl:text-right"
       >
         <Avatar
           size="md"
@@ -36,11 +32,11 @@ export default function FriendListItem({ user, actions }) {
           <h3 className="text-sm font-bold text-slate-900 truncate group-hover:text-indigo-600">
             {displayName}
           </h3>
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            {user.username && <span className="truncate">@{user.username}</span>}
-          </div>
+          {user.username && (
+            <p className="text-xs text-slate-400 truncate">@{user.username}</p>
+          )}
         </div>
-      </div>
+      </button>
 
       <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
         {actions}

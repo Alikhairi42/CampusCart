@@ -25,7 +25,7 @@ export default function TermsOfService() {
           <h2 className={h2}>3. Eligibility and accounts</h2>
           <ul className={ul}>
             <li>You must be at least 16 years old to use CampusCart.</li>
-            <li>You register with an email address and password, and you can optionally enable Two-Factor Authentication (2FA). Third-party OAuth sign-in (such as Google) is not provided.</li>
+            <li>You register with an email address and password. Third-party OAuth sign-in (such as Google) is not provided.</li>
             <li>Give accurate information when you register, and keep your password secret. You are responsible for everything done through your account.</li>
             <li>One person, one account. Tell us at privacy@campuscart.local if you think your account was compromised.</li>
             <li>You can export your data or request account deletion at any time from <strong>Account Settings</strong> on your profile page.</li>

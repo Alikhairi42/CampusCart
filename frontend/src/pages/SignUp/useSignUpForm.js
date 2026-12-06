@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
-import { isValidEmail, isStrongPassword } from '../../utils/validation';
+import { isValidEmail, isStrongPassword, isValidPhone } from '../../utils/validation';
 
 const INITIAL_FORM = {
   firstName: '',
@@ -43,6 +43,10 @@ export default function useSignUpForm() {
     const phone = formData.phone?.trim() || '';
     if (!phone) {
       setErrorMessage(t('auth.phoneRequired'));
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setErrorMessage(t('auth.phoneInvalid'));
       return;
     }
     if (!gdprConsent) {

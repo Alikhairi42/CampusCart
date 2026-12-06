@@ -32,7 +32,7 @@ export default function Marketplace() {
     page,
   }), [campus, categoryId, search, sort, page]);
 
-  const [listings, , { loading, pagination }] = useListings(listingFilters);
+  const [listings, , { pagination }] = useListings(listingFilters);
 
   const updateFilter = (updates) => {
     setSearchParams((prev) => {
@@ -94,7 +94,7 @@ export default function Marketplace() {
           </>
         )}
 
-        {!loading && listings.length === 0 && <EmptyState />}
+        {listings.length === 0 && <EmptyState />}
 
         <ProductModal
           isOpen={!!selectedProduct}
