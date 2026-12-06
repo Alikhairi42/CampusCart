@@ -40,8 +40,8 @@ re: clean up
 install: certs
 	docker compose --profile elk up -d --build --wait elasticsearch
 	$(MAKE) elk-users
-	$(MAKE) elk-ilm
 	$(MAKE) elk-snapshots 
+	$(MAKE) elk-ilm
 	docker compose --profile elk up -d --build --wait
 	@echo "waiting for kibana..."
 	@until curl -sfu "elastic:$(ELASTIC_PASSWORD)" http://127.0.0.1:5601/api/status -o /dev/null; do sleep 5; done
