@@ -15,9 +15,9 @@ The backend uses Express and Prisma with PostgreSQL. The frontend uses React, Vi
 - Docker and Docker Compose
 - GNU Make
 - OpenSSL
-- A modern browser (Chrome is the reference browser; Firefox and Brave are also tested)
+- A modern browser (Chrome is the reference browser; see Browser compatibility below for Firefox and Brave)
 - `curl`
-- Ports `8443`, `8080`, `5433`, `5555`, `9090`, `9093`, `3001`, `9101` and `9187` free; `make install` also needs `9200`, `5601` and `12201/udp`
+- Ports `8443`, `8080`, `5433`, `9090`, `9093`, `3001`, `9101`, `9187` and `8025` free; `make install` also needs `9200`, `5601` and `12201/udp`
 
 ### Configuration
 
@@ -42,7 +42,7 @@ Open `https://localhost:8443`. HTTP on port `8080` redirects to HTTPS.
 
 1. generates the self-signed certificate;
 2. starts Elasticsearch alone and waits until it is healthy;
-3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user, then installs the ILM policy and index template, so the first Logstash index is already managed, and registers the snapshot repository `campuscart-backups` and the SLM policy `logstash-snapshots`;
+3. creates the `kibana_system` password, the `logstash_writer` role and the `logstash_internal` user; registers the snapshot repository `campuscart-backups` and the SLM policy `logstash-snapshots`; then installs the ILM policy (which references the SLM policy, so it must come second) and the index template, so the first Logstash index is already managed;
 4. starts every other service, Logstash and Kibana included, and waits for their healthchecks;
 5. polls Kibana's `/api/status` until it answers;
 6. imports the Kibana dashboard from `monitoring/kibana/dashboards.ndjson`;
@@ -59,9 +59,9 @@ Open `https://localhost:8443`. HTTP on port `8080` redirects to HTTPS.
 | Prometheus | `http://127.0.0.1:9090` | none |
 | Alertmanager | `http://127.0.0.1:9093` | none |
 | Kibana (`make install` only) | `http://127.0.0.1:5601` | `elastic` / `ELASTIC_PASSWORD` |
-| Prisma Studio | `http://127.0.0.1:5555` | none |
+| Mailpit (alert emails; GDPR emails too when `backend/.env` keeps the `.env.example` SMTP settings) | `http://127.0.0.1:8025` | none |
 
-Everything except the application is bound to `127.0.0.1` and served over plain HTTP.
+Everything except the application is bound to `127.0.0.1` and served over plain HTTP. The application (nginx) listens on all interfaces.
 
 ### Health, status and metrics
 
@@ -82,15 +82,16 @@ curl -k -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/Metrics
 - Prometheus scrapes every 5 s: backend, node-exporter, postgres-exporter, Prometheus, Alertmanager and Grafana (`monitoring/prometheus/prometheus.yml`).
 - Backend metrics: Node.js defaults, `http_requests_total`, `http_request_duration_seconds`, and two gauges refreshed on each scrape, `campuscart_users_total` and `campuscart_products_total`.
 - Grafana provisions the Prometheus datasource and the dashboard in `monitoring/grafana/dashboards/backend-overview.json`, which includes one panel per gauge.
-- Alert rules (`monitoring/prometheus/alerts.yml`): `BackendDown` (backend scrape fails for 1 min) and `HighHeapUsage` (heap above 90% for 5 min). Firing alerts are sent to Alertmanager.
+- Alert rules (`monitoring/prometheus/alerts.yml`): `BackendDown` (backend scrape fails for 1 min) and `HighHeapUsage` (heap above 90% for 5 min). There is no alert on the database itself.
+- Firing alerts go to Alertmanager, which emails them (`monitoring/alertmanager/alertmanager.yml`) through the `mailpit` SMTP server; they are readable at `http://127.0.0.1:8025`.
 
 ### ELK
 
-Containers log through the Docker `gelf` driver to Logstash on `127.0.0.1:12201/udp`. Logstash writes to `logstash-*` indices as `logstash_internal`.
+The `db`, `backend` and `nginx` containers log through the Docker `gelf` driver (UDP) to Logstash on `127.0.0.1:12201/udp`; the other containers use Docker's default `json-file` driver and are not shipped. Logstash parses nginx access lines with the `HTTPD_COMBINEDLOG` grok pattern and writes daily `logstash-YYYY.MM.dd` indices as `logstash_internal` (role `logstash_writer`: write-only on `logstash-*`).
 
-- Retention: the ILM policy (`monitoring/elasticsearch/ilm-policy.json`) keeps indices in Elasticsearch for 7 days.
-- Archiving: the SLM policy `logstash-snapshots` (`monitoring/elasticsearch/slm-policy.json`) snapshots `logstash-*` daily at 01:30 (Elasticsearch cron, UTC) to the filesystem repository `campuscart-backups`, stored in the `es_snapshots` volume at `/snapshots`. Snapshots expire after 30 days.
-- The ILM delete phase has `wait_for_snapshot` on `logstash-snapshots`, so an index is not deleted before a snapshot of it exists.
+- Retention: the ILM policy (`monitoring/elasticsearch/ilm-policy.json`) deletes an index 7 days after it is created, once the next snapshot has run.
+- Archiving: the SLM policy `logstash-snapshots` (`monitoring/elasticsearch/slm-policy.json`) snapshots `logstash-*` daily at 01:30 UTC to the filesystem repository `campuscart-backups`, which is the `./snapshots` directory on the host (bind-mounted at `/snapshots`). Snapshots expire after 30 days. A run missed while the host is asleep is not caught up.
+- The ILM delete phase has `wait_for_snapshot` on `logstash-snapshots`: an index is deleted only after an SLM run that started after the index entered the delete phase has succeeded. If SLM keeps failing, indices are kept and nothing alerts on it.
 - `make elk-snapshots` registers the repository and the SLM policy.
 
 ### Database backup and restore
@@ -110,9 +111,9 @@ Before any restore, inspect the dump: an empty dump restored with `make restore`
 | `make install` | Full stack with ELK and one-time ELK setup (see above) |
 | `make up` | Generate certificate, `docker compose up --build -d --wait` without ELK, restart nginx |
 | `make ci` | `certs` + `up` (used by CI) |
-| `make down` | Stop and remove containers; volumes are kept |
+| `make down` | Stop and remove containers outside the `elk` profile; volumes are kept. To stop ELK too: `docker compose --profile elk down` |
 | `make clean` | Same as `make down` |
-| `make fclean` | Stop and remove containers and volumes (database, Prometheus, Grafana, Alertmanager, Elasticsearch data). `./backups/` is kept |
+| `make fclean` | `docker compose down -v`: removes the database, Prometheus, Grafana and Alertmanager volumes. It runs without `--profile elk`, so the Elasticsearch, Logstash and Kibana containers and the `es_data` volume are not removed. `./backups/` and `./snapshots/` are kept |
 | `make re` | `clean` then `up` |
 | `make build` | Build images |
 | `make ps` | List containers |
@@ -145,14 +146,14 @@ Git history attributes 18 commits to `yael-bar` / `Yelbara` across multiple auth
 
 ## Technical Stack
 
-- **Frontend:** React 18, Vite 5, React Router, Tailwind CSS 4, i18next
+- **Frontend:** React 18, Vite 7, React Router 7, Tailwind CSS 4, i18next, axios, Lucide icons
 - **Backend:** Node.js, Express 4
 - **Database:** PostgreSQL 16 with Prisma 7 ORM
 - **Security:** bcrypt, HttpOnly JWT cookies, Zod validation
 - **Uploads:** Multer, server-side MIME/size validation, cleanup on failed validation
 - **Proxy:** nginx with HTTP-to-HTTPS redirect
 - **Containers:** Docker and Docker Compose
-- **Monitoring:** Prometheus, Grafana, Alertmanager, Node Exporter and PostgreSQL Exporter
+- **Monitoring:** Prometheus, Grafana, Alertmanager (email via Mailpit), Node Exporter and PostgreSQL Exporter
 - **Log management:** Elasticsearch, Logstash and Kibana
 
 Express was chosen for its routing/controller ecosystem, while Prisma provides typed database access and migrations. PostgreSQL was chosen for relational data, constraints and reliable transactions.
@@ -169,57 +170,58 @@ The Prisma schema is at [backend/prisma/schema.prisma](backend/prisma/schema.pri
 - `GdprRequest`: export/delete request type and status
 - `DeleteToken`: temporary token used for confirmed account deletion
 
-Main relations: a user creates products, a product belongs to a category, a product has multiple images, users send friendships, and GDPR requests belong to users.
+Main relations: a user creates products, a product belongs to a category, a product has multiple images, users send friendships, and GDPR requests belong to users (the user reference is set to null when the account is deleted, so the request record remains without a link to the user).
 
 ## Implemented Features
 
 | Feature | Owner | Implementation |
 |---|---|---|
-| Registration and login | Abdelali | bcrypt password hashing, HttpOnly JWT cookies, Zod validation |
-| Profile and public profile | Abdelali | profile update, public profile, bio/phone/campus fields |
-| Online presence | Abdelali and Mohammed | login/register and 30s frontend `PresenceHeartbeat` (`POST /api/auth/heartbeat`) update `lastSeenAt`; logout clears it |
-| Avatar management | Abdelali and Salah | multipart upload, default avatar, replace/remove and file cleanup |
-| Friends | Abdelali and Mohammed | API + UI support send/accept/decline/cancel/remove/list and `checkisfriend/:id` status check with optimistic rollback |
-| Products and categories | Salah | create/list/detail/delete listings and category API |
-| Advanced search | Salah and Mohammed | search, category/campus filtering, price sorting and pagination |
-| Upload UI and backend | Salah and Mohammed | image preview, MIME/size validation and deletion cleanup (`AddProductModal` still uses `image/*` vs `EditProfileModal` JPEG/PNG/WebP) |
-| GDPR export/delete | Salah and Mohammed | JSON export works end-to-end; account deletion UI currently calls `DELETE /api/gdpr` while backend route is `DELETE /api/gdpr/delete` (404 mismatch) |
-| Health and status | Abdelilah | `/api/health`, `/api/status`, database ping, frontend `/status` page; daily backup and restore tooling |
-| HTTPS deployment | Abdelilah | nginx TLS, HTTP redirect and Docker Compose |
-| Prometheus/Grafana | Abdelilah | `/api/metrics`, exporters, dashboards and alert rules (`alertmanager.yml` receiver is a placeholder) |
-| ELK | Abdelilah | Elasticsearch, Logstash, Kibana, secured users and ILM policy |
-| i18n | Mohammed | English, French and Arabic resources (394 keys each) with language switching; `PrivacyPolicy` and `TermsOfService` remain hardcoded |
-| RTL | Mohammed | Arabic document direction and RTL styling across app pages; `PrivacyPolicy` and `TermsOfService` stay `dir="ltr"` |
+| Registration and login | Abdelali | bcrypt password hashing, HttpOnly JWT cookies, Zod validation (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`) |
+| Profile and public profile | Abdelali | profile update (`PUT /api/users/me`), public profile (`GET /api/users/:id`), bio/phone/campus fields; one `/profile` page for both own and public profiles |
+| Online presence | Abdelali and Mohammed | login/register and a 30 s frontend `PresenceHeartbeat` (`POST /api/auth/heartbeat`) update `lastSeenAt`; logout clears it; a user counts as online while `lastSeenAt` is recent; shown as a dot on avatars |
+| Avatar management | Abdelali and Salah | multipart upload with the profile update, default icon when no avatar is set, replace/remove, and file cleanup |
+| Friends | Abdelali and Mohammed | API + UI: send, accept/decline/cancel (`PUT /api/friends/requests/:id`), remove, list, and `GET /api/friends/checkisfriend/:id`; the profile button rolls back its optimistic state if the request fails |
+| Products and categories | Salah | create (`POST /api/products`, with images), list (`GET /api/products`), delete (`DELETE /api/products/:id`), category list; product details are shown in a modal from the list data (no update endpoint) |
+| Advanced search | Salah and Mohammed | text search on title/description, category and campus filters, price sorting, pagination (12 per page), state kept in the URL query |
+| Upload UI and backend | Salah and Mohammed | images only (JPEG/PNG/WebP) for avatars and listings, client-side and Multer MIME/size validation, preview, file cleanup on failed validation and on deletion |
+| GDPR export/delete | Salah and Mohammed | Account Settings: JSON download of the user's data (`GET /api/gdpr/export`) and password-confirmed deletion request (`DELETE /api/gdpr`), which emails a 15-minute link to a confirmation page (`/api/gdpr/confirm-delete`); emails are also sent after an export and after deletion |
+| Health and status | Abdelilah | `/api/health`, `/api/status` with a database ping, frontend `/status` page polling every 5 s; daily automated database backup, `make backup` / `make restore` and [Docs/disaster-recovery.md](Docs/disaster-recovery.md) |
+| HTTPS deployment | Abdelilah | nginx TLS, HTTP-to-HTTPS redirect and Docker Compose |
+| Prometheus/Grafana | Abdelilah | `/api/metrics` with custom counters, histogram and gauges, node and PostgreSQL exporters, a provisioned 9-panel Grafana dashboard, 2 alert rules, and email delivery to Mailpit |
+| ELK | Abdelilah | Elasticsearch, Logstash and Kibana with security enabled, a write-only Logstash user, a Kibana dashboard, 7-day ILM retention and daily SLM snapshots kept 30 days |
+| i18n | Mohammed | English, French and Arabic resource files with matching keys (168 each) and a language switcher; Privacy Policy and Terms of Service are English only, and error messages coming from the backend are shown in English |
+| RTL | Mohammed | `dir="rtl"` set on the document for Arabic and `rtl:` variants on core components; full mirroring has not been checked on every page |
 
 ## Modules
 
-The points below reflect the verified code state as of **2026-12-04**. Only modules whose full end-to-end flow works without blocking bugs are counted as validated.
+Status as of 2026-12-06, commit `f1b3af3`. "Validated" means every requirement bullet of the subject is met in the code, the automated tests pass in CI, and nothing known blocks the user-facing flow. The frontend was restructured on 2026-12-06; the full browser walkthrough of every flow has not been repeated since then.
 
-| Module | Type | Points | Owner | Verified Status & Evidence |
-|---|---|---:|---|---|
-| Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | React/Vite frontend and Express backend |
-| Standard user management and authentication | Major | 2 | Abdelali | profile, avatar, friends, online/last-seen presence, secure login |
-| ORM | Minor | 1 | Salah | Prisma schema, migrations and Prisma models |
-| Advanced search | Minor | 1 | Salah and Mohammed | search text, category/campus filters, sort and pagination |
-| GDPR compliance | Minor | 1 potential (not validated) | Salah | Export and confirmation-based deletion APIs exist; complete browser flow is not verified |
-| Health check/status with backups | Minor | 1 | Abdelilah | `/api/health`, `/api/status`, frontend `/status`, database health, daily backup and `make restore` |
-| Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | custom metrics, exporters, Grafana provisioning and alerts |
-| ELK log management | Major | 2 | Abdelilah | Elasticsearch, Logstash, Kibana, security, 7-day ILM retention and daily SLM snapshots kept 30 days |
-| Additional browser support | Minor | 1 validated | Team | Firefox and Brave compatibility matrix below; Chrome is the reference browser |
-| **Total** | | **13 potential / 12 validated** | | The evaluation requires 14 validated points; at least 2 more points must be validated or added |
+| Module | Type | Points | Owner | Status | Evidence / what is missing |
+|---|---|---:|---|---|---|
+| Framework for frontend and backend | Major | 2 | Abdelali, Salah, Mohammed | Validated | React 18 frontend, Express 4 backend |
+| Standard user management and authentication | Major | 2 | Abdelali, Mohammed | Validated | Profile update, avatar upload with default, friends with online status, profile page; frontend and backend tests pass in CI |
+| ORM | Minor | 1 | Salah | Validated | Prisma schema, migrations and models (`backend/prisma/`) |
+| Advanced search | Minor | 1 | Salah and Mohammed | Validated | Text search, category/campus filters, price sort, pagination |
+| Monitoring with Prometheus and Grafana | Major | 2 | Abdelilah | Validated | Prometheus scraping 6 targets, node and PostgreSQL exporters, provisioned Grafana dashboard behind a login, 2 alert rules delivered by email |
+| ELK log management | Major | 2 | Abdelilah | Validated | Elasticsearch, Logstash, Kibana with security enabled; 7-day ILM retention; daily SLM snapshots kept 30 days |
+| Health check/status with backups | Minor | 1 | Abdelilah | **Not validated** | `/api/health`, `/api/status`, daily backups, `make restore` and the DR procedure work, but the `/status` page shows backend and database as "down" when the API answers `503`, because the error branch discards the response body (`frontend/src/pages/Status/index.jsx`) |
+| GDPR compliance | Minor | 1 | Salah and Mohammed | **Not validated** | Export, confirmed deletion and confirmation emails are implemented in code and unit tests; the full browser flow (export → delete request → email link → confirmation) has not been run end to end |
+| Additional browser support | Minor | 1 | Team | **Not validated** | The Firefox/Brave matrix below predates the 2026-12-06 frontend restructuring and did not cover uploads, friend requests or GDPR; the subject requires all features to be tested in each browser |
+| **Total** | | **10 validated / 13 claimed** | | | The evaluation requires 14. Validating the three modules above gives 13; at least one further module is needed |
 
 ### Browser compatibility
 
 Manual checks were run on 2026-11-29 with Chrome 157.0.8103.50, Firefox 160.0, and Brave 157.1.99.56. Firefox and Brave passed checks for marketplace rendering, category filtering, search, price sorting, pagination, product details, login/profile navigation, edit-profile/new-listing/account-settings modals, status and legal pages, French and Arabic language switching, and a 390px mobile-sized viewport with no horizontal overflow. The Chrome reference check also covered marketplace filtering/search/sort/pagination, language switching, responsive layout, and signup.
 
-No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. This matrix should be re-run for the friend-state and fixed GDPR flows.
+No browser-specific rendering or interaction defects were found in these flows, so no browser-specific source changes were needed. Safari, Edge, and physical mobile devices were not tested. Brave shares Chromium's browser engine with Chrome; Firefox provides the additional Gecko-engine check. The browser sessions used a temporary local HTTP bridge because the local nginx certificate is self-signed, so these checks do not validate browser TLS trust. These checks predate the 2026-12-06 frontend restructuring and did not cover image upload, friend requests or the GDPR flow; they must be repeated on the current code before this module can be claimed.
 
 ### Modules not claimed
 
-- **File upload and management:** previews, size/MIME checks and deletion exist, but server-side magic-byte validation, document formats, upload progress, and a complete dedicated upload/delete API are missing.
-- **Multiple languages:** translation resources (`en.json`, `fr.json`, `ar.json`) have matching keys, but `PrivacyPolicy` and `TermsOfService` remain hardcoded in English.
-- **RTL support:** Arabic direction and RTL classes exist across core screens, but `PrivacyPolicy` and `TermsOfService` remain `dir="ltr"`.
-- **Custom design system:** 14 reusable components exist in `frontend/src/components/ui/`, though not currently documented/claimed as a module.
+- **Custom design system:** 14 reusable components exist in `frontend/src/components/ui/` and are used across the pages, with Lucide icons and the Inter font set in `frontend/src/App.css`; the color palette is not defined as design tokens and the system is not documented.
+- **Multiple languages:** EN/FR/AR resource files have matching keys and a switcher exists, but the Privacy Policy and Terms of Service pages and the backend error messages shown in the UI are English only.
+- **RTL support:** Arabic switches the document to `dir="rtl"` and core components have `rtl:` variants; complete mirroring has not been checked on every page.
+- **File upload and management:** image upload, preview, client and server MIME/size validation and deletion exist, but only images are accepted (the subject asks for multiple file types) and there is no upload progress indicator.
+- **2FA:** not implemented (backend TOTP code was removed on 2026-12-06).
 - **Real-time WebSockets and chat:** Socket.IO and chat APIs are not present.
 - **Notifications:** no notification model or notification API is present.
 - OAuth 2.0, PWA, SSR, public API, microservices and gaming modules are not implemented.
@@ -262,15 +264,18 @@ AI assistance was used to identify duplicate or unused dependencies, audit subje
 ## Known Limitations
 
 - Chat and real-time notifications are not implemented.
+- The `/status` page shows every service as "down" when `/api/status` returns `503` (database unreachable), instead of showing the backend as up; the API response itself is correct.
 - nginx resolves the `backend` upstream once at startup; if the backend container is recreated alone, run `docker compose restart nginx`.
-- Alertmanager's only receiver has no integration: alerts reach Alertmanager but are not sent to any external channel.
-- Grafana, Kibana and Prometheus are plain HTTP, reachable only on `127.0.0.1`.
+- The nginx HTTP-to-HTTPS redirect is hardcoded to port `8443`, so changing `NGINX_HTTPS_PORT` breaks the redirect.
+- Alerts are delivered only to the local Mailpit inbox. `HighHeapUsage` compares V8 used heap to the current heap size, which is often above 90%, so it fires without real memory pressure. There is no database-down alert.
+- Grafana, Kibana, Prometheus and Alertmanager are plain HTTP, reachable only on `127.0.0.1`; Prometheus and Alertmanager have no login.
 - The TLS certificate is self-signed, because no certificate authority issues certificates for `localhost`; browsers show a warning.
 - CI runs `make up`, so ELK is not tested in CI.
+- Only the `db`, `backend` and `nginx` containers ship logs to ELK, over UDP: log lines are lost if Logstash is down.
 - Elasticsearch stops allocating shards above 90% disk use, so a full disk puts the cluster in a red state; `docker builder prune` is part of the runbook.
-- `backend/prisma/seed.js` is empty, so `make seed` does not create repeatable demo listings. Demo data added manually to the current database is not available after a fresh database setup.
-- The Privacy Policy and Terms pages describe features that are not implemented, including Google sign-in, messaging, checkout, reviews and recommendations; their content needs to match the actual application.
-- Automated test suites should still be run after dependency installation; the browser compatibility checks above are manual and do not replace them.
+- Database dumps and log snapshots are stored on the same host as the services. Uploaded images (`backend/uploads/`) are not backed up.
+- `backend/prisma/seed.js` is empty, so `make seed` does not create demo data; a fresh database has no listings.
+- The browser compatibility checks above are manual and predate the 2026-12-06 frontend changes.
 
 ## Privacy and Terms
 
