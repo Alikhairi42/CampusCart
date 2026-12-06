@@ -139,6 +139,10 @@ Before any restore, inspect the dump: an empty dump restored with `make restore`
 - Backend and frontend changes are organized by route, controller, service, Prisma model and page/component ownership.
 - No chat, Socket.IO or notification module was implemented.
 
+### Historical Contributor
+
+Git history attributes 18 commits to `yael-bar` / `Yelbara` across multiple author metadata aliases. The work focused on an early Socket.IO chat and Contact Seller prototype, including conversation-list integration. Chat and Socket.IO are not part of the currently implemented feature set; this records the historical contribution, not an active team role.
+
 ## Technical Stack
 
 - **Frontend:** React 18, Vite 5, React Router, Tailwind CSS 4, i18next
