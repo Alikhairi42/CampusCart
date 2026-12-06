@@ -234,7 +234,6 @@ describe("🔐 Auth API Tests (Thin Controller + Service Layer)", () => {
         avatarUrl: null,
         istwofactore: true,
         lastSeenAt: new Date(),
-        istwofactore: true,
       });
       presenceService.isUserOnline.mockReturnValue(true);
 

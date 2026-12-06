@@ -10,9 +10,11 @@ export default function SellerBannerCard({ seller, onViewSeller }) {
   const { t } = useTranslation();
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onViewSeller}
-      className={`flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 ${
+      disabled={!seller.id}
+      className={`w-full text-left rtl:text-right flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 ${
         seller.id ? 'hover:bg-indigo-100 cursor-pointer' : ''
       }`}
     >
@@ -35,6 +37,6 @@ export default function SellerBannerCard({ seller, onViewSeller }) {
           {t('productModal.viewProfile')}
         </span>
       )}
-    </div>
+    </button>
   );
 }
