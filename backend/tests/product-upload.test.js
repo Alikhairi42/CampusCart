@@ -193,6 +193,16 @@ test.each([
 
 test("missing category returns 400", async () => {
   prisma.category.findUnique.mockResolvedValue(null);
-  const res = await request(app).post("/api/products").set("Cookie", cookie).send({ title: "Book", price: 1, categoryId: 999 });
+  const res = await request(app)
+    .post("/api/products")
+    .set("Cookie", cookie)
+    .send({ title: "Book", price: "12.50", categoryId: "999", location: "RABAT" });
+
   expect(res.status).toBe(400);
+  expect(res.body.error.code).toBe("INVALID_CATEGORY");
+  expect(prisma.category.findUnique).toHaveBeenCalledWith({
+    where: { id: 999 },
+    select: { id: true },
+  });
+  expect(prisma.product.create).not.toHaveBeenCalled();
 });

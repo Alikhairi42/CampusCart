@@ -31,9 +31,11 @@ const userModel = require("../../prisma/models/user.model");
 const gdprModel = require("../../prisma/models/gdpr.model");
 const emailService = require("../services/email.service");
 const fs = require("fs/promises");
+const { createHash } = require("node:crypto");
 const gdprService = require("../services/gdpr.service");
 
 const USER_ID = "b088338a-a598-49f4-bf76-ed1bbc3a67de";
+const CONFIRMATION_TOKEN = "d".repeat(64);
 
 describe("GDPR deletion edge cases", () => {
   beforeEach(() => {
@@ -81,7 +83,7 @@ describe("GDPR deletion edge cases", () => {
     gdprModel.completeDelete.mockRejectedValue(new Error("database unavailable"));
 
     await expect(
-      gdprService.confirmDelete("confirmation-token"),
+      gdprService.confirmDelete(CONFIRMATION_TOKEN),
     ).rejects.toThrow("database unavailable");
 
     expect(fs.unlink).not.toHaveBeenCalled();
@@ -92,11 +94,13 @@ describe("GDPR deletion edge cases", () => {
     fs.unlink.mockRejectedValueOnce(unlinkError);
     emailService.sendDeletionEmail.mockResolvedValueOnce(true);
 
-    await expect(gdprService.confirmDelete("confirmation-token")).resolves.toEqual({
+    await expect(gdprService.confirmDelete(CONFIRMATION_TOKEN)).resolves.toEqual({
       success: true,
     });
 
-    expect(gdprModel.completeDelete).toHaveBeenCalledWith(USER_ID, "confirmation-token");
+    const tokenHash = createHash("sha256").update(CONFIRMATION_TOKEN).digest("hex");
+    expect(gdprModel.gettoken).toHaveBeenCalledWith(tokenHash);
+    expect(gdprModel.completeDelete).toHaveBeenCalledWith(USER_ID, tokenHash);
     expect(console.error).toHaveBeenCalledWith(
       "Some cleanup operations failed during account deletion:",
       [{ path: expect.stringContaining("product-image.png"), error: unlinkError }],
