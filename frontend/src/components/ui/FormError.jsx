@@ -12,7 +12,7 @@ export default function FormError({
   const textAlign = align === 'center' ? 'text-center' : 'text-left rtl:text-right';
 
   return (
-    <p className={`text-xs font-medium text-red-500 ${textAlign} ${className}`}>
+    <p className={`text-caption font-medium text-danger-500 ${textAlign} ${className}`}>
       {content}
     </p>
   );

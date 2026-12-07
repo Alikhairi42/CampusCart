@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Button } from '../ui';
+import { Modal, Button, getIconStyle } from '../ui';
 import SellerBannerCard from './SellerBannerCard';
 import ProductImageGallery from './ProductImageGallery';
 
@@ -59,7 +59,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
 
             {seller.location && (
               <div className="p-3 bg-indigo-50/60 rounded-xl flex items-center gap-2 text-xs text-indigo-900 font-medium">
-                <MapPin size={16} className="text-indigo-600 shrink-0" />
+                <MapPin className={getIconStyle('sm', 'primary')} />
                 <span>{t(`campuses.${seller.location.toLowerCase()}`)}</span>
               </div>
             )}

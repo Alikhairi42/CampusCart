@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../../components/product/ProductCard';
-import { Button, EmptyState, Card } from '../../../components/ui';
+import { Button, EmptyState, Card, getIconStyle } from '../../../components/ui';
 
 export default function ProfileListings({
   listings = [],
@@ -18,7 +18,7 @@ export default function ProfileListings({
       <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Store className="text-indigo-600" size={20} />
+            <Store className={getIconStyle('md', 'primary')} />
             <span>{t('profile.products')}</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1">
@@ -31,7 +31,7 @@ export default function ProfileListings({
             type="button"
             variant="primary"
             size="sm"
-            icon={<Plus size={16} />}
+            icon={<Plus className={getIconStyle('sm')} />}
             onClick={onNewListing}
           >
             {t('profile.newListing')}

@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Store, Menu, X, User, Users, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context';
-import { Avatar, Button } from '../ui';
+import { Avatar, Button, getIconStyle } from '../ui';
 import LanguageSwitcher from './LanguageSwitcher';
 import MobileNavDrawer from './MobileNavDrawer';
 
@@ -32,18 +32,18 @@ export default function Header() {
 
           <nav className="hidden md:flex items-center gap-2">
             <NavLink to="/" end className={getNavTabClass}>
-              <Store size={18} />
+              <Store className={getIconStyle('md')} />
               <span>{t('footer.marketplace')}</span>
             </NavLink>
 
             <NavLink to="/profile" className={getNavTabClass}>
-              <User size={18} />
+              <User className={getIconStyle('md')} />
               <span>{t('navbar.myProfile')}</span>
             </NavLink>
 
             {user && (
               <NavLink to="/friends" className={getNavTabClass}>
-                <Users size={18} />
+                <Users className={getIconStyle('md')} />
                 <span>{t('navbar.friends')}</span>
               </NavLink>
             )}
@@ -64,7 +64,7 @@ export default function Header() {
                   className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                   title={t('navbar.signOut')}
                 >
-                  <LogOut size={18} />
+                  <LogOut className={getIconStyle('md')} />
                 </Button>
               </div>
             ) : (
@@ -88,7 +88,11 @@ export default function Header() {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden text-slate-600"
             >
-              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {isMenuOpen ? (
+                <X className={getIconStyle('md')} />
+              ) : (
+                <Menu className={getIconStyle('md')} />
+              )}
             </Button>
           </div>
         </div>

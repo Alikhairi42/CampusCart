@@ -1,7 +1,7 @@
 import React from 'react';
 import { Users, UserPlus, UserCheck, Check, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState } from '../../components/ui';
+import { Button, Card, EmptyState, getIconStyle } from '../../components/ui';
 import useFriendRequests from './useFriendRequests';
 import FriendListItem from './FriendListItem';
 
@@ -40,7 +40,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
   return (
     <Card className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <PanelSection
-        icon={<Users size={16} className="text-indigo-600" />}
+        icon={<Users className={getIconStyle('sm', 'primary')} />}
         title={t('profile.friends')}
         count={friends.length}
         isEmpty={friends.length === 0}
@@ -57,7 +57,13 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
                   type="button"
                   variant={isFriend ? 'outline' : 'primary'}
                   size="sm"
-                  icon={isFriend ? <UserCheck size={13} /> : <UserPlus size={13} />}
+                  icon={
+                    isFriend ? (
+                      <UserCheck className={getIconStyle('xs')} />
+                    ) : (
+                      <UserPlus className={getIconStyle('xs')} />
+                    )
+                  }
                   onClick={() => onToggleFriend?.(friend.id)}
                   className="text-xs font-bold cursor-pointer px-3 py-1"
                 >
@@ -70,7 +76,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
       </PanelSection>
 
       <PanelSection
-        icon={<UserPlus size={16} className="text-indigo-600" />}
+        icon={<UserPlus className={getIconStyle('sm', 'primary')} />}
         title={t('profile.friendRequests')}
         count={requests.length > 0 ? requests.length : undefined}
         highlightCount
@@ -88,7 +94,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
                   type="button"
                   variant="primary"
                   size="sm"
-                  icon={<Check size={13} />}
+                  icon={<Check className={getIconStyle('xs')} />}
                   onClick={() => handleAccept(reqUser)}
                   className="text-xs font-bold cursor-pointer px-3 py-1 bg-green-600 hover:bg-green-700 text-white"
                 >
@@ -98,7 +104,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
                   type="button"
                   variant="ghost"
                   size="sm"
-                  icon={<X size={13} />}
+                  icon={<X className={getIconStyle('xs')} />}
                   onClick={() => handleDecline(reqUser)}
                   className="text-xs font-bold cursor-pointer px-2 py-1 text-slate-500 hover:text-red-600 hover:bg-red-50"
                 >

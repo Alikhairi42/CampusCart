@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserPlus, UserCheck, UserX, Check, X } from 'lucide-react';
-import { Button, FormError } from '../../../components/ui';
+import { Button, FormError, getIconStyle } from '../../../components/ui';
 import useFriendshipStatus from './useFriendshipStatus';
 
 
@@ -18,9 +18,9 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
   } = useFriendshipStatus({ targetUserId, currentUser });
 
   const buttonConfig = {
-    friend: { variant: 'secondary', icon: <UserCheck size={15} />, label: t('profile.friend') },
-    pending: { variant: 'outline', icon: <UserX size={15} />, label: t('profile.cancelRequest') },
-    none: { variant: 'primary', icon: <UserPlus size={15} />, label: t('profile.addFriend') },
+    friend: { variant: 'secondary', icon: <UserCheck className={getIconStyle('sm')} />, label: t('profile.friend') },
+    pending: { variant: 'outline', icon: <UserX className={getIconStyle('sm')} />, label: t('profile.cancelRequest') },
+    none: { variant: 'primary', icon: <UserPlus className={getIconStyle('sm')} />, label: t('profile.addFriend') },
   }[friendStatus];
 
   const isDisabled = friendLoading || friendChecking;
@@ -32,7 +32,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
           <Button
             variant="primary"
             size="sm"
-            icon={<Check size={15} />}
+            icon={<Check className={getIconStyle('sm')} />}
             onClick={() => handleRespondRequest('accept')}
             disabled={isDisabled}
             className="font-bold cursor-pointer bg-green-600 hover:bg-green-700"
@@ -42,7 +42,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
           <Button
             variant="outline"
             size="sm"
-            icon={<X size={15} />}
+            icon={<X className={getIconStyle('sm')} />}
             onClick={() => handleRespondRequest('decline')}
             disabled={isDisabled}
             className="font-bold cursor-pointer text-red-600 hover:bg-red-50"

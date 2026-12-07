@@ -43,7 +43,7 @@ describe('ProductCard keyboard accessibility and i18n/RTL behavior', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
-  it('applies RTL direction for Arabic while keeping legal prose LTR', async () => {
+  it('applies RTL direction and Arabic translations across Header and PrivacyPolicy', async () => {
     api.defaults.adapter = vi.fn(async (config) =>
       Promise.reject(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', config, {}, { status: 401, data: {}, config, headers: {} }))
     );
@@ -64,7 +64,8 @@ describe('ProductCard keyboard accessibility and i18n/RTL behavior', () => {
         </MemoryRouter>
       </AuthProvider>
     );
-    expect(container.querySelector('[dir="ltr"]')).toBeTruthy();
+    expect(container.querySelector('[dir="ltr"]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'سياسة الخصوصية' })).toBeTruthy();
     await waitFor(() => expect(screen.getByText('تسجيل الدخول')).toBeTruthy());
     cleanup();
 

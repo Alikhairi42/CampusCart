@@ -2,6 +2,7 @@ import React from 'react';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ACCEPTED_IMAGE_ATTR, MAX_PRODUCT_IMAGES } from '../../../utils/upload';
+import { getIconStyle } from '../../../components/ui';
 
 // Shows product previews and controls for adding or removing photos.
 export default function ProductImageUploader({ images, onUpload, onRemove }) {
@@ -34,14 +35,14 @@ export default function ProductImageUploader({ images, onUpload, onRemove }) {
               onClick={() => onRemove(img.id)}
               className="absolute top-1 right-1 rtl:right-auto rtl:left-1 p-1 bg-slate-900 text-white rounded hover:bg-black cursor-pointer"
             >
-              <X size={12} />
+              <X className={getIconStyle('xs')} />
             </button>
           </div>
         ))}
 
         {images.length < MAX_PRODUCT_IMAGES && (
           <label className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 cursor-pointer bg-slate-50">
-            <Camera size={16} />
+            <Camera className={getIconStyle('sm')} />
             <span className="text-xs mt-1 font-bold">{t('profile.addPhoto')}</span>
             <input
               type="file"

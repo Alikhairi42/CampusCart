@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trash2, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../ui';
+import { Button, getIconStyle } from '../ui';
 
 export default function ProductCard({ product, onSelect, onDelete }) {
   const { t } = useTranslation();
@@ -25,7 +25,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-slate-300">
-            <ImageOff size={40} />
+            <ImageOff className={getIconStyle('xl')} />
           </div>
         )}
       </div>
@@ -70,7 +70,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
             variant="ghost"
             size="sm"
             fullWidth
-            icon={<Trash2 size={14} />}
+            icon={<Trash2 className={getIconStyle('xs')} />}
             onClick={() => onDelete(product.id)}
             className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
           >

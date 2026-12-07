@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { getIconStyle } from '../ui';
 
 const LANGUAGES = [
   { code: 'en', label: 'English', short: 'EN' },
@@ -69,9 +70,9 @@ export default function LanguageSwitcher({ variant = 'dropdown', onSelect }) {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded-xl text-sm text-gray-700 hover:bg-gray-100 transition-colors"
       >
-        <Globe size={16} className="text-gray-500" />
+        <Globe className={getIconStyle('sm', 'neutral')} />
         <span className="font-bold">{currentLang.toUpperCase()}</span>
-        <ChevronDown size={14} className="text-gray-500" />
+        <ChevronDown className={getIconStyle('xs', 'neutral')} />
       </button>
 
       {isOpen && (
@@ -92,7 +93,7 @@ export default function LanguageSwitcher({ variant = 'dropdown', onSelect }) {
                     <span className="text-xs text-gray-400 font-bold">{lang.short}</span>
                     <span>{lang.label}</span>
                   </span>
-                  {isSelected && <Check size={16} className="text-indigo-600" />}
+                  {isSelected && <Check className={getIconStyle('sm', 'primary')} />}
                 </button>
               );
             })}
