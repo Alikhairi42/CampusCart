@@ -17,7 +17,7 @@ export default function Card({
   const r = rounded === '2xl' ? 'rounded-2xl' : 'rounded-3xl';
 
   return (
-    <div className={`bg-white border border-gray-200 shadow-sm ${r} ${p} ${className}`} {...props}>
+    <div className={`bg-white border border-neutral-200 shadow-sm ${r} ${p} ${className}`} {...props}>
       {children}
     </div>
   );

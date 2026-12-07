@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, Settings, Pencil } from 'lucide-react';
-import { Avatar, Button, Card } from '../../../components/ui';
+import { Avatar, Button, Card, getIconStyle } from '../../../components/ui';
 import FriendActionButton from './FriendActionButton';
 
 
@@ -34,12 +34,12 @@ export default function ProfileHeaderCard({
           {profileUser.username && <span>@{profileUser.username}</span>}
           {isOwnProfile && profileUser.email && (
             <span className="flex items-center gap-2">
-              <Mail size={14} className="text-slate-400" /> {profileUser.email}
+              <Mail className={getIconStyle('xs', 'muted')} /> {profileUser.email}
             </span>
           )}
           {profileUser.phone && (
             <span className="flex items-center gap-2">
-              <Phone size={14} className="text-slate-400" /> {profileUser.phone}
+              <Phone className={getIconStyle('xs', 'muted')} /> {profileUser.phone}
             </span>
           )}
         </div>
@@ -51,7 +51,7 @@ export default function ProfileHeaderCard({
           <Button
             variant="outline"
             size="sm"
-            icon={<Pencil size={14} />}
+            icon={<Pencil className={getIconStyle('xs')} />}
             onClick={onEditProfile}
             className="bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-600 font-bold"
           >
@@ -61,7 +61,7 @@ export default function ProfileHeaderCard({
           <Button
             variant="outline"
             size="icon"
-            icon={<Settings size={18} />}
+            icon={<Settings className={getIconStyle('md')} />}
             onClick={onOpenSettings}
             title={t('profile.accountSettings')}
           />

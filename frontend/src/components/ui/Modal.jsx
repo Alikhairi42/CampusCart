@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { getIconStyle } from './Icon';
 
 export default function Modal({
   isOpen,
@@ -25,15 +26,15 @@ export default function Modal({
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 rtl:right-auto rtl:left-4 text-gray-400 hover:text-gray-600 cursor-pointer"
+          className="absolute top-4 right-4 rtl:right-auto rtl:left-4 text-neutral-400 hover:text-neutral-600 cursor-pointer"
         >
-          <X size={20} />
+          <X className={getIconStyle('md')} />
         </button>
 
         {title && (
           <div className="mb-4">
-            <h2 className="text-xl font-bold text-gray-900">{title}</h2>
-            {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
+            <h2 className="text-title font-bold text-neutral-900">{title}</h2>
+            {subtitle && <p className="text-body text-neutral-500 mt-1">{subtitle}</p>}
           </div>
         )}
 

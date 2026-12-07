@@ -2,7 +2,7 @@ import React from 'react';
 import { Upload, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ACCEPTED_IMAGE_ATTR } from '../../../utils/upload';
-import { Avatar, Button } from '../../../components/ui';
+import { Avatar, Button, getIconStyle } from '../../../components/ui';
 
 export default function ProfileAvatarPicker({
   avatarUrl,
@@ -30,7 +30,7 @@ export default function ProfileAvatarPicker({
             type="button"
             variant="outline"
             size="sm"
-            icon={<Upload size={14} />}
+            icon={<Upload className={getIconStyle('xs')} />}
             onClick={() => fileInputRef.current?.click()}
             className="text-xs font-bold"
           >
@@ -42,7 +42,7 @@ export default function ProfileAvatarPicker({
               type="button"
               variant="outline"
               size="sm"
-              icon={<Trash2 size={14} />}
+              icon={<Trash2 className={getIconStyle('xs')} />}
               onClick={onRemove}
               className="text-xs font-bold text-red-600 hover:bg-red-50 border-red-200"
             >

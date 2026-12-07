@@ -8,6 +8,23 @@ const getBaseUrl = () => {
   return 'http://localhost:3000/api';
 };
 
+export const getErrorMessage = (err, fallback = i18n.t('errors.generic')) => {
+  if (err?.isAxiosError && !err?.response) {
+    return i18n.t('errors.networkError');
+  }
+
+  const data = err?.response?.data ?? err;
+  const code = data?.error?.code;
+  if (code && i18n.exists(`errors.${code}`)) {
+    return i18n.t(`errors.${code}`);
+  }
+
+  const serverMsg = data?.error?.message;
+  if (serverMsg) return serverMsg;
+
+  return fallback;
+};
+
 const api = axios.create({
   baseURL: getBaseUrl(),
   withCredentials: true,
@@ -16,19 +33,11 @@ const api = axios.create({
 api.interceptors.response.use(
   (res) => res.data,
   (err) => {
-    const serverMsg = err.response?.data?.error?.message ;
-    err.message = serverMsg || (err.response ? i18n.t('errors.generic') : i18n.t('errors.networkError'));
+    err.message = getErrorMessage(err);
     return Promise.reject(err);
+    //resolve / reject
   }
 );
-
-export const getErrorMessage = (err, fallback = i18n.t('errors.generic')) => {
-  const data = err?.response?.data ?? err;
-  const serverMsg = data?.error?.message;
-  if (serverMsg) return serverMsg;
-  if (err?.isAxiosError && !err?.response) return i18n.t('errors.networkError');
-  return fallback;
-};
 
 export { api };
 export default api;

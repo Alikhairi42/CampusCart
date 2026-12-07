@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Store, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '../ui';
+import { Avatar, getIconStyle } from '../ui';
 import LanguageSwitcher from './LanguageSwitcher';
 
 const getMobileNavTabClass = ({ isActive }) =>
@@ -18,7 +18,7 @@ export default function MobileNavDrawer({ user, onClose }) {
   return (
     <div className="md:hidden border-t border-gray-200 bg-white px-4 py-3 flex flex-col gap-2">
       <NavLink to="/" end onClick={onClose} className={getMobileNavTabClass}>
-        <Store size={18} />
+        <Store className={getIconStyle('md')} />
         <span>{t('footer.marketplace')}</span>
       </NavLink>
 
@@ -29,7 +29,7 @@ export default function MobileNavDrawer({ user, onClose }) {
 
       {user && (
         <NavLink to="/friends" onClick={onClose} className={getMobileNavTabClass}>
-          <Users size={18} />
+          <Users className={getIconStyle('md')} />
           <span>{t('navbar.friends')}</span>
         </NavLink>
       )}

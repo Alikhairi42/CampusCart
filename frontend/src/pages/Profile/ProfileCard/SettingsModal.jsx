@@ -4,7 +4,7 @@ import { Download } from 'lucide-react';
 import { useAuth } from '../../../context';
 import { api, getErrorMessage } from '../../../api';
 import { downloadJsonFile } from '../../../utils/downloadJson';
-import { Button, FormError, Modal } from '../../../components/ui';
+import { Button, FormError, getIconStyle, Modal } from '../../../components/ui';
 import DeleteAccountModal from './DeleteAccountModal';
 
 // Displays account settings, data export, and account security actions.
@@ -70,7 +70,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             size="sm"
             fullWidth
             isLoading={isDownloading}
-            icon={<Download size={15} />}
+            icon={<Download className={getIconStyle('sm')} />}
             onClick={handleDownloadData}
           >
             {isDownloading ? t('profile.downloading') : t('profile.downloadData')}

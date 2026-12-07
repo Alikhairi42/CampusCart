@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LayoutGrid, MapPin, icons } from 'lucide-react';
 import { ProductSearch } from '../../components';
 import { CAMPUSES } from '../../constants/campuses';
-import { FilterPill, Card } from '../../components/ui';
+import { FilterPill, Card, getIconStyle } from '../../components/ui';
 
 const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
 
@@ -41,7 +41,7 @@ export default function MarketplaceFilters({
       <Card rounded="2xl" padding="sm" className="mb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <MapPin size={18} className="text-indigo-600 shrink-0" />
+            <MapPin className={getIconStyle('md', 'primary')} />
             <div>
               <span className="text-xs font-bold text-slate-900 block">
                 {t('campuses.title')}

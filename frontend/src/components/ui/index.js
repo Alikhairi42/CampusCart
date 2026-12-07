@@ -12,3 +12,4 @@ export { default as Checkbox } from './Checkbox';
 export { default as EmptyState } from './EmptyState';
 export { default as AuthCardLayout } from './AuthCardLayout';
 export { default as Pagination } from './Pagination';
+export { getIconStyle } from './Icon';
