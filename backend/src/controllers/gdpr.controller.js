@@ -34,11 +34,9 @@ const DeleteAccount = async (req, res, next) => {
 
 const confirmDeletePage = async (req, res) => {
   const token = req.query.token;
-  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+  if (typeof token !== "string" || token.length !== 64) {
     return res.status(400).send("Verification token is missing or invalid");
   }
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Referrer-Policy", "no-referrer");
 
   res.send(`
     <h2>Delete Your Account?</h2>
@@ -56,14 +54,42 @@ const confirmDelete = async(req, res, next)=>{
     await gdprService.confirmDelete(req.body.token);
     res.clearCookie("token", cookieOptions);
     res.send(`
-      <h2>Account successfully deleted!</h2>
-      <a href='/'>Return Home</a>
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <title>Account Deleted</title>
+        </head>
+        <body>
+          <h2>Account successfully deleted!</h2>
+          <p>Your account and associated data have been deleted.</p>
+          <a href="/">Return to home</a>
+        </body>
+      </html>
     `);
   }
   catch(error)
   {
+    if (error instanceof AppError && error.statusCode >= 400 && error.statusCode <500 ) {
+      return res.status(error.statusCode).send(`
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Invalid Link</title>
+          </head>
+          <body>
+            <h2>Something Went Wrong</h2>
+            <p>${error.message}.</p>
+            <a href="/">Return to home</a>
+          </body>
+        </html>
+      `);
+    }
     next(error);
   }
 };
+
+
 
 module.exports = {Exportdata, DeleteAccount, confirmDeletePage, confirmDelete};

@@ -19,4 +19,7 @@ const add_category = async() =>
 };
 
 
-add_category().catch(console.error);
+add_category().catch((error)=>{
+      console.error("Failed to initialize categories:", error);
+    process.exitCode = 1;
+});

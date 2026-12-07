@@ -33,9 +33,18 @@ const postProductSchema = z.object({
   .trim()
   .min(1, "Invalid Title")
   .max(120, "Invalid Title"),
-  price : z.coerce.number()
-  .positive("Invalid price")
-  .max(99999999.99, "Invalid price"),
+price: z.string()
+  .trim()
+  .transform(Number)
+  .pipe(
+    z.number()
+      .positive("Invalid price")
+      .max(99999999.99, "Invalid price")
+      .refine(
+        (price) => Number(price.toFixed(2)) === price,
+        "Use up to two decimal places",
+      ),
+  ),
   categoryId: z.string()
   .refine(
     v =>

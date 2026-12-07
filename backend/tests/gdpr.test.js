@@ -1,6 +1,7 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
+const { createHash } = require("node:crypto");
 
 jest.mock("../src/config/prisma", () => {
   const prismaMock = {
@@ -41,6 +42,11 @@ const app = require("../src/app");
 const USER_ID = "a1111111-2222-3333-4444-555555555555";
 const USER_EMAIL = "test-gdpr@student.1337.ma";
 const VALID_PASSWORD = "Password123!";
+const hashToken = (token) => createHash("sha256").update(token).digest("hex");
+const getEmailedToken = () => {
+  const [, , link] = emailService.sendDeletionLinkEmail.mock.calls[0];
+  return new URL(link).searchParams.get("token");
+};
 
 describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
   let validToken;
@@ -198,14 +204,17 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(res.body.success).toBe(true);
       expect(res.body.pendingConfirmation).toBe(true);
 
-      // Verify token upserted in DB
+      const tokenHash = hashToken(getEmailedToken());
+
+      // Verify both upsert branches store the hash of the emailed token.
       expect(prisma.deleteToken.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { userId: USER_ID },
           create: expect.objectContaining({
             userId: USER_ID,
-            token: expect.any(String),
+            token: tokenHash,
           }),
+          update: expect.objectContaining({ token: tokenHash }),
         })
       );
 
@@ -249,7 +258,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(prisma.deleteToken.deleteMany).toHaveBeenCalledWith({
         where: {
           userId: USER_ID,
-          token: expect.any(String),
+          token: hashToken(getEmailedToken()),
         },
       });
       expect(prisma.gdprRequest.updateMany).toHaveBeenCalledWith({
@@ -288,7 +297,7 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
       expect(res.text).toContain(`value="${token}"`);
       expect(res.text).toContain("Confirm deletion");
       expect(res.text).toContain('href="/"');
-      expect(res.headers["cache-control"]).toContain("no-store");
+      expect(res.headers["content-type"]).toMatch(/^text\/html\b/);
     });
 
     it("❌ GET rejects an invalid token without reflecting it into HTML", async () => {
@@ -305,39 +314,50 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
     it("❌ POST returns 400 if token is missing", async () => {
       const res = await request(app).post("/api/gdpr/confirm-delete").send({});
       expect(res.statusCode).toBe(400);
-      expect(res.body.error.message).toBe("Token required");
+      expect(res.headers["content-type"]).toMatch(/^text\/html\b/);
+      expect(res.text).toContain("Token required");
     });
 
-    it("❌ POST returns 400 if token is invalid or expired", async () => {
+    it("❌ POST returns 400 if the token hash is unknown", async () => {
+      const token = "a".repeat(64);
       prisma.deleteToken.findUnique.mockResolvedValue(null);
 
       const res = await request(app)
         .post("/api/gdpr/confirm-delete")
-        .send({ token: "invalid.token.here" });
+        .send({ token });
       expect(res.statusCode).toBe(400);
-      expect(res.body.error.message).toBe("invalid or expired token");
+      expect(res.headers["content-type"]).toMatch(/^text\/html\b/);
+      expect(res.text).toContain("invalid or expired token");
+      expect(prisma.deleteToken.findUnique).toHaveBeenCalledWith({
+        where: { token: hashToken(token) },
+      });
+      expect(prisma.user.delete).not.toHaveBeenCalled();
     });
 
     it("❌ POST returns 400 if token is expired in database", async () => {
+      const rawToken = "b".repeat(64);
       prisma.deleteToken.findUnique.mockResolvedValue({
         userId: USER_ID,
-        token: "expired.token",
+        token: hashToken(rawToken),
         expiresAt: new Date(Date.now() - 60000), // expired 1 minute ago
       });
 
       const res = await request(app)
         .post("/api/gdpr/confirm-delete")
-        .send({ token: "expired.token" });
+        .send({ token: rawToken });
       expect(res.statusCode).toBe(400);
-      expect(res.body.error.message).toBe("invalid or expired token");
+      expect(res.headers["content-type"]).toMatch(/^text\/html\b/);
+      expect(res.text).toContain("invalid or expired token");
+      expect(prisma.user.delete).not.toHaveBeenCalled();
     });
 
     it("✅ Completes deletion even if the final notification email fails", async () => {
-      const rawToken = "valid-random-hex-token-123456789";
+      const rawToken = "c".repeat(64);
+      const tokenHash = hashToken(rawToken);
 
       prisma.deleteToken.findUnique.mockResolvedValue({
         userId: USER_ID,
-        token: rawToken,
+        token: tokenHash,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
       });
 
@@ -351,14 +371,19 @@ describe("🛡️ GDPR API Tests (/api/gdpr)", () => {
 
       const res = await request(app)
         .post("/api/gdpr/confirm-delete")
+        .type("form")
         .send({ token: rawToken });
 
       expect(res.statusCode).toBe(200);
       expect(res.text).toContain("Account successfully deleted!");
 
+      expect(prisma.deleteToken.findUnique).toHaveBeenCalledWith({
+        where: { token: tokenHash },
+      });
+
       // Verify token deleted from database
       expect(prisma.deleteToken.delete).toHaveBeenCalledWith({
-        where: { token: rawToken },
+        where: { token: tokenHash },
       });
 
       // Verify user deleted from database

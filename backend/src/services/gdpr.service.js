@@ -6,7 +6,12 @@ const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
 const deleteUploadedFiles = require("../utils/deleteUploadedFiles");
-//===============this is salah's part===========================================
+
+
+const createHash = (token)=>
+  crypto.createHash("sha256").update(token).digest("hex");
+
+
 const Exportdata = async (id) => {
   const user = await gdprModel.findFullUserData(id);
   if (!user) 
@@ -30,14 +35,18 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
   const user = await userModel.findUserById(id);
   if (!user) 
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
-
-  if (!password || !(await bcrypt.compare(password, user.passwordHash)))
-    throw new AppError("Incorrect password", 401, "INVALID_CREDENTIALS");
-
+  if ( typeof password !== "string" ||
+        password.length === 0 ||
+  !(await bcrypt.compare(password, user.passwordHash))
+) {
+  throw new AppError("Invalid password", 401, "INVALID_CREDENTIALS");
+}
   const token = crypto.randomBytes(32).toString("hex");
+
+  const hashedTken = createHash(token);
   const expiresAt = new Date();
   expiresAt.setMinutes(expiresAt.getMinutes() + 15);
-  const deletionRequest = await gdprModel.createDeleteRequest(id, token, expiresAt);
+  const deletionRequest = await gdprModel.createDeleteRequest(id, hashedTken, expiresAt);
   const link = `${baseUrl}/api/gdpr/confirm-delete?token=${token}`;
   const emailSent = await emailService.sendDeletionLinkEmail(
     user.email,
@@ -45,7 +54,7 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
     link,
   );
   if (!emailSent) {
-    await gdprModel.failDeleteRequest(id, deletionRequest.id, token);
+    await gdprModel.failDeleteRequest(id, deletionRequest.id, hashedTken);
     throw new AppError(
       "Could not send the deletion confirmation email. Please try again.",
       503,
@@ -59,7 +68,10 @@ const RequestDeleteAccount = async (id, password, baseUrl) => {
 const confirmDelete = async (token) => {
   if (!token) 
     throw new AppError("Token required", 400, "NO_TOKEN");
-  const saved_token = await gdprModel.gettoken(token);
+  if (typeof token !== "string" || token.length !== 64) 
+    throw new AppError("Invalid token", 400, "INVALID_TOKEN");
+  const hashedTken= createHash(token);
+  const saved_token = await gdprModel.gettoken(hashedTken);
   if (!saved_token || saved_token.expiresAt < new Date())
     throw new AppError("invalid or expired token", 400, "INVALID_TOKEN");
   const user = await userModel.findUserById(saved_token.userId);
@@ -71,7 +83,7 @@ const confirmDelete = async (token) => {
     id: user.id,
   };
   const images = await gdprModel.getUserImages(user.id);
-  await gdprModel.completeDelete(saved_token.userId, token);
+  await gdprModel.completeDelete(saved_token.userId, hashedTken);
   const emailSent = await emailService.sendDeletionEmail(
     user_info.email,
     user_info.username,
