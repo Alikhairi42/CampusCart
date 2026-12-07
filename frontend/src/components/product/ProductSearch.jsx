@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import Card from '../ui/Card';
+import { Card, getIconStyle } from '../ui';
 
 export default function ProductSearch({
   searchValue = '',
@@ -42,8 +42,7 @@ export default function ProductSearch({
         {/* Search Input */}
         <div className="relative flex-1">
           <Search
-            size={18}
-            className="absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            className={`${getIconStyle('md', 'muted')} absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2 pointer-events-none`}
           />
 
           <input

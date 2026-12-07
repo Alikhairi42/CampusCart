@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { api } from '../../api';
+import { api, getErrorMessage } from '../../api';
 
 
 export default function usePublicProfile(id, currentUserId) {
@@ -25,8 +25,9 @@ export default function usePublicProfile(id, currentUserId) {
       })
       .catch((err) => {
         if (!isMounted) return;
-        const serverMsg = err?.response?.data?.error?.message ;
-        setPublicError(serverMsg || (err?.response ? 'errors.userNotFound' : 'errors.profileLoadFailed'));
+        setPublicError(
+          getErrorMessage(err, err?.response ? 'errors.userNotFound' : 'errors.profileLoadFailed')
+        );
       });
 
     return () => {

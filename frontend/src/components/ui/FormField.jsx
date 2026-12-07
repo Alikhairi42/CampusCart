@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import FormError from './FormError';
+import { getIconStyle } from './Icon';
 
 export default function FormField({
   label,
@@ -19,9 +20,9 @@ export default function FormField({
     <div className="w-full flex flex-col mb-4">
       {/* Label */}
       {label && (
-        <label htmlFor={props.id} className="text-xs font-bold text-slate-700 mb-1">
+        <label htmlFor={props.id} className="text-caption font-bold text-neutral-700 mb-1">
           {label}
-          {required && <span className="text-red-500 ml-1 rtl:ml-0 rtl:mr-1">*</span>}
+          {required && <span className="text-danger-500 ml-1 rtl:ml-0 rtl:mr-1">*</span>}
         </label>
       )}
 
@@ -30,11 +31,11 @@ export default function FormField({
         <input
           type={showPasswordToggle && showPass ? 'text' : type}
           required={required}
-          className={`w-full bg-white border border-slate-200 rounded-xl ${
-            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
-          } outline-none focus:border-indigo-600 ${
+          className={`w-full bg-white border border-neutral-200 rounded-xl ${
+            size === 'sm' ? 'px-3 py-1 text-caption' : 'px-4 py-2 text-body'
+          } outline-none focus:border-primary-600 ${
             showPasswordToggle ? 'pr-10 rtl:pr-4 rtl:pl-10' : ''
-          } ${error ? 'border-red-400 bg-red-50 text-red-900 focus:border-red-500' : ''} ${className}`}
+          } ${error ? 'border-danger-400 bg-danger-50 text-danger-900 focus:border-danger-500' : ''} ${className}`}
           {...props}
         />
 
@@ -42,9 +43,13 @@ export default function FormField({
           <button
             type="button"
             onClick={() => setShowPass(!showPass)}
-            className="absolute right-3 rtl:right-auto rtl:left-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+            className="absolute right-3 rtl:right-auto rtl:left-3 text-neutral-400 hover:text-neutral-600 cursor-pointer"
           >
-            {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+            {showPass ? (
+              <EyeOff className={getIconStyle('sm')} />
+            ) : (
+              <Eye className={getIconStyle('sm')} />
+            )}
           </button>
         )}
       </div>
@@ -52,7 +57,7 @@ export default function FormField({
       {/* Error or Helper */}
       {error && <FormError message={error} className="mt-1" />}
       {helperText && !error && (
-        <p className="text-xs text-slate-400 mt-1">{helperText}</p>
+        <p className="text-caption text-neutral-400 mt-1">{helperText}</p>
       )}
     </div>
   );

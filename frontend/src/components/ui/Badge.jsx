@@ -9,15 +9,15 @@ export default function Badge({
   children,
 }) {
   const variantStyles = {
-    primary: 'bg-indigo-50 text-indigo-700',
-    primarySolid: 'bg-indigo-600 text-white',
-    neutral: 'bg-slate-100 text-slate-600',
-    success: 'bg-green-50 text-green-700',
-    danger: 'bg-red-50 text-red-700',
+    primary: 'bg-primary-50 text-primary-700',
+    primarySolid: 'bg-primary-600 text-white',
+    neutral: 'bg-neutral-100 text-neutral-600',
+    success: 'bg-success-50 text-success-700',
+    danger: 'bg-danger-50 text-danger-700',
   };
 
   const shape = pill ? 'rounded-full' : 'rounded-md';
-  const padding = size === 'sm' ? 'px-2 py-1 text-xs' : 'px-3 py-1 text-xs';
+  const padding = size === 'sm' ? 'px-2 py-1 text-caption' : 'px-3 py-1 text-caption';
   const color = variantStyles[variant] || variantStyles.primary;
 
   return (

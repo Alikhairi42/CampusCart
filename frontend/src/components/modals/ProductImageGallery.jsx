@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ImageOff } from 'lucide-react';
+import { getIconStyle } from '../ui';
 
 
 
@@ -24,7 +25,7 @@ export default function ProductImageGallery({ images = [], title = '', resetKey 
             className="w-full h-full object-cover"
           />
         ) : (
-          <ImageOff size={48} className="text-slate-300" />
+          <ImageOff className={`${getIconStyle('2xl')} text-slate-300`} />
         )}
       </div>
 

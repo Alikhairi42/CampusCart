@@ -189,8 +189,8 @@ Main relations: a user creates products, a product belongs to a category, a prod
 | HTTPS deployment | Abdelilah | nginx TLS, HTTP-to-HTTPS redirect and Docker Compose |
 | Prometheus/Grafana | Abdelilah | `/api/metrics` with custom counters, histogram and gauges, node and PostgreSQL exporters, a provisioned 9-panel Grafana dashboard, 2 alert rules, and email delivery to Mailpit |
 | ELK | Abdelilah | Elasticsearch, Logstash and Kibana with security enabled, a write-only Logstash user, a Kibana dashboard, 7-day ILM retention and daily SLM snapshots kept 30 days |
-| i18n | Mohammed | English, French and Arabic resource files with matching keys (168 each) and a language switcher; Privacy Policy and Terms of Service are English only, and error messages coming from the backend are shown in English |
-| RTL | Mohammed | `dir="rtl"` set on the document for Arabic and `rtl:` variants on core components; full mirroring has not been checked on every page |
+| i18n | Mohammed | English, French and Arabic resource files with matching keys (318 each), translated Privacy Policy and Terms of Service pages, backend/Multer error-code translation in `frontend/src/api/client.js`, and a language switcher; the backend GDPR confirmation HTML page and emails remain English only |
+| RTL | Mohammed | `dir="rtl"` set on the document for Arabic, `HeroBanner` and legal pages updated for RTL, `rtl:rotate-180` on directional icons, and `rtl:` / logical variants across components |
 
 ## Modules
 
@@ -207,7 +207,51 @@ Status as of 2026-12-06, commit `f1b3af3`. "Validated" means every requirement b
 | Health check/status with backups | Minor | 1 | Abdelilah | **Not validated** | `/api/health`, `/api/status`, daily backups, `make restore` and the DR procedure work, but the `/status` page shows backend and database as "down" when the API answers `503`, because the error branch discards the response body (`frontend/src/pages/Status/index.jsx`) |
 | GDPR compliance | Minor | 1 | Salah and Mohammed | **Not validated** | Export, confirmed deletion and confirmation emails are implemented in code and unit tests; the full browser flow (export → delete request → email link → confirmation) has not been run end to end |
 | Additional browser support | Minor | 1 | Team | **Not validated** | The Firefox/Brave matrix below predates the 2026-12-06 frontend restructuring and did not cover uploads, friend requests or GDPR; the subject requires all features to be tested in each browser |
-| **Total** | | **10 validated / 13 claimed** | | | The evaluation requires 14. Validating the three modules above gives 13; at least one further module is needed |
+| Custom design system | Minor | 1 | Mohammed | Validated | Design tokens (`@theme` in `frontend/src/App.css`), 14 reusable UI components in `frontend/src/components/ui/`, `getIconStyle` icon helper, and documentation below |
+| **Total** | | **11 validated / 14 claimed** | | | Validating the three "Not validated" modules above brings the project to 14 points |
+
+### Design System
+
+CampusCart defines its visual tokens in [frontend/src/App.css](frontend/src/App.css) using Tailwind CSS v4 `@theme`, and consumes them across all 14 reusable components and `getIconStyle` in [frontend/src/components/ui/](frontend/src/components/ui/index.js).
+
+#### Color palette
+
+| Token group | Tokens & hex values | Usage |
+|---|---|---|
+| Primary | `--color-primary-50` (`#eef2ff`), `100` (`#e0e7ff`), `600` (`#4f46e5`), `700` (`#4338ca`) | Brand actions, active pills, focus borders, links |
+| Neutral | `--color-neutral-50` (`#f8fafc`) through `900` (`#0f172a`) | Page surfaces, borders, headings, body text, muted labels |
+| Success | `--color-success-50` (`#f0fdf4`), `500` (`#22c55e`), `600` (`#16a34a`), `700` (`#15803d`) | Online presence indicator, success badges |
+| Danger | `--color-danger-50` (`#fef2f2`), `100` (`#fee2e2`), `400` (`#f87171`), `500` (`#ef4444`), `600` (`#dc2626`), `700` (`#b91c1c`), `900` (`#7f1d1d`) | Destructive buttons, validation errors, required markers |
+| Warning | `--color-warning-50` (`#fff7ed`), `500` (`#f97316`), `600` (`#ea580c`) | Accent/CTA highlight buttons |
+
+#### Typography scale
+
+- **Font family:** `--font-sans: 'Inter', sans-serif`
+- `--text-display` (`2.25rem` / `36px`): hero and page-level display headings
+- `--text-title` (`1.25rem` / `20px`): card and modal titles
+- `--text-body` (`0.875rem` / `14px`): body copy, inputs, and standard buttons
+- `--text-caption` (`0.75rem` / `12px`): form labels, badges, helper text, and error messages
+
+#### Icons
+
+Icons use `lucide-react` styled consistently via `getIconStyle(size, tone)` ([frontend/src/components/ui/Icon.jsx](frontend/src/components/ui/Icon.jsx)), enforcing standard sizes (`xs`: 12px, `sm`: 16px, `md`: 20px, `lg`: 24px, `xl`: 44px, `2xl`: 48px) and token-based `tone` colors (`inherit`, `primary`, `neutral`, `muted`, `success`, `danger`, `warning`, `white`).
+
+#### Reusable UI components (14)
+
+- `AuthCardLayout`: centered card shell for Sign In / Sign Up pages
+- `Avatar`: user avatar with fallback icon, optional edit overlay, and online status dot
+- `Badge`: status and category pill/tag label
+- `Button`: multi-variant action button (`primary`, `orange`, `secondary`, `outline`, `danger`, `ghost`, `link`) with loading spinner
+- `Card`: surface container with configurable padding and border radius
+- `Checkbox`: accessible checkbox with label
+- `EmptyState`: centered fallback block when lists are empty
+- `FilterPill`: selectable filter chip with optional icon and count
+- `FormError`: aligned validation error message
+- `FormField`: labeled input with error/helper text and password visibility toggle
+- `Modal`: accessible dialog overlay with close button and header
+- `Pagination`: RTL-aware previous/current/next page controls
+- `Select`: labeled dropdown selector
+- `Textarea`: labeled multi-line input with error state
 
 ### Browser compatibility
 
@@ -217,9 +261,8 @@ No browser-specific rendering or interaction defects were found in these flows, 
 
 ### Modules not claimed
 
-- **Custom design system:** 14 reusable components exist in `frontend/src/components/ui/` and are used across the pages, with Lucide icons and the Inter font set in `frontend/src/App.css`; the color palette is not defined as design tokens and the system is not documented.
-- **Multiple languages:** EN/FR/AR resource files have matching keys and a switcher exists, but the Privacy Policy and Terms of Service pages and the backend error messages shown in the UI are English only.
-- **RTL support:** Arabic switches the document to `dir="rtl"` and core components have `rtl:` variants; complete mirroring has not been checked on every page.
+- **Multiple languages:** EN/FR/AR resource files have matching keys (318 each), legal pages and backend error codes are translated in the frontend, and a switcher exists; the backend GDPR deletion confirmation HTML page and emails remain English only.
+- **RTL support:** Arabic switches the document to `dir="rtl"`, `HeroBanner` and legal pages follow document direction, directional icons rotate in RTL, and components use `rtl:` / logical variants; full live browser walkthrough across every page is pending.
 - **File upload and management:** image upload, preview, client and server MIME/size validation and deletion exist, but only images are accepted (the subject asks for multiple file types) and there is no upload progress indicator.
 - **2FA:** not implemented (backend TOTP code was removed on 2026-12-06).
 - **Real-time WebSockets and chat:** Socket.IO and chat APIs are not present.

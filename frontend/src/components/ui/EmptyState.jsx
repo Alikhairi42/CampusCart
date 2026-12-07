@@ -15,7 +15,7 @@ export default function EmptyState({
   const displayDescription = description || message || t('common.emptyDesc');
 
   const cardStyle = card
-    ? 'bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 my-4'
+    ? 'bg-white rounded-2xl border border-neutral-200 shadow-sm p-8 sm:p-12 my-4'
     : 'py-8 px-4';
 
   return (
@@ -23,11 +23,11 @@ export default function EmptyState({
       className={`flex flex-col items-center justify-center text-center ${cardStyle} ${className}`}
       {...props}
     >
-      <h3 className="text-base sm:text-lg font-bold text-slate-800">
+      <h3 className="text-base sm:text-lg font-bold text-neutral-800">
         {displayTitle}
       </h3>
 
-      <p className="text-xs sm:text-sm text-slate-500 max-w-sm mt-2">
+      <p className="text-caption sm:text-body text-neutral-500 max-w-sm mt-2">
         {displayDescription}
       </p>
     </div>

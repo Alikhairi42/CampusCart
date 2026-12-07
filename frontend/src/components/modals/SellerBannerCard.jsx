@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '../ui';
+import { Avatar, getIconStyle } from '../ui';
 
 
 
@@ -28,7 +28,7 @@ export default function SellerBannerCard({ seller, onViewSeller }) {
 
         <div className="flex items-center gap-1.5">
           <h3 className="text-sm font-bold text-slate-900">{seller.name}</h3>
-          <CheckCircle size={14} className="text-indigo-600" />
+          <CheckCircle className={getIconStyle('xs', 'primary')} />
         </div>
       </div>
 

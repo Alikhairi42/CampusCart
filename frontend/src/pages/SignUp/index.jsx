@@ -43,7 +43,7 @@ export default function SignUp() {
           <div className="w-1/2">
             <FormField
               label={t('auth.firstName')}
-              placeholder="John"
+              placeholder={t('auth.firstNamePlaceholder')}
               value={formData.firstName}
               onChange={updateField('firstName')}
               required
@@ -52,7 +52,7 @@ export default function SignUp() {
           <div className="w-1/2">
             <FormField
               label={t('auth.lastName')}
-              placeholder="Doe"
+              placeholder={t('auth.lastNamePlaceholder')}
               value={formData.lastName}
               onChange={updateField('lastName')}
               required
@@ -62,7 +62,7 @@ export default function SignUp() {
 
         <FormField
           label={t('auth.username')}
-          placeholder="johndoe123"
+          placeholder={t('auth.usernamePlaceholder')}
           value={formData.username}
           onChange={updateField('username')}
           required

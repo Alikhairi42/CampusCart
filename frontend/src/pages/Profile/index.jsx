@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { ProductModal } from '../../components';
 import { useAuth } from '../../context';
-import { Button, Card } from '../../components/ui';
+import { Button, Card, getIconStyle } from '../../components/ui';
 import useProfileData from './useProfileData';
 import { ProfileHeaderCard, EditProfileModal, SettingsModal } from './ProfileCard';
 import { ProfileListings, AddProductModal } from './ListingCard';
@@ -45,7 +45,7 @@ export default function Profile() {
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 cursor-pointer"
           >
-            <ArrowLeft size={16} className="rtl:rotate-180" />
+            <ArrowLeft className={`${getIconStyle('sm')} rtl:rotate-180`} />
             <span>{t('common.back')}</span>
           </button>
         )}
