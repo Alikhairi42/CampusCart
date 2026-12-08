@@ -31,9 +31,7 @@ const getPublicProfile = async (req, res, next) => {
 
 const updateMyProfile = async (req, res, next) => {
   try {
-    if (req.body.campus === "") {
-        delete req.body.campus;
-    }
+
     if (req.file)
       req.body.avatarUrl = `/uploads/${req.file.filename}`;
     const updatedUser = await userService.updateMyProfile(req.user.userId, req.body, req.file?.path);
