@@ -33,7 +33,7 @@ clean:
 	docker compose down
 
 fclean:
-	docker compose down -v
+	docker compose --profile elk down -v
 
 re: clean up
 

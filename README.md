@@ -49,7 +49,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
    ├── Prometheus (:9090) ──(scrape /5s)──────▶ backend, node-exporter, postgres-exporter, cadvisor
    ├── Prometheus ──(alerts)──▶ Alertmanager (:9093) ──(SMTP)──▶ Mailpit (:1025 / UI :8025)
    ├── Grafana (:3001) ──▶ Provisioned Prometheus datasource & 9-panel backend overview
-   └── db-backup ──(daily pg_dump -F c)──▶ ./backups/*.dump (deleted once older than 8 days)
+   └── db-backup ──(hourly pg_dump -F c)──▶ ./backups/*.dump (deleted once older than 8 days)
 ```
 
 ### Key Highlights
@@ -180,7 +180,7 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 | **Design System & Reusable UI Kit** | `mlaidi` | Tailwind v4 `@theme` palette (`primary`, `neutral`, `success`, `danger`, `warning`) and typography tokens (`display`, `title`, `body`, `caption`), centralized icon sizing/tones (`Icon.jsx`), and 14 reusable components (`Button`, `Card`, `Modal`, `FormField`, `Select`, `Textarea`, `Checkbox`, `Badge`, `Avatar`, `FilterPill`, `FormError`, `EmptyState`, `AuthCardLayout`, `Pagination`). |
 | **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (406 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
 | **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`, excludes `passwordHash`) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
-| **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, daily automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, dumps deleted once older than 8 days), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
+| **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, hourly automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, dumps deleted once older than 8 days), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
 | **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash grok/ECS -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
 
 ---
@@ -201,7 +201,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | 8 | A11y & i18n (`IV.2`) | **Support for additional browsers** | Minor | **1** | Team | Built to Vite `'baseline-widely-available'` and standard CSS/DOM APIs for evergreen **Chrome**, **Firefox**, **Edge**, and **Safari** (note: evaluate live across Chrome, Firefox, and Edge). |
 | 9 | DevOps (`IV.7`) | **Infrastructure for log management using ELK** | Major | **2** | `abismail` | Elasticsearch, Logstash, and Kibana 8.17.0 (`elk` profile): GELF log shipping (`db`, `backend`, `nginx`), grok parsing, `xpack.security`, 7-day ILM retention, 30-day SLM snapshots, and Kibana dashboards. |
 | 10 | DevOps (`IV.7`) | **Monitoring system with Prometheus and Grafana** | Major | **2** | `abismail` | Prometheus scraping backend `/api/metrics`, `node-exporter`, `postgres-exporter`, and `cadvisor`; Alertmanager alerting rules; and secured Grafana with auto-provisioned 9-panel dashboard. |
-| 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated daily `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
+| 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated hourly `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
 | 12 | Data (`IV.8`) | **GDPR compliance features** | Minor | **1** | `sel-hime`, `mlaidi` | JSON data export (`GET /api/gdpr/export`), password-verified deletion request (`DELETE /api/gdpr`), 15-min email confirmation token flow, cascading DB + disk cleanup, and confirmation emails. |
 | | | **TOTAL** | **4M + 8m** | **16** | | **16 points (14 mandatory + 2 buffer)** |
 
