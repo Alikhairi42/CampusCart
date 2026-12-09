@@ -12,5 +12,5 @@ while true; do
     echo "backup FAILED at $(date)" >&2
   fi
   find /backups -name '*.dump' -mtime +7 -delete
-  sleep 86400
+  sleep 3600 # every hour
 done
