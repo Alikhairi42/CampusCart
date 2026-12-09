@@ -16,7 +16,7 @@ export default function ProductImageGallery({ images = [], title = '', resetKey 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="w-full aspect-square sm:aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
+      <div className="w-full aspect-square sm:aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-100 border border-neutral-200 flex items-center justify-center">
         {images.length > 0 && !imgError ? (
           <img
             src={images[activeImg]}
@@ -25,7 +25,7 @@ export default function ProductImageGallery({ images = [], title = '', resetKey 
             className="w-full h-full object-cover"
           />
         ) : (
-          <ImageOff className={`${getIconStyle('2xl')} text-slate-300`} />
+          <ImageOff className={`${getIconStyle('2xl')} text-neutral-300`} />
         )}
       </div>
 
@@ -40,7 +40,7 @@ export default function ProductImageGallery({ images = [], title = '', resetKey 
                 setActiveImg(idx);
               }}
               className={`w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 ${
-                idx === activeImg ? 'border-indigo-600' : 'border-transparent'
+                idx === activeImg ? 'border-primary-600' : 'border-transparent'
               }`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />

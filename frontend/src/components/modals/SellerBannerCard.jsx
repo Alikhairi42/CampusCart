@@ -14,8 +14,8 @@ export default function SellerBannerCard({ seller, onViewSeller }) {
       type="button"
       onClick={onViewSeller}
       disabled={!seller.id}
-      className={`w-full text-left rtl:text-right flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 ${
-        seller.id ? 'hover:bg-indigo-100 cursor-pointer' : ''
+      className={`w-full text-left rtl:text-right flex items-center justify-between p-3.5 bg-neutral-50 rounded-2xl border border-neutral-200 ${
+        seller.id ? 'hover:bg-primary-100 cursor-pointer' : ''
       }`}
     >
       <div className="flex items-center gap-3">
@@ -27,13 +27,13 @@ export default function SellerBannerCard({ seller, onViewSeller }) {
         />
 
         <div className="flex items-center gap-1.5">
-          <h3 className="text-sm font-bold text-slate-900">{seller.name}</h3>
+          <h3 className="text-sm font-bold text-neutral-900">{seller.name}</h3>
           <CheckCircle className={getIconStyle('xs', 'primary')} />
         </div>
       </div>
 
       {seller.id && (
-        <span className="text-xs font-bold text-indigo-600">
+        <span className="text-xs font-bold text-primary-600">
           {t('productModal.viewProfile')}
         </span>
       )}

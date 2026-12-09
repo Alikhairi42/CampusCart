@@ -8,15 +8,15 @@ import FriendListItem from './FriendListItem';
 function PanelSection({ icon, title, count, highlightCount = false, emptyMessage, isEmpty, className = '', children }) {
   return (
     <section className={`space-y-4 ${className}`}>
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+      <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-neutral-900">
           {icon}
           <span>{title}</span>
         </h2>
         {count !== undefined && (
           <span
             className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-              highlightCount ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600'
+              highlightCount ? 'bg-primary-600 text-white' : 'bg-primary-50 text-primary-600'
             }`}
           >
             {count}
@@ -82,7 +82,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
         highlightCount
         isEmpty={requests.length === 0}
         emptyMessage={t('profile.noFriendRequests')}
-        className="md:border-l md:rtl:border-l-0 md:rtl:border-r md:border-slate-100 md:pl-6 md:rtl:pl-0 md:rtl:pr-6"
+        className="md:border-l md:rtl:border-l-0 md:rtl:border-r md:border-neutral-100 md:pl-6 md:rtl:pl-0 md:rtl:pr-6"
       >
         {requests.map((reqUser) => (
           <FriendListItem
@@ -96,7 +96,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
                   size="sm"
                   icon={<Check className={getIconStyle('xs')} />}
                   onClick={() => handleAccept(reqUser)}
-                  className="text-xs font-bold cursor-pointer px-3 py-1 bg-green-600 hover:bg-green-700 text-white"
+                  className="text-xs font-bold cursor-pointer px-3 py-1 bg-success-600 hover:bg-success-700 text-white"
                 >
                   {t('profile.accept')}
                 </Button>
@@ -106,7 +106,7 @@ export default function FriendsPanel({ friends = [], onToggleFriend, onFriendAcc
                   size="sm"
                   icon={<X className={getIconStyle('xs')} />}
                   onClick={() => handleDecline(reqUser)}
-                  className="text-xs font-bold cursor-pointer px-2 py-1 text-slate-500 hover:text-red-600 hover:bg-red-50"
+                  className="text-xs font-bold cursor-pointer px-2 py-1 text-neutral-500 hover:text-danger-600 hover:bg-danger-50"
                 >
                   {t('profile.decline')}
                 </Button>

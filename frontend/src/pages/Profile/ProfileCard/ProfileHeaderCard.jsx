@@ -28,9 +28,9 @@ export default function ProfileHeaderCard({
 
       <div className="flex-1 text-center sm:text-left rtl:sm:text-right">
         <div className="flex items-center justify-center gap-2 sm:justify-start">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{displayName}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-neutral-900">{displayName}</h1>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500 mt-2 sm:justify-start">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-neutral-500 mt-2 sm:justify-start">
           {profileUser.username && <span>@{profileUser.username}</span>}
           {isOwnProfile && profileUser.email && (
             <span className="flex items-center gap-2">
@@ -53,7 +53,7 @@ export default function ProfileHeaderCard({
             size="sm"
             icon={<Pencil className={getIconStyle('xs')} />}
             onClick={onEditProfile}
-            className="bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-600 font-bold"
+            className="bg-primary-50 border-primary-200 hover:bg-primary-100 text-primary-600 font-bold"
           >
             {t('profile.editProfile')}
           </Button>

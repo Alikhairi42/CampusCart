@@ -50,7 +50,7 @@ export default function ProductSearch({
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             placeholder={placeholder || t('marketplace.searchPlaceholder')}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 rtl:pl-4 rtl:pr-10 py-2.5 text-sm outline-none focus:bg-white focus:border-indigo-600"
+            className="w-full bg-neutral-50 border border-neutral-200 rounded-xl pl-10 pr-4 rtl:pl-4 rtl:pr-10 py-2.5 text-sm outline-none focus:bg-white focus:border-primary-600"
           />
 
         </div>
@@ -59,7 +59,7 @@ export default function ProductSearch({
         <select
           value={filterValue}
           onChange={(e) => onFilterChange?.(e.target.value)}
-          className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none focus:bg-white focus:border-indigo-600 cursor-pointer"
+          className="bg-neutral-50 border border-neutral-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-neutral-700 outline-none focus:bg-white focus:border-primary-600 cursor-pointer"
         >
           {selectOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>

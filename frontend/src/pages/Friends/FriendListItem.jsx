@@ -15,7 +15,7 @@ export default function FriendListItem({ user, actions }) {
   const openProfile = () => navigate(`/profile/${user.id}`);
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 gap-3">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-neutral-50 hover:bg-neutral-100 rounded-2xl border border-neutral-200 gap-3">
       <button
         type="button"
         onClick={openProfile}
@@ -29,11 +29,11 @@ export default function FriendListItem({ user, actions }) {
           className="rounded-full shadow-sm shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold text-slate-900 truncate group-hover:text-indigo-600">
+          <h3 className="text-sm font-bold text-neutral-900 truncate group-hover:text-primary-600">
             {displayName}
           </h3>
           {user.username && (
-            <p className="text-xs text-slate-400 truncate">@{user.username}</p>
+            <p className="text-xs text-neutral-400 truncate">@{user.username}</p>
           )}
         </div>
       </button>

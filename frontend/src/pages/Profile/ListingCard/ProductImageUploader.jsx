@@ -11,10 +11,10 @@ export default function ProductImageUploader({ images, onUpload, onRemove }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="block text-xs font-bold text-slate-700">
+        <label className="block text-xs font-bold text-neutral-700">
           {t('profile.productImages')}
         </label>
-        <span className="text-xs font-bold text-slate-400">
+        <span className="text-xs font-bold text-neutral-400">
           {images.length}/{MAX_PRODUCT_IMAGES}
         </span>
       </div>
@@ -23,7 +23,7 @@ export default function ProductImageUploader({ images, onUpload, onRemove }) {
         {images.map((img) => (
           <div
             key={img.id}
-            className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden bg-slate-50 shadow-sm"
+            className="relative w-16 h-16 rounded-xl border border-neutral-200 overflow-hidden bg-neutral-50 shadow-sm"
           >
             <img
               src={img.previewUrl}
@@ -33,7 +33,7 @@ export default function ProductImageUploader({ images, onUpload, onRemove }) {
             <button
               type="button"
               onClick={() => onRemove(img.id)}
-              className="absolute top-1 right-1 rtl:right-auto rtl:left-1 p-1 bg-slate-900 text-white rounded hover:bg-black cursor-pointer"
+              className="absolute top-1 right-1 rtl:right-auto rtl:left-1 p-1 bg-neutral-900 text-white rounded hover:bg-black cursor-pointer"
             >
               <X className={getIconStyle('xs')} />
             </button>
@@ -41,7 +41,7 @@ export default function ProductImageUploader({ images, onUpload, onRemove }) {
         ))}
 
         {images.length < MAX_PRODUCT_IMAGES && (
-          <label className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 flex flex-col items-center justify-center text-slate-400 hover:text-indigo-600 cursor-pointer bg-slate-50">
+          <label className="w-16 h-16 rounded-xl border-2 border-dashed border-neutral-200 hover:border-primary-400 hover:bg-primary-50 flex flex-col items-center justify-center text-neutral-400 hover:text-primary-600 cursor-pointer bg-neutral-50">
             <Camera className={getIconStyle('sm')} />
             <span className="text-xs mt-1 font-bold">{t('profile.addPhoto')}</span>
             <input
