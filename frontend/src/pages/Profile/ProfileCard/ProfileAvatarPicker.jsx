@@ -44,7 +44,7 @@ export default function ProfileAvatarPicker({
               size="sm"
               icon={<Trash2 className={getIconStyle('xs')} />}
               onClick={onRemove}
-              className="text-xs font-bold text-red-600 hover:bg-red-50 border-red-200"
+              className="text-xs font-bold text-danger-600 hover:bg-danger-50 border-danger-200"
             >
               {t('profile.removePhoto')}
             </Button>

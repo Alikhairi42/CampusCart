@@ -9,7 +9,7 @@ import MobileNavDrawer from './MobileNavDrawer';
 
 const getNavTabClass = ({ isActive }) =>
   `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm transition-colors ${
-    isActive ? 'bg-indigo-50 text-indigo-600 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+    isActive ? 'bg-primary-50 text-primary-600 font-bold' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
   }`;
 
 
@@ -19,7 +19,7 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white border-b border-neutral-200">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link to="/" className="flex items-center select-none py-1">
@@ -61,7 +61,7 @@ export default function Header() {
                   variant="ghost"
                   size="icon"
                   onClick={logout}
-                  className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                  className="text-neutral-400 hover:text-danger-600 hover:bg-danger-50"
                   title={t('navbar.signOut')}
                 >
                   <LogOut className={getIconStyle('md')} />
@@ -86,7 +86,7 @@ export default function Header() {
               variant="ghost"
               size="icon"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden text-slate-600"
+              className="md:hidden text-neutral-600"
             >
               {isMenuOpen ? (
                 <X className={getIconStyle('md')} />

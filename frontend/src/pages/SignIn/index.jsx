@@ -39,9 +39,9 @@ export default function SignIn() {
   };
 
   const footerContent = (
-    <p className="text-sm text-slate-500">
+    <p className="text-sm text-neutral-500">
       {t('auth.dontHaveAccount')}{' '}
-      <Link to="/signup" className="text-indigo-600 font-bold hover:underline">
+      <Link to="/signup" className="text-primary-600 font-bold hover:underline">
         {t('auth.signUp')}
       </Link>
     </p>

@@ -39,10 +39,10 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-neutral-700">
               {t('campuses.title')}
             </label>
-            <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">
+            <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-1 rounded-md">
               {t(`campuses.${productForm.campus?.toLowerCase()}`)}
             </span>
           </div>
@@ -96,7 +96,7 @@ export default function AddProductModal({ isOpen, onClose, onAdd }) {
 
         <FormError message={error} />
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <div className="pt-3 border-t border-neutral-100 flex items-center justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={handleClose} disabled={isSubmitting}>
             {t('profile.cancel')}
           </Button>

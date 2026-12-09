@@ -42,23 +42,23 @@ export default function ProductModal({ isOpen, product, onClose }) {
 
           <div className="flex flex-col h-full justify-between space-y-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+              <h2 className="text-xl sm:text-2xl font-black text-neutral-900 mb-2">
                 {product.title}
               </h2>
 
-              <div className="text-2xl font-black text-indigo-600 mb-3">
+              <div className="text-2xl font-black text-primary-600 mb-3">
                 {typeof product.price === 'number'
                   ? `$${product.price.toFixed(2)}`
                   : product.price}
               </div>
 
-              <p className="text-sm text-slate-600 line-clamp-4">
+              <p className="text-sm text-neutral-600 line-clamp-4">
                 {product.description}
               </p>
             </div>
 
             {seller.location && (
-              <div className="p-3 bg-indigo-50/60 rounded-xl flex items-center gap-2 text-xs text-indigo-900 font-medium">
+              <div className="p-3 bg-primary-50/60 rounded-xl flex items-center gap-2 text-xs text-primary-900 font-medium">
                 <MapPin className={getIconStyle('sm', 'primary')} />
                 <span>{t(`campuses.${seller.location.toLowerCase()}`)}</span>
               </div>

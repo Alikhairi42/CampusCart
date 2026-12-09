@@ -52,7 +52,7 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-neutral-50 pb-20">
       <HeroBanner isAuthenticated={Boolean(user)} />
 
       <div
@@ -61,10 +61,10 @@ export default function Marketplace() {
         className="max-w-7xl mx-auto px-6 pt-8"
       >
         <div className="mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+          <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-2">
             {t('marketplace.title')}
           </h2>
-          <p className="text-slate-500 text-sm md:text-base">
+          <p className="text-neutral-500 text-sm md:text-base">
             {t('marketplace.subtitle')}
           </p>
         </div>

@@ -8,7 +8,7 @@ import {
 
 function Layout() {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
+    <div className="min-h-screen bg-neutral-50 font-sans flex flex-col">
       <Header />
       <main className="flex-grow">
         <Outlet />

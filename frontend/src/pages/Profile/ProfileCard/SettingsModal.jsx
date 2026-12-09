@@ -58,7 +58,7 @@ export default function SettingsModal({ isOpen, onClose }) {
     >
       <div className="space-y-4">
         {msg?.type === 'success' ? (
-          <p className="text-xs font-bold text-green-600 text-center">{msg.text}</p>
+          <p className="text-xs font-bold text-success-600 text-center">{msg.text}</p>
         ) : (
           <FormError message={msg?.text} align="center" />
         )}

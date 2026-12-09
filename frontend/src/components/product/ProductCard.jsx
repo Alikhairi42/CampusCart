@@ -15,7 +15,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
 
   const cardBody = (
     <>
-      <div className="w-full h-44 relative overflow-hidden bg-slate-100 block select-none">
+      <div className="w-full h-44 relative overflow-hidden bg-neutral-100 block select-none">
         {firstImage && !imageError ? (
           <img
             src={firstImage}
@@ -24,7 +24,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
             className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-300">
+          <div className="w-full h-full flex items-center justify-center text-neutral-300">
             <ImageOff className={getIconStyle('xl')} />
           </div>
         )}
@@ -32,28 +32,28 @@ export default function ProductCard({ product, onSelect, onDelete }) {
 
       <div className={`p-5 ${onDelete ? 'pb-3' : ''} flex flex-col flex-grow w-full`}>
         <div className="flex-grow flex flex-col">
-          <h3 className="text-base font-bold text-slate-900 leading-tight mb-1.5 line-clamp-1 group-hover/card:text-indigo-600 transition-colors">
+          <h3 className="text-base font-bold text-neutral-900 leading-tight mb-1.5 line-clamp-1 group-hover/card:text-primary-600 transition-colors">
             {product.title}
           </h3>
-          <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-3 flex-grow">
+          <p className="text-xs text-neutral-500 leading-relaxed line-clamp-2 mb-3 flex-grow">
             {product.description}
           </p>
         </div>
 
-        <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-100">
-          <span className="text-lg font-black text-indigo-600">{priceText}</span>
+        <div className="flex items-center justify-between mt-auto pt-3 border-t border-neutral-100">
+          <span className="text-lg font-black text-primary-600">{priceText}</span>
         </div>
       </div>
     </>
   );
 
   return (
-    <article className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-slate-200 hover:border-indigo-200 transition-all flex flex-col group/card">
+    <article className="bg-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md border border-neutral-200 hover:border-primary-200 transition-all flex flex-col group/card">
       {onSelect ? (
         <button
           type="button"
           onClick={() => onSelect(product)}
-          className={`w-full text-left rtl:text-right flex flex-col flex-grow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-inset ${
+          className={`w-full text-left rtl:text-right flex flex-col flex-grow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset ${
             onDelete ? 'rounded-t-3xl' : 'rounded-3xl'
           }`}
         >
@@ -64,7 +64,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
       )}
 
       {onDelete && (
-        <div className="px-5 pb-5 pt-3 border-t border-slate-100">
+        <div className="px-5 pb-5 pt-3 border-t border-neutral-100">
           <Button
             type="button"
             variant="ghost"
@@ -72,7 +72,7 @@ export default function ProductCard({ product, onSelect, onDelete }) {
             fullWidth
             icon={<Trash2 className={getIconStyle('xs')} />}
             onClick={() => onDelete(product.id)}
-            className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+            className="text-neutral-500 hover:text-danger-600 hover:bg-danger-50"
           >
             {t('profile.delete')}
           </Button>

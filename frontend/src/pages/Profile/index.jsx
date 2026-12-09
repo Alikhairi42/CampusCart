@@ -37,13 +37,13 @@ export default function Profile() {
   const profileUser = isOwnProfile ? currentUser : publicProfile;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-neutral-50 pb-20">
       <main className="max-w-7xl mx-auto px-6 pt-8 space-y-8">
         {!isOwnProfile && (
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 cursor-pointer"
+            className="flex items-center gap-2 text-sm font-bold text-neutral-500 hover:text-primary-600 cursor-pointer"
           >
             <ArrowLeft className={`${getIconStyle('sm')} rtl:rotate-180`} />
             <span>{t('common.back')}</span>
@@ -52,7 +52,7 @@ export default function Profile() {
 
         {!isOwnProfile && publicError && (
           <Card rounded="2xl" padding="lg" className="text-center py-12">
-            <p className="text-slate-500 text-sm mb-4">{t(publicError, publicError)}</p>
+            <p className="text-neutral-500 text-sm mb-4">{t(publicError, publicError)}</p>
             <Button variant="primary" onClick={() => navigate('/')}>
               {t('marketplace.backToMarketplace')}
             </Button>

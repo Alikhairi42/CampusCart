@@ -24,9 +24,9 @@ export default function SignUp() {
   if (user) return <Navigate to="/profile" replace />;
 
   const footerContent = (
-    <p className="text-sm text-slate-500">
+    <p className="text-sm text-neutral-500">
       {t('auth.alreadyHaveAccount')}{' '}
-      <Link to="/signin" className="text-indigo-600 font-bold hover:underline">
+      <Link to="/signin" className="text-primary-600 font-bold hover:underline">
         {t('auth.signIn')}
       </Link>
     </p>
@@ -110,7 +110,7 @@ export default function SignUp() {
             to="/privacypolicy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 font-bold hover:underline"
+            className="text-primary-600 font-bold hover:underline"
           >
             {t('auth.privacyPolicy')}
           </Link>

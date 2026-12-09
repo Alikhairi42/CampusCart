@@ -18,7 +18,7 @@ export default function Friends() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">{t('navbar.friends')}</h1>
+      <h1 className="text-2xl font-bold text-neutral-900 mb-6">{t('navbar.friends')}</h1>
       <FriendsPanel
         friends={friends}
         onToggleFriend={handleToggleFriend}

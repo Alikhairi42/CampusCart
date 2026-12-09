@@ -35,7 +35,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
             icon={<Check className={getIconStyle('sm')} />}
             onClick={() => handleRespondRequest('accept')}
             disabled={isDisabled}
-            className="font-bold cursor-pointer bg-green-600 hover:bg-green-700"
+            className="font-bold cursor-pointer bg-success-600 hover:bg-success-700"
           >
             {t('profile.accept')}
           </Button>
@@ -45,7 +45,7 @@ export default function FriendActionButton({ targetUserId, currentUser }) {
             icon={<X className={getIconStyle('sm')} />}
             onClick={() => handleRespondRequest('decline')}
             disabled={isDisabled}
-            className="font-bold cursor-pointer text-red-600 hover:bg-red-50"
+            className="font-bold cursor-pointer text-danger-600 hover:bg-danger-50"
           >
             {t('profile.decline')}
           </Button>

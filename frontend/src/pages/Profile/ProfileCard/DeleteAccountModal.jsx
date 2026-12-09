@@ -41,7 +41,7 @@ export default function DeleteAccountModal({ onClose, onConfirmDelete, onSuccess
   return (
     <Modal isOpen={true} onClose={handleClose} title={t('profile.deleteAccount')}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-slate-600">{t('profile.confirmDelete')}</p>
+        <p className="text-sm text-neutral-600">{t('profile.confirmDelete')}</p>
 
         <FormField
           id="deleteAccountPassword"

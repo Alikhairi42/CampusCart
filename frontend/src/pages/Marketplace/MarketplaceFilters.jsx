@@ -1,14 +1,9 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, MapPin, icons } from 'lucide-react';
+import { LayoutGrid, MapPin } from 'lucide-react';
 import { ProductSearch } from '../../components';
 import { CAMPUSES } from '../../constants/campuses';
 import { FilterPill, Card, getIconStyle } from '../../components/ui';
-
-const resolveIcon = (name) => (typeof name === 'string' && icons[name]) || null;
-
-
-
 
 export default function MarketplaceFilters({
   search,
@@ -25,7 +20,6 @@ export default function MarketplaceFilters({
     ...categories.map((cat) => ({
       id: String(cat.id),
       name: t(`categories.${cat.name?.toLowerCase()}`, cat.name),
-      icon: resolveIcon(cat.icon),
     })),
   ], [categories, t]);
 
@@ -43,10 +37,10 @@ export default function MarketplaceFilters({
           <div className="flex items-center gap-2">
             <MapPin className={getIconStyle('md', 'primary')} />
             <div>
-              <span className="text-xs font-bold text-slate-900 block">
+              <span className="text-xs font-bold text-neutral-900 block">
                 {t('campuses.title')}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-neutral-400">
                 {campus.toUpperCase() === 'ALL'
                   ? t('campuses.allSubtitle')
                   : `${t('campuses.filterSubtitle')}: ${t(`campuses.${campus.toLowerCase()}`)}`}
