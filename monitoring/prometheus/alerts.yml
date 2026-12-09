@@ -12,7 +12,7 @@ groups:
 
 
       - alert: HighHeapUsage  # reads  the nodes  memory w tgolna   when nearly full 
-        expr: nodejs_heap_size_used_bytes{job="backend"} / nodejs_heap_size_total_bytes{job="backend"} > 0.9
+        expr: process_resident_memory_bytes{job="backend"} > 512 * 1024 * 1024
         for: 5m
         labels:
           severity: critical
