@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Camera, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { isDefaultAvatar } from '../../utils/avatar';
 import { getIconStyle } from './Icon';
 
@@ -8,8 +8,6 @@ export default function Avatar({
   alt = 'Avatar',
   size = 'md',
   isOnline,
-  editable = false,
-  onEdit,
   className = '',
 }) {
   const [hasError, setHasError] = useState(false);
@@ -48,17 +46,6 @@ export default function Avatar({
             className={getIconStyle(size, 'muted')}
             strokeWidth={2}
           />
-        )}
-
-        {editable && (
-          <div
-            onClick={onEdit}
-            className="absolute inset-0 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer rounded-full bg-black/50"
-          >
-            <Camera
-              className={getIconStyle(size === 'xl' || size === '2xl' ? 'lg' : 'sm', 'white')}
-            />
-          </div>
         )}
       </div>
 

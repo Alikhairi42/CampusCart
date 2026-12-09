@@ -92,15 +92,14 @@ export default function useEditProfileForm({ isOpen, onClose }) {
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
         phone: trimmedPhone,
-        campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : '',
+        campus: profileForm.campus ? profileForm.campus.trim().toUpperCase() : null,
       };
 
       let payload = fields;
       if (avatarFile || removeAvatar) {
         const formData = new FormData();
         Object.entries(fields).forEach(([key, value]) => {
-          if (key === 'campus' && !value) return;
-          formData.append(key, value);
+          formData.append(key, value ?? '');
         });
         if (avatarFile) {
           formData.append('avatar', avatarFile);

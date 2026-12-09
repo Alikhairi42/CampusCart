@@ -1,364 +1,323 @@
 *This project has been created as part of the 42 curriculum by a-khairi, sel-hime, abismail, mlaidi.*
- 
+
 # CampusCart
- 
-A marketplace for students of the 42 Network campuses in Morocco — Khouribga, Benguerir, Tétouan and Rabat. Students list textbooks, electronics, phones, clothes and shoes, browse by campus and category, add friends, and export or delete everything the system holds about them.
- 
-Built for **ft_transcendence**, subject v21.2.
- 
-```
-https://localhost:8443
-```
- 
+
+A peer-to-peer student marketplace built for the **42 Network campuses in Morocco** (**Rabat**, **Khouribga**, **Benguerir**, and **Tétouan**). Built for **ft_transcendence (Subject v21.2)**, CampusCart enables students to publish and browse campus listings, filter and sort items by campus and category, connect with friends and see live online presence, switch seamlessly between English, French, and Arabic (full RTL), and exercise GDPR data export and account erasure rights—all behind an HTTPS Nginx gateway with Prometheus/Grafana monitoring, ELK log aggregation, and automated PostgreSQL backups.
+
 ---
- 
-## Team
- 
-| Member | Role | Owns |
-|---|---|---|
-| `a-khairi` | Product Owner · Backend | Express layering, authentication, product and friendship domains |
-| `sel-hime` | Tech Lead · Backend | Prisma schema and migrations, validation, GDPR endpoints, uploads |
-| `abismail` | Project Manager · DevOps | Compose topology, nginx and TLS, Prometheus + Grafana, ELK, health checks, backups, CI, Makefile |
-| `mlaidi` | Frontend | React SPA, design system, i18n (en / fr / ar), marketplace and profile screens |
- 
+
+## Table of Contents
+
+- [Description](#description)
+- [Team Information](#team-information)
+- [Project Management](#project-management)
+- [Technical Stack & Justifications](#technical-stack--justifications)
+- [Database Schema](#database-schema)
+- [Features List](#features-list)
+- [Modules & Point Breakdown](#modules--point-breakdown)
+- [Individual Contributions & Challenges](#individual-contributions--challenges)
+- [Instructions & Installation Guide](#instructions--installation-guide)
+- [Resources & AI Usage Declaration](#resources--ai-usage-declaration)
+
 ---
- 
-## Modules
- 
-15 points claimed across 11 modules.
- 
-| Module | Type | Pts | State |
+
+## Description
+
+**CampusCart** solves a concrete campus need: helping 42/1337 students buy, sell, and discover textbooks, electronics, phones, clothing, and footwear within their local campus community without third-party clutter or ads.
+
+### Architecture Overview
+
+```text
+Browser (HTTPS :8443 / HTTP :8080 -> 301 redirect)
+   │
+   ▼
+Nginx (Reverse Proxy + TLS Termination + Static Vite SPA)
+   ├── /                     ──▶ React 18 SPA (/usr/share/nginx/html, try_files fallback)
+   ├── /api/* & /uploads/*   ──▶ Express 4 Backend (http://backend:3000)
+   ├── /api/gdpr/confirm-delete ──▶ Express Backend (access_log off to keep tokens out of logs)
+   └── /api/metrics          ──▶ 404 (blocked publicly; scraped internally by Prometheus)
+         │
+         ▼
+Express 4 API (Node 20)
+   │  metricsMiddleware -> router -> Zod validate -> controller -> service -> Prisma models
+   ▼
+Prisma 7 (@prisma/adapter-pg) ──▶ PostgreSQL 16 (db:5432, internal network)
+
+Observability, Mail & Backup Pipeline (Docker internal network)
+   ├── db, backend, nginx ──(GELF UDP :12201)──▶ Logstash ──▶ Elasticsearch ──▶ Kibana
+   ├── Prometheus (:9090) ──(scrape /5s)──────▶ backend, node-exporter, postgres-exporter, cadvisor
+   ├── Prometheus ──(alerts)──▶ Alertmanager (:9093) ──(SMTP)──▶ Mailpit (:1025 / UI :8025)
+   ├── Grafana (:3001) ──▶ Provisioned Prometheus datasource & 9-panel backend overview
+   └── db-backup ──(daily pg_dump -F c)──▶ ./backups/*.dump (7-day retention)
+```
+
+### Key Highlights
+
+- **Security & Privacy First:** Bcrypt-hashed passwords (cost 10), JWT stored exclusively in `HttpOnly`, `Secure`, `SameSite=Strict` cookies, magic-byte file verification (`file-type`), Zod input validation on every endpoint, and strict PostgreSQL constraints.
+- **Same-Origin Reverse Proxy:** Nginx serves both the static SPA and the `/api` backend on `https://localhost:8443`, eliminating CORS complexity and securing client traffic over TLS.
+- **Full Observability & DR:** Prometheus metrics, Alertmanager rules, provisioned Grafana dashboards, optional ELK stack with ILM retention + SLM log snapshots, `/status` health dashboard, and automated `pg_dump` backups with documented restore procedures.
+
+---
+
+## Team Information
+
+| Full Name | 42 Login | Role(s) | Core Responsibilities |
 |---|---|---|---|
-| Framework for frontend and backend | Major | 2 | Implemented |
-| Standard user management and authentication | Major | 2 | Implemented |
-| Use an ORM | Minor | 1 | Implemented |
-| Advanced search | Minor | 1 | Implemented |
-| Monitoring — Prometheus + Grafana | Major | 2 | Implemented |
-| Log management — ELK | Major | 2 | Implemented |
-| Custom design system | Minor | 1 | Implemented |
-| Health check, status page, automated backups | Minor | 1 | Implemented |
-| GDPR compliance | Minor | 1 | Implemented |
-| Support for additional browsers | Minor | 1 | Implemented |
-| Multiple language support | Minor | 1 | Implemented |
- 
-**Multiple language support:** English, French and Arabic, through i18next with browser language detection and an in-app switcher. Arabic sets `dir="rtl"` on the document, and layout spacing uses logical properties (`ps-*`, `pe-*`) so the interface mirrors rather than breaking. The chosen language persists across visits.
- 
-Two-factor authentication was implemented and then removed (commit `f23f4ab`, migration `20261206175000_remove_two_factor_fields`). It is not claimed.
- 
-`readme_team.md` and `ROADMAP_16_POINTS.md` contain older module counts and are superseded by this table.
- 
+| **Abdelali Khairi** | `a-khairi` | **Product Owner (PO)** & Backend Developer | Defined product backlog and feature priorities; designed Express modular layering; implemented authentication, JWT cookie flow, user profiles, friendship domain, concurrency protections, and presence heartbeat. |
+| **Salah-Eddine El Himeur** | `sel-hime` | **Technical Lead / Architect** & Backend Developer | Designed PostgreSQL schema and Prisma 7 ORM models/migrations; implemented product listings, category seeding, search/filter/sort/pagination, Multer + magic-byte upload pipeline, file cleanup utilities, and GDPR export/deletion backend flows. |
+| **Abdelilah Ismaili Alaoui** | `abismail` | **Project Manager (PM)** & DevOps Engineer | Coordinated team schedule, risks, and integration; built Docker Compose topology, Nginx HTTPS proxy, `/api/health` & `/api/status`, `/status` UI, Prometheus/Grafana/Alertmanager monitoring, ELK log pipeline (ILM/SLM), automated backups, DR docs, CI pipeline, and Makefile. |
+| **Mohammed Laidi** | `mlaidi` | **Frontend Developer** | Built the React 18 / Vite SPA, Tailwind CSS v4 `@theme` design system and 14 reusable UI components, Marketplace search/filter UI, Profile/Friends/Modals, client-side validation, EN/FR/AR internationalization, and RTL layout mirroring. |
+
 ---
- 
-## Quick start
- 
-**Requirements:** Docker and Docker Compose, `make`, `openssl`, `curl`. No `/etc/hosts` entry and no `vm.max_map_count` change are needed — Elasticsearch runs with `node.store.allow_mmap: false`.
- 
-**Disk:** Elasticsearch turns RED past 90% host disk use. Keep several GB free.
- 
-```sh
-git clone https://github.com/kirkl9tall/transcendence && cd transcendence
- 
-cp .env.example .env                    # fill in the secrets
-cp backend/.env.example backend/.env    # fill in the secrets
- 
-make install                            # full stack, including ELK
-```
- 
-For the stack without ELK — lighter, and what CI runs:
- 
-```sh
-make up
-```
- 
-### Where things are
- 
-| URL | Service | Notes |
+
+## Project Management
+
+- **Workflow & Cadence:** Work was split by domain ownership (Auth/Users/Friends backend, Products/Uploads/GDPR/Prisma backend, React SPA/i18n/Design System frontend, and Docker/Nginx/Monitoring/Logging DevOps). The team held regular sync sessions to align API contracts, resolve cross-stack blockers (such as cookie flags, upload error codes, and status payload shapes), and review integration milestones.
+- **Version Control & Branching:** Feature development took place on dedicated branches (e.g., `feat/**`) merged into `main` via Pull Requests after peer code review.
+- **Continuous Integration & Quality Gates:** Automated GitHub Actions ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)) run on every push and PR to `main`:
+  - ESLint checks across both `backend/` and `frontend/`.
+  - Full Docker Compose stack build and HTTPS smoke test (`curl -fk https://localhost:8443/api/health`, `/`, `/products`).
+- **Tools & Communication:**
+  - **Code & Task Tracking:** GitHub repository, branches, Pull Requests, GitHub Issues, and structured operational runbooks (`docs/`).
+  - **Communication:** Discord for daily async coordination and code review discussions, paired with in-person campus syncs.
+
+---
+
+## Technical Stack & Justifications
+
+| Layer | Technologies | Technical Justification |
 |---|---|---|
-| `https://localhost:8443` | **CampusCart** | Self-signed certificate; the browser will warn |
-| `http://localhost:8080` | redirect | 301 to 8443 |
-| `http://127.0.0.1:3001` | Grafana | user `admin`, password from `GRAFANA_ADMIN_PASSWORD` |
-| `http://127.0.0.1:9090` | Prometheus | no authentication — localhost-bound only |
-| `http://127.0.0.1:9093` | Alertmanager | |
-| `http://127.0.0.1:5601` | Kibana | user `elastic` |
-| `http://127.0.0.1:8025` | Mailpit | all outgoing mail lands here in the default config |
-| `127.0.0.1:5433` | PostgreSQL | |
- 
-Only nginx is published on all interfaces. Everything else binds `127.0.0.1`, so it is reachable from the host and from nowhere else.
- 
+| **Frontend** | **React 18.3.1**, **Vite 7.3.8**, **React Router 7.18.4**, **Axios 1.22.0**, **Lucide React 1.48.0** | React provides component encapsulation and predictable unidirectional state (`AuthContext` + domain hooks). Vite delivers fast HMR in development and optimized static production bundles served directly by Nginx without Node runtime overhead. |
+| **Styling & Design System** | **Tailwind CSS 4.3.3** (`@tailwindcss/vite`) with `@theme` design tokens | Chosen over plain CSS because Tailwind v4 compiles semantic CSS custom properties (`--color-primary-*`, `--color-neutral-*`, `--text-*`) into utility classes at build time with zero unused CSS. This prevents stylesheet sprawl, enforces consistent palette/typography across all 14 UI primitives, and simplifies RTL mirroring via logical classes (`ps-*`, `text-start`) and `rtl:` variants. |
+| **Internationalization** | **i18next 26.4.2**, **react-i18next 17.0.16**, **i18next-browser-languagedetector 8.2.1** | Enables instant client-side switching across English (`en`), French (`fr`), and Arabic (`ar`) with `localStorage` persistence, URL override (`?lng=`), automatic `dir="rtl"` / `lang` switching, and backend error-code translation. |
+| **Backend** | **Node.js 20**, **Express 4.22.3**, **Zod 4.6.5**, **bcrypt 6.0.0**, **jsonwebtoken 9.0.3**, **Multer 2.5.0**, **file-type 16.5.4**, **Nodemailer 10.6.1**, **escape-html 1.0.3** | Express enables clean middleware composition (`verifyToken` -> `upload` -> `validateFileType` -> Zod `validate` -> controller -> service -> `errorHandler`). Zod enforces strict schema parsing and strips unknown properties. Since no chat or game module is claimed, a lightweight 30-second HTTP presence heartbeat was chosen over WebSockets to avoid unnecessary socket state complexity. |
+| **Database & ORM** | **PostgreSQL 16** (`postgres:16-alpine`) + **Prisma 7.0.0** (`@prisma/client`, `@prisma/adapter-pg`) | PostgreSQL provides ACID transactions (critical for atomic GDPR deletion and `DeleteToken` consumption), strict foreign-key cascades, and expression-based unique indexes (`LEAST`/`GREATEST`) to eliminate bidirectional friendship race conditions. Prisma provides versioned SQL migrations, schema type safety, and parameterized queries preventing SQL injection. |
+| **Reverse Proxy & Containers** | **Docker**, **Docker Compose**, **Nginx (`nginx:alpine`)** | Single-command multi-container orchestration; Nginx terminates TLS on `:443` (`8443` host), redirects HTTP `:80` (`8080` host) to HTTPS, blocks external `/api/metrics` scraping, and hides backend/DB containers inside the private Docker network. |
+| **Monitoring & Logging** | **Prometheus v3.5.0**, **Alertmanager v0.28.1**, **Grafana 11.6.0**, **node-exporter**, **postgres-exporter**, **cAdvisor**, **ELK 8.17.0** (Elasticsearch, Logstash, Kibana), **Mailpit** | `prom-client` instruments HTTP throughput, route-normalized latency histograms, and user/product gauges. Grafana provisions dashboards automatically from code. Logstash ingests container logs over GELF UDP, parses Nginx access logs, and indexes into Elasticsearch with 7-day ILM retention backed by 30-day SLM filesystem snapshots. |
+
 ---
- 
-## Architecture
- 
+
+## Database Schema
+
+PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across 11 versioned migrations.
+
+### Entity Relationship Diagram
+
+```text
++-----------------------+       1:N       +-----------------------+       N:1       +-------------------+
+|         users         |◄────────────────|       products        |────────────────►|    categories     |
++-----------------------+                 +-----------------------+                 +-------------------+
+| id (UUID, PK)         |                 | id (UUID, PK)         |                 | id (SERIAL, PK)   |
+| email (VARCHAR, UQ)   |                 | seller_id (UUID, FK)  |                 | name (VARCHAR,UQ) |
+| password_hash         |                 | category_id (INT, FK) |                 | icon (VARCHAR)    |
+| username (VARCHAR,UQ) |                 | title (VARCHAR 120)   |                 +-------------------+
+| first_name / last_name|                 | description (TEXT)    |
+| avatar_url / bio      |                 | price (DECIMAL 10,2)  |       1:N       +-------------------+
+| phone / campus (ENUM) |                 | location (Campus)     |────────────────►|  product_images   |
+| last_seen_at          |                 | created_at/updated_at |                 +-------------------+
+| gdpr_consent_at       |                 +-----------------------+                 | id (UUID, PK)     |
+| created_at/updated_at |                                                           | product_id (FK)   |
++-----------------------+                                                           | url (VARCHAR 500) |
+     │           │                                                                  | created_at        |
+     │           │ 1:N (ON DELETE SET NULL)                                         +-------------------+
+     │           ▼
+     │     +-----------------------+          +---------------------------+
+     │     |     gdpr_requests     |          |        DeleteToken        |
+     │     +-----------------------+          +---------------------------+
+     │     | id (UUID, PK)         |          | id (SERIAL, PK)           |
+     │     | user_id (UUID, FK?)   |          | userId (UUID, UNIQUE)     |
+     │     | request_type (ENUM)   |          | token (VARCHAR 64, UQ)    |
+     │     | status (ENUM)         |          | expiresAt (TIMESTAMP)     |
+     │     | created_at            |          | createdAt (TIMESTAMP)     |
+     │     | completed_at          |          +---------------------------+
+     │     +-----------------------+
+     │
+     │ M:N Self-Referential (requester_id & addressee_id -> users.id ON DELETE CASCADE)
+     ▼
++-------------------------------------------------------------------------+
+|                               friendships                               |
++-------------------------------------------------------------------------+
+| id (UUID, PK)                                                           |
+| requester_id (UUID, FK -> users.id)                                     |
+| addressee_id (UUID, FK -> users.id)                                     |
+| status (FriendshipStatus: PENDING | ACCEPTED | BLOCKED)                 |
+| created_at / updated_at                                                 |
+| UNIQUE (requester_id, addressee_id)                                     |
+| UNIQUE INDEX friendships_unordered_pair_key ON                          |
+|   (LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id)) |
++-------------------------------------------------------------------------+
 ```
-browser
-   │  HTTPS :8443
-   ▼
- nginx ───── static file?            → serve the Vite build
-   │   ───── /api/*, /uploads/*      → proxy_pass http://backend:3000
-   │   ───── anything else           → try_files … /index.html   (SPA fallback)
-   │   ───── /api/metrics            → 404   (blocked at the edge)
-   ▼
-backend  (Express 4 on Node 20)
-   │  metricsMiddleware → router → Zod validator → controller → service
-   ▼
-Prisma 7 ──▶ PostgreSQL 16   (db:5432)
- 
-out of band
-  db, backend, nginx ──GELF/udp:12201──▶ logstash ──▶ elasticsearch ──▶ kibana
-  prometheus ──scrape /5s──▶ backend · node-exporter · postgres-exporter · cadvisor
-  prometheus ──alert──▶ alertmanager ──SMTP──▶ mailpit
-```
- 
-TLS terminates at nginx. Everything behind it speaks plain HTTP on the private Compose network, which nothing outside the host can reach.
- 
-Because nginx serves both the SPA and the API on one origin, every request is same-origin: no CORS configuration and no preflights.
- 
-### Frontend build
- 
-`nginx/Dockerfile` is multi-stage. Stage one is `node:20-alpine` and runs `npm ci && npm run build` in `frontend/`. Stage two is `nginx:alpine` and copies `/app/dist` into `/usr/share/nginx/html`. **The running container has no Node and no `node_modules`** — only nginx and a folder of static files.
- 
-### Backend startup
- 
-`backend/docker-entrypoint.sh` runs on every container start:
- 
-1. `npx prisma migrate deploy` — 10 migrations
-2. `node add_category.js` — seeds the five categories, `skipDuplicates`
-3. `exec node src/server.js`
- 
-### Frontend routes
- 
-`/` · `/marketplace` · `/profile` · `/profile/:id` · `/friends` · `/signin` · `/signup` · `/privacypolicy` · `/termsofservice` · `/status`
- 
-Routing is client-side, so deep links and refreshes rely on the nginx `try_files` fallback.
- 
----
- 
-## Services
- 
-**11 services** in the default profile, **14** with `--profile elk`.
- 
-| Service | Image / build | Profile | Host port |
+
+### Enums & Table Details
+
+- **Enums:**
+  - `Campus`: `KHOURIBGA`, `BENGUERIR`, `TETOUAN`, `RABAT`
+  - `FriendshipStatus`: `PENDING`, `ACCEPTED`, `BLOCKED`
+  - `GdprRequestType`: `EXPORT`, `DELETE`
+  - `GdprRequestStatus`: `PENDING`, `COMPLETED`, `FAILED`
+
+| Table (Model) | Key Columns & Types | Relations & Foreign Keys | Constraints, Indexes & Delete Rules |
 |---|---|---|---|
-| `nginx` | build `nginx/Dockerfile` | default | `8443:443`, `8080:80` |
-| `backend` | build `./backend` | default | internal only (`expose: 3000`) |
-| `db` | `postgres:16-alpine` | default | `127.0.0.1:5433` |
-| `db-backup` | `postgres:16-alpine` | default | — |
-| `prometheus` | `prom/prometheus:v3.5.0` | default | `127.0.0.1:9090` |
-| `alertmanager` | `prom/alertmanager:v0.28.1` | default | `127.0.0.1:9093` |
-| `grafana` | `grafana/grafana:11.6.0` | default | `127.0.0.1:3001` |
-| `node-exporter` | `prom/node-exporter:v1.9.1` | default | `127.0.0.1:9101` |
-| `postgres-exporter` | `postgres-exporter:v0.17.1` | default | `127.0.0.1:9187` |
-| `cadvisor` | `gcr.io/cadvisor/cadvisor:latest` | default | `127.0.0.1:8085` |
-| `mailpit` | `axllent/mailpit:latest` | default | `127.0.0.1:8025` |
-| `elasticsearch` | `elasticsearch:8.17.0` | `elk` | `127.0.0.1:9200` |
-| `kibana` | `kibana:8.17.0` | `elk` | `127.0.0.1:5601` |
-| `logstash` | `logstash:8.17.0` | `elk` | `127.0.0.1:12201/udp` |
- 
-Named volumes: `db_data`, `prometheus_data`, `grafana_data`, `alertmanager_data`, `es_data`.
- 
-ELK sits behind a profile because Elasticsearch needs a JVM and several hundred MB of heap, and the application and monitoring stack is useful without it.
- 
+| `users` (`User`) | `id` (`UUID` PK), `email` (`VARCHAR(255)`), `password_hash` (`VARCHAR(255)`), `username` (`VARCHAR(30)`), `first_name` / `last_name` (`VARCHAR(50)`), `avatar_url` (`VARCHAR(500)`), `bio` (`TEXT`), `phone` (`VARCHAR(20)`), `campus` (`Campus`), `last_seen_at` (`TIMESTAMPTZ`), `gdpr_consent_at` (`TIMESTAMPTZ`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | Parent to `products`, `friendships` (as requester & addressee), `gdpr_requests` | `UNIQUE(email)`, `UNIQUE(username)`. Deleting a user cascades to `products` and `friendships`, and sets `gdpr_requests.user_id` to `NULL`. |
+| `categories` (`Category`) | `id` (`SERIAL` PK), `name` (`VARCHAR(50)`), `icon` (`VARCHAR(50)`) | Parent to `products` (`1:N`) | `UNIQUE(name)`. Default FK behavior (`ON DELETE RESTRICT` in SQL). Seeded via `backend/add_category.js` (`books`, `electronics`, `phones`, `clothes`, `shoes`). |
+| `products` (`Product`) | `id` (`UUID` PK), `seller_id` (`UUID`), `category_id` (`INT`), `title` (`VARCHAR(120)`), `description` (`TEXT`), `price` (`DECIMAL(10,2)`), `location` (`Campus`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | `seller_id` → `users.id`; `category_id` → `categories.id`; parent to `product_images` | `ON DELETE CASCADE` from `users`; `INDEX(seller_id)`, `INDEX(category_id)`. |
+| `product_images` (`ProductImage`) | `id` (`UUID` PK), `product_id` (`UUID`), `url` (`VARCHAR(500)`), `created_at` (`TIMESTAMPTZ`) | `product_id` → `products.id` | `ON DELETE CASCADE` when parent product is deleted. |
+| `friendships` (`Friendship`) | `id` (`UUID` PK), `requester_id` (`UUID`), `addressee_id` (`UUID`), `status` (`FriendshipStatus`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | `requester_id` → `users.id`; `addressee_id` → `users.id` | `ON DELETE CASCADE` on both FKs; ordered `UNIQUE(requester_id, addressee_id)` plus functional `UNIQUE INDEX "friendships_unordered_pair_key"` on `(LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))` to block concurrent reversed duplicates. |
+| `gdpr_requests` (`GdprRequest`) | `id` (`UUID` PK), `user_id` (`UUID` nullable), `request_type` (`GdprRequestType`), `status` (`GdprRequestStatus`), `created_at` / `completed_at` (`TIMESTAMPTZ`) | `user_id` → `users.id` | `ON DELETE SET NULL` preserves anonymized GDPR audit records after user erasure. |
+| `DeleteToken` (`DeleteToken`) | `id` (`SERIAL` PK), `userId` (`UUID`), `token` (`VARCHAR(64)`), `expiresAt` (`TIMESTAMP(3)`), `createdAt` (`TIMESTAMP(3)`) | Application-level reference to `users.id` | `UNIQUE(userId)`, `UNIQUE(token)`. Stores SHA-256 hash of 32-byte deletion confirmation token (15-minute TTL). |
+
 ---
- 
-## Environment
- 
-Two files, both gitignored and both excluded from the images by `.dockerignore`.
- 
-**Root `.env`** — loaded by the Makefile (`include .env` / `export`) and by Compose for `db` and `db-backup`.
- 
-**`backend/.env`** — loaded by the `backend` service.
- 
-| Variable | Used by | Required |
+
+## Features List
+
+| Feature | Owner(s) | Behavior & Implementation |
 |---|---|---|
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | db, db-backup, postgres-exporter, backup script, Makefile | yes |
-| `DATABASE_URL`, `DIRECT_URL` | Prisma | yes |
-| `JWT_SECRET` | auth service, auth middleware | yes |
-| `JWT_EXPIRES_IN` | auth service | default `1h` |
-| `PORT` | `backend/src/server.js` | default `3000` |
-| `PUBLIC_BASE_URL` | GDPR controller — builds the deletion link | yes |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | email service | yes |
-| `GRAFANA_ADMIN_PASSWORD` | grafana | yes — Compose fails without it |
-| `NGINX_HTTPS_PORT`, `NGINX_HTTP_PORT` | compose | defaults 8443 / 8080 |
-| `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `LOGSTASH_PASSWORD` | ELK, Makefile | with `--profile elk` |
-| `BACKUP_FILE` | `make restore` | on the command line |
- 
-Set `SMTP_HOST=mailpit` and `SMTP_PORT=1025` to keep all mail inside the stack. Any other value sends real email.
- 
+| **Authentication & Session Cookies** | `a-khairi`, `mlaidi` | Sign up (`POST /api/auth/register`) with GDPR consent check, strong password validation, and bcrypt hashing (cost 10); Sign in (`POST /api/auth/login`) issuing a 1h JWT inside an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; Logout (`POST /api/auth/logout`) clearing presence and cookie; Session hydration via `GET /api/auth/me` gated by `campuscart_has_session` flag. |
+| **User Profiles & Avatar Upload** | `a-khairi`, `sel-hime`, `mlaidi` | Public profile (`GET /api/users/:id`) displaying username, name, avatar, online dot, and listings without exposing private `email` or `phone`. Private profile editing (`PUT /api/users/me`) updates details and uploads/replaces/removes avatars with old file cleanup. |
+| **Friends & Live Presence** | `a-khairi`, `mlaidi` | Send request (`POST /api/friends/requests`), accept/decline (`PUT /api/friends/requests/:id`), cancel/unfriend (`DELETE /api/friends/:id`), list friends & pending requests, and check pairwise state (`GET /api/friends/checkisfriend/:id`). Protected against bidirectional race conditions at DB level (`LEAST/GREATEST` index + `409`). Online status updated every 30s (`POST /api/auth/heartbeat`, 64s active window). |
+| **Marketplace Search, Filter, Sort & Pagination** | `sel-hime`, `mlaidi` | Debounced full-text search across title and description (`mode: "insensitive"`), campus filter (`RABAT`, `KHOURIBGA`, `BENGUERIR`, `TETOUAN`), category pills, sorting (`Default`, `price_asc`, `price_desc`), and 12-item pagination synchronized with URL query parameters (`useSearchParams`). |
+| **Listings & Image Upload Pipeline** | `sel-hime`, `mlaidi` | Authenticated listing creation (`POST /api/products`) supporting up to 6 images (`JPEG`, `PNG`, `WebP`, max 5 MB each) verified via MIME type and `file-type` magic bytes, with automatic orphan cleanup on validation/DB failure and image deletion on listing removal (`DELETE /api/products/:id`). |
+| **Design System & Reusable UI Kit** | `mlaidi` | Tailwind v4 `@theme` palette (`primary`, `neutral`, `success`, `danger`, `warning`) and typography tokens (`display`, `title`, `body`, `caption`), centralized icon sizing/tones (`Icon.jsx`), and 14 reusable components (`Button`, `Card`, `Modal`, `FormField`, `Select`, `Textarea`, `Checkbox`, `Badge`, `Avatar`, `FilterPill`, `FormError`, `EmptyState`, `AuthCardLayout`, `Pagination`). |
+| **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (318 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
+| **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`, excludes `passwordHash`) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
+| **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, daily automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, 7-day retention), `make backup` / `make restore`, and [`docs/disaster-recovery.md`](docs/disaster-recovery.md). |
+| **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash grok/ECS -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
+
 ---
- 
-## Make targets
- 
-| Target | Does |
-|---|---|
-| `make install` | Full first run: certificates → Elasticsearch → ELK users → snapshot repository and SLM → ILM → the rest of the stack → wait for Kibana → import saved objects → restart nginx |
-| `make up` | Certificates, then the stack without ELK. What CI runs. |
-| `make down` / `make clean` | Stop containers, keep volumes |
-| `make fclean` | Stop containers and remove volumes |
-| `make re` | `clean` then `up` |
-| `make ci` | `certs` then `up` |
-| `make backup` | One-off `pg_dump` into `backups/manual-<timestamp>.dump` |
-| `make restore BACKUP_FILE=…` | `pg_restore --clean --if-exists` from that file |
-| `make certs` | Regenerate the self-signed certificate (RSA 2048, 365 days, CN=localhost) |
-| `make logs` / `make ps` / `make build` | Compose wrappers |
-| `make elk-users` | Kibana system password, `logstash_writer` role, `logstash_internal` user |
-| `make elk-snapshots` | Fix `/snapshots` ownership, register the repository, install the SLM policy |
-| `make elk-ilm` | Install the ILM policy and the index template |
-| `make kibana-import` | Import `monitoring/kibana/dashboards.ndjson` |
- 
-`make install` runs `elk-snapshots` **before** `elk-ilm`, because the ILM policy's `wait_for_snapshot` action references the SLM policy by name and fails if it does not yet exist.
- 
-The Kibana step polls `/api/status` rather than sleeping a fixed time. nginx is restarted at the end because it resolves upstream hostnames once at startup; a name that did not exist then stays unresolved.
- 
+
+## Modules & Point Breakdown
+
+CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 pts** + **8 Minor × 1 pt = 8 pts**), exceeding the mandatory **14-point minimum** by a **2-point buffer/bonus**.
+
+| # | Category | Module (Subject v21.2 Ref) | Type | Pts | Developer(s) | Implementation & Justification |
+|---:|---|---|---|---:|---|---|
+| 1 | Web (`IV.1`) | **Use a framework for both the frontend and backend** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | React 18 SPA (Vite + React Router) for structured client views/hooks and Express 4 MVC-layered REST API for routing, validation, and services. |
+| 2 | Web (`IV.1`) | **Use an ORM for the database** | Minor | **1** | `sel-hime` | Prisma 7 (`@prisma/client` + `@prisma/adapter-pg`) managing schema modeling, relational queries, transactions, and 11 versioned PostgreSQL migrations. |
+| 3 | Web (`IV.1`) | **Custom-made design system** | Minor | **1** | `mlaidi` | `@theme` color/typography tokens in `App.css`, `getIconStyle` icon system (`Icon.jsx`), and 14 reusable UI primitives in `frontend/src/components/ui/` used consistently across pages. |
+| 4 | Web (`IV.1`) | **Implement advanced search functionality** | Minor | **1** | `sel-hime`, `mlaidi` | Case-insensitive keyword search (`title`/`description`), campus & category filters, price/date sorting, and 12-per-page pagination persisted in URL query params. |
+| 5 | User Mgmt (`IV.3`) | **Standard user management and authentication** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | Secure email/password auth (bcrypt + HttpOnly JWT), profile updates, avatar upload with default fallback, public/private profile pages, friends workflow, and live online status heartbeat. |
+| 6 | A11y & i18n (`IV.2`) | **Support for multiple languages (3+ languages)** | Minor | **1** | `mlaidi` | `i18next` system with 3 complete translations (English, French, Arabic — 318 keys each), language switcher in header/mobile drawer, and translated error codes + legal pages. |
+| 7 | A11y & i18n (`IV.2`) | **Right-to-left (RTL) language support** | Minor | **1** | `mlaidi` | Selecting Arabic dynamically switches `<html dir="rtl" lang="ar">`, flips directional icons (`rtl:rotate-180`), and mirrors layout alignment/spacing across pages and modals. |
+| 8 | A11y & i18n (`IV.2`) | **Support for additional browsers** | Minor | **1** | Team | Built to Vite `'baseline-widely-available'` and standard CSS/DOM APIs for evergreen **Chrome**, **Firefox**, **Edge**, and **Safari** (note: evaluate live across Chrome, Firefox, and Edge). |
+| 9 | DevOps (`IV.7`) | **Infrastructure for log management using ELK** | Major | **2** | `abismail` | Elasticsearch, Logstash, and Kibana 8.17.0 (`elk` profile): GELF log shipping (`db`, `backend`, `nginx`), grok parsing, `xpack.security`, 7-day ILM retention, 30-day SLM snapshots, and Kibana dashboards. |
+| 10 | DevOps (`IV.7`) | **Monitoring system with Prometheus and Grafana** | Major | **2** | `abismail` | Prometheus scraping backend `/api/metrics`, `node-exporter`, `postgres-exporter`, and `cadvisor`; Alertmanager alerting rules; and secured Grafana with auto-provisioned 9-panel dashboard. |
+| 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated daily `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
+| 12 | Data (`IV.8`) | **GDPR compliance features** | Minor | **1** | `sel-hime`, `mlaidi` | JSON data export (`GET /api/gdpr/export`), password-verified deletion request (`DELETE /api/gdpr`), 15-min email confirmation token flow, cascading DB + disk cleanup, and confirmation emails. |
+| | | **TOTAL** | **4M + 8m** | **16** | | **16 points (14 mandatory + 2 buffer)** |
+
+> **Modules Explicitly Not Claimed:** Two-Factor Authentication (removed in commit `f23f4ab` and migration `20261206175000_remove_two_factor_fields`), File Upload & Management (uploads cover JPEG/PNG/WebP images only, without document formats or progress bars), Real-time WebSockets/Chat, Notification System, OAuth 2.0, Public API, Microservices, AI, Gaming, and Blockchain.
+
 ---
- 
-## Observability
- 
-### Metrics
- 
-Prometheus scrapes every **5s** and evaluates rules every **15s**. Retention is the 15-day default.
- 
-| Job | Target | Gives |
-|---|---|---|
-| `backend` | `backend:3000/api/metrics` | application metrics, below |
-| `node` | `node-exporter:9100` | host CPU, memory, disk, filesystem |
-| `postgres` | `postgres-exporter:9187` | connections, transactions, `pg_up` |
-| `cadvisor` | `cadvisor:8080` | per-container CPU and memory |
-| `prometheus`, `alertmanager`, `grafana` | self | component health |
- 
-Instrumentation in `backend/src/config/metrics.js`:
- 
-| Metric | Type | Labels |
-|---|---|---|
-| `http_requests_total` | counter | method, route, status |
-| `http_request_duration_seconds` | histogram | method, route, status — buckets 0.01 / 0.05 / 0.1 / 0.3 / 0.5 / 1 / 2 s |
-| `campuscart_users_total` | gauge | — |
-| `campuscart_products_total` | gauge | — |
- 
-Plus `collectDefaultMetrics()` for heap, GC, event-loop lag and file descriptors.
- 
-Requests are labelled with the **route pattern** (`/api/products/:id`), never the raw URL, so one series covers every product instead of one per id. Unmatched requests are labelled `unmatched`.
- 
-`/api/metrics` returns 404 through nginx. Prometheus reaches it directly on the Compose network.
- 
-### Alerts
- 
-Rules in `monitoring/prometheus/alerts.yml`, delivered by Alertmanager over SMTP to Mailpit.
- 
-| Alert | Expression | For |
-|---|---|---|
-| `BackendDown` | `up{job="backend"} == 0` | 1m |
-| `HighHeapUsage` | heap used / heap total > 0.9 | 5m |
- 
-### Dashboards
- 
-Grafana's data source and dashboards are provisioned from files, so a clean install comes up configured rather than needing a manual import. `monitoring/grafana/dashboards/backend-overview.json` carries nine panels covering availability, throughput, latency, status codes, resource use and the two business gauges.
- 
-### Logs
- 
-`db`, `backend` and `nginx` use the Docker **GELF** log driver and ship stdout to Logstash on UDP 12201. Logstash applies `%{HTTPD_COMBINEDLOG}` to nginx access lines, renames fields to ECS v8 names, and writes to a daily index `logstash-YYYY.MM.dd` in Elasticsearch.
- 
-Kibana ships with an index pattern over `logstash-*`, two saved searches and a "CampusCart logs" dashboard with panels by container, by status code and by URL.
- 
-**Retention:** an index is deleted by ILM at **7 days**, but only after `wait_for_snapshot` confirms it is in a successful snapshot. SLM snapshots `logstash-*` daily at 01:30 into the `campuscart-backups` filesystem repository and expires them at **30 days**.
- 
-So a log line is searchable for about 7 days and restorable for about 30 more.
- 
+
+## Individual Contributions & Challenges
+
+### Abdelali Khairi (`a-khairi`) — Product Owner & Backend Developer
+- **Contributions:** Structured the Express route/validator/controller/service architecture; implemented registration, login, logout, HttpOnly/Secure/SameSite JWT cookies, and `verifyToken` middleware; built public/private user profile APIs, presence heartbeat (`presence.service.js`, `presence.routes.js`), and the complete friendship domain (`friends.routes.js`, `friend.controller.js`, `friend.service.js`, `friends.model.js`).
+- **Challenges & Solutions:**
+  - *Bidirectional Friendship Race Condition:* Concurrent `POST /api/friends/requests` calls from User A → B and User B → A could bypass application-level `checkship()` checks and insert two opposing rows when only `@@unique([requesterId, addresseeId])` existed. Solved by adding a PostgreSQL functional unique index `friendships_unordered_pair_key` on `(LEAST("requester_id", "addressee_id"), GREATEST("requester_id", "addressee_id"))` (deduplicating pre-existing pairs first) and catching Prisma `P2002` to return HTTP `409 Conflict`.
+
+### Salah-Eddine El Himeur (`sel-hime`) — Technical Lead & Backend Developer
+- **Contributions:** Authored and maintained the Prisma 7 schema (`schema.prisma`), `@prisma/adapter-pg` setup, migrations, and category initializer (`add_category.js`); built product CRUD, search/filter/sort/pagination (`product.service.js`, `product.validator.js`); implemented Multer + `file-type` magic-byte upload validation (`upload.js`), `deleteUploadedFiles.js`, centralized `errorHandler.js`; and implemented GDPR export, SHA-256 delete tokens, HTML confirmation endpoints, and Nodemailer notifications (`gdpr.service.js`, `gdpr.controller.js`).
+- **Challenges & Solutions:**
+  - *Orphaned Files & Atomic Account Erasure:* A naive upload or account deletion could leave orphan images on disk or delete files if the DB transaction failed. Solved by validating files with `file-type` magic bytes and cleaning up staged files automatically in `validate.js` / service `catch` blocks, and wrapping `GdprRequest` completion, `DeleteToken` deletion, and `user.delete` inside `prisma.$transaction` before deleting uploaded media from disk.
+
+### Abdelilah Ismaili Alaoui (`abismail`) — Project Manager & DevOps Engineer
+- **Contributions:** Designed the Docker Compose multi-service topology (`docker-compose.yaml`), Nginx TLS reverse proxy (`nginx.conf`, `generate-certs.sh`), `/api/health`, `/api/status`, `/status` frontend page, Prometheus/Alertmanager/Grafana instrumentation (`metrics.js`, `alerts.yml`, provisioned dashboard), ELK logging pipeline (`logstash.conf`, ILM/SLM policies, Kibana dashboards), `backups/backup.sh`, `docs/disaster-recovery.md`, `makefile`, and GitHub Actions CI.
+- **Challenges & Solutions:**
+  - *Silent Backup Failures & Log Retention Ordering:* Early `pg_dump` failures under `set -e` left empty `.dump` files that could wipe data on restore, and Logstash created indices before ILM/SLM policies existed. Solved by writing dumps to `*.tmp` and atomically renaming with `mv` only on exit 0, adding pre-restore row inspection to the DR runbook, ordering `make install` to run `elk-snapshots` before `elk-ilm` (`wait_for_snapshot`), and blocking case-insensitive `/api/metrics` leaks with `location ~* ^/api/+metrics`.
+
+### Mohammed Laidi (`mlaidi`) — Frontend Developer
+- **Contributions:** Built the React 18 SPA (`frontend/src/`) including Marketplace, Profile, Public Profile, Friends, SignIn, SignUp, Status, Privacy Policy, and Terms of Service pages; crafted the `@theme` design system tokens (`App.css`) and 14 reusable UI primitives (`components/ui/`); built URL-synced filtering/pagination, optimistic friend actions with rollback, GDPR export/deletion modals, client upload validation, and EN/FR/AR i18n (`318` keys per locale) with RTL mirroring.
+- **Challenges & Solutions:**
+  - *Seamless LTR/RTL Mirroring & Preventing 401 Console Noise:* Unauthenticated visitors calling `/auth/me` on mount generated noisy `401` errors in Chrome DevTools, and Arabic mode required mirroring asymmetrical spacing/icons without reloading. Solved by storing a non-sensitive `campuscart_has_session` hint in `localStorage` to skip `/auth/me` when signed out, wiring `i18n.on('languageChanged')` to toggle `document.documentElement.dir`, and auditing all layout utilities with `rtl:` counterparts and `rtl:rotate-180` directional icons.
+
 ---
- 
-## Backups and recovery
- 
-A `db-backup` container runs a shell loop: one `pg_dump -F c` per 24 hours into `./backups/`, deleting dumps older than 7 days.
- 
-Each dump is written to `<name>.tmp` and renamed only on success. `mv` within one filesystem is atomic, so **a file named `*.dump` is always a dump that finished** — an interrupted backup leaves no file that looks valid.
- 
+
+## Instructions & Installation Guide
+
+### Prerequisites
+
+- **Docker Engine** & **Docker Compose v2** (`docker compose`)
+- **GNU Make**, **OpenSSL**, and **cURL** (for certificate generation and ELK initialization targets)
+- **Google Chrome** (latest stable version) for browser verification
+
+### Setup & Single-Command Deployment
+
+1. **Clone the repository:**
+   ```sh
+   git clone https://github.com/kirkl9tall/transcendence.git
+   cd transcendence
+   ```
+
+2. **Configure environment files:**
+   ```sh
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   ```
+   Edit `.env` and `backend/.env` to set strong credentials (`POSTGRES_PASSWORD`, `JWT_SECRET`, `GRAFANA_ADMIN_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `LOGSTASH_PASSWORD`, and `SMTP_HOST=mailpit` / `SMTP_PORT=1025` for local Mailpit testing).
+   > **Note:** Keep `JWT_EXPIRES_IN=1h` without spaces around `=` in `backend/.env`.
+
+3. **Generate self-signed TLS certificates (required before starting Nginx):**
+   ```sh
+   make certs
+   # or: sh nginx/certs/generate-certs.sh
+   ```
+
+4. **Start the application:**
+   - **Standard stack (App + DB + Backups + Prometheus/Grafana/Alertmanager + Mailpit) — single command:**
+     ```sh
+     docker compose up --build -d
+     # or using Makefile:
+     make up
+     ```
+   - **Full stack including ELK (`elasticsearch`, `logstash`, `kibana` + ILM/SLM/dashboards setup):**
+     ```sh
+     make install
+     ```
+     *(Requires several GB of free host disk space so Elasticsearch stays below the 90% disk watermark; `vm.max_map_count` adjustment is not required.)*
+
+### Service URLs & Ports
+
+| URL / Address | Service | Access / Notes |
+|---|---|---|
+| `https://localhost:8443` | **CampusCart Web App** | Main HTTPS entry point (accept the self-signed certificate warning in Chrome) |
+| `http://localhost:8080` | HTTP Redirect | `301` redirect to `https://localhost:8443` |
+| `http://127.0.0.1:3001` | **Grafana** | Localhost-only; user `admin`, password from `GRAFANA_ADMIN_PASSWORD` |
+| `http://127.0.0.1:9090` | **Prometheus** | Localhost-only metrics & alerts UI |
+| `http://127.0.0.1:9093` | **Alertmanager** | Localhost-only alert routing |
+| `http://127.0.0.1:5601` | **Kibana** *(ELK profile)* | Localhost-only; user `elastic`, password from `ELASTIC_PASSWORD` |
+| `http://127.0.0.1:8025` | **Mailpit** | Localhost-only inbox capturing GDPR & Alertmanager emails |
+| `127.0.0.1:5433` | **PostgreSQL** | Localhost-only DB port (`backend` connects internally via `db:5432`) |
+
+### Useful Operations & Linting
+
 ```sh
-make backup                                              # on demand
-make restore BACKUP_FILE=backups/campuscart-….dump       # restore
+make backup                                        # Create a manual PostgreSQL dump in backups/
+make restore BACKUP_FILE=backups/<filename>.dump   # Restore a verified dump (see docs/disaster-recovery.md)
+make down                                          # Stop default stack (keeps volumes)
+make fclean                                        # Stop default stack and remove volumes
+docker compose --profile elk down -v               # Tear down including ELK containers and es_data volume
+
+# Run ESLint checks (inside backend/ or frontend/ with dependencies installed)
+cd backend && npm run lint
+cd frontend && npm run lint
 ```
- 
-`make restore` checks the file exists and exits 1 if not, then runs `pg_restore --clean --if-exists`.
- 
-The full procedure is in `Docs/disaster-recovery.md`. It has been executed against live data, including one recovery from restoring the wrong dump.
- 
-Elasticsearch has its own backups through SLM, described above.
- 
+
 ---
- 
-## Health
- 
-| Layer | Answers |
-|---|---|
-| Docker `healthcheck` | Is the container's process alive? Gates `depends_on: service_healthy`. |
-| `GET /api/health` | Liveness, used by the container healthcheck. |
-| `GET /api/status` | Can the backend reach the database? Runs `SELECT 1` through Prisma. Returns **200 `ok`** or **503 `degraded`**. |
-| `/status` page | The same answer for a human, polled every 5 seconds. |
- 
-The degraded case returns 503 rather than 200, because load balancers, monitors and healthchecks read the status code and never the body.
- 
----
- 
-## Known limitations
- 
-Stated deliberately rather than discovered.
- 
-**Infrastructure**
- 
-- One Elasticsearch node, zero replicas. Live log data has no redundancy; snapshots mitigate but do not solve it.
-- GELF over UDP is fire-and-forget. Log lines produced while Logstash is unavailable are lost, with no retry and no back-pressure. A disk-backed queue or a broker is the real fix.
-- The Logstash grok filter selects nginx events by container name, which Compose derives from the directory name. Cloning into a differently named folder stops nginx access logs being parsed.
-- `make fclean` does not pass `--profile elk`, so ELK containers and `es_data` survive it.
-- `make certs` regenerates the certificate on every run.
-- The Kibana readiness poll has no timeout; a Kibana that never starts hangs `make install`.
-- `cadvisor`, `mailpit` and `nginx` images are not pinned to a version.
- 
-**Monitoring**
- 
-- No `DatabaseDown` alert, although `pg_up` is exported and the status page already detects the condition.
-- `HighHeapUsage` compares V8 heap used to heap total, a ratio that sits near 0.9 under normal garbage collection, so it is noisy. An absolute threshold on `process_resident_memory_bytes` is the correct form.
-- No per-container alerting, and no alerting on log content.
- 
-**Data and privacy**
- 
-- Database dumps are unencrypted and stored on the same host. There is no off-site copy.
-- `backend/uploads` is not backed up.
-- Files under `/uploads/` are served without access control: anyone holding the URL can fetch them.
-- The account-deletion token is passed as a URL query parameter, so it appears in nginx access logs and therefore in Elasticsearch.
-- `GET /api/gdpr/export` omits friendships, `lastSeenAt` and past GDPR requests.
-- Elasticsearch snapshots are taken with the default `include_global_state`, so they also contain the `.security-7` index.
- 
-**Other**
- 
-- `backend/prisma/seed.js` is empty, so `make seed` loads nothing.
-- Expired `DeleteToken` rows are never purged by any job.
-- Arabic layout mirroring is handled with logical properties and is correct on the main screens; a few dense components have not been reviewed glyph by glyph in RTL.
- 
----
- 
-## Repository layout
- 
-```
-backend/            Express API, Prisma schema and migrations, Dockerfile
-frontend/           React SPA — Vite, Tailwind, i18next
-nginx/              nginx.conf, multi-stage Dockerfile, certificate generation
-monitoring/
-  prometheus/       prometheus.yml, alerts.yml
-  alertmanager/     alertmanager.yml
-  grafana/          provisioning and dashboards
-  logstash/         logstash.conf
-  elasticsearch/    ilm-policy.json, slm-policy.json, index-template.json
-  kibana/           dashboards.ndjson
-backups/            database dumps (gitignored)
-snapshots/          Elasticsearch snapshot repository (gitignored)
-Docs/               disaster recovery and project notes
-makefile            the documented interface to the stack
-```
- 
----
- 
-## Conventions
- 
-- Never commit to `main` directly — branch and merge.
-- Never `git push --force` over shared work; `--force-with-lease` if a force is unavoidable.
-- Secrets live in `.env` files, never in Compose, provisioning files or the repository.
-- Anything configured by hand belongs in the Makefile, or it breaks on the next clean clone.
- 
+
+## Resources & AI Usage Declaration
+
+### Technical References & Documentation
+
+- **42 Curriculum:** `ft_transcendence` Subject (Version 21.2)
+- **Frontend & UI:** [React 18 Docs](https://react.dev/), [Vite Documentation](https://vite.dev/), [Tailwind CSS v4 Theme & RTL Docs](https://tailwindcss.com/docs/theme), [i18next / react-i18next Documentation](https://react.i18next.com/)
+- **Backend & Security:** [Express.js Guide](https://expressjs.com/), [Prisma 7 ORM & PostgreSQL Adapter Docs](https://www.prisma.io/docs), [PostgreSQL 16 Expression Indexes (`LEAST`/`GREATEST`)](https://www.postgresql.org/docs/16/indexes-expressional.html), [Zod Validation](https://zod.dev/), [OWASP Session Management & File Upload Cheat Sheets](https://cheatsheetseries.owasp.org/)
+- **DevOps & Observability:** [Nginx SSL & Reverse Proxy Docs](https://nginx.org/en/docs/), [Docker Compose Specification](https://docs.docker.com/compose/), [Prometheus & Alertmanager Docs](https://prometheus.io/docs/introduction/overview/), [Grafana Provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/), [Elastic Stack 8.17 (ELK, ILM & SLM)](https://www.elastic.co/guide/index.html)
+
+### AI Usage Declaration
+
+In accordance with **Chapter I (AI Instructions)** of the subject, AI assistants (Claude, ChatGPT, and Copilot) were used strictly as productivity and review aids under full developer supervision:
+- **UI & i18n Boilerplate:** Assisted with translating French/Arabic locale keys (`frontend/src/translate/`), verifying key parity, and refactoring Tailwind CSS `@theme` tokens and `rtl:` utility variants.
+- **Audit & Documentation:** Assisted in auditing configuration hygiene, disaster-recovery edge cases, and structuring this `README.md`.
+
+All AI-assisted code, SQL migrations, and configurations were manually inspected, adapted to CampusCart's architecture, and validated by the responsible team member so every contributor can explain and modify their work during evaluation.

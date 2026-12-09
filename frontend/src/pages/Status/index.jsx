@@ -11,7 +11,7 @@ export default function Status() {
     const load = () =>
       api.get('/status')
         .then(setStatus)
-        .catch(() => setStatus({}));
+        .catch((err) => setStatus({}));
 
     load();
     const id = setInterval(load, 5000);

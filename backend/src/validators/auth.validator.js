@@ -49,7 +49,18 @@ const verifyUuid = z.object({
 
 const updatePofile = z.object({
 
-  campus: z.string().trim().toUpperCase().pipe(z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"])).or(z.literal("")).optional(),
+  campus: z.preprocess(
+    (val) => {
+      if (val === undefined) return undefined;
+      if (val === null) return null;
+      if (typeof val === "string") {
+        const trimmed = val.trim().toUpperCase();
+        return trimmed === "" ? null : trimmed;
+      }
+      return val;
+    },
+    z.enum(["RABAT", "KHOURIBGA", "BENGUERIR", "TETOUAN"]).nullable().optional()
+  ),
   phone: phoneSchema,
   firstName: z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),
   lastName:  z.string().trim().min(2, "Min 2 characters").max(50, "Max 50 characters").optional(),

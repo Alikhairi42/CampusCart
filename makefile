@@ -1,7 +1,7 @@
 include .env
 export
 
-.PHONY: certs up down logs build seed clean fclean ps re install \
+.PHONY: certs up down logs build clean fclean ps re install \
         kibana-import elk-ilm elk-users restore elk-snapshots
 
 certs:
@@ -19,9 +19,6 @@ logs:
 
 build:
 	docker compose build
-
-seed:
-	docker compose exec backend node prisma/seed.js
 
 ps:
 	docker compose ps
