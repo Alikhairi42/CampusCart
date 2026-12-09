@@ -337,8 +337,9 @@ cd frontend && npm run lint
 
 ### AI Usage Declaration
 
-In accordance with **Chapter I (AI Instructions)** of the subject, AI assistants (Claude, ChatGPT, and Copilot) were used strictly as productivity and review aids under full developer supervision:
-- **UI & i18n Boilerplate:** Assisted with translating French/Arabic locale keys (`frontend/src/translate/`), verifying key parity, and refactoring Tailwind CSS `@theme` tokens and `rtl:` utility variants.
-- **Audit & Documentation:** Assisted in auditing configuration hygiene, disaster-recovery edge cases, and structuring this `README.md`.
+In accordance with **Chapter I (AI Instructions)** of the subject, AI assistants (Claude, ChatGPT, and Copilot) were used as productivity and review aids under developer supervision:
+- **UI & i18n:** Translating French/Arabic locale keys (`frontend/src/translate/`), checking key parity across the three locales, and refactoring Tailwind CSS `@theme` tokens and `rtl:` utility variants.
+- **Pre-defense audit & testing:** Running an end-to-end audit of a fresh clone: Playwright browser checks of every route in EN/FR/AR (Chrome and Firefox), API security, validation and race-condition tests, and a backup/restore drill. The AI also reported findings with file references; each finding was reviewed, and fixes were applied only after team approval.
+- **Documentation:** Structuring this `README.md`, reviewing disaster-recovery edge cases (`Docs/disaster-recovery.md`), and checking README claims against the code, lockfiles, and git history.
 
-All AI-assisted code, SQL migrations, and configurations were manually inspected, adapted to CampusCart's architecture, and validated by the responsible team member so every contributor can explain and modify their work during evaluation.
+AI was not used to generate features that the team cannot explain. Every AI suggestion (translations, CSS token refactors, configuration and documentation changes) was read, adapted to CampusCart's architecture, and tested by the responsible member, so each contributor can explain and modify their own work during evaluation.
