@@ -14,14 +14,6 @@ module.exports = [
       "no-unused-vars": "warn",
     },
   },
-    {
-      files: ["tests/**/*.js", "src/__tests__/**/*.js"],
-      languageOptions: {
-        sourceType: "commonjs",
-        globals: { ...globals.node, ...globals.jest },
-      },
-    },
-
   {
     ignores: ["node_modules/", "prisma/migrations/"],
   },

@@ -1,14 +1,31 @@
+# Dependencies & build outputs
 node_modules/
 dist/
+
+# Environment secrets
 .env
+**/.env
+
+# Logs & OS artifacts
 *.log
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*.orig
+tmp/
+
+# IDE
 .vscode/
-# generated locally, never committed
+
+# Generated TLS certs (created locally via generate-certs.sh)
 nginx/certs/*.crt
 nginx/certs/*.key
 
-# uploads created during local runs (real uploads live in a Docker volume)
-backend/uploads/backend/backup/
+# Uploads & backups (real uploads live on server/Docker volume; keep backup.sh)
+uploads/
+backend/uploads/
 backend/backup/
-backups/*.dump
+backups/
+!backups/backup.sh
 snapshots/

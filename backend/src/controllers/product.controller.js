@@ -27,7 +27,6 @@ const createProduct = async (req, res, next) => {
 
 const getProducts = async (req, res, next) => {
   try {
-    // console.log(JSON.stringify(req.query, null, 2));
     const {campus, categoryId, search, sort, page} = req.query;
     // Get products from service
     const {products, totalProducts, totalPages} = await productService.getProducts(

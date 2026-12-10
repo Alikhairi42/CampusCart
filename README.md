@@ -54,7 +54,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 
 ### Key Highlights
 
-- **Security & Privacy First:** Bcrypt-hashed passwords (cost 10), JWT stored exclusively in `HttpOnly`, `Secure`, `SameSite=Strict` cookies, magic-byte file verification (`file-type`), Zod input validation on every endpoint, and strict PostgreSQL constraints.
+- **Security & Privacy First:** Bcrypt-hashed passwords (cost 10), JWT stored exclusively in `HttpOnly`, `Secure`, `SameSite=Strict` cookies, magic-byte file verification (`file-type`), Zod validation of every route that accepts body, query, or path input (the GDPR delete/confirm routes verify the password and token in the service layer), and strict PostgreSQL constraints.
 - **Same-Origin Reverse Proxy:** Nginx serves both the static SPA and the `/api` backend on `https://localhost:8443`, eliminating CORS complexity and securing client traffic over TLS.
 - **Full Observability & DR:** Prometheus metrics, Alertmanager rules, provisioned Grafana dashboards, optional ELK stack with ILM retention + SLM log snapshots, `/status` health dashboard, and automated `pg_dump` backups with documented restore procedures.
 
@@ -69,13 +69,16 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 | **Abdelilah Ismaili Alaoui** | `abismail` | **Project Manager (PM)** & DevOps Engineer | Coordinated team schedule, risks, and integration; built Docker Compose topology, Nginx HTTPS proxy, `/api/health` & `/api/status`, `/status` UI, Prometheus/Grafana/Alertmanager monitoring, ELK log pipeline (ILM/SLM), automated backups, DR docs, CI pipeline, and Makefile. |
 | **Mohammed Laidi** | `mlaidi` | **Frontend Developer** | Built the React 18 / Vite SPA, Tailwind CSS v4 `@theme` design system and 14 reusable UI components, Marketplace search/filter UI, Profile/Friends/Modals, client-side validation, EN/FR/AR internationalization, and RTL layout mirroring. |
 
+> **Former contributor:** `yael-bar` worked with the team in October–November 2026 on an experimental Socket.IO chat prototype. The chat was not completed or kept, and no chat module is claimed; only a few lines of their frontend work remain in the final code.
+
 ---
 
 ## Project Management
 
 - **Workflow & Cadence:** Work was split by domain ownership (Auth/Users/Friends backend, Products/Uploads/GDPR/Prisma backend, React SPA/i18n/Design System frontend, and Docker/Nginx/Monitoring/Logging DevOps). The team held regular sync sessions to align API contracts, resolve cross-stack blockers (such as cookie flags, upload error codes, and status payload shapes), and review integration milestones.
-- **Version Control & Branching:** Feature development took place on dedicated branches (e.g., `feat/**`) merged into `main` via Pull Requests after peer code review.
+- **Version Control & Branching:** Feature development took place on dedicated branches (e.g., `feat/**`) merged into `main` via Pull Requests after peer code review (180+ merged PRs).
 - **Continuous Integration & Quality Gates:** Automated GitHub Actions ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)) run on every push and PR to `main`:
+  - ESLint checks across both `backend/` and `frontend/`.
   - Full Docker Compose stack build and HTTPS smoke test (`curl -fk https://localhost:8443/api/health`, `/`, `/products`).
 - **Tools & Communication:**
   - **Code & Task Tracking:** GitHub repository, branches, Pull Requests, GitHub Issues, and structured operational runbooks (`Docs/`, `docs/`).
@@ -87,11 +90,11 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 
 | Layer | Technologies | Technical Justification |
 |---|---|---|
-| **Frontend** | **React 18.3.1**, **Vite 7.3.8**, **React Router 7.18.4**, **Axios 1.22.0**, **Lucide React 1.48.0** | React provides component encapsulation and predictable unidirectional state (`AuthContext` + domain hooks). Vite delivers fast HMR in development and optimized static production bundles served directly by Nginx without Node runtime overhead. |
+| **Frontend** | **React 18.3.1**, **Vite 7.3.8**, **React Router 7.18.7**, **Axios 1.22.0**, **Lucide React 1.48.0** | React provides component encapsulation and predictable unidirectional state (`AuthContext` + domain hooks). Vite delivers fast HMR in development and optimized static production bundles served directly by Nginx without Node runtime overhead. |
 | **Styling & Design System** | **Tailwind CSS 4.3.3** (`@tailwindcss/vite`) with `@theme` design tokens | Chosen over plain CSS because Tailwind v4 compiles semantic CSS custom properties (`--color-primary-*`, `--color-neutral-*`, `--text-*`) into utility classes at build time with zero unused CSS. This prevents stylesheet sprawl, enforces consistent palette/typography across all 14 UI primitives, and simplifies RTL mirroring via logical classes (`ps-*`, `text-start`) and `rtl:` variants. |
 | **Internationalization** | **i18next 26.4.2**, **react-i18next 17.0.16**, **i18next-browser-languagedetector 8.2.1** | Enables instant client-side switching across English (`en`), French (`fr`), and Arabic (`ar`) with `localStorage` persistence, URL override (`?lng=`), automatic `dir="rtl"` / `lang` switching, and backend error-code translation. |
-| **Backend** | **Node.js 20**, **Express 4.22.3**, **Zod 4.6.5**, **bcrypt 6.0.0**, **jsonwebtoken 9.0.3**, **Multer 2.5.0**, **file-type 16.5.4**, **Nodemailer 10.6.1**, **escape-html 1.0.3** | Express enables clean middleware composition (`verifyToken` -> `upload` -> `validateFileType` -> Zod `validate` -> controller -> service -> `errorHandler`). Zod enforces strict schema parsing and strips unknown properties. Since no chat or game module is claimed, a lightweight 30-second HTTP presence heartbeat was chosen over WebSockets to avoid unnecessary socket state complexity. |
-| **Database & ORM** | **PostgreSQL 16** (`postgres:16-alpine`) + **Prisma 7.0.0** (`@prisma/client`, `@prisma/adapter-pg`) | PostgreSQL provides ACID transactions (critical for atomic GDPR deletion and `DeleteToken` consumption), strict foreign-key cascades, and expression-based unique indexes (`LEAST`/`GREATEST`) to eliminate bidirectional friendship race conditions. Prisma provides versioned SQL migrations, schema type safety, and parameterized queries preventing SQL injection. |
+| **Backend** | **Node.js 20**, **Express 4.22.3**, **Zod 4.6.7**, **bcrypt 6.0.0**, **jsonwebtoken 9.0.3**, **Multer 2.5.0**, **file-type 16.5.4**, **Nodemailer 10.6.1**, **escape-html 1.0.3** | Express enables clean middleware composition (`verifyToken` -> `upload` -> `validateFileType` -> Zod `validate` -> controller -> service -> `errorHandler`). Zod enforces strict schema parsing and strips unknown properties. Since no chat or game module is claimed, a lightweight 30-second HTTP presence heartbeat was chosen over WebSockets to avoid unnecessary socket state complexity. |
+| **Database & ORM** | **PostgreSQL 16** (`postgres:16-alpine`) + **Prisma 7.10** (CLI 7.10.1, `@prisma/client` + `@prisma/adapter-pg` 7.10.0) | PostgreSQL provides ACID transactions (critical for atomic GDPR deletion and `DeleteToken` consumption), strict foreign-key cascades, and expression-based unique indexes (`LEAST`/`GREATEST`) to eliminate bidirectional friendship race conditions. Prisma provides versioned SQL migrations, schema type safety, and parameterized queries preventing SQL injection. |
 | **Reverse Proxy & Containers** | **Docker**, **Docker Compose**, **Nginx (`nginx:alpine`)** | Single-command multi-container orchestration; Nginx terminates TLS on `:443` (`8443` host), redirects HTTP `:80` (`8080` host) to HTTPS, blocks external `/api/metrics` scraping, and hides backend/DB containers inside the private Docker network. |
 | **Monitoring & Logging** | **Prometheus v3.5.0**, **Alertmanager v0.28.1**, **Grafana 11.6.0**, **node-exporter**, **postgres-exporter**, **cAdvisor**, **ELK 8.17.0** (Elasticsearch, Logstash, Kibana), **Mailpit** | `prom-client` instruments HTTP throughput, route-normalized latency histograms, and user/product gauges. Grafana provisions dashboards automatically from code. Logstash ingests container logs over GELF UDP, parses Nginx access logs, and indexes into Elasticsearch with 7-day ILM retention backed by 30-day SLM filesystem snapshots. |
 
@@ -99,7 +102,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 
 ## Database Schema
 
-PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across 10 versioned migrations.
+PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across 11 versioned migrations.
 
 ### Entity Relationship Diagram
 
@@ -181,7 +184,7 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 | **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (406 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
 | **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`, excludes `passwordHash`) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
 | **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, hourly automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, dumps deleted once older than 8 days), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
-| **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash grok/ECS -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
+| **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash (grok parsing of Nginx access logs) -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
 
 ---
 
@@ -192,14 +195,14 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | # | Category | Module (Subject v21.2 Ref) | Type | Pts | Developer(s) | Implementation & Justification |
 |---:|---|---|---|---:|---|---|
 | 1 | Web (`IV.1`) | **Use a framework for both the frontend and backend** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | React 18 SPA (Vite + React Router) for structured client views/hooks and Express 4 MVC-layered REST API for routing, validation, and services. |
-| 2 | Web (`IV.1`) | **Use an ORM for the database** | Minor | **1** | `sel-hime` | Prisma 7 (`@prisma/client` + `@prisma/adapter-pg`) managing schema modeling, relational queries, transactions, and 10 versioned PostgreSQL migrations. |
+| 2 | Web (`IV.1`) | **Use an ORM for the database** | Minor | **1** | `sel-hime` | Prisma 7 (`@prisma/client` + `@prisma/adapter-pg`) managing schema modeling, relational queries, transactions, and 11 versioned PostgreSQL migrations. |
 | 3 | Web (`IV.1`) | **Custom-made design system** | Minor | **1** | `mlaidi` | `@theme` color/typography tokens in `App.css`, `getIconStyle` icon system (`Icon.jsx`), and 14 reusable UI primitives in `frontend/src/components/ui/` used consistently across pages. |
-| 4 | Web (`IV.1`) | **Implement advanced search functionality** | Minor | **1** | `sel-hime`, `mlaidi` | Case-insensitive keyword search (`title`/`description`), campus & category filters, price/date sorting, and 12-per-page pagination persisted in URL query params. |
+| 4 | Web (`IV.1`) | **Implement advanced search functionality** | Minor | **1** | `sel-hime`, `mlaidi` | Case-insensitive keyword search (`title`/`description`), campus & category filters, newest-first (default) and price ascending/descending sorting, and 12-per-page pagination persisted in URL query params. |
 | 5 | User Mgmt (`IV.3`) | **Standard user management and authentication** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | Secure email/password auth (bcrypt + HttpOnly JWT), profile updates, avatar upload with default fallback, public/private profile pages, friends workflow, and live online status heartbeat. |
 | 6 | A11y & i18n (`IV.2`) | **Support for multiple languages (3+ languages)** | Minor | **1** | `mlaidi` | `i18next` system with 3 complete translations (English, French, Arabic — 406 keys each), language switcher in header/mobile drawer, and translated error codes + legal pages. |
 | 7 | A11y & i18n (`IV.2`) | **Right-to-left (RTL) language support** | Minor | **1** | `mlaidi` | Selecting Arabic dynamically switches `<html dir="rtl" lang="ar">`, flips directional icons (`rtl:rotate-180`), and mirrors layout alignment/spacing across pages and modals. |
-| 8 | A11y & i18n (`IV.2`) | **Support for additional browsers** | Minor | **1** | Team | Built to Vite `'baseline-widely-available'` and standard CSS/DOM APIs for evergreen **Chrome**, **Firefox**, **Edge**, and **Safari** (note: evaluate live across Chrome, Firefox, and Edge). |
-| 9 | DevOps (`IV.7`) | **Infrastructure for log management using ELK** | Major | **2** | `abismail` | Elasticsearch, Logstash, and Kibana 8.17.0 (`elk` profile): GELF log shipping (`db`, `backend`, `nginx`), grok parsing, `xpack.security`, 7-day ILM retention, 30-day SLM snapshots, and Kibana dashboards. |
+| 8 | A11y & i18n (`IV.2`) | **Support for additional browsers** | Minor | **1** | Team | Built to Vite `'baseline-widely-available'` and standard CSS/DOM APIs. Supported: **Chrome** (required), plus **Firefox** and **Edge**; tested browsers, minimum versions, and known limitations are documented in [Browser Support & Known Limitations](#browser-support--known-limitations). |
+| 9 | DevOps (`IV.7`) | **Infrastructure for log management using ELK** | Major | **2** | `abismail` | Elasticsearch, Logstash, and Kibana 8.17.0 (`elk` profile): GELF log shipping (`db`, `backend`, `nginx`), grok parsing, `xpack.security`, 7-day ILM retention, 30-day SLM snapshots, and an imported Kibana dashboard (`monitoring/kibana/dashboards.ndjson`). |
 | 10 | DevOps (`IV.7`) | **Monitoring system with Prometheus and Grafana** | Major | **2** | `abismail` | Prometheus scraping backend `/api/metrics`, `node-exporter`, `postgres-exporter`, and `cadvisor`; Alertmanager alerting rules; and secured Grafana with auto-provisioned 9-panel dashboard. |
 | 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated hourly `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
 | 12 | Data (`IV.8`) | **GDPR compliance features** | Minor | **1** | `sel-hime`, `mlaidi` | JSON data export (`GET /api/gdpr/export`), password-verified deletion request (`DELETE /api/gdpr`), 15-min email confirmation token flow, cascading DB + disk cleanup, and confirmation emails. |
@@ -237,9 +240,10 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 
 ### Prerequisites
 
-- **Docker Engine** & **Docker Compose v2** (`docker compose`)
-- **GNU Make**, **OpenSSL**, and **cURL** (for certificate generation and ELK initialization targets)
-- **Google Chrome** (latest stable version) for browser verification
+- **Docker Engine** & **Docker Compose v2** (`docker compose`, with `up --wait` support). Tested with Docker 29.8 and Compose v5.5.
+- **GNU Make** (tested 4.4), **OpenSSL** (tested 3.5) and **cURL**, used for certificate generation and the ELK initialization targets.
+- **Google Chrome** (latest stable). **Firefox** and **Edge** are also supported; see [Browser Support & Known Limitations](#browser-support--known-limitations).
+- **Free disk space:** the full stack with ELK needs the host disk to stay **below 90% used** (Elasticsearch's default high watermark), plus about 5 GB for images.
 
 ### Setup & Single-Command Deployment
 
@@ -255,7 +259,9 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
    cp backend/.env.example backend/.env
    ```
    Edit `.env` and `backend/.env` to set strong credentials (`POSTGRES_PASSWORD`, `JWT_SECRET`, `GRAFANA_ADMIN_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `KIBANA_ENCRYPTION_KEY`, `LOGSTASH_PASSWORD`, and `SMTP_HOST=mailpit` / `SMTP_PORT=1025` for local Mailpit testing).
-   > **Note:** Keep `JWT_EXPIRES_IN=1h` without spaces around `=` in `backend/.env`.
+   > **Note:** The database password appears in **three** places and they must match: `POSTGRES_PASSWORD` and `DATABASE_URL` in `.env`, and `DATABASE_URL` (plus `DIRECT_URL`) in `backend/.env`.
+   > Generate secrets with `openssl rand -hex 32` (especially `JWT_SECRET`); never reuse a value that was ever committed.
+   > Keep `JWT_EXPIRES_IN=1h` without spaces around `=` in `backend/.env`.
 
 3. **Generate self-signed TLS certificates (required before starting Nginx):**
    ```sh
@@ -274,7 +280,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
      ```sh
      make install
      ```
-     *(Requires several GB of free host disk space so Elasticsearch stays below the 90% disk watermark; `vm.max_map_count` adjustment is not required.)*
+     *(Elasticsearch refuses to create indices when the host disk is more than 90% used. Kibana then stays unhealthy and `make install` stops, so check `df -h /` first. `vm.max_map_count` adjustment is not required.)*
 
 ### Service URLs & Ports
 
@@ -290,7 +296,23 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | `http://127.0.0.1:8025` | **Mailpit** | Localhost-only inbox capturing GDPR & Alertmanager emails |
 | `127.0.0.1:5433` | **PostgreSQL** | Localhost-only DB port (`backend` connects internally via `db:5432`) |
 
-### Useful Operations
+### Browser Support & Known Limitations
+
+| Browser | Minimum version | How it was tested |
+|---|---|---|
+| **Google Chrome** | 111+ (tested 158) | Every route in EN/FR/AR, signed in and signed out, desktop and mobile viewports, with the DevTools console checked for errors (automated with Playwright). |
+| **Mozilla Firefox** | 128+ (tested 159) | Same route and language matrix as Chrome (Playwright). No console errors; layout, RTL, and language switching behave the same. |
+| **Microsoft Edge** | 111+ | Chromium-based, same rendering and JavaScript engine as Chrome, so the Chrome results apply. |
+| **Safari** | 16.4+ | Not tested by the team, so not claimed as supported. |
+
+**Known limitations:**
+- **Older browsers:** The Tailwind CSS v4 output uses modern CSS (`oklch()` colors, `@property`, `color-mix()`), so browsers below the minimum versions above show broken styling.
+- **Self-signed certificate:** Each browser shows its own warning page. In Chrome or Edge click *Advanced → Proceed to localhost*. In Firefox click *Advanced → Accept the Risk and Continue*.
+- **Language preference in private windows:** The language choice is saved in `localStorage`, so private windows forget it when they close.
+- **GDPR export download:** `frontend/src/utils/downloadJson.js` revokes the Blob URL right after `link.click()`, so very old Firefox or Safari versions may cancel the download. Current versions download it normally.
+- **Expired sessions:** The session cookie expires after `JWT_EXPIRES_IN` (1h). After that, the next API call returns `401` and the browser logs it in the Network/Console panel as `Failed to load resource`. This is the browser's network log, not a JavaScript error, and signing in again clears it.
+
+### Useful Operations & Linting
 
 ```sh
 make backup                                        # Create a manual PostgreSQL dump in backups/
@@ -298,6 +320,10 @@ make restore BACKUP_FILE=backups/<filename>.dump   # Restore a verified dump (se
 make down                                          # Stop default stack (keeps volumes)
 make fclean                                        # Stop default stack and remove volumes
 docker compose --profile elk down -v               # Tear down including ELK containers and es_data volume
+
+# Run ESLint checks (inside backend/ or frontend/ with dependencies installed)
+cd backend && npm run lint
+cd frontend && npm run lint
 ```
 
 ---
@@ -325,8 +351,9 @@ These are documented in the [Privacy Policy](https://localhost:8443/privacypolic
 
 ### AI Usage Declaration
 
-In accordance with **Chapter I (AI Instructions)** of the subject, AI assistants (Claude, ChatGPT, and Copilot) were used strictly as productivity and review aids under full developer supervision:
-- **UI & i18n Boilerplate:** Assisted with translating French/Arabic locale keys (`frontend/src/translate/`), verifying key parity, and refactoring Tailwind CSS `@theme` tokens and `rtl:` utility variants.
-- **Audit & Documentation:** Assisted in auditing configuration hygiene, disaster-recovery edge cases, and structuring this `README.md`.
+In accordance with **Chapter I (AI Instructions)** of the subject, AI assistants (Claude, ChatGPT, and Copilot) were used as productivity and review aids under developer supervision:
+- **UI & i18n:** Translating French/Arabic locale keys (`frontend/src/translate/`), checking key parity across the three locales, and refactoring Tailwind CSS `@theme` tokens and `rtl:` utility variants.
+- **Pre-defense audit & testing:** Running an end-to-end audit of a fresh clone: Playwright browser checks of every route in EN/FR/AR (Chrome and Firefox), API security, validation and race-condition tests, and a backup/restore drill. The AI also reported findings with file references; each finding was reviewed, and fixes were applied only after team approval.
+- **Documentation:** Structuring this `README.md`, reviewing disaster-recovery edge cases (`Docs/disaster-recovery.md`), and checking README claims against the code, lockfiles, and git history.
 
-All AI-assisted code, SQL migrations, and configurations were manually inspected, adapted to CampusCart's architecture, and validated by the responsible team member so every contributor can explain and modify their work during evaluation.
+AI was not used to generate features that the team cannot explain. Every AI suggestion (translations, CSS token refactors, configuration and documentation changes) was read, adapted to CampusCart's architecture, and tested by the responsible member, so each contributor can explain and modify their own work during evaluation.

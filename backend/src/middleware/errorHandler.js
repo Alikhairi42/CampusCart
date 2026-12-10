@@ -26,6 +26,14 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     code = err.code;
     message = err.message;
+  } else if (err.code === "P2002") {
+    statusCode = 409;
+    code = "CONFLICT";
+    message = "A record with this value already exists.";
+  } else if (err.code === "P2025") {
+    statusCode = 404;
+    code = "NOT_FOUND";
+    message = "Requested resource was not found.";
   }
   res.status(statusCode).json({
     success: false,
