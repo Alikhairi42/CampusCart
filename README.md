@@ -17,6 +17,7 @@ A peer-to-peer student marketplace built for the **42 Network campuses in Morocc
 - [Modules & Point Breakdown](#modules--point-breakdown)
 - [Individual Contributions & Challenges](#individual-contributions--challenges)
 - [Instructions & Installation Guide](#instructions--installation-guide)
+- [Known Limitations](#known-limitations)
 - [Resources & AI Usage Declaration](#resources--ai-usage-declaration)
 
 ---
@@ -48,7 +49,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
    ├── Prometheus (:9090) ──(scrape /5s)──────▶ backend, node-exporter, postgres-exporter, cadvisor
    ├── Prometheus ──(alerts)──▶ Alertmanager (:9093) ──(SMTP)──▶ Mailpit (:1025 / UI :8025)
    ├── Grafana (:3001) ──▶ Provisioned Prometheus datasource & 9-panel backend overview
-   └── db-backup ──(daily pg_dump -F c)──▶ ./backups/*.dump (7-day retention)
+   └── db-backup ──(hourly pg_dump -F c)──▶ ./backups/*.dump (deleted once older than 8 days)
 ```
 
 ### Key Highlights
@@ -75,12 +76,12 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 ## Project Management
 
 - **Workflow & Cadence:** Work was split by domain ownership (Auth/Users/Friends backend, Products/Uploads/GDPR/Prisma backend, React SPA/i18n/Design System frontend, and Docker/Nginx/Monitoring/Logging DevOps). The team held regular sync sessions to align API contracts, resolve cross-stack blockers (such as cookie flags, upload error codes, and status payload shapes), and review integration milestones.
-- **Version Control & Branching:** Feature development took place on dedicated branches (e.g., `feat/**`) merged into `main` via Pull Requests (180+ merged PRs).
+- **Version Control & Branching:** Feature development took place on dedicated branches (e.g., `feat/**`) merged into `main` via Pull Requests after peer code review (180+ merged PRs).
 - **Continuous Integration & Quality Gates:** Automated GitHub Actions ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)) run on every push and PR to `main`:
   - ESLint checks across both `backend/` and `frontend/`.
   - Full Docker Compose stack build and HTTPS smoke test (`curl -fk https://localhost:8443/api/health`, `/`, `/products`).
 - **Tools & Communication:**
-  - **Code & Task Tracking:** GitHub repository, branches, Pull Requests, GitHub Issues, and structured operational runbooks (`Docs/`).
+  - **Code & Task Tracking:** GitHub repository, branches, Pull Requests, GitHub Issues, and structured operational runbooks (`Docs/`, `docs/`).
   - **Communication:** Discord for daily async coordination and code review discussions, paired with in-person campus syncs.
 
 ---
@@ -180,9 +181,9 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 | **Marketplace Search, Filter, Sort & Pagination** | `sel-hime`, `mlaidi` | Debounced full-text search across title and description (`mode: "insensitive"`), campus filter (`RABAT`, `KHOURIBGA`, `BENGUERIR`, `TETOUAN`), category pills, sorting (`Default`, `price_asc`, `price_desc`), and 12-item pagination synchronized with URL query parameters (`useSearchParams`). |
 | **Listings & Image Upload Pipeline** | `sel-hime`, `mlaidi` | Authenticated listing creation (`POST /api/products`) supporting up to 6 images (`JPEG`, `PNG`, `WebP`, max 5 MB each) verified via MIME type and `file-type` magic bytes, with automatic orphan cleanup on validation/DB failure and image deletion on listing removal (`DELETE /api/products/:id`). |
 | **Design System & Reusable UI Kit** | `mlaidi` | Tailwind v4 `@theme` palette (`primary`, `neutral`, `success`, `danger`, `warning`) and typography tokens (`display`, `title`, `body`, `caption`), centralized icon sizing/tones (`Icon.jsx`), and 14 reusable components (`Button`, `Card`, `Modal`, `FormField`, `Select`, `Textarea`, `Checkbox`, `Badge`, `Avatar`, `FilterPill`, `FormError`, `EmptyState`, `AuthCardLayout`, `Pagination`). |
-| **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (318 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
+| **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (406 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
 | **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`, excludes `passwordHash`) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
-| **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, daily automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, 7-day retention), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
+| **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, hourly automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, dumps deleted once older than 8 days), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
 | **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash (grok parsing of Nginx access logs) -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
 
 ---
@@ -198,12 +199,12 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | 3 | Web (`IV.1`) | **Custom-made design system** | Minor | **1** | `mlaidi` | `@theme` color/typography tokens in `App.css`, `getIconStyle` icon system (`Icon.jsx`), and 14 reusable UI primitives in `frontend/src/components/ui/` used consistently across pages. |
 | 4 | Web (`IV.1`) | **Implement advanced search functionality** | Minor | **1** | `sel-hime`, `mlaidi` | Case-insensitive keyword search (`title`/`description`), campus & category filters, newest-first (default) and price ascending/descending sorting, and 12-per-page pagination persisted in URL query params. |
 | 5 | User Mgmt (`IV.3`) | **Standard user management and authentication** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | Secure email/password auth (bcrypt + HttpOnly JWT), profile updates, avatar upload with default fallback, public/private profile pages, friends workflow, and live online status heartbeat. |
-| 6 | A11y & i18n (`IV.2`) | **Support for multiple languages (3+ languages)** | Minor | **1** | `mlaidi` | `i18next` system with 3 complete translations (English, French, Arabic — 318 keys each), language switcher in header/mobile drawer, and translated error codes + legal pages. |
+| 6 | A11y & i18n (`IV.2`) | **Support for multiple languages (3+ languages)** | Minor | **1** | `mlaidi` | `i18next` system with 3 complete translations (English, French, Arabic — 406 keys each), language switcher in header/mobile drawer, and translated error codes + legal pages. |
 | 7 | A11y & i18n (`IV.2`) | **Right-to-left (RTL) language support** | Minor | **1** | `mlaidi` | Selecting Arabic dynamically switches `<html dir="rtl" lang="ar">`, flips directional icons (`rtl:rotate-180`), and mirrors layout alignment/spacing across pages and modals. |
 | 8 | A11y & i18n (`IV.2`) | **Support for additional browsers** | Minor | **1** | Team | Built to Vite `'baseline-widely-available'` and standard CSS/DOM APIs. Supported: **Chrome** (required), plus **Firefox** and **Edge**; tested browsers, minimum versions, and known limitations are documented in [Browser Support & Known Limitations](#browser-support--known-limitations). |
 | 9 | DevOps (`IV.7`) | **Infrastructure for log management using ELK** | Major | **2** | `abismail` | Elasticsearch, Logstash, and Kibana 8.17.0 (`elk` profile): GELF log shipping (`db`, `backend`, `nginx`), grok parsing, `xpack.security`, 7-day ILM retention, 30-day SLM snapshots, and an imported Kibana dashboard (`monitoring/kibana/dashboards.ndjson`). |
 | 10 | DevOps (`IV.7`) | **Monitoring system with Prometheus and Grafana** | Major | **2** | `abismail` | Prometheus scraping backend `/api/metrics`, `node-exporter`, `postgres-exporter`, and `cadvisor`; Alertmanager alerting rules; and secured Grafana with auto-provisioned 9-panel dashboard. |
-| 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated daily `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
+| 11 | DevOps (`IV.7`) | **Health check, status page, automated backups & DR** | Minor | **1** | `abismail` | Docker healthchecks, `/api/health`, `/api/status` DB ping, live `/status` UI, automated hourly `pg_dump` container (`backups/backup.sh`), `make backup`/`restore`, and DR runbook. |
 | 12 | Data (`IV.8`) | **GDPR compliance features** | Minor | **1** | `sel-hime`, `mlaidi` | JSON data export (`GET /api/gdpr/export`), password-verified deletion request (`DELETE /api/gdpr`), 15-min email confirmation token flow, cascading DB + disk cleanup, and confirmation emails. |
 | | | **TOTAL** | **4M + 8m** | **16** | | **16 points (14 mandatory + 2 buffer)** |
 
@@ -216,7 +217,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 ### Abdelali Khairi (`a-khairi`) — Product Owner & Backend Developer
 - **Contributions:** Structured the Express route/validator/controller/service architecture; implemented registration, login, logout, HttpOnly/Secure/SameSite JWT cookies, and `verifyToken` middleware; built public/private user profile APIs, presence heartbeat (`presence.service.js`, `presence.routes.js`), and the complete friendship domain (`friends.routes.js`, `friend.controller.js`, `friend.service.js`, `friends.model.js`).
 - **Challenges & Solutions:**
-  - *Bidirectional Friendship Race Condition:* Concurrent `POST /api/friends/requests` calls from User A → B and User B → A could bypass application-level `checkship()` checks and insert two opposing rows when only `@@unique([requesterId, addresseeId])` existed. Solved by adding a PostgreSQL functional unique index `friendships_unordered_pair_key` on `(LEAST("requester_id", "addressee_id"), GREATEST("requester_id", "addressee_id"))` and catching Prisma `P2002` to return HTTP `409 Conflict`.
+  - *Bidirectional Friendship Race Condition:* Concurrent `POST /api/friends/requests` calls from User A → B and User B → A could bypass application-level `checkship()` checks and insert two opposing rows when only `@@unique([requesterId, addresseeId])` existed. Solved by adding a PostgreSQL functional unique index `friendships_unordered_pair_key` on `(LEAST("requester_id", "addressee_id"), GREATEST("requester_id", "addressee_id"))` (deduplicating pre-existing pairs first) and catching Prisma `P2002` to return HTTP `409 Conflict`.
 
 ### Salah-Eddine El Himeur (`sel-hime`) — Technical Lead & Backend Developer
 - **Contributions:** Authored and maintained the Prisma 7 schema (`schema.prisma`), `@prisma/adapter-pg` setup, migrations, and category initializer (`add_category.js`); built product CRUD, search/filter/sort/pagination (`product.service.js`, `product.validator.js`); implemented Multer + `file-type` magic-byte upload validation (`upload.js`), `deleteUploadedFiles.js`, centralized `errorHandler.js`; and implemented GDPR export, SHA-256 delete tokens, HTML confirmation endpoints, and Nodemailer notifications (`gdpr.service.js`, `gdpr.controller.js`).
@@ -229,7 +230,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
   - *Silent Backup Failures & Log Retention Ordering:* Early `pg_dump` failures under `set -e` left empty `.dump` files that could wipe data on restore, and Logstash created indices before ILM/SLM policies existed. Solved by writing dumps to `*.tmp` and atomically renaming with `mv` only on exit 0, adding pre-restore row inspection to the DR runbook, ordering `make install` to run `elk-snapshots` before `elk-ilm` (`wait_for_snapshot`), and blocking case-insensitive `/api/metrics` leaks with `location ~* ^/api/+metrics`.
 
 ### Mohammed Laidi (`mlaidi`) — Frontend Developer
-- **Contributions:** Built the React 18 SPA (`frontend/src/`) including Marketplace, Profile, Public Profile, Friends, SignIn, SignUp, Status, Privacy Policy, and Terms of Service pages; crafted the `@theme` design system tokens (`App.css`) and 14 reusable UI primitives (`components/ui/`); built URL-synced filtering/pagination, optimistic friend actions with rollback, GDPR export/deletion modals, client upload validation, and EN/FR/AR i18n (`318` keys per locale) with RTL mirroring.
+- **Contributions:** Built the React 18 SPA (`frontend/src/`) including Marketplace, Profile, Public Profile, Friends, SignIn, SignUp, Status, Privacy Policy, and Terms of Service pages; crafted the `@theme` design system tokens (`App.css`) and 14 reusable UI primitives (`components/ui/`); built URL-synced filtering/pagination, optimistic friend actions with rollback, GDPR export/deletion modals, client upload validation, and EN/FR/AR i18n (`406` keys per locale) with RTL mirroring.
 - **Challenges & Solutions:**
   - *Seamless LTR/RTL Mirroring & Preventing 401 Console Noise:* Unauthenticated visitors calling `/auth/me` on mount generated noisy `401` errors in Chrome DevTools, and Arabic mode required mirroring asymmetrical spacing/icons without reloading. Solved by storing a non-sensitive `campuscart_has_session` hint in `localStorage` to skip `/auth/me` when signed out, wiring `i18n.on('languageChanged')` to toggle `document.documentElement.dir`, and auditing all layout utilities with `rtl:` counterparts and `rtl:rotate-180` directional icons.
 
@@ -291,6 +292,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | `http://127.0.0.1:9090` | **Prometheus** | Localhost-only metrics & alerts UI |
 | `http://127.0.0.1:9093` | **Alertmanager** | Localhost-only alert routing |
 | `http://127.0.0.1:5601` | **Kibana** *(ELK profile)* | Localhost-only; user `elastic`, password from `ELASTIC_PASSWORD` |
+| `http://127.0.0.1:8085` | **cAdvisor** | Localhost-only container resource metrics |
 | `http://127.0.0.1:8025` | **Mailpit** | Localhost-only inbox capturing GDPR & Alertmanager emails |
 | `127.0.0.1:5433` | **PostgreSQL** | Localhost-only DB port (`backend` connects internally via `db:5432`) |
 
@@ -323,6 +325,18 @@ docker compose --profile elk down -v               # Tear down including ELK con
 cd backend && npm run lint
 cd frontend && npm run lint
 ```
+
+---
+
+## Known Limitations
+
+These are documented in the [Privacy Policy](https://localhost:8443/privacypolicy) as well:
+
+- **GDPR export is incomplete:** `GET /api/gdpr/export` does not include friendships, the last-seen timestamp, `updated_at`, or the history of past export/deletion requests.
+- **Email and username are immutable from the UI:** `PUT /api/users/me` only accepts first/last name, phone, campus, bio and avatar.
+- **Uploaded images are public by URL:** `/uploads/*` is served without authentication; a file stays reachable until its listing or the owner's account is deleted.
+- **Backups and log snapshots are unencrypted and on-host:** `./backups/*.dump` (deleted once older than 8 days) and the Elasticsearch SLM snapshots in `./snapshots` (30-day retention) live on the same machine, with no off-site copy. Uploaded images are not backed up.
+- **Self-signed TLS certificate:** browsers show a certificate warning; traffic is still encrypted.
 
 ---
 

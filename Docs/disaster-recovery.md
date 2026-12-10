@@ -7,9 +7,9 @@ Uploaded files in `backend/uploads/` are not backed up.
 ## How
 The `db-backup` container runs `backups/backup.sh`:
 
-- waits 60 s after the container starts (to let migrations run first; it does not check that they did), then dumps once every 24 h;
+- waits 60 s after the container starts (to let migrations run first; it does not check that they did), then dumps once every hour;
 - writes to `campuscart-YYYY-MM-DD-HHMMSS.dump.tmp` and renames it to `campuscart-YYYY-MM-DD-HHMMSS.dump` only if `pg_dump` succeeds;
-- on failure, deletes the `.tmp`, logs `backup FAILED` and tries again on the next cycle (24 h later); the container keeps running;
+- on failure, deletes the `.tmp`, logs `backup FAILED` and tries again on the next cycle (1 h later); the container keeps running;
 - deletes `*.dump` files older than 7 days in `./backups/`, including `manual-*.dump`.
 
 `make backup` writes a manual dump to `backups/manual-YYYY-MM-DD-HHMMSS.dump`.
