@@ -7,6 +7,7 @@ const FindUniqueUser = async (where) => {
   });
 };
 
+//edite by salah
 const findUserById = async(id) =>{
     return await prisma.user.findUnique({
       where: {id},
@@ -28,8 +29,8 @@ const createUser = async (userData) => {
       passwordHash: userData.hashedPassword,
       firstName: userData.firstName,
       lastName: userData.lastName,
-      phone: userData.phone || null,
-      gdprConsentAt: userData.gdprConsent ? new Date() : null,
+      phone: userData.phone,
+      gdprConsentAt: new Date(),
       avatarUrl : userData.avatarUrl
     },
   });

@@ -22,7 +22,11 @@ const setUserPresence = async (userId, isOnline) => {
   }
 };
 
-const isUserOnline = ( lastSeenAt ) =>
-  Boolean(lastSeenAt && lastSeenAt.getTime() > Date.now() - PRESENCE_TIMEOUT_MS);
+const isUserOnline = (lastSeenAt) => {
+  if (!lastSeenAt) {
+    return false;
+  }
 
+  return lastSeenAt.getTime() > Date.now() - PRESENCE_TIMEOUT_MS;
+};
 module.exports = { setUserPresence, isUserOnline };
