@@ -99,6 +99,15 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateUserProducts = (updater) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const currentProducts = Array.isArray(prev.products) ? prev.products : [];
+      const nextProducts = typeof updater === 'function' ? updater(currentProducts) : updater;
+      return { ...prev, products: nextProducts };
+    });
+  };
+
   const deleteAccount = async (password) => {
     try {
       const res = await api.delete('/gdpr', { data: { password } });
@@ -117,6 +126,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateProfile,
+        updateUserProducts,
         deleteAccount,
       }}
     >
