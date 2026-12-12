@@ -1,7 +1,7 @@
 const multer = require("multer");
 const AppError = require("../utils/AppError");
 //===============this is salah's part===========================================
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res) => {
   let statusCode = 500;
   let code = "INTERNAL_SERVER_ERROR";
   let message = "An unexpected error occurred. Please try again.";

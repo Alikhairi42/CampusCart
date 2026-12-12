@@ -1,6 +1,5 @@
 const userService = require("../services/user.service");
 const {isUserOnline} =  require("../services/presence.service");
-const AppError = require("../utils/AppError");
 
 //===============this is ali's part===========================================
 
