@@ -13,7 +13,6 @@ datasource db {
 enum FriendshipStatus {
   PENDING
   ACCEPTED
-  BLOCKED
 }
 
 enum GdprRequestType {
@@ -47,12 +46,12 @@ enum Campus {
     lastName          String    @map("last_name") @db.VarChar(50)
     avatarUrl         String?   @map("avatar_url") @db.VarChar(500)
     bio               String?
-    phone             String?   @db.VarChar(20)
+    phone             String    @db.VarChar(20)
     campus            Campus?
-    lastSeenAt        DateTime? @map("last_seen_at") @db.Timestamptz
-    gdprConsentAt     DateTime? @map("gdpr_consent_at") @db.Timestamptz
-    createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
-    updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+    lastSeenAt        DateTime? @map("last_seen_at")
+    gdprConsentAt     DateTime? @map("gdpr_consent_at")
+    createdAt         DateTime  @default(now()) @map("created_at")
+    updatedAt         DateTime  @updatedAt @map("updated_at")
 
     products                 Product[]                 @relation("SellerProducts")
     friendshipsSent          Friendship[]              @relation("Requester")
@@ -79,8 +78,8 @@ model Product {
   description String
   price       Decimal       @db.Decimal(10, 2)
   location    Campus?
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
 
   seller               User                  @relation("SellerProducts", fields: [sellerId], references: [id], onDelete: Cascade)
   category             Category              @relation(fields: [categoryId], references: [id])
@@ -95,7 +94,7 @@ model ProductImage {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   productId String   @map("product_id") @db.Uuid
   url       String   @db.VarChar(500)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at")
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -107,8 +106,8 @@ model Friendship {
   requesterId String           @map("requester_id") @db.Uuid
   addresseeId String           @map("addressee_id") @db.Uuid
   status      FriendshipStatus @default(PENDING)
-  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
 
   requester User @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
   addressee User @relation("Addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
@@ -123,8 +122,8 @@ model GdprRequest {
   userId      String?            @map("user_id") @db.Uuid
   requestType GdprRequestType   @map("request_type")
   status      GdprRequestStatus @default(PENDING)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  completedAt DateTime?         @map("completed_at") @db.Timestamptz
+  createdAt   DateTime          @default(now()) @map("created_at")
+  completedAt DateTime?         @map("completed_at")
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
