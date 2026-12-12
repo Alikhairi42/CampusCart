@@ -1,22 +1,22 @@
-import { useState, useEffect } from 'react';
-import { parseApiError } from '../../context';
+import { useMemo } from 'react';
+import { useAuth, parseApiError } from '../../context';
 import { api } from '../../api';
 import usePublicProfile from './usePublicProfile';
 
 export default function useProfileData({ id, currentUser }) {
-  const [myListings, setMyListings] = useState(() => currentUser?.products || []);
-
+  const { updateUserProducts } = useAuth() || {};
   const publicState = usePublicProfile(id, currentUser?.id);
 
-  useEffect(() => {
-    if (currentUser?.products) setMyListings(currentUser.products);
-  }, [currentUser?.products]);
+  const myListings = useMemo(
+    () => (Array.isArray(currentUser?.products) ? currentUser.products : []),
+    [currentUser?.products]
+  );
 
   const handleSaveProduct = async (p) => {
     try {
       const res = await api.post('/products', p);
       const newProd = res?.data;
-      if (newProd) setMyListings((prev) => [newProd, ...prev]);
+      if (newProd) updateUserProducts?.((prev) => [newProd, ...prev]);
       return { success: true, data: newProd };
     } catch (err) {
       return parseApiError(err);
@@ -27,7 +27,7 @@ export default function useProfileData({ id, currentUser }) {
     if (!listingId) return;
     try {
       await api.delete(`/products/${listingId}`);
-      setMyListings((prev) => prev.filter((item) => item.id !== listingId));
+      updateUserProducts?.((prev) => prev.filter((item) => item.id !== listingId));
     } catch {
       // network error
     }
