@@ -49,7 +49,7 @@ enum Campus {
     phone             String    @db.VarChar(20)
     campus            Campus?
     lastSeenAt        DateTime? @map("last_seen_at")
-    gdprConsentAt     DateTime? @map("gdpr_consent_at")
+    gdprConsentAt     DateTime @map("gdpr_consent_at")
     createdAt         DateTime  @default(now()) @map("created_at")
     updatedAt         DateTime  @updatedAt @map("updated_at")
 
@@ -64,7 +64,6 @@ enum Campus {
 model Category {
   id       Int      @id @default(autoincrement())
   name     String   @unique @db.VarChar(50)
-  icon     String?  @db.VarChar(50)
   products Product[]
 
   @@map("categories")
@@ -77,7 +76,7 @@ model Product {
   title       String        @db.VarChar(120)
   description String
   price       Decimal       @db.Decimal(10, 2)
-  location    Campus?
+  location    Campus
   createdAt   DateTime      @default(now()) @map("created_at")
   updatedAt   DateTime      @updatedAt @map("updated_at")
 

@@ -49,22 +49,6 @@ const deleteuser = async (id) => {
   await prisma.user.delete({ where: { id: id } });
 };
 
-const saveDeleteToken = async (id, token, expiresAt) => {
-  await prisma.deleteToken.upsert({
-    where: {
-      userId: id,
-    },
-    create: {
-      userId: id,
-      token: token,
-      expiresAt: expiresAt,
-    },
-    update: {
-      token: token,
-      expiresAt: expiresAt,
-    },
-  });
-};
 
 const createDeleteRequest = async (id, token, expiresAt) =>
   prisma.$transaction(async (tx) => {
@@ -162,7 +146,6 @@ module.exports = {
   creategdprrequest,
   findFullUserData,
   deleteuser,
-  saveDeleteToken,
   createDeleteRequest,
   failDeleteRequest,
   deleteToken,

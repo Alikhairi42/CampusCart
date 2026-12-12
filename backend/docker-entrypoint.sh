@@ -5,7 +5,7 @@ if [ -f "prisma/schema.prisma" ]; then
   echo "Running Prisma migrations..."
   npx prisma migrate deploy
 else
-  echo "No prisma/schema.prisma yet — skipping migrations/seed (placeholder mode)."
+  echo "No prisma/schema.prisma yet — skipping migrations."
 fi
 
 echo "Initializing categories..."
