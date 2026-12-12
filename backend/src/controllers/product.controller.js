@@ -1,5 +1,6 @@
 const productService = require("../services/product.service");
 
+//===============this is salah's part===========================================
 
 const createProduct = async (req, res, next) => {
   try {

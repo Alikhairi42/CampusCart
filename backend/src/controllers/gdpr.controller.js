@@ -1,6 +1,7 @@
 const gdprService = require("../services/gdpr.service");
 const escapeHtml = require("escape-html");
 const AppError = require("../utils/AppError");
+//===============this is salah's part===========================================
 
 const cookieOptions = {
   httpOnly: true,
