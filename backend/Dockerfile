@@ -15,8 +15,8 @@ COPY . .
 # The real database URLs are provided through environment variables when
 # the container starts, and migrations run against the live database
 # in docker-entrypoint.sh
-RUN DATABASE_URL="postgresql://placeholder:placeholder@db:5432/placeholder?schema=public"\
-    DIRECT_URL="postgresql://placeholder:placeholder@localhost:5433/placeholder?schema=public"\
+RUN DATABASE_URL="postgresql://placeholder:placeholder@db:5432/placeholder"\
+    DIRECT_URL="postgresql://placeholder:placeholder@localhost:5433/placeholder"\
     ./node_modules/.bin/prisma generate
 
 RUN chmod +x ./docker-entrypoint.sh
