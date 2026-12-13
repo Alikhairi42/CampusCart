@@ -45,9 +45,6 @@ const findFullUserData = async (id) => {
   });
 };
 
-const deleteuser = async (id) => {
-  await prisma.user.delete({ where: { id: id } });
-};
 
 
 const createDeleteRequest = async (id, token, expiresAt) =>
@@ -99,9 +96,6 @@ const gettoken = async (token) => {
   return await prisma.deleteToken.findUnique({ where: { token: token } });
 };
 
-const deleteToken = async (token) => {
-  await prisma.deleteToken.delete({ where: { token: token } });
-};
 
 
 const getUserImages = async (userId) => {
@@ -145,10 +139,8 @@ const completeDelete = async (userId, token) =>
 module.exports = {
   creategdprrequest,
   findFullUserData,
-  deleteuser,
   createDeleteRequest,
   failDeleteRequest,
-  deleteToken,
   gettoken,
   getUserImages,
   completeDelete

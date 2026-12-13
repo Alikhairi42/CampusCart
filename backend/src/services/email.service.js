@@ -60,4 +60,4 @@ const sendDataExportEmail = async (to, name) => {
   );
 };
 
-module.exports = {sendEmail, sendDeletionLinkEmail, sendDeletionEmail, sendDataExportEmail}
+module.exports = {sendDeletionLinkEmail, sendDeletionEmail, sendDataExportEmail}
