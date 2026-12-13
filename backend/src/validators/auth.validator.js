@@ -12,6 +12,7 @@ const registerSchema = z.object({
   email: z.string().trim().email("Invalid email format").toLowerCase(),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
+    .max(50, "Password must be at most 50 characters")
     .regex(/[A-Z]/, "Must contain an uppercase letter")
     .regex(/[0-9]/, "Must contain a number"),
   
