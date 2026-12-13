@@ -2,32 +2,32 @@ include .env
 export
 
 .PHONY: certs up down logs build clean fclean ps re install \
-        kibana-import elk-ilm elk-users restore elk-snapshots
+        kibana-import elk-ilm elk-users restore elk-snapshots \
+		backup ci
 
 certs:
-	sh nginx/certs/generate-certs.sh
+	@test -f  nginx/certs/*.crt || sh nginx/certs/generate-certs.sh
 
 up: certs
 	docker compose up --build -d  --wait
 	docker compose restart nginx
 
 down:
-	docker compose down
+	docker compose --profile elk down
 
 logs:
-	docker compose logs -f
-
+	docker compose --profile elk logs -f
 build:
 	docker compose build
 
 ps:
-	docker compose ps
+	docker compose --profile elk ps
 
 ci: certs up
 
 # Full reset: stop containers AND wipe the db volume
 clean:
-	docker compose down
+	docker compose --profile elk down
 
 fclean:
 	docker compose --profile elk down -v

@@ -22,9 +22,9 @@ const  usersTotal = new client.Gauge({
 
 async function updateBusinessMetrics() {
   try {
-    const n_prod  = await prisma.product.count(); // we do count the number of  product in  the db
+    const n_prod  = await prisma.product.count(); 
     const n_user = await prisma.user.count();
-    productsTotal.set(n_prod); // we set it in our  object 
+    productsTotal.set(n_prod);
     usersTotal.set(n_user);
   }
   catch(err){
