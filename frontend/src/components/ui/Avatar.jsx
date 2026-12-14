@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { User } from 'lucide-react';
-import { isDefaultAvatar } from '../../utils/avatar';
 import { getIconStyle } from './Icon';
 
 export default function Avatar({
@@ -12,9 +11,11 @@ export default function Avatar({
 }) {
   const [hasError, setHasError] = useState(false);
 
+  const cleanSrc = typeof src === 'string' ? src.trim() : '';
+
   useEffect(() => {
     setHasError(false);
-  }, [src]);
+  }, [cleanSrc]);
 
   const sizeClasses = {
     xs: 'w-6 h-6',
@@ -25,7 +26,7 @@ export default function Avatar({
     '2xl': 'w-28 h-28',
   };
 
-  const showCustomImage = Boolean(src && !isDefaultAvatar(src) && !hasError);
+  const showCustomImage = Boolean(cleanSrc && !hasError);
 
   return (
     <div className={`relative inline-block shrink-0 rounded-full ${className}`}>
@@ -36,7 +37,7 @@ export default function Avatar({
       >
         {showCustomImage ? (
           <img
-            src={src}
+            src={cleanSrc}
             alt={alt}
             onError={() => setHasError(true)}
             className="w-full h-full object-cover rounded-full"
