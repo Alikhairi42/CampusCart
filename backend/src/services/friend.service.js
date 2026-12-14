@@ -6,7 +6,7 @@ const friendModul = require("../../prisma/models/friends.model");
 const sendFriendRequest = async(requesterId, addresseeId) =>{
 
     if(requesterId === addresseeId){
-        throw new AppError("You cannot send a friend request to yourself", 400, "CANNOT_FRIEND_SELF");
+        throw new AppError("You cannot send a friend request to yourself", 422, "CANNOT_FRIEND_SELF");
     }
 
     const targetUser = await userModel.findUserById(addresseeId)
