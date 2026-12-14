@@ -11,7 +11,7 @@ const getPublicProfile = async (userId) => {
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
   }
-  return { ...user, isOnline: isUserOnline(user.lastSeenAt) };
+  return user;
 };
 //====================this part edite by salah in avatar lines===================================
 const delete_avatar = async (url) =>{
