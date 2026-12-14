@@ -4,9 +4,7 @@ const { z } = require("zod");
 
 const phoneSchema = z.string()
   .trim()
-  .regex(/^\d{10,15}$/, "Phone number must contain 10 to 15 digits")
-  .optional()
-  .or(z.literal(""));
+  .regex(/^\d{10,15}$/, "Phone number must contain 10 to 15 digits");
 
 const registerSchema = z.object({
   email: z.string().trim().email("Invalid email format").toLowerCase(),
@@ -52,11 +50,10 @@ const updatePofile = z.object({
 
   campus: z.preprocess(
     (val) => {
-      if (val === undefined) return undefined;
-      if (val === null) return null;
       if (typeof val === "string") {
         const trimmed = val.trim().toUpperCase();
-        return trimmed === "" ? null : trimmed;
+      if (trimmed === "")
+          return null;
       }
       return val;
     },

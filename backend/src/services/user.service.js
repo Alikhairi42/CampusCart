@@ -15,7 +15,7 @@ const getPublicProfile = async (userId) => {
   {
   product.price = Number(product.price);
   }
-  return { ...user, isOnline: isUserOnline(user.lastSeenAt) };
+  return user;
 };
 //====================this part edite by salah in avatar lines===================================
 const delete_avatar = async (url) =>{
@@ -77,9 +77,6 @@ const updateMyProfile = async (userId, updateData, uploadedAvatarPath) => {
       updateData.avatarUrl = null;
     } else if (!updateData.avatarUrl) {
       delete updateData.avatarUrl;
-    }
-    if (updateData.campus === "") {
-      updateData.campus = null;
     }
     const updated_user = await userModel.updateUser(userId, updateData);
     if (oldavatarUrl && (removeAvatar || updateData.avatarUrl)) {
