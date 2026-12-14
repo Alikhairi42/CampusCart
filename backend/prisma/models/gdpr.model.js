@@ -1,5 +1,5 @@
 const prisma = require("../../src/config/prisma");
-
+//===============this is salah's part===========================================
 const creategdprrequest = async (id, requestType, Status) => {
   await prisma.gdprRequest.create({
     data: {

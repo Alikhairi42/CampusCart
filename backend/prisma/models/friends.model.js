@@ -1,6 +1,6 @@
 const prisma = require("../../src/config/prisma");
 const {isUserOnline} =  require("../../src/services/presence.service");
-
+//===============this is ali's part===========================================
 
 const checkship = async(sender, recv)=>{
   const check = await prisma.friendship.findFirst({
