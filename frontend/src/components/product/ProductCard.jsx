@@ -10,8 +10,8 @@ export default function ProductCard({ product, onSelect, onDelete }) {
   const firstImage = product.images?.[0]?.url;
   const priceText =
     typeof product.price === 'number'
-      ? `$${product.price.toFixed(2)}`
-      : product.price || '$0.00';
+      ? `${product.price.toFixed(2)} MAD`
+      : product.price || '0.00 MAD';
 
   const cardBody = (
     <>
@@ -53,9 +53,8 @@ export default function ProductCard({ product, onSelect, onDelete }) {
         <button
           type="button"
           onClick={() => onSelect(product)}
-          className={`w-full text-left rtl:text-right flex flex-col flex-grow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset ${
-            onDelete ? 'rounded-t-3xl' : 'rounded-3xl'
-          }`}
+          className={`w-full text-left rtl:text-right flex flex-col flex-grow cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset ${onDelete ? 'rounded-t-3xl' : 'rounded-3xl'
+            }`}
         >
           {cardBody}
         </button>
