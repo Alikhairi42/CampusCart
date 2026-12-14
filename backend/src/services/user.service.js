@@ -74,9 +74,6 @@ const updateMyProfile = async (userId, updateData, uploadedAvatarPath) => {
     } else if (!updateData.avatarUrl) {
       delete updateData.avatarUrl;
     }
-    if (updateData.campus === "") {
-      updateData.campus = null;
-    }
     const updated_user = await userModel.updateUser(userId, updateData);
     if (oldavatarUrl && (removeAvatar || updateData.avatarUrl)) {
       //here we are deleting the old avatar if the user requested to remove it or if they uploaded a new one
