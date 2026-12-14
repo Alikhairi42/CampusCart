@@ -35,6 +35,9 @@ const errorHandler = (err, req, res, next) => {
     code = "NOT_FOUND";
     message = "Requested resource was not found.";
   }
+  if (statusCode >= 500) {
+    console.error(`[${req.method} ${req.path}]`, err);
+  }
   res.status(statusCode).json({
     success: false,
     message,

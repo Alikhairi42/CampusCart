@@ -10,13 +10,11 @@ const productRoutes =  require("./routes/products.routes");
 const categoryRoutes = require("./routes/category.routes");
 const friendRoutes = require("./routes/friends.routes.js");
 const presenceRoutes = require("./routes/presence.routes");
-const helmet = require("helmet");
 const path = require("path");
 
 const app = express();
-app.use(helmet());
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(metricsMiddleware);

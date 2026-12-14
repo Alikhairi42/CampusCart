@@ -277,7 +277,7 @@
       "s7Title": "7. Your rights",
       "s7Intro": "You can exercise your GDPR rights directly from Account Settings on your profile page:",
       "s7AccessTitle": "Right of access and portability",
-      "s7AccessText": "You can download a copy of your account data as a JSON file at any time. The export includes your profile fields and your listings with image references (excluding password hashes).",
+      "s7AccessText": "You can download a copy of your account data as a JSON file at any time. The export includes your profile fields, your listings with image references, your friendships (showing only the other person's ID and username), and the history of your data export and deletion requests (excluding password hashes and security tokens).",
       "s7RectTitle": "Right to rectification",
       "s7RectText": "You can edit your profile and manage your listings directly in the application at any time.",
       "s7EraseTitle": "Right to erasure",

@@ -277,7 +277,7 @@
       "s7Title": "7. Vos droits",
       "s7Intro": "Vous pouvez exercer vos droits RGPD directement depuis Paramètres du compte sur votre page de profil :",
       "s7AccessTitle": "Droit d'accès et de portabilité",
-      "s7AccessText": "Vous pouvez télécharger une copie de vos données de compte au format JSON à tout moment. L'export inclut les champs de votre profil et vos annonces avec leurs références d'images (hors hash de mot de passe).",
+      "s7AccessText": "Vous pouvez télécharger une copie de vos données de compte au format JSON à tout moment. L'export inclut les champs de votre profil, vos annonces avec leurs références d'images, vos relations d'amitié (avec uniquement l'identifiant et le nom d'utilisateur de l'autre personne) et l'historique de vos demandes d'export et de suppression de données (hors hash de mot de passe et jetons de sécurité).",
       "s7RectTitle": "Droit de rectification",
       "s7RectText": "Vous pouvez modifier votre profil et gérer vos annonces directement dans l'application à tout moment.",
       "s7EraseTitle": "Droit à l'effacement",
