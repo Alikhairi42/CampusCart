@@ -1,5 +1,5 @@
 const prisma = require("../../src/config/prisma");
-
+//===============this is salah's part===========================================
 const getCategory = async() => {
     const categories = await prisma.category.findMany({
             orderBy :{

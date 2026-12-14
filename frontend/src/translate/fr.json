@@ -192,7 +192,8 @@
     "INVALID_IMAGE_TYPE": "Seules les images JPG, PNG et WebP sont autorisées.",
     "LIMIT_FILE_SIZE": "Le fichier est trop volumineux. La taille maximale est de 5 Mo.",
     "LIMIT_FILE_COUNT": "Trop de fichiers envoyés. Maximum 6 images autorisées.",
-    "LIMIT_UNEXPECTED_FILE": "Champ de téléversement de fichier inattendu."
+    "LIMIT_UNEXPECTED_FILE": "Champ de téléversement de fichier inattendu.",
+    "RATE_LIMITED": "Trop de tentatives de connexion. Veuillez réessayer plus tard."
   },
   "categories": {
     "all": "Tout",

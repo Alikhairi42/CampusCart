@@ -192,7 +192,8 @@
     "INVALID_IMAGE_TYPE": "Only JPG, PNG, and WebP images are allowed.",
     "LIMIT_FILE_SIZE": "File is too large. Maximum size is 5 MB.",
     "LIMIT_FILE_COUNT": "Too many files uploaded. Maximum is 6 images.",
-    "LIMIT_UNEXPECTED_FILE": "Unexpected file upload field."
+    "LIMIT_UNEXPECTED_FILE": "Unexpected file upload field.",
+    "RATE_LIMITED": "Too many login attempts. Please try again later."
   },
   "categories": {
     "all": "All",

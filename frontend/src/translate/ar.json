@@ -192,7 +192,8 @@
     "INVALID_IMAGE_TYPE": "يُسمح فقط بصور JPG وPNG وWebP.",
     "LIMIT_FILE_SIZE": "حجم الملف كبير جداً. الحد الأقصى هو 5 ميغابايت.",
     "LIMIT_FILE_COUNT": "تم رفع ملفات كثيرة جداً. الحد الأقصى هو 6 صور.",
-    "LIMIT_UNEXPECTED_FILE": "حقل رفع الملفات غير متوقع."
+    "LIMIT_UNEXPECTED_FILE": "حقل رفع الملفات غير متوقع.",
+    "RATE_LIMITED": "محاولات تسجيل الدخول كثيرة جدًا. يُرجى المحاولة لاحقًا."
   },
   "categories": {
     "all": "الكل",

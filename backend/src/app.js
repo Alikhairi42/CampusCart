@@ -20,6 +20,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(metricsMiddleware);
+app.set("trust proxy", 1);
 // Routes
 
 //--------ali---------------------//

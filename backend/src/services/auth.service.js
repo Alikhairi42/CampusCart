@@ -19,18 +19,25 @@ const registerUser = async({email, username, password, firstName, lastName, avat
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-
-  const newUser = await userModel.createUser({
-    email,
-    username,
-    firstName,
-    lastName,
-    hashedPassword,
-    gdprConsent,
-    avatarUrl,
-    phone
-  });
-
+  let newUser;  
+  try {
+    newUser = await userModel.createUser({
+      email,
+      username,
+      firstName,
+      lastName,
+      hashedPassword,
+      gdprConsent,
+      avatarUrl,
+      phone
+    });
+  }
+  catch (error) {
+    if (error && error.code === "P2002")  {
+      throw new AppError("Email or username already exists", 409, "EMAIL_OR_USERNAME_EXISTS");
+    }
+    throw error;
+  }
   const token = jwt.sign(
     { userId: newUser.id, email: newUser.email, purpose: "ACCESS" },
     process.env.JWT_SECRET,
