@@ -19,8 +19,9 @@ const registerUser = async({email, username, password, firstName, lastName, avat
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
+  let newUser;  
   try {
-    const newUser = await userModel.createUser({
+    newUser = await userModel.createUser({
       email,
       username,
       firstName,
