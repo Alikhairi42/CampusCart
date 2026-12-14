@@ -66,7 +66,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 |---|---|---|---|
 | **Abdelali Khairi** | `a-khairi` | **Product Owner (PO)** & Backend Developer | Defined product backlog and feature priorities; designed Express modular layering; implemented authentication, JWT cookie flow, user profiles, friendship domain, concurrency protections, and presence heartbeat. |
 | **Salah-Eddine El Himeur** | `sel-hime` | **Technical Lead / Architect** & Backend Developer | Designed PostgreSQL schema and Prisma 7 ORM models/migrations; implemented product listings, category seeding, search/filter/sort/pagination, Multer + magic-byte upload pipeline, file cleanup utilities, and GDPR export/deletion backend flows. |
-| **Abdelilah Ismaili Alaoui** | `abismail` | **Project Manager (PM)** & DevOps Engineer | Coordinated team schedule, risks, and integration; built Docker Compose topology, Nginx HTTPS proxy, `/api/health` & `/api/status`, `/status` UI, Prometheus/Grafana/Alertmanager monitoring, ELK log pipeline (ILM/SLM), automated backups, DR docs, CI pipeline, and Makefile. |
+| **Abdelilah Ismaili Alaoui** | `abismail` | **Project Manager (PM)** & DevOps Engineer | Coordinated team schedule, risks, and integration; built Docker Compose topology, Nginx HTTPS proxy, `/api/health` & `/api/status`, Prometheus/Grafana/Alertmanager monitoring, ELK log pipeline (ILM/SLM), automated backups, DR docs, CI pipeline, and Makefile. |
 | **Mohammed Laidi** | `mlaidi` | **Frontend Developer** | Built the React 18 / Vite SPA, Tailwind CSS v4 `@theme` design system and 14 reusable UI components, Marketplace search/filter UI, Profile/Friends/Modals, client-side validation, EN/FR/AR internationalization, and RTL layout mirroring. |
 
 > **Former contributor:** `yael-bar` worked with the team in October–November 2026 on an experimental Socket.IO chat prototype. The chat was not completed or kept, and no chat module is claimed; only a few lines of their frontend work remain in the final code.
@@ -102,7 +102,7 @@ Observability, Mail & Backup Pipeline (Docker internal network)
 
 ## Database Schema
 
-PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across 11 versioned migrations.
+PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across 12 versioned migrations.
 
 ### Entity Relationship Diagram
 
@@ -112,13 +112,13 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 +-----------------------+                 +-----------------------+                 +-------------------+
 | id (UUID, PK)         |                 | id (UUID, PK)         |                 | id (SERIAL, PK)   |
 | email (VARCHAR, UQ)   |                 | seller_id (UUID, FK)  |                 | name (VARCHAR,UQ) |
-| password_hash         |                 | category_id (INT, FK) |                 | icon (VARCHAR)    |
-| username (VARCHAR,UQ) |                 | title (VARCHAR 120)   |                 +-------------------+
+| password_hash         |                 | category_id (INT, FK) |                 +-------------------+
+| username (VARCHAR,UQ) |                 | title (VARCHAR 120)   |
 | first_name / last_name|                 | description (TEXT)    |
 | avatar_url / bio      |                 | price (DECIMAL 10,2)  |       1:N       +-------------------+
 | phone / campus (ENUM) |                 | location (Campus)     |────────────────►|  product_images   |
 | last_seen_at          |                 | created_at/updated_at |                 +-------------------+
-| gdpr_consent_at       |                 +-----------------------+                 | id (UUID, PK)     |
+| gdpr_consent_at       |                 +-----------------------+                 | id (SERIAL, PK)   |
 | created_at/updated_at |                                                           | product_id (FK)   |
 +-----------------------+                                                           | url (VARCHAR 500) |
      │           │                                                                  | created_at        |
@@ -143,7 +143,7 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 | id (UUID, PK)                                                           |
 | requester_id (UUID, FK -> users.id)                                     |
 | addressee_id (UUID, FK -> users.id)                                     |
-| status (FriendshipStatus: PENDING | ACCEPTED | BLOCKED)                 |
+| status (FriendshipStatus: PENDING | ACCEPTED)                           |
 | created_at / updated_at                                                 |
 | UNIQUE (requester_id, addressee_id)                                     |
 | UNIQUE INDEX friendships_unordered_pair_key ON                          |
@@ -155,18 +155,18 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 
 - **Enums:**
   - `Campus`: `KHOURIBGA`, `BENGUERIR`, `TETOUAN`, `RABAT`
-  - `FriendshipStatus`: `PENDING`, `ACCEPTED`, `BLOCKED`
+  - `FriendshipStatus`: `PENDING`, `ACCEPTED`
   - `GdprRequestType`: `EXPORT`, `DELETE`
   - `GdprRequestStatus`: `PENDING`, `COMPLETED`, `FAILED`
 
 | Table (Model) | Key Columns & Types | Relations & Foreign Keys | Constraints, Indexes & Delete Rules |
 |---|---|---|---|
-| `users` (`User`) | `id` (`UUID` PK), `email` (`VARCHAR(255)`), `password_hash` (`VARCHAR(255)`), `username` (`VARCHAR(30)`), `first_name` / `last_name` (`VARCHAR(50)`), `avatar_url` (`VARCHAR(500)`), `bio` (`TEXT`), `phone` (`VARCHAR(20)`), `campus` (`Campus`), `last_seen_at` (`TIMESTAMPTZ`), `gdpr_consent_at` (`TIMESTAMPTZ`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | Parent to `products`, `friendships` (as requester & addressee), `gdpr_requests` | `UNIQUE(email)`, `UNIQUE(username)`. Deleting a user cascades to `products` and `friendships`, and sets `gdpr_requests.user_id` to `NULL`. |
-| `categories` (`Category`) | `id` (`SERIAL` PK), `name` (`VARCHAR(50)`), `icon` (`VARCHAR(50)`) | Parent to `products` (`1:N`) | `UNIQUE(name)`. Default FK behavior (`ON DELETE RESTRICT` in SQL). Seeded via `backend/add_category.js` (`books`, `electronics`, `phones`, `clothes`, `shoes`). |
-| `products` (`Product`) | `id` (`UUID` PK), `seller_id` (`UUID`), `category_id` (`INT`), `title` (`VARCHAR(120)`), `description` (`TEXT`), `price` (`DECIMAL(10,2)`), `location` (`Campus`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | `seller_id` → `users.id`; `category_id` → `categories.id`; parent to `product_images` | `ON DELETE CASCADE` from `users`; `INDEX(seller_id)`, `INDEX(category_id)`. |
-| `product_images` (`ProductImage`) | `id` (`UUID` PK), `product_id` (`UUID`), `url` (`VARCHAR(500)`), `created_at` (`TIMESTAMPTZ`) | `product_id` → `products.id` | `ON DELETE CASCADE` when parent product is deleted. |
-| `friendships` (`Friendship`) | `id` (`UUID` PK), `requester_id` (`UUID`), `addressee_id` (`UUID`), `status` (`FriendshipStatus`), `created_at` / `updated_at` (`TIMESTAMPTZ`) | `requester_id` → `users.id`; `addressee_id` → `users.id` | `ON DELETE CASCADE` on both FKs; ordered `UNIQUE(requester_id, addressee_id)` plus functional `UNIQUE INDEX "friendships_unordered_pair_key"` on `(LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))` to block concurrent reversed duplicates. |
-| `gdpr_requests` (`GdprRequest`) | `id` (`UUID` PK), `user_id` (`UUID` nullable), `request_type` (`GdprRequestType`), `status` (`GdprRequestStatus`), `created_at` / `completed_at` (`TIMESTAMPTZ`) | `user_id` → `users.id` | `ON DELETE SET NULL` preserves anonymized GDPR audit records after user erasure. |
+| `users` (`User`) | `id` (`UUID` PK), `email` (`VARCHAR(255)`), `password_hash` (`VARCHAR(255)`), `username` (`VARCHAR(30)`), `first_name` / `last_name` (`VARCHAR(50)`), `avatar_url` (`VARCHAR(500)`), `bio` (`TEXT`), `phone` (`VARCHAR(20)`, required), `campus` (`Campus`), `last_seen_at` (`TIMESTAMP(3)`), `gdpr_consent_at` (`TIMESTAMP(3)`), `created_at` / `updated_at` (`TIMESTAMP(3)`) | Parent to `products`, `friendships` (as requester & addressee), `gdpr_requests` | `UNIQUE(email)`, `UNIQUE(username)`. Deleting a user cascades to `products` and `friendships`, and sets `gdpr_requests.user_id` to `NULL`. |
+| `categories` (`Category`) | `id` (`SERIAL` PK), `name` (`VARCHAR(50)`) | Parent to `products` (`1:N`) | `UNIQUE(name)`. Default FK behavior (`ON DELETE RESTRICT` in SQL). Seeded via `backend/add_category.js` (`books`, `electronics`, `phones`, `clothes`, `shoes`). |
+| `products` (`Product`) | `id` (`UUID` PK), `seller_id` (`UUID`), `category_id` (`INT`), `title` (`VARCHAR(120)`), `description` (`TEXT`), `price` (`DECIMAL(10,2)`), `location` (`Campus`), `created_at` / `updated_at` (`TIMESTAMP(3)`) | `seller_id` → `users.id`; `category_id` → `categories.id`; parent to `product_images` | `ON DELETE CASCADE` from `users`; `INDEX(seller_id)`, `INDEX(category_id)`. |
+| `product_images` (`ProductImage`) | `id` (`SERIAL` PK), `product_id` (`UUID`), `url` (`VARCHAR(500)`), `created_at` (`TIMESTAMP(3)`) | `product_id` → `products.id` | `ON DELETE CASCADE` when parent product is deleted. The auto-increment `id` keeps images in upload order (`ORDER BY id`); image ids are internal and never exposed in URLs, so a UUID is not needed. |
+| `friendships` (`Friendship`) | `id` (`UUID` PK), `requester_id` (`UUID`), `addressee_id` (`UUID`), `status` (`FriendshipStatus`), `created_at` / `updated_at` (`TIMESTAMP(3)`) | `requester_id` → `users.id`; `addressee_id` → `users.id` | `ON DELETE CASCADE` on both FKs; ordered `UNIQUE(requester_id, addressee_id)` plus functional `UNIQUE INDEX "friendships_unordered_pair_key"` on `(LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id))` to block concurrent reversed duplicates. |
+| `gdpr_requests` (`GdprRequest`) | `id` (`UUID` PK), `user_id` (`UUID` nullable), `request_type` (`GdprRequestType`), `status` (`GdprRequestStatus`), `created_at` / `completed_at` (`TIMESTAMP(3)`) | `user_id` → `users.id` | `ON DELETE SET NULL` preserves anonymized GDPR audit records after user erasure. |
 | `DeleteToken` (`DeleteToken`) | `id` (`SERIAL` PK), `userId` (`UUID`), `token` (`VARCHAR(64)`), `expiresAt` (`TIMESTAMP(3)`), `createdAt` (`TIMESTAMP(3)`) | Application-level reference to `users.id` | `UNIQUE(userId)`, `UNIQUE(token)`. Stores SHA-256 hash of 32-byte deletion confirmation token (15-minute TTL). |
 
 ---
@@ -182,7 +182,7 @@ PostgreSQL 16 database managed by Prisma (`backend/prisma/schema.prisma`) across
 | **Listings & Image Upload Pipeline** | `sel-hime`, `mlaidi` | Authenticated listing creation (`POST /api/products`) supporting up to 6 images (`JPEG`, `PNG`, `WebP`, max 5 MB each) verified via MIME type and `file-type` magic bytes, with automatic orphan cleanup on validation/DB failure and image deletion on listing removal (`DELETE /api/products/:id`). |
 | **Design System & Reusable UI Kit** | `mlaidi` | Tailwind v4 `@theme` palette (`primary`, `neutral`, `success`, `danger`, `warning`) and typography tokens (`display`, `title`, `body`, `caption`), centralized icon sizing/tones (`Icon.jsx`), and 14 reusable components (`Button`, `Card`, `Modal`, `FormField`, `Select`, `Textarea`, `Checkbox`, `Badge`, `Avatar`, `FilterPill`, `FormError`, `EmptyState`, `AuthCardLayout`, `Pagination`). |
 | **Multi-Language (i18n) & RTL** | `mlaidi` | Full English, French, and Arabic translations (318 synchronized keys across `en.json`, `fr.json`, `ar.json`, including legal pages and backend error codes), language switcher, persistent preference, and automatic `dir="rtl"` + layout mirroring for Arabic. |
-| **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`, excludes `passwordHash`) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
+| **GDPR Export, Erasure & Legal Pages** | `sel-hime`, `mlaidi` | Account Settings JSON export (`GET /api/gdpr/export`: profile, listings with images, friendships with the other user's id/username only, and GDPR request history; excludes `passwordHash` and token hashes) + email notification; password-gated deletion request (`DELETE /api/gdpr`) sending a 15-min hashed confirmation link (`GET/POST /api/gdpr/confirm-delete`) that atomically deletes user, products, friendships, uploaded files, and clears cookies while anonymizing audit logs. Accessible Privacy Policy (`/privacypolicy`) and Terms of Service (`/termsofservice`) linked in footer and signup. |
 | **Health, Status Page & Backups/DR** | `abismail` | Container healthchecks, `/api/health` liveness, `/api/status` DB ping (`SELECT 1` -> `200 ok` / `503 degraded`), live `/status` UI polling every 5s, hourly automated `pg_dump -F c` (`db-backup`, atomic `.tmp` rename, dumps deleted once older than 8 days), `make backup` / `make restore`, and [`Docs/disaster-recovery.md`](Docs/disaster-recovery.md). |
 | **Monitoring & Log Management** | `abismail` | Prometheus scraping `/api/metrics` (blocked externally by Nginx), node/postgres/cAdvisor exporters, Alertmanager (`BackendDown`, `HighHeapUsage`) -> Mailpit, provisioned Grafana 9-panel dashboard, and ELK 8.17.0 stack (GELF UDP -> Logstash (grok parsing of Nginx access logs) -> secured Elasticsearch with 7-day ILM + 30-day SLM snapshots -> Kibana). |
 
@@ -195,7 +195,7 @@ CampusCart targets **16 points** across **12 modules** (**4 Major × 2 pts = 8 p
 | # | Category | Module (Subject v21.2 Ref) | Type | Pts | Developer(s) | Implementation & Justification |
 |---:|---|---|---|---:|---|---|
 | 1 | Web (`IV.1`) | **Use a framework for both the frontend and backend** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | React 18 SPA (Vite + React Router) for structured client views/hooks and Express 4 MVC-layered REST API for routing, validation, and services. |
-| 2 | Web (`IV.1`) | **Use an ORM for the database** | Minor | **1** | `sel-hime` | Prisma 7 (`@prisma/client` + `@prisma/adapter-pg`) managing schema modeling, relational queries, transactions, and 11 versioned PostgreSQL migrations. |
+| 2 | Web (`IV.1`) | **Use an ORM for the database** | Minor | **1** | `sel-hime` | Prisma 7 (`@prisma/client` + `@prisma/adapter-pg`) managing schema modeling, relational queries, transactions, and 12 versioned PostgreSQL migrations. |
 | 3 | Web (`IV.1`) | **Custom-made design system** | Minor | **1** | `mlaidi` | `@theme` color/typography tokens in `App.css`, `getIconStyle` icon system (`Icon.jsx`), and 14 reusable UI primitives in `frontend/src/components/ui/` used consistently across pages. |
 | 4 | Web (`IV.1`) | **Implement advanced search functionality** | Minor | **1** | `sel-hime`, `mlaidi` | Case-insensitive keyword search (`title`/`description`), campus & category filters, newest-first (default) and price ascending/descending sorting, and 12-per-page pagination persisted in URL query params. |
 | 5 | User Mgmt (`IV.3`) | **Standard user management and authentication** | Major | **2** | `a-khairi`, `sel-hime`, `mlaidi` | Secure email/password auth (bcrypt + HttpOnly JWT), profile updates, avatar upload with default fallback, public/private profile pages, friends workflow, and live online status heartbeat. |
@@ -336,14 +336,14 @@ cd frontend && npm run lint
 
 The data-related limitations below (export scope, public image URLs, backups) are also described in the [Privacy Policy](https://localhost:8443/privacypolicy):
 
-- **GDPR export is incomplete:** `GET /api/gdpr/export` does not include friendships, the last-seen timestamp, `updated_at`, or the history of past export/deletion requests.
+- **GDPR export is incomplete:** `GET /api/gdpr/export` does not include the last-seen timestamp or `updated_at`, and contains image URLs rather than the image files themselves.
 - **Email and username are immutable from the UI:** `PUT /api/users/me` only accepts first/last name, phone, campus, bio and avatar.
 - **Uploaded images are public by URL:** `/uploads/*` is served without authentication; a file stays reachable until its listing or the owner's account is deleted.
 - **Backups and log snapshots are unencrypted and on-host:** `./backups/*.dump` (deleted once older than 8 days) and the Elasticsearch SLM snapshots in `./snapshots` (30-day retention) live on the same machine, with no off-site copy. Uploaded images are not backed up.
 - **Self-signed TLS certificate:** browsers show a certificate warning; traffic is still encrypted.
 - **Online status is public:** `GET /api/users/:id` and `GET /api/products` need no login, and they return each user's or seller's online state. The product list also returns the seller's exact `lastSeenAt` timestamp.
-- **No rate limiting:** neither Express nor Nginx limits login, registration, or GDPR email requests.
-- **No extra HTTP security headers:** Nginx adds no CSP, HSTS, `X-Frame-Options` or `X-Content-Type-Options` header, and Express still sends `X-Powered-By`. `helmet` is listed as a dependency but is not used.
+- **Rate limiting covers login only:** `POST /api/auth/login` allows 10 failed attempts per 15 minutes per client IP (`express-rate-limit`, successful logins not counted, `429 RATE_LIMITED`). Registration and GDPR email requests (`DELETE /api/gdpr`, `GET /api/gdpr/export`) are not limited.
+- **No extra HTTP security headers:** neither Express nor Nginx sets CSP, HSTS, `X-Frame-Options` or `X-Content-Type-Options`, and Express still sends `X-Powered-By`.
 - **Sessions are not revoked server-side:** logout clears the cookie, but a copied JWT stays valid until it expires (`JWT_EXPIRES_IN`).
 
 ---

@@ -19,12 +19,11 @@ const Exportdata = async (id) => {
   await gdprModel.creategdprrequest(id, "EXPORT", "COMPLETED");
   const emailSent = await emailService.sendDataExportEmail(
     user.email,
-    user.username || user.firstName,
+    user.username,
   );
   if (!emailSent) {
     console.error("Data export completed, but its notification email was not sent");
   }
-  delete user.passwordHash;
   for (const product of user.products) {
     product.price = Number(product.price);
   }
@@ -82,7 +81,12 @@ const confirmDelete = async (token) => {
     username: user.username,
     id: user.id,
   };
-  const images = await gdprModel.getUserImages(user.id);
+  const images = [];
+  for (const product of user.products) {
+    for (const image of product.images) {
+      images.push(image.url);
+    }
+  }
   await gdprModel.completeDelete(saved_token.userId, hashedTken);
   const emailSent = await emailService.sendDeletionEmail(
     user_info.email,

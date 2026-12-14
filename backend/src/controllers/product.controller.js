@@ -42,7 +42,7 @@ const getProducts = async (req, res, next) => {
       success: true,
       data: products,
       pagination: {
-        page: Number(page) || 1,
+        page: Number(page),
         limit: 12,
         total: totalProducts,
         totalPages: totalPages,

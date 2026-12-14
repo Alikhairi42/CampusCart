@@ -11,6 +11,10 @@ const getPublicProfile = async (userId) => {
   if (!user) {
     throw new AppError("User not found", 404, "USER_NOT_FOUND");
   }
+  for (const product of user.products) 
+  {
+  product.price = Number(product.price);
+  }
   return user;
 };
 //====================this part edite by salah in avatar lines===================================

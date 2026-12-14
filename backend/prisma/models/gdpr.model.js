@@ -15,7 +15,6 @@ const findFullUserData = async (id) => {
   return await prisma.user.findUnique({
     where: { id },
     select: {
-      id: true,
       email: true,
       username: true,
       firstName: true,
@@ -29,7 +28,6 @@ const findFullUserData = async (id) => {
       products: {
         orderBy: { createdAt: "desc" },
         select: {
-          id: true,
           title: true,
           description: true,
           price: true,
@@ -41,11 +39,21 @@ const findFullUserData = async (id) => {
           },
         },
       },
+      friendshipsSent: {
+        select: { status: true, createdAt: true, updatedAt: true,
+                  addressee: { select: { id: true, username: true } } },
+      },
+      friendshipsReceived: {
+        select: { status: true, createdAt: true, updatedAt: true,
+                  requester: { select: { id: true, username: true } } },
+      },
+      gdprRequests: {
+        orderBy: { createdAt: "desc" },
+        select: { requestType: true, status: true, createdAt: true, completedAt: true },
+      },
     },
   });
 };
-
-
 
 const createDeleteRequest = async (id, token, expiresAt) =>
   prisma.$transaction(async (tx) => {
@@ -97,24 +105,6 @@ const gettoken = async (token) => {
 };
 
 
-
-const getUserImages = async (userId) => {
-  const products = await prisma.product.findMany({
-    where: { sellerId: userId },
-    include: {
-      images: true,
-    },
-  });
-
-  const imageUrls = [];
-  for (const product of products) {
-    for (const image of product.images) {
-      imageUrls.push(image.url);
-    }
-  }
-  return imageUrls;
-};
-
 const completeDelete = async (userId, token) =>
   prisma.$transaction(async (tx) => {
     const result = await tx.gdprRequest.updateMany({
@@ -142,6 +132,5 @@ module.exports = {
   createDeleteRequest,
   failDeleteRequest,
   gettoken,
-  getUserImages,
   completeDelete
 };
