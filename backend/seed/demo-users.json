@@ -1,0 +1,222 @@
+[
+  {
+    "key": "u01",
+    "username": "yel-amra",
+    "firstName": "Youssef",
+    "lastName": "El Amrani",
+    "campus": "RABAT",
+    "phone": "0612453781",
+    "bio": "2nd year 42 student, into C and low-level stuff. Selling what I no longer need before moving out.",
+    "presence": "online",
+    "avatar": "avatar-yel-amra.jpg"
+  },
+  {
+    "key": "u02",
+    "username": "sbenjell",
+    "firstName": "Salma",
+    "lastName": "Benjelloun",
+    "campus": "RABAT",
+    "phone": "0661287435",
+    "bio": "Frontend lover (React, Tailwind). Always looking for good books and cheap monitors.",
+    "presence": "recent",
+    "avatar": "avatar-sbenjell.jpg"
+  },
+  {
+    "key": "u03",
+    "username": "ait-hamm",
+    "firstName": "Hamza",
+    "lastName": "Ait Hammou",
+    "campus": "RABAT",
+    "phone": "0700918264",
+    "bio": "Gamer and Raspberry Pi tinkerer. DM me on the campus Discord if something interests you.",
+    "presence": "days",
+    "avatar": "avatar-ait-hamm.jpg"
+  },
+  {
+    "key": "u04",
+    "username": "ielidris",
+    "firstName": "Imane",
+    "lastName": "El Idrissi",
+    "campus": "RABAT",
+    "phone": "0655173902",
+    "bio": "Piscine survivor, now working on ft_transcendence. I sell clothes in great condition.",
+    "presence": "online",
+    "avatar": "avatar-ielidris.jpg"
+  },
+  {
+    "key": "u05",
+    "username": "mtazi",
+    "firstName": "Mehdi",
+    "lastName": "Tazi",
+    "campus": "RABAT",
+    "phone": "0676542108",
+    "bio": "Just arrived from the piscine. Buying used textbooks, selling sneakers.",
+    "presence": "never",
+    "avatar": "avatar-mtazi.jpg"
+  },
+  {
+    "key": "u06",
+    "username": "obennani",
+    "firstName": "Omar",
+    "lastName": "Bennani",
+    "campus": "KHOURIBGA",
+    "phone": "0613094826",
+    "bio": "Network and sysadmin enthusiast. Old hardware finds a second life with me.",
+    "presence": "recent",
+    "avatar": "avatar-obennani.jpg"
+  },
+  {
+    "key": "u07",
+    "username": "kel-fass",
+    "firstName": "Khadija",
+    "lastName": "El Fassi",
+    "campus": "KHOURIBGA",
+    "phone": "0662740193",
+    "bio": "Algorithms nerd and manga reader. Happy to trade books.",
+    "presence": "online",
+    "avatar": "avatar-kel-fass.jpg"
+  },
+  {
+    "key": "u08",
+    "username": "aouazzan",
+    "firstName": "Anas",
+    "lastName": "Ouazzani",
+    "campus": "KHOURIBGA",
+    "phone": "0701385529",
+    "bio": "Football every Sunday, code the rest of the week. Selling boots and jerseys.",
+    "presence": "days",
+    "avatar": "avatar-aouazzan.jpg"
+  },
+  {
+    "key": "u09",
+    "username": "nchraibi",
+    "firstName": "Nour",
+    "lastName": "Chraibi",
+    "campus": "KHOURIBGA",
+    "phone": "0650218847",
+    "bio": "UI/UX and Figma. Everything I sell is clean and works perfectly.",
+    "presence": "recent",
+    "avatar": "avatar-nchraibi.jpg"
+  },
+  {
+    "key": "u10",
+    "username": "zel-alao",
+    "firstName": "Zakaria",
+    "lastName": "El Alaoui",
+    "campus": "KHOURIBGA",
+    "phone": "0678821036",
+    "bio": "Minishell done, now on cub3D. Looking for a second monitor.",
+    "presence": "never",
+    "avatar": "avatar-zel-alao.jpg"
+  },
+  {
+    "key": "u11",
+    "username": "hbouzian",
+    "firstName": "Hajar",
+    "lastName": "Bouziane",
+    "campus": "BENGUERIR",
+    "phone": "0614567290",
+    "bio": "Data and Python person. Moving campus soon, so everything must go.",
+    "presence": "online",
+    "avatar": "avatar-hbouzian.jpg"
+  },
+  {
+    "key": "u12",
+    "username": "aberrada",
+    "firstName": "Ayoub",
+    "lastName": "Berrada",
+    "campus": "BENGUERIR",
+    "phone": "0663901754",
+    "bio": "Mechanical keyboard collector. Ask me about switches.",
+    "presence": "recent",
+    "avatar": "avatar-aberrada.jpg"
+  },
+  {
+    "key": "u13",
+    "username": "rlahlou",
+    "firstName": "Rania",
+    "lastName": "Lahlou",
+    "campus": "BENGUERIR",
+    "phone": "0702746318",
+    "bio": "Reading French classics between two projects. Books in good shape.",
+    "presence": "days",
+    "avatar": "avatar-rlahlou.jpg"
+  },
+  {
+    "key": "u14",
+    "username": "bel-mans",
+    "firstName": "Bilal",
+    "lastName": "El Mansouri",
+    "campus": "BENGUERIR",
+    "phone": "0651839027",
+    "bio": "Phone repair on the side. Selling tested second-hand phones.",
+    "presence": "online",
+    "avatar": "avatar-bel-mans.jpg"
+  },
+  {
+    "key": "u15",
+    "username": "sjabri",
+    "firstName": "Sara",
+    "lastName": "Jabri",
+    "campus": "BENGUERIR",
+    "phone": "0677304519",
+    "bio": "Running club at UM6P. Selling shoes I outgrew.",
+    "presence": "never",
+    "avatar": "avatar-sjabri.jpg"
+  },
+  {
+    "key": "u16",
+    "username": "ael-ghaz",
+    "firstName": "Adam",
+    "lastName": "El Ghazi",
+    "campus": "TETOUAN",
+    "phone": "0615728364",
+    "bio": "Linux everywhere. I mostly sell electronics and cables.",
+    "presence": "recent",
+    "avatar": "avatar-ael-ghaz.jpg"
+  },
+  {
+    "key": "u17",
+    "username": "lbenali",
+    "firstName": "Lina",
+    "lastName": "Benali",
+    "campus": "TETOUAN",
+    "phone": "0664189275",
+    "bio": "Photography and design. Fair prices, fast replies.",
+    "presence": "online",
+    "avatar": "avatar-lbenali.jpg"
+  },
+  {
+    "key": "u18",
+    "username": "iskalli",
+    "firstName": "Ilyas",
+    "lastName": "Skalli",
+    "campus": "TETOUAN",
+    "phone": "0703561842",
+    "bio": "Mobile dev (Flutter). Selling the phones I used for testing.",
+    "presence": "days",
+    "avatar": "avatar-iskalli.jpg"
+  },
+  {
+    "key": "u19",
+    "username": "mrami",
+    "firstName": "Meryem",
+    "lastName": "Rami",
+    "campus": "TETOUAN",
+    "phone": "0652947013",
+    "bio": "Fan of cosy sweaters and good coffee. Clothes are washed and ironed.",
+    "presence": "recent",
+    "avatar": "avatar-mrami.jpg"
+  },
+  {
+    "key": "u20",
+    "username": "tnaciri",
+    "firstName": "Taha",
+    "lastName": "Naciri",
+    "campus": "TETOUAN",
+    "phone": "0679015386",
+    "bio": "Learning Go and Rust. Got too many gadgets, time to declutter.",
+    "presence": "never",
+    "avatar": "avatar-tnaciri.jpg"
+  }
+]

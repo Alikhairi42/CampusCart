@@ -1,0 +1,11 @@
+[
+ ["u01","u02","ACCEPTED"],["u01","u03","ACCEPTED"],["u01","u04","ACCEPTED"],["u02","u04","ACCEPTED"],["u03","u05","ACCEPTED"],
+ ["u02","u05","PENDING"],["u04","u05","PENDING"],["u01","u12","ACCEPTED"],["u02","u17","ACCEPTED"],["u05","u10","PENDING"],
+ ["u06","u07","ACCEPTED"],["u06","u08","ACCEPTED"],["u07","u09","ACCEPTED"],["u08","u10","ACCEPTED"],["u09","u10","PENDING"],
+ ["u07","u10","ACCEPTED"],["u06","u16","ACCEPTED"],["u07","u13","PENDING"],["u08","u15","PENDING"],
+ ["u11","u12","ACCEPTED"],["u11","u13","ACCEPTED"],["u12","u14","ACCEPTED"],["u13","u15","ACCEPTED"],["u14","u15","PENDING"],
+ ["u11","u14","ACCEPTED"],["u12","u06","ACCEPTED"],["u14","u18","ACCEPTED"],["u15","u11","PENDING"],
+ ["u16","u17","ACCEPTED"],["u16","u18","ACCEPTED"],["u17","u19","ACCEPTED"],["u18","u20","ACCEPTED"],["u19","u20","PENDING"],
+ ["u17","u20","ACCEPTED"],["u19","u04","ACCEPTED"],["u20","u03","PENDING"],["u18","u01","PENDING"],["u16","u11","PENDING"],
+ ["u09","u17","ACCEPTED"],["u13","u02","ACCEPTED"]
+]

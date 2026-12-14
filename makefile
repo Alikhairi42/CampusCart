@@ -3,7 +3,7 @@ export
 
 .PHONY: certs up down logs build clean fclean ps re install \
         kibana-import elk-ilm elk-users restore elk-snapshots \
-		backup ci
+		backup ci demo demo-reset
 
 certs:
 	@test -f  nginx/certs/*.crt || sh nginx/certs/generate-certs.sh
@@ -87,3 +87,10 @@ restore:
 	@test -f "$(BACKUP_FILE)" || (echo "usage: make restore BACKUP_FILE=<file>"; exit 1)
 	docker compose exec -T db pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists < $(BACKUP_FILE)
 	@echo "restored from $(BACKUP_FILE)"
+
+# Demo dataset (20 users, friendships, 100 listings with photos). Safe to re-run.
+demo: up
+	docker compose exec -T backend node seed_demo.js
+
+demo-reset:
+	docker compose exec -T backend node seed_demo.js --reset
