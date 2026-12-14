@@ -72,6 +72,7 @@ export default function EditProfileModal({ isOpen, onClose }) {
           value={profileForm.phone}
           onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
           maxLength={15}
+          required
         />
 
         <FormError message={error} align="center" />

@@ -90,7 +90,7 @@ model Product {
 }
 
 model ProductImage {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id        Int     @id @default(autoincrement())
   productId String   @map("product_id") @db.Uuid
   url       String   @db.VarChar(500)
   createdAt DateTime @default(now()) @map("created_at")
