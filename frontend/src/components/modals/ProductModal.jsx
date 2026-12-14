@@ -48,7 +48,7 @@ export default function ProductModal({ isOpen, product, onClose }) {
 
               <div className="text-2xl font-black text-primary-600 mb-3">
                 {typeof product.price === 'number'
-                  ? `$${product.price.toFixed(2)}`
+                  ? `${product.price.toFixed(2)} MAD`
                   : product.price}
               </div>
 
