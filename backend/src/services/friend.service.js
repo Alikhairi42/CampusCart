@@ -85,7 +85,7 @@ const removeFriend = async (friendshipOrUserId, userId) => {
 
 const checkfriends = async(userId, id)=>{
     if(userId === id){
-         throw new AppError("You cannot send a friend request to yourself", 400, "CANNOT_FRIEND_SELF");
+         throw new AppError("You cannot send a friend request to yourself", 422, "CANNOT_FRIEND_SELF");
     }
     const targetUser = await userModel.findUserById(id)
     if (!targetUser) {
