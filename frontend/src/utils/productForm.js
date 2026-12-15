@@ -1,6 +1,4 @@
-/**
- * Build a FormData payload for creating a product listing.
- */
+
 export function buildProductFormData({ title, price, categoryId, location, description, images }) {
   const formData = new FormData();
   formData.append('title', title);
