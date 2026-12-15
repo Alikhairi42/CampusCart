@@ -68,7 +68,7 @@ Observability & backups (internal Docker network)
 ## Project Management
 
 - **Organisation:** work was split by domain (auth/users/friends backend, products/uploads/GDPR backend, frontend, DevOps), with regular team syncs to agree on API contracts and integrate features.
-- **Git workflow:** each feature was developed on its own branch and merged into `main` through a reviewed Pull Request (200 merged PRs).
+- **Git workflow:** each feature was developed on its own branch and merged into `main` through a reviewed Pull Request (200+ merged PRs).
 - **CI:** GitHub Actions ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)) runs ESLint on `backend/` and `frontend/`, builds the full Docker stack and runs an HTTPS smoke test on every PR to `main` and every push to `main` or `feat/**` branches.
 - **Tools:** GitHub (repository, branches, Pull Requests) for code and task tracking.
 - **Communication:** Discord for daily communication, plus in-person syncs on campus.
@@ -91,7 +91,7 @@ Observability & backups (internal Docker network)
 
 ## Database Schema
 
-PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma) with 12 Prisma migrations.
+PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma) with 13 Prisma migrations.
 
 ```text
 +-----------------------+       1:N       +-----------------------+       N:1       +-------------------+
@@ -171,7 +171,7 @@ Enums: `Campus` (RABAT, KHOURIBGA, BENGUERIR, TETOUAN), `FriendshipStatus` (PEND
 | # | Module (Subject v21.2) | Type | Pts | Owner(s) | Justification & implementation |
 |---:|---|---|---:|---|---|
 | 1 | Web — Use a framework for both frontend and backend | Major | 2 | `a-khairi`, `sel-hime`, `mlaidi` | React 18 SPA (Vite, React Router) and Express 4 REST API with layered routes, validators, controllers and services. |
-| 2 | Web — Use an ORM for the database | Minor | 1 | `sel-hime` | Prisma 7 for the schema, queries, transactions and 12 migrations. |
+| 2 | Web — Use an ORM for the database | Minor | 1 | `sel-hime` | Prisma 7 for the schema, queries, transactions and 13 migrations. |
 | 3 | Web — Custom-made design system | Minor | 1 | `mlaidi` | `@theme` colour and typography tokens, icon system and 14 reusable components. |
 | 4 | Web — Advanced search | Minor | 1 | `sel-hime`, `mlaidi` | Keyword search, campus and category filters, three sort orders and pagination. |
 | 5 | User Management — Standard user management and authentication | Major | 2 | `a-khairi`, `sel-hime`, `mlaidi` | Profile editing, avatar upload with default, friends with online status, and profile pages. |

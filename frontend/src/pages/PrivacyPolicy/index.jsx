@@ -46,7 +46,6 @@ export default function PrivacyPolicy() {
           <p>{t('legal.privacy.s2_2Intro')}</p>
           <ul className="list-disc ps-6 space-y-2">
             <li>{t('legal.privacy.s2_2Item1')}</li>
-            <li>{t('legal.privacy.s2_2Item2')}</li>
             <li>{t('legal.privacy.s2_2Item3')}</li>
           </ul>
           <p>{t('legal.privacy.s2_2Public')}</p>
