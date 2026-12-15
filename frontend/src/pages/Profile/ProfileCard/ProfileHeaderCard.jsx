@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, Settings, Pencil } from 'lucide-react';
+import { Mail, Phone, MapPin, Settings, Pencil } from 'lucide-react';
 import { Avatar, Button, Card, getIconStyle } from '../../../components/ui';
 import FriendActionButton from './FriendActionButton';
 
@@ -40,6 +40,12 @@ export default function ProfileHeaderCard({
           {profileUser.phone && (
             <span className="flex items-center gap-2">
               <Phone className={getIconStyle('xs', 'muted')} /> {profileUser.phone}
+            </span>
+          )}
+          {profileUser.campus && (
+            <span className="flex items-center gap-2">
+              <MapPin className={getIconStyle('xs', 'muted')} />
+              {t(`campuses.${profileUser.campus.toLowerCase()}`)}
             </span>
           )}
         </div>
