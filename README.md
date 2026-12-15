@@ -102,7 +102,7 @@ PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema
 | password_hash         |                 | category_id (FK)      |                 +-------------------+
 | username (UQ)         |                 | title                 |
 | first_name, last_name |                 | description           |       1:N       +-------------------+
-| avatar_url, bio       |                 | price (DECIMAL 10,2)  |────────────────►|  product_images   |
+| avatar_url            |                 | price (DECIMAL 10,2)  |────────────────►|  product_images   |
 | phone, campus (ENUM)  |                 | location (Campus)     |                 +-------------------+
 | last_seen_at          |                 | created_at/updated_at |                 | id (SERIAL, PK)   |
 | gdpr_consent_at       |                 +-----------------------+                 | product_id (FK)   |
@@ -135,7 +135,7 @@ PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema
 
 | Table | Key fields (type) | Relations & rules |
 |---|---|---|
-| `users` | `id` UUID, `email` VARCHAR(255), `password_hash` VARCHAR(255), `username` VARCHAR(30), `first_name` / `last_name` VARCHAR(50), `avatar_url` VARCHAR(500), `bio` TEXT, `phone` VARCHAR(20), `campus` Campus, `last_seen_at` / `gdpr_consent_at` / `created_at` / `updated_at` TIMESTAMP | Unique email and username. Deleting a user cascades to their products and friendships. |
+| `users` | `id` UUID, `email` VARCHAR(255), `password_hash` VARCHAR(255), `username` VARCHAR(30), `first_name` / `last_name` VARCHAR(50), `avatar_url` VARCHAR(500), `phone` VARCHAR(20), `campus` Campus, `last_seen_at` / `gdpr_consent_at` / `created_at` / `updated_at` TIMESTAMP | Unique email and username. Deleting a user cascades to their products and friendships. |
 | `categories` | `id` SERIAL, `name` VARCHAR(50) | Unique name. Seeded at startup: `books`, `electronics`, `phones`, `clothes`, `shoes`. |
 | `products` | `id` UUID, `seller_id` UUID, `category_id` INT, `title` VARCHAR(120), `description` TEXT, `price` DECIMAL(10,2), `location` Campus, `created_at` / `updated_at` TIMESTAMP | FK to `users` (cascade) and `categories` (restrict); indexed by seller and category. |
 | `product_images` | `id` SERIAL, `product_id` UUID, `url` VARCHAR(500), `created_at` TIMESTAMP | FK to `products`, cascade-deleted with the listing; up to 6 per listing. |

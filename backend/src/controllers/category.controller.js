@@ -14,7 +14,7 @@ const category = async (req, res, next)=>
     }
     catch(error)
     {
-        console.error("get Category error" + error);
+        console.error("get Category error", error);
         next(error);
     }
 }
