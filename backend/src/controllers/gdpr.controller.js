@@ -40,13 +40,23 @@ const confirmDeletePage = async (req, res) => {
   }
 
   res.send(`
-    <h2>Delete Your Account?</h2>
-    <p>this action can not be undone.</p>
-    <form method="POST" action="/api/gdpr/confirm-delete">
-      <input type="hidden" name="token" value="${escapeHtml(token)}">
-      <button type="submit">Confirm deletion</button>
-    </form>
-    <a href="/">Cancel</a>
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Delete Account</title>
+      </head>
+      <body>
+        <h2>Delete Your Account?</h2>
+        <p>this action can not be undone.</p>
+        <form method="POST" action="/api/gdpr/confirm-delete">
+          <input type="hidden" name="token" value="${escapeHtml(token)}">
+          <button type="submit">Confirm deletion</button>
+        </form>
+        <a href="/">Cancel</a>
+      </body>
+    </html>
   `);
 };
 
@@ -58,12 +68,15 @@ const confirmDelete = async(req, res, next)=>{
       <!DOCTYPE html>
       <html lang="en">
         <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Account Deleted</title>
         </head>
         <body>
           <h2>Account successfully deleted!</h2>
           <p>Your account and associated data have been deleted.</p>
           <a href="/">Return to home</a>
+          <script>localStorage.removeItem("campuscart_has_session");</script>
         </body>
       </html>
     `);

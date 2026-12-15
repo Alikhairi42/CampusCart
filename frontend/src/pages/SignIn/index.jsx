@@ -56,6 +56,7 @@ export default function SignIn() {
       <form className="space-y-4" onSubmit={handleSubmit}>
         <FormField
           type="email"
+          autoComplete="username"
           label={t('auth.emailAddress')}
           placeholder="name@example.com"
           value={email}
@@ -65,6 +66,7 @@ export default function SignIn() {
 
         <FormField
           type="password"
+          autoComplete="current-password"
           label={t('auth.password')}
           placeholder="••••••••"
           value={password}

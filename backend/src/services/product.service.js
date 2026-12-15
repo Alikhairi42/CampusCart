@@ -20,6 +20,7 @@ const PRODUCT_SELECT = {
       id: true,
       username: true,
       avatarUrl: true,
+      lastSeenAt: true,
     },
   },
 };
@@ -57,8 +58,10 @@ const getProducts = async (campus, categoryId, search, sort, page = 1) => {
   });
   for (const product of products) {
     product.price = Number(product.price);
-    if (product.seller)
+    if (product.seller) {
       product.seller.isOnline = isUserOnline(product.seller.lastSeenAt);
+      delete product.seller.lastSeenAt;
+    }
   }
   const totalPages = Math.ceil(totalProducts / 12);
   return { products, totalPages, totalProducts };

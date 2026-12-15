@@ -44,6 +44,7 @@ const updateMyProfile = async (req, res, next) => {
         lastName: updatedUser.lastName,
         bio: updatedUser.bio,
         campus: updatedUser.campus,
+        phone: updatedUser.phone,
         avatarUrl: updatedUser.avatarUrl,
         isOnline: isUserOnline(updatedUser.lastSeenAt),
       } 

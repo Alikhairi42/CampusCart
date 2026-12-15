@@ -63,6 +63,7 @@ export default function SignUp() {
         <FormField
           label={t('auth.username')}
           placeholder={t('auth.usernamePlaceholder')}
+          autoComplete="username"
           value={formData.username}
           onChange={updateField('username')}
           required
@@ -70,6 +71,7 @@ export default function SignUp() {
 
         <FormField
           type="email"
+          autoComplete="email"
           label={t('auth.emailAddress')}
           placeholder="name@example.com"
           value={formData.email}
@@ -79,6 +81,7 @@ export default function SignUp() {
 
         <FormField
           type="tel"
+          autoComplete="tel"
           label={t('auth.phone')}
           placeholder="0612345678"
           value={formData.phone}
@@ -89,6 +92,7 @@ export default function SignUp() {
 
         <FormField
           type="password"
+          autoComplete="new-password"
           label={t('auth.password')}
           placeholder="••••••••"
           value={formData.password}
