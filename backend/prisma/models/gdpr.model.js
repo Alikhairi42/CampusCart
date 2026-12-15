@@ -20,7 +20,6 @@ const findFullUserData = async (id) => {
       firstName: true,
       lastName: true,
       avatarUrl: true,
-      bio: true,
       phone: true,
       campus: true,
       gdprConsentAt: true,
