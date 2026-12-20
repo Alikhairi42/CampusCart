@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CampusCart defense</title>
+<title>CampusCart · 1337 Staff Project Defense</title>
 <style>
 /* Tokens copied from frontend/src/App.css (@theme) */
 :root{
@@ -167,11 +167,254 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
 .rl{padding:12px 16px;border-left:5px solid var(--line);font-size:18px;line-height:1.4;transition:.3s}.rl b{color:var(--ink)}
 .dots{display:flex;gap:5px}.dots i{width:15px;height:15px;border-radius:4px;background:var(--color-neutral-200);transition:background .2s}.dots i.f{background:var(--ok)}
 .vin{width:100%;padding:8px 12px;font-family:var(--font-mono);font-size:17px}
+/* opening slides: title and whole-project map */
+#s-title,#s-map{background:var(--ink);color:var(--color-neutral-300)}
+#s-title h1{font-size:104px;font-weight:800;letter-spacing:-.035em;color:#fff;line-height:1}
+#s-title h1 span{color:var(--color-primary-400)}
+.ph{position:absolute;width:340px;height:690px;border-radius:56px;background:#020617;border:2px solid #1e293b;padding:14px;box-shadow:0 40px 80px rgb(0 0 0/.5);animation:floatA 7s ease-in-out infinite}
+.scr{position:relative;width:100%;height:100%;border-radius:44px;background:var(--color-neutral-50);overflow:hidden;padding:46px 18px 18px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+.scr::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:14px;background:#020617}
+.ph-top{display:flex;justify-content:space-between;align-items:center}
+.ph-mark{font-size:20px;font-weight:800;color:var(--ink)}.ph-mark b{color:var(--color-primary-600)}
+.ph-av{width:34px;height:34px;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:grid;place-items:center;font-weight:700;font-size:13px}
+.ph-search{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;color:var(--mute)}
+.ph-pills{display:flex;gap:8px}.ph-pills span{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--color-neutral-100);color:var(--color-neutral-700);white-space:nowrap}
+.ph-pills .on{background:var(--color-primary-600);color:#fff;font-weight:700}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ph-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:10px}
+.ph-im{height:92px;background:linear-gradient(160deg,#f8fafc,#e2e8f0);overflow:hidden}
+.ph-im svg{display:block;width:100%;height:100%}
+.ph-t{font-size:13px;font-weight:700;color:var(--ink);padding:8px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-m{font-size:14px;font-weight:800;color:var(--color-primary-600);padding:2px 10px 0}
+.ph-cat{display:inline-block;margin:6px 10px 0;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--color-primary-50);color:var(--color-primary-700)}
+.ph-cat.g{background:var(--color-success-50);color:var(--color-success-700)}.ph-cat.o{background:var(--color-warning-50);color:var(--color-warning-600)}.ph-cat.y{background:var(--color-neutral-100);color:var(--color-neutral-600)}
+.fb{position:absolute;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:var(--shadow-md);padding:12px 18px;font-size:17px;font-weight:700;animation:floatB 6s ease-in-out infinite}
+.fb2{animation-delay:-3s}
+.fb-dot{width:10px;height:10px;border-radius:50%;background:var(--color-success-500)}
+@keyframes floatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes floatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#s-map h2{color:#fff}
+.omap{flex:0 0 300px;height:156px;background:var(--color-neutral-800);border:2px solid var(--color-neutral-700);border-radius:18px;padding:18px 20px;color:var(--color-neutral-300)}
+.omap b{display:block;font-size:22px;color:#fff;line-height:1.25}
+.omap .own{display:inline-block;margin-top:12px;font:700 17px var(--font-mono);padding:4px 10px;border-radius:6px;background:var(--color-primary-900);color:var(--color-primary-200)}
+.oarr{flex:0 0 85px;display:grid;place-items:center;font-size:40px;color:var(--color-neutral-500)}
+.ocard{background:#fff;border-radius:20px;padding:22px 24px;color:var(--color-neutral-600)}
+.ocard .av{width:54px;height:54px}
+/* slide 2: request packets, ownership highlight */
+.omap{transition:border-color .35s,box-shadow .35s,opacity .35s}
+.omap.lit,.obs.lit{border-color:var(--color-primary-400);box-shadow:0 0 0 4px rgb(129 140 248/.22),0 0 28px rgb(129 140 248/.28)}
+.omap.dim,.obs.dim{opacity:.3}
+.own{display:inline-block;box-shadow:0 0 0 1px rgb(129 140 248/.45)}
+.obs{background:var(--color-neutral-800);border:2px solid var(--color-neutral-700);box-shadow:0 0 24px rgb(129 140 248/.12);transition:border-color .35s,box-shadow .35s,opacity .35s}
+.conn{position:relative;flex:0 0 85px;height:4px;align-self:center}
+.conn::before{content:"";position:absolute;inset:0;border-radius:2px;background:repeating-linear-gradient(90deg,#475569 0 6px,transparent 6px 12px)}
+.pkt{position:absolute;top:-6px;left:0;width:16px;height:16px;border-radius:50%;background:#c7d2fe;box-shadow:0 0 12px 4px rgb(129 140 248/.85);animation:travel 2.4s linear infinite}
+@keyframes travel{0%{transform:translateX(-8px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(77px);opacity:0}}
+.vline{position:absolute;top:352px;width:2px;height:48px;background:repeating-linear-gradient(180deg,#818cf8 0 4px,transparent 4px 8px);opacity:.7}
+.vdot{position:absolute;left:-3px;width:8px;height:8px;border-radius:50%;background:#c7d2fe;box-shadow:0 0 10px 3px rgb(129 140 248/.8);animation:rise 2s linear infinite}
+@keyframes rise{0%{top:46px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:-6px;opacity:0}}
+.ocard{cursor:pointer;border:2px solid transparent;transition:border-color .3s,box-shadow .3s,opacity .3s}
+.ocard.active{border-color:var(--color-primary-400);box-shadow:0 0 0 4px rgb(129 140 248/.22)}
+.ocard.dim{opacity:.45}
+/* multi-device showcase, slide 1 */
+.sb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--color-neutral-50);border:1px solid var(--color-neutral-200);border-radius:14px}
+.sb-l{display:flex;align-items:center;gap:8px;min-width:0}
+.sb-n{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sb-n .i{width:14px;height:14px}
+.sb-v{font-size:11px;font-weight:700;color:var(--color-primary-600);white-space:nowrap}
+.loc{font-size:12px;font-weight:700;color:var(--color-primary-900);background:var(--color-primary-50);border-radius:10px;padding:8px 10px}
+.dv{position:absolute;overflow:hidden;animation:floatA 8s ease-in-out infinite;box-shadow:0 44px 80px rgb(0 0 0/.55),0 10px 22px rgb(0 0 0/.35)}
+.dv-desk{left:780px;top:96px;width:660px;height:430px;background:#1e293b;border:1px solid #334155;border-radius:18px}
+.dv-tab{left:1230px;top:300px;width:300px;height:420px;background:#0f172a;border:2px solid #334155;border-radius:34px;padding:12px;animation-delay:-2.5s;z-index:2}
+.dv-ph{left:1240px;top:350px;width:240px;height:470px;background:#020617;border:2px solid #334155;border-radius:38px;padding:10px;animation-delay:-4s;z-index:3}
+.dv-chrome{position:relative;height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#0f172a;border-bottom:1px solid #334155}
+.dv-chrome i{width:11px;height:11px;border-radius:50%;background:#475569}
+.dv-chrome i:nth-child(1){background:#f87171}.dv-chrome i:nth-child(2){background:#fbbf24}.dv-chrome i:nth-child(3){background:#4ade80}
+.dv-chrome span{position:absolute;left:50%;transform:translateX(-50%);font:400 13px var(--font-mono);color:#94a3b8;background:#1e293b;padding:3px 14px;border-radius:7px}
+.dv-screen{height:394px;background:var(--color-neutral-50);padding:14px 18px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+.dv-bar{display:flex;align-items:center;gap:14px}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dc-im{height:74px;background:linear-gradient(160deg,#f8fafc,#e2e8f0);overflow:hidden}
+.dc-im svg{display:block;width:100%;height:100%}
+.dc-b{padding:7px 9px 9px;min-width:0}
+.dc-t{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-p{font-size:13px;font-weight:800;color:var(--color-primary-600);margin-top:1px}
+.dc-m{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10px;color:var(--mute)}
+.cat{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--color-primary-50);color:var(--color-primary-700);white-space:nowrap}
+.cat.g{background:var(--color-success-50);color:var(--color-success-700)}.cat.o{background:var(--color-warning-50);color:var(--color-warning-600)}.cat.y{background:var(--color-neutral-100);color:var(--color-neutral-600)}
+.scr2{height:100%;border-radius:24px;background:var(--color-neutral-50);overflow:hidden;padding:14px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.tb-hero{height:150px;border-radius:14px;background:linear-gradient(160deg,#f8fafc,#e2e8f0);overflow:hidden}
+.tb-hero svg{display:block;width:100%;height:100%}
+.tb-title{font-size:17px;font-weight:800;color:var(--ink)}
+.tb-price{font-size:22px;font-weight:800;color:var(--color-primary-600)}
+.tb-seller{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--color-neutral-600)}
+.av-s{width:34px;height:34px;flex:none}
+.tb-call{font-size:13px;line-height:1.3;padding:10px 8px;text-align:center}.tb-btn{margin-top:auto;background:var(--color-primary-600);color:#fff;text-align:center;border-radius:12px;padding:11px;font-weight:700;font-size:14px}
+.scr3{position:relative;height:100%;border-radius:30px;background:var(--color-neutral-50);overflow:hidden;padding:28px 12px 12px;display:flex;flex-direction:column;gap:9px;color:var(--ink)}
+.scr3::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:70px;height:20px;border-radius:12px;background:#020617}
+.scr3 .ph-top{margin-top:6px}
+.pc2{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px;min-width:0}
+.pc2 .dc-im{width:66px;height:58px;flex:none;border-radius:10px}
+.pc2-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pc2-t .dc-t{max-width:100px}
+.dv .ph-search{font-size:13px;padding:9px 12px}
+.dv .ph-pills span{font-size:12px;padding:5px 10px}
+.dv .ph-mark{font-size:17px}
+.dv .ph-av{width:30px;height:30px;font-size:12px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /> <path d="M20.054 15.987H3.946" /></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" /></symbol><symbol id="i-foot" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /> <path d="M16 17h4" /> <path d="M4 13h4" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol><symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /> <path d="M3 20V4" /></symbol><symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol></svg>
 <main id="deck">
+<section class="slide active" id="s-title" data-m="team" aria-label="Title slide">
+  <!-- left: brand -->
+  <div class="abs" style="left:96px;top:200px;width:560px">
+    <svg width="250" height="68" viewBox="0 0 181 49" role="img" aria-label="1337" style="display:block"><path fill="#FFFFFF" d="M1 0h20 v1h-20 zM52 0h27 v1h-27 zM102 0h27 v1h-27 zM151 0h29 v1h-29 zM0 1h22 v1h-22 zM52 1h28 v1h-28 zM101 1h29 v1h-29 zM150 1h31 v1h-31 zM0 2h22 v1h-22 zM52 2h29 v1h-29 zM101 2h30 v1h-30 zM150 2h31 v1h-31 zM0 3h22 v1h-22 zM52 3h29 v1h-29 zM101 3h30 v1h-30 zM150 3h31 v1h-31 zM0 4h22 v1h-22 zM52 4h29 v1h-29 zM101 4h30 v1h-30 zM150 4h31 v1h-31 zM0 5h22 v1h-22 zM52 5h29 v1h-29 zM101 5h30 v1h-30 zM150 5h31 v1h-31 zM0 6h22 v1h-22 zM64 6h5 v1h-5 zM70 6h11 v1h-11 zM102 6h1 v1h-1 zM106 6h1 v1h-1 zM122 6h1 v1h-1 zM124 6h7 v1h-7 zM150 6h7 v1h-7 zM162 6h11 v1h-11 zM174 6h7 v1h-7 zM0 7h6 v1h-6 zM15 7h7 v1h-7 zM74 7h7 v1h-7 zM124 7h7 v1h-7 zM150 7h6 v1h-6 zM175 7h6 v1h-6 zM0 8h6 v1h-6 zM15 8h7 v1h-7 zM74 8h7 v1h-7 zM124 8h7 v1h-7 zM150 8h6 v1h-6 zM174 8h7 v1h-7 zM0 9h6 v1h-6 zM15 9h7 v1h-7 zM74 9h7 v1h-7 zM124 9h7 v1h-7 zM150 9h6 v1h-6 zM174 9h7 v1h-7 zM0 10h6 v1h-6 zM15 10h7 v1h-7 zM74 10h7 v1h-7 zM124 10h7 v1h-7 zM150 10h6 v1h-6 zM174 10h7 v1h-7 zM0 11h6 v1h-6 zM15 11h7 v1h-7 zM74 11h7 v1h-7 zM124 11h7 v1h-7 zM150 11h6 v1h-6 zM174 11h7 v1h-7 zM0 12h6 v1h-6 zM15 12h7 v1h-7 zM74 12h7 v1h-7 zM124 12h7 v1h-7 zM150 12h6 v1h-6 zM174 12h7 v1h-7 zM0 13h6 v1h-6 zM15 13h7 v1h-7 zM74 13h7 v1h-7 zM124 13h7 v1h-7 zM150 13h6 v1h-6 zM174 13h7 v1h-7 zM1 14h5 v1h-5 zM15 14h7 v1h-7 zM74 14h7 v1h-7 zM124 14h7 v1h-7 zM150 14h6 v1h-6 zM174 14h7 v1h-7 zM15 15h7 v1h-7 zM74 15h7 v1h-7 zM124 15h7 v1h-7 zM150 15h7 v1h-7 zM174 15h7 v1h-7 zM15 16h7 v1h-7 zM74 16h7 v1h-7 zM124 16h7 v1h-7 zM150 16h6 v1h-6 zM174 16h7 v1h-7 zM15 17h7 v1h-7 zM74 17h7 v1h-7 zM124 17h7 v1h-7 zM150 17h6 v1h-6 zM174 17h7 v1h-7 zM15 18h7 v1h-7 zM74 18h7 v1h-7 zM124 18h7 v1h-7 zM174 18h7 v1h-7 zM15 19h7 v1h-7 zM74 19h7 v1h-7 zM124 19h7 v1h-7 zM174 19h7 v1h-7 zM15 20h7 v1h-7 zM74 20h7 v1h-7 zM124 20h7 v1h-7 zM174 20h7 v1h-7 zM15 21h7 v1h-7 zM53 21h28 v1h-28 zM104 21h27 v1h-27 zM174 21h7 v1h-7 zM15 22h7 v1h-7 zM53 22h28 v1h-28 zM103 22h28 v1h-28 zM174 22h7 v1h-7 zM15 23h7 v1h-7 zM53 23h28 v1h-28 zM103 23h28 v1h-28 zM174 23h7 v1h-7 zM15 24h7 v1h-7 zM53 24h28 v1h-28 zM103 24h28 v1h-28 zM174 24h7 v1h-7 zM15 25h7 v1h-7 zM53 25h28 v1h-28 zM103 25h28 v1h-28 zM174 25h7 v1h-7 zM15 26h7 v1h-7 zM53 26h28 v1h-28 zM104 26h27 v1h-27 zM174 26h7 v1h-7 zM15 27h7 v1h-7 zM74 27h7 v1h-7 zM124 27h7 v1h-7 zM174 27h7 v1h-7 zM15 28h7 v1h-7 zM74 28h7 v1h-7 zM124 28h7 v1h-7 zM174 28h7 v1h-7 zM15 29h7 v1h-7 zM74 29h7 v1h-7 zM124 29h7 v1h-7 zM174 29h7 v1h-7 zM15 30h7 v1h-7 zM74 30h7 v1h-7 zM124 30h7 v1h-7 zM174 30h7 v1h-7 zM15 31h7 v1h-7 zM74 31h7 v1h-7 zM124 31h7 v1h-7 zM174 31h7 v1h-7 zM15 32h7 v1h-7 zM74 32h7 v1h-7 zM124 32h7 v1h-7 zM174 32h7 v1h-7 zM15 33h7 v1h-7 zM74 33h7 v1h-7 zM124 33h7 v1h-7 zM174 33h7 v1h-7 zM15 34h7 v1h-7 zM74 34h7 v1h-7 zM124 34h7 v1h-7 zM174 34h7 v1h-7 zM15 35h7 v1h-7 zM74 35h7 v1h-7 zM124 35h7 v1h-7 zM174 35h7 v1h-7 zM15 36h7 v1h-7 zM74 36h7 v1h-7 zM124 36h7 v1h-7 zM174 36h7 v1h-7 zM15 37h7 v1h-7 zM74 37h7 v1h-7 zM124 37h7 v1h-7 zM174 37h7 v1h-7 zM15 38h7 v1h-7 zM74 38h7 v1h-7 zM124 38h7 v1h-7 zM174 38h7 v1h-7 zM15 39h7 v1h-7 zM74 39h7 v1h-7 zM124 39h7 v1h-7 zM174 39h7 v1h-7 zM15 40h7 v1h-7 zM74 40h7 v1h-7 zM124 40h7 v1h-7 zM174 40h7 v1h-7 zM15 41h7 v1h-7 zM74 41h7 v1h-7 zM124 41h7 v1h-7 zM174 41h7 v1h-7 zM7 42h22 v1h-22 zM52 42h29 v1h-29 zM102 42h29 v1h-29 zM174 42h7 v1h-7 zM7 43h22 v1h-22 zM51 43h30 v1h-30 zM101 43h30 v1h-30 zM174 43h7 v1h-7 zM7 44h23 v1h-23 zM51 44h30 v1h-30 zM102 44h29 v1h-29 zM174 44h7 v1h-7 zM7 45h22 v1h-22 zM51 45h30 v1h-30 zM101 45h30 v1h-30 zM174 45h7 v1h-7 zM7 46h22 v1h-22 zM51 46h30 v1h-30 zM102 46h29 v1h-29 zM174 46h7 v1h-7 zM7 47h22 v1h-22 zM51 47h29 v1h-29 zM102 47h28 v1h-28 zM174 47h7 v1h-7 zM52 48h1 v1h-1 zM69 48h9 v1h-9 zM102 48h1 v1h-1 zM104 48h1 v1h-1 z"/></svg>
+    <h1 style="margin-top:64px">Campus<span>Cart</span></h1>
+    <p style="margin-top:22px;font-size:20px;line-height:1.4;color:var(--color-neutral-500);white-space:nowrap">Peer-to-peer student marketplace for 1337 campuses.</p>
+    <p class="mono" style="margin-top:34px;font-size:22px;color:var(--color-neutral-500);letter-spacing:.02em">ft_transcendence</p>
+  </div>
+
+  <!-- right: multi-device showcase (inline SVG, no external assets) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="currentColor"/><circle cx="20" cy="16" r="6.5" fill="#fde7c8"/><path d="M8 36c2-7 7-10 12-10s10 3 12 10c-4 3-8 4-12 4s-8-1-12-4z" fill="#ffffff" opacity=".92"/></symbol>
+      <symbol id="pv-book" viewBox="0 0 134 92">
+        <defs><linearGradient id="bkA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#312e81"/></linearGradient><linearGradient id="bkB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>
+        <ellipse cx="67" cy="82" rx="50" ry="4" fill="#0f172a" opacity=".16"/>
+        <rect x="74" y="20" width="40" height="58" rx="3" fill="url(#bkB)" transform="rotate(8 94 50)"/>
+        <rect x="30" y="12" width="60" height="68" rx="4" fill="url(#bkA)"/>
+        <rect x="30" y="12" width="7" height="68" rx="2" fill="#1e1b4b"/>
+        <rect x="88" y="15" width="3" height="62" fill="#f1f5f9"/>
+        <rect x="44" y="22" width="40" height="22" rx="3" fill="#fef3c7"/>
+        <text x="64" y="37" font-family="Arial, sans-serif" font-size="7.5" font-weight="800" fill="#312e81" text-anchor="middle">ALGORITHMS</text>
+        <path d="M50 62 L66 56 L74 70 Z" fill="none" stroke="#a5b4fc" stroke-width="1.5"/>
+        <circle cx="50" cy="62" r="3" fill="#c7d2fe"/><circle cx="66" cy="56" r="3" fill="#c7d2fe"/><circle cx="74" cy="70" r="3" fill="#c7d2fe"/>
+      </symbol>
+      <symbol id="pv-kb" viewBox="0 0 134 92">
+        <defs><linearGradient id="kbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient><linearGradient id="kbK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient><pattern id="kbP" width="14" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="11" height="9" rx="2" fill="#1e293b"/><rect x="1" y="1" width="11" height="6.5" rx="2" fill="url(#kbK)"/></pattern><linearGradient id="kbG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
+        <ellipse cx="67" cy="82" rx="56" ry="4" fill="#0f172a" opacity=".16"/>
+        <path d="M10 40 Q10 32 18 32 H116 Q124 32 124 40 V70 Q124 78 116 78 H18 Q10 78 10 70 Z" fill="url(#kbB)"/>
+        <rect x="16" y="38" width="102" height="30" rx="4" fill="url(#kbP)"/>
+        <rect x="46" y="60" width="42" height="7" rx="2" fill="#f8fafc"/>
+        <rect x="16" y="73" width="102" height="2.5" rx="1" fill="url(#kbG)"/>
+      </symbol>
+      <symbol id="pv-phone" viewBox="0 0 134 92">
+        <defs><linearGradient id="phB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#020617"/></linearGradient><linearGradient id="phS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs>
+        <ellipse cx="67" cy="86" rx="28" ry="3" fill="#0f172a" opacity=".16"/>
+        <rect x="45" y="6" width="44" height="80" rx="8" fill="url(#phB)"/>
+        <rect x="48.5" y="9.5" width="37" height="73" rx="5" fill="url(#phS)"/>
+        <circle cx="67" cy="13" r="1.6" fill="#1e1b4b"/>
+        <rect x="52" y="22" width="30" height="20" rx="3" fill="#ffffff" opacity=".92"/>
+        <rect x="52" y="46" width="30" height="8" rx="2" fill="#ffffff" opacity=".55"/>
+        <rect x="52" y="58" width="20" height="6" rx="2" fill="#ffffff" opacity=".35"/>
+        <path d="M48.5 24 L58 9.5 H64 L48.5 36 Z" fill="#ffffff" opacity=".12"/>
+      </symbol>
+      <symbol id="pv-shoe" viewBox="0 0 134 92">
+        <defs><linearGradient id="snU" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs>
+        <ellipse cx="67" cy="82" rx="54" ry="4" fill="#0f172a" opacity=".16"/>
+        <path d="M12 68 Q12 76 20 76 H114 Q122 76 122 68 V66 Q122 62 116 62 H18 Q12 62 12 66 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <path d="M14 64 V40 Q14 33 22 33 H38 Q44 33 48 39 L58 48 Q74 54 92 52 Q110 50 118 58 Q122 62 120 64 Z" fill="url(#snU)"/>
+        <path d="M50 42 L62 46 M56 38 L68 42 M62 34 L74 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M18 57 Q60 62 118 57" fill="none" stroke="#ffffff" stroke-width="3" opacity=".7"/>
+      </symbol>
+      <symbol id="pv-laptop" viewBox="0 0 134 92">
+        <defs><linearGradient id="lpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="lpD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs>
+        <ellipse cx="67" cy="84" rx="54" ry="4" fill="#0f172a" opacity=".16"/>
+        <rect x="26" y="12" width="82" height="52" rx="5" fill="url(#lpS)"/>
+        <rect x="31" y="17" width="72" height="42" rx="2" fill="url(#lpD)"/>
+        <path d="M38 26h30M38 33h44M38 40h22M38 47h36" stroke="#c7d2fe" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+        <path d="M14 66 H120 L114 74 Q112 76 108 76 H26 Q22 76 20 74 Z" fill="url(#lpS)"/>
+        <rect x="57" y="66" width="20" height="3" rx="1.5" fill="#64748b"/>
+      </symbol>
+      <symbol id="pv-hoodie" viewBox="0 0 134 92">
+        <defs><linearGradient id="hdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
+        <ellipse cx="67" cy="84" rx="40" ry="4" fill="#0f172a" opacity=".16"/>
+        <path d="M40 22 Q52 12 67 12 Q82 12 94 22 L118 36 L110 52 L100 46 V80 Q100 84 96 84 H38 Q34 84 34 80 V46 L24 52 L16 36 Z" fill="url(#hdG)"/>
+        <path d="M54 22 Q67 34 80 22" fill="none" stroke="#0f766e" stroke-width="3"/>
+        <path d="M60 40 V56 M74 40 V56" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+        <rect x="54" y="66" width="26" height="14" rx="3" fill="#0f766e" opacity=".5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- desktop browser -->
+  <div class="dv dv-desk">
+    <div class="dv-chrome"><i></i><i></i><i></i><span>campuscart · Rabat</span></div>
+    <div class="dv-screen">
+      <div class="ph-top"><span class="ph-mark">Campus<b>Cart</b></span><span class="ph-av">AK</span></div>
+      <div class="dv-bar"><div class="ph-search" style="flex:1">Search products…</div><div class="ph-pills"><span class="on">Rabat</span><span>Khouribga</span><span>Tetouan</span></div></div>
+      <div class="dgrid">
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-book"/></svg></div><div class="dc-b"><div class="dc-t">Algorithms book</div><div class="dc-p">200 MAD</div><div class="dc-m"><span>Rabat</span><span class="cat">Books</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-kb"/></svg></div><div class="dc-b"><div class="dc-t">Mechanical keyboard</div><div class="dc-p">350 MAD</div><div class="dc-m"><span>Khouribga</span><span class="cat g">Electronics</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-phone"/></svg></div><div class="dc-b"><div class="dc-t">Pixel 6a</div><div class="dc-p">1700 MAD</div><div class="dc-m"><span>Tetouan</span><span class="cat o">Phones</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-shoe"/></svg></div><div class="dc-b"><div class="dc-t">Running shoes</div><div class="dc-p">220 MAD</div><div class="dc-m"><span>Rabat</span><span class="cat y">Shoes</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-laptop"/></svg></div><div class="dc-b"><div class="dc-t">Laptop, 14-inch</div><div class="dc-p">4200 MAD</div><div class="dc-m"><span>Rabat</span><span class="cat g">Electronics</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-hoodie"/></svg></div><div class="dc-b"><div class="dc-t">1337 hoodie</div><div class="dc-p">150 MAD</div><div class="dc-m"><span>Tetouan</span><span class="cat y">Clothes</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-book"/></svg></div><div class="dc-b"><div class="dc-t">Calculus textbook</div><div class="dc-p">90 MAD</div><div class="dc-m"><span>Rabat</span><span class="cat">Books</span></div></div></div>
+        <div class="dc"><div class="dc-im"><svg viewBox="0 0 134 92"><use href="#pv-kb"/></svg></div><div class="dc-b"><div class="dc-t">USB-C dock</div><div class="dc-p">260 MAD</div><div class="dc-m"><span>Khouribga</span><span class="cat g">Electronics</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- phone: product detail, overlaps the desktop's bottom-right corner -->
+  <div class="dv dv-ph">
+    <div class="scr3">
+      <div class="ph-top"><span class="ph-mark">Campus<b>Cart</b></span><span class="ph-av">MA</span></div>
+      <div class="tb-hero" style="height:132px"><svg viewBox="0 0 134 92"><use href="#pv-kb"/></svg></div>
+      <div class="tb-title">Mechanical keyboard</div>
+      <div class="tb-price">350 MAD</div>
+      <div class="row" style="gap:8px"><span class="cat g">Electronics</span><span class="cat">Khouribga</span></div>
+      <div class="sb"><div class="sb-l"><svg class="av-s" style="color:#6366f1" viewBox="0 0 40 40"><use href="#avatar"/></svg><span class="sb-n">Youssef <svg class="i" style="color:var(--color-primary-600)" aria-hidden="true"><use href="#i-check"/></svg></span></div><span class="sb-v">View Profile</span></div>
+      <div class="loc">Khouribga</div>
+      <div class="tb-btn">View Profile</div>
+    </div>
+  </div>
+  <div class="fb" style="left:1240px;top:70px"><span class="fb-dot"></span>New listing · Rabat</div>
+</section>
+
+<section class="slide" id="s-map" data-m="team" aria-label="Team ownership and whole-project map">
+  <h2>One request path, four owners</h2>
+  <p class="sub">Frontend → Nginx → Express API → PostgreSQL, with logs and backups watching all of it.</p>
+  <div class="abs" style="left:72px;top:196px;width:1456px;display:flex;align-items:center">
+    <div class="omap" data-layer="frontend"><b>Frontend</b><span class="f17" style="display:block;margin-top:6px">React 18 SPA, Vite</span><span class="own">mlaidi</span></div>
+    <div class="conn"><i class="pkt" style="animation-delay:0s"></i></div>
+    <div class="omap" data-layer="nginx"><b>Nginx</b><span class="f17" style="display:block;margin-top:6px">TLS on :8443, /api proxy</span><span class="own">abismail</span></div>
+    <div class="conn"><i class="pkt" style="animation-delay:-0.8s"></i></div>
+    <div class="omap" data-layer="express"><b>Express API</b><span class="f17" style="display:block;margin-top:6px">Middleware, controllers, services</span><span class="own">a-khairi · sel-hime</span></div>
+    <div class="conn"><i class="pkt" style="animation-delay:-1.6s"></i></div>
+    <div class="omap" data-layer="postgres"><b>PostgreSQL</b><span class="f17" style="display:block;margin-top:6px">Prisma 7, 7 tables, 13 migrations</span><span class="own">sel-hime</span></div>
+  </div>
+  <div class="vline" style="left:607px"><i class="vdot" style="animation-delay:0s"></i></div>
+  <div class="vline" style="left:992px"><i class="vdot" style="animation-delay:-0.7s"></i></div>
+  <div class="vline" style="left:1377px"><i class="vdot" style="animation-delay:-1.4s"></i></div>
+  <div class="obs abs" data-layer="obs" style="left:72px;top:400px;width:1456px;height:110px;display:flex;justify-content:space-between;align-items:center;border-radius:18px;padding:18px 26px;color:var(--color-neutral-300)">
+    <div><b style="font-size:22px;color:#fff">Observability, ELK and backups</b><p class="f17" style="margin-top:4px">Container logs from Nginx, backend and PostgreSQL · Prometheus, Grafana · hourly pg_dump</p></div>
+    <span class="own">abismail</span>
+  </div>
+  <div class="abs" id="ownGrid" style="left:72px;top:560px;width:1456px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+    <div class="ocard" data-layers="express"><div class="av">AK</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">a-khairi</b><p class="f17 mute">Product Owner</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> auth, users, friends, presence</p><p class="f17 mute" style="margin-top:10px">Layer: Express API</p></div>
+    <div class="ocard" data-layers="express postgres"><div class="av">SH</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">sel-hime</b><p class="f17 mute">Tech Lead</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> schema, products, uploads, GDPR</p><p class="f17 mute" style="margin-top:10px">Layers: Express API, PostgreSQL</p></div>
+    <div class="ocard" data-layers="nginx obs"><div class="av">AI</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">abismail</b><p class="f17 mute">Project Manager, DevOps</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> Docker, Nginx, monitoring, backups</p><p class="f17 mute" style="margin-top:10px">Layers: Nginx, ELK, backups</p></div>
+    <div class="ocard" data-layers="frontend"><div class="av">ML</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">mlaidi</b><p class="f17 mute">Frontend</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> React, design system, i18n, RTL</p><p class="f17 mute" style="margin-top:10px">Layer: Frontend</p></div>
+  </div>
+  <script>
+  (()=>{const cards=[...document.querySelectorAll('#ownGrid .ocard')];const layers=[...document.querySelectorAll('#s-map [data-layer]')];let locked=null;
+    const apply=(card)=>{const set=card?card.dataset.layers.split(' '):null;
+      layers.forEach(b=>{const on=!!set&&set.includes(b.dataset.layer);b.classList.toggle('lit',on);b.classList.toggle('dim',!!set&&!on)});
+      cards.forEach(c=>{c.classList.toggle('active',c===card);c.classList.toggle('dim',!!card&&c!==card)})};
+    cards.forEach(c=>{
+      c.tabIndex=0;
+      c.addEventListener('mouseenter',()=>{if(!locked)apply(c)});
+      c.addEventListener('mouseleave',()=>{if(!locked)apply(null)});
+      c.addEventListener('click',()=>{locked=locked===c?null:c;apply(locked)});
+      c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();c.click()}});
+    });
+  })();
+  </script>
+</section>
+
 <section class="slide" id="s-over" data-m="team" aria-label="Team overview">
   <div class="abs" style="left:96px;top:92px">
     <h1>Campus<span>Cart</span></h1>
@@ -200,6 +443,34 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
   </div>
 </section>
 
+<section class="slide" id="s-layers" data-m="a-khairi">
+  <h2>Each auth and friends request crosses five small layers</h2>
+  <p class="sub">Routes only wire things together. Rules live in services, and only the model talks to Prisma.</p>
+  <div class="stage">
+    <div class="lane">
+      <div class="st" data-at="1"><b>Route</b><code>auth.routes.js<br>friends.routes.js</code></div>
+      <div class="st" data-at="2"><b>Validate</b><code>auth.validator.js (Zod)</code></div>
+      <div class="st" data-at="3"><b>Controller</b><code>auth.controller.js<br>friend.controller.js</code></div>
+      <div class="st" data-at="4"><b>Service</b><code>auth.service.js<br>friend.service.js</code></div>
+      <div class="st" style="margin-right:0" data-at="5"><b>Model</b><code>user.model.js<br>friends.model.js</code></div>
+    </div>
+    <div class="card abs" data-at="5" style="left:0;top:220px;width:716px;height:330px">
+      <div class="h">Mine, end to end</div>
+      <ul class="f20" style="margin-top:14px;line-height:1.9;padding-left:24px">
+        <li><code>POST /api/auth/register</code>, <code>login</code>, <code>logout</code>, <code>GET /api/auth/me</code></li>
+        <li>Friend requests: send, accept or decline, remove, list</li>
+        <li><code>GET /api/users/:id</code> (public) and <code>PUT /api/users/me</code> (private)</li>
+        <li><code>verifyToken</code>, <code>loginRateLimiter</code>, and the presence heartbeat</li>
+      </ul>
+    </div>
+    <div class="card abs" data-at="5" style="left:740px;top:220px;width:716px;height:330px">
+      <div class="h">Why the layers matter</div>
+      <p class="f20" style="margin-top:14px">A controller only reads the request and writes the response. A service throws <code>AppError(status, code)</code>, and the controller passes it to <code>next(error)</code>.</p>
+      <p class="f20" style="margin-top:14px">Validation runs before the controller, so bad input never reaches a service. Only the model file imports Prisma.</p>
+    </div>
+  </div>
+</section>
+
 <section class="slide" id="s-pipe" data-m="a-khairi">
   <h2>Each request stops at the first layer that rejects it</h2>
   <p class="sub">Pick an outcome to see how far <code>POST /api/friends/requests</code> gets.</p>
@@ -208,7 +479,7 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
     <div class="abs" style="left:0;top:84px;width:1456px;height:3px;background:var(--line)"></div>
     <div class="pk" id="pipePk" style="left:70px;top:72px"></div>
     <div id="gates"></div>
-    <div class="node abs" id="eh" style="left:0;top:276px;width:1456px;height:66px;display:flex;align-items:center;gap:20px;padding:0 24px"><b class="f20">errorHandler</b><code class="f17 mute">middleware/errorHandler.js</code><span class="f18 mute" style="margin-left:auto">Registered last in app.js; reached through next(error)</span></div>
+    <div class="node abs" id="eh" style="left:0;top:276px;width:1456px;height:66px;display:flex;align-items:center;gap:20px;padding:0 24px"><b class="f20">Handoff: errorHandler</b><code class="f17 mute">team code, not mine</code><span class="f18 mute" style="margin-left:auto">next(error) leaves my layers here</span></div>
     <div class="term abs" id="pipeOut" style="left:0;top:372px;width:780px;height:236px"></div>
     <div class="abs" style="left:820px;top:384px;width:620px"><div class="h" id="pipeT"></div><p class="f20" id="pipeN" style="margin-top:10px"></p></div>
   </div>
@@ -271,8 +542,9 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
       <div id="hyV" class="col" style="gap:12px;margin-top:16px">
         <div class="node f18" style="padding:12px 16px"><b>Read</b> <code>req.cookies.token</code>, else 401 NO_TOKEN</div>
         <div class="node f18" style="padding:12px 16px"><b>Verify</b> signature and expiry, else 401 INVALID_TOKEN</div>
-        <div class="node f18" style="padding:12px 16px"><b>Check</b> <code>purpose === "ACCESS"</code></div>
+        <div class="node f18" style="padding:12px 16px"><b>Check</b> <code>purpose === "ACCESS"</code> when present</div>
         <div class="node f18" style="padding:12px 16px"><b>Attach</b> <code>req.user</code>, then getMe loads the user</div>
+        <p class="f17 mute" style="margin-top:6px">Why check <code>purpose</code>: a token whose purpose is not ACCESS is refused, so it cannot authenticate a session.</p>
       </div>
     </div>
     <div class="abs row" style="left:0;top:486px;gap:32px;align-items:stretch;width:1456px">
@@ -355,6 +627,7 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
     <div class="abs" data-at="6" style="left:0;top:456px;width:1456px;display:grid;grid-template-columns:400px 1fr;gap:40px;align-items:center">
       <div><div class="h">We tested it with 200 collisions</div><p class="f18 mute" style="margin-top:6px">Same service code, fresh PostgreSQL 16 container, rounds that ended with duplicate rows.</p></div>
       <div class="col" style="gap:14px">
+        <div><span class="badge n" style="font-size:14px">Measured on temp PG 16 / backend container</span></div>
         <div class="row f18"><span style="width:170px">With the index</span><div class="hb" style="width:6px;background:var(--ok)"></div><b class="cok f24">0</b></div>
         <div class="row f18"><span style="width:170px">Index dropped</span><div class="hb" id="raceBar" style="width:0;background:var(--color-danger-400)"></div><b class="cno f24">199</b></div>
       </div>
@@ -392,18 +665,19 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
 
 <section class="slide" id="s-lim" data-m="a-khairi">
   <h2>Three limits we know about, and what would fix them</h2>
-  <p class="sub">Found by reading our own code and testing the backend image.</p>
+  <p class="sub">Found by reading our own code.</p>
   <div class="stage row" style="gap:28px;align-items:stretch;height:560px">
     <div class="card lim" data-at="1"><div class="h f24">Logout does not revoke the JWT</div>
       <div style="margin:28px 0 14px;position:relative;height:120px"><div class="abs hb" style="left:0;top:34px;width:100%;background:var(--color-danger-100)"></div><div class="abs hb" style="left:0;top:34px;width:38%;background:var(--color-primary-200);border-radius:8px 0 0 8px"></div><div class="abs" style="left:38%;top:22px;width:4px;height:54px;background:var(--ink)"></div><span class="abs f17" style="left:0;top:0">login</span><span class="abs f17" style="left:30%;top:-6px"><b>logout</b></span><span class="abs f17" style="right:0;top:0">1h expiry</span><span class="abs f18 cno" style="left:40%;top:80px">a copied token still gets 200</span></div>
-      <p class="f20">Logout clears the cookie and sets <code>lastSeenAt</code> to null. <code>verifyToken</code> checks only the signature and expiry.</p>
+      <p class="f20">Logout clears the cookie and sets <code>lastSeenAt</code> to null. <code>verifyToken</code> checks the signature, the expiry and the purpose, and nothing else.</p>
+      <p class="f17 mute" style="margin-top:10px"><code>clearCookie</code> removes the browser's copy, using the same httpOnly, secure, sameSite and path options. The JWT itself stays valid for 1h.</p>
       <p class="f20" style="margin-top:auto"><b>Fix:</b> a <code>tokenVersion</code> column, checked on each request. It costs one read per call.</p></div>
     <div class="card lim" data-at="2"><div class="h f24">The rate limit covers login only</div>
-      <div class="col f18 mono" style="gap:10px;margin:24px 0 18px;font-size:17px"><div class="row"><span class="badge ok">limited</span>POST /auth/login</div><div class="row"><span class="badge no">open</span>POST /auth/register</div><div class="row"><span class="badge no">open</span>DELETE /gdpr</div></div>
+      <div class="col f18 mono" style="gap:10px;margin:24px 0 18px;font-size:17px"><div class="row"><span class="badge ok">limited</span>POST /auth/login</div><div class="row"><span class="badge no">open</span>POST /auth/register</div></div>
       <p class="f20">Counters live in process memory, so a restart resets them and a second instance would keep its own.</p>
-      <p class="f20" style="margin-top:auto"><b>Fix:</b> reuse the middleware on those two routes and move the counters to a shared store.</p></div>
+      <p class="f20" style="margin-top:auto"><b>Fix:</b> put the same limiter on <code>POST /auth/register</code> and move the counters to a shared store.</p></div>
     <div class="card lim" data-at="3"><div class="h f24">Login timing reveals accounts</div>
-      <div class="col f18" style="gap:12px;margin:24px 0 18px"><div>Known email, wrong password<div class="row" style="margin-top:4px"><div class="hb" style="width:270px;background:var(--color-primary-400)"></div><b class="mono">83 ms</b></div></div><div>Unknown email<div class="row" style="margin-top:4px"><div class="hb" style="width:13px;background:var(--color-primary-400)"></div><b class="mono">4 ms</b></div></div></div>
+      <div class="col f18" style="gap:12px;margin:24px 0 18px"><div><span class="badge n" style="font-size:14px">Measured on temp PG 16 / backend container</span></div><div>Known email, wrong password<div class="row" style="margin-top:4px"><div class="hb" style="width:270px;background:var(--color-primary-400)"></div><b class="mono">83 ms</b></div></div><div>Unknown email<div class="row" style="margin-top:4px"><div class="hb" style="width:13px;background:var(--color-primary-400)"></div><b class="mono">4 ms</b></div></div></div>
       <p class="f20">Both return the same 401, but an unknown email skips bcrypt.</p>
       <p class="f20" style="margin-top:auto"><b>Fix:</b> compare against a dummy hash when no user exists. Registration also says “email taken”, so it needs the same care.</p></div>
   </div>
@@ -825,7 +1099,7 @@ function go(n,instant){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)retu
   $('#who').innerHTML=m==='team'?'<b>CampusCart</b><span>ft_transcendence</span>':`<b>${m}</b><span class="cnt">${pad(i+1)}/${pad(own.length)}</span><span class="mute">${NAMES[m][1]}</span>`;
   $('#ticks').innerHTML=m==='team'?'':own.map((x,j)=>`<button aria-label="Slide ${j+1}: ${$('h2',x).textContent}" class="${j<i?'done':j===i?'cur':''}" data-g="${slides.indexOf(x)}"></button>`).join('');
   $('#prev').disabled=n===0;$('#next').disabled=n===slides.length-1;
-  document.title=(m==='team'?'':m+' '+(i+1)+': ')+'CampusCart defense';
+  document.title=(m==='team'?'':m+' '+(i+1)+': ')+'CampusCart · 1337 Staff Project Defense';
   history.replaceState(null,'','#'+(n+1));
   const h=H[s.id];h&&h.enter&&h.enter();play(0)}
 /* scale the 1600x900 canvas to any viewport */
@@ -854,14 +1128,14 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
  H['s-over']={steps:4,delay:2200,step:n=>show(ks[n])}}
 
 /* ---------- 1.1 pipeline ---------- */
-{const G=[['Body parsers','express.json, cookieParser'],['Metrics','metrics<wbr>Middleware'],['Router','friends<wbr>.routes.js'],['Auth','verifyToken'],['Validation','validate<wbr>(schema)'],['Controller','sendRequest'],['Service','sendFriend<wbr>Request'],['Model','create<wbr>Friendship']];
+{const G=[['Body parsers','express.json, cookieParser'],['Router','friends<wbr>.routes.js'],['Auth','verifyToken'],['Validation','validate<wbr>(schema)'],['Controller','sendRequest'],['Service','sendFriend<wbr>Request'],['Model','create<wbr>Friendship']];
  const er=(c,m)=>({success:false,message:m,error:{code:c,message:m}});
  const S=[
- {l:'201 success',stop:7,st:201,body:{success:true,data:{id:'…',status:'PENDING'}},t:'Every layer did one job',n:'The controller only translates HTTP. The rules live in the service, and only the model touches Prisma. The metrics timer stops when the response finishes, whatever its status.'},
- {l:'Broken JSON',stop:0,eh:1,st:400,body:er('INVALID_JSON','Request body contains invalid JSON.'),t:'Rejected before we start counting',n:'express.json runs ahead of metricsMiddleware in app.js, so this 400 never shows up in http_requests_total. We confirmed that on a running container.'},
- {l:'No cookie',stop:3,eh:1,st:401,body:er('NO_TOKEN','Authentication token is required'),t:'No identity, no work',n:'verifyToken runs before validation, so an anonymous caller learns nothing about the expected body.'},
- {l:'Invalid body',stop:4,st:400,body:{success:false,message:'Invalid UUID',error:{code:'VALIDATION_ERROR',message:'Invalid UUID',details:{userId:['Invalid UUID']}}},t:'validate answers by itself',n:'This is the one failure that skips errorHandler. It responds directly so it can return details for each field.'},
- {l:'Already pending',stop:6,eh:1,st:409,body:er('REQUEST_ALREADY_PENDING','A friend request is already pending'),t:'A business rule, not a crash',n:'The service throws AppError with a status and a code. The controller passes it to next(error).'}];
+ {l:'201 success',stop:6,st:201,body:{success:true,data:{id:'…',status:'PENDING'}},t:'Every layer did one job',n:'The controller only translates HTTP. The rules live in the service, and only the model touches Prisma.'},
+ {l:'Broken JSON',stop:0,eh:1,st:400,body:er('INVALID_JSON','Request body contains invalid JSON.'),t:'Rejected before we start counting',n:'express.json rejects the body before any of our route code runs.'},
+ {l:'No cookie',stop:2,eh:1,st:401,body:er('NO_TOKEN','Authentication token is required'),t:'No identity, no work',n:'verifyToken runs before validation, so an anonymous caller learns nothing about the expected body.'},
+ {l:'Invalid body',stop:3,st:400,body:{success:false,message:'Invalid UUID',error:{code:'VALIDATION_ERROR',message:'Invalid UUID',details:{userId:['Invalid UUID']}}},t:'validate answers by itself',n:'This is the one failure that skips errorHandler. It responds directly so it can return details for each field.'},
+ {l:'Already pending',stop:5,eh:1,st:409,body:er('REQUEST_ALREADY_PENDING','A friend request is already pending'),t:'A business rule, not a crash',n:'The service throws AppError with a status and a code. The controller passes it to next(error).'}];
  $('#gates').innerHTML=G.map((g,i)=>`<div class="node gate" style="left:${i*184.2}px"><b>${g[0]}</b><code>${g[1]}</code></div>`).join('');
  $('#pipeSc').innerHTML=S.map((s,i)=>`<button class="pill" data-i="${i}">${s.l}</button>`).join('');
  let c=0;const gs=$$('#gates .gate'),pk=$('#pipePk');
@@ -883,7 +1157,7 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
 
 /* ---------- 1.3 hydration ---------- */
 {const K='campuscart_has_session';
- const S={back:{l:'Returning user',f:`${K} = "1"`,c:'token = ••••••••',n:7,res:'200 { user }',ok:1},first:{l:'First visit',f:'(no flag)',c:'(empty)',n:2},exp:{l:'Expired token',f:`${K} = "1"`,c:'token = •••••••• (expired)',n:5,res:'401 INVALID_TOKEN'}};
+ const S={back:{l:'Returning user',f:`${K} = "1"`,c:'token = ••••••••',n:7,res:'200 { user }',ok:1},first:{l:'First visit',f:'(no flag)',c:'(empty)',n:2},exp:{l:'Expired cookie',f:`${K} = "1"`,c:'token = •••••••• (expired)',n:5,res:'401 INVALID_TOKEN'}};
  $('#hydSc').innerHTML=Object.entries(S).map(([i,s])=>`<button class="pill" data-i="${i}">${s.l}</button>`).join('');let c='back';
  $$('#hydSc .pill').forEach(b=>b.onclick=()=>{c=b.dataset.i;play(0)});const V=$$('#hyV .node');
  H['s-hyd']={delay:800,enter(){c='back'},steps:()=>S[c].n,step(n,N){const s=S[c],e=n===N;press($$('#hydSc .pill'),c,'i');
