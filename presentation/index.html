@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- CampusCart defense deck. Self-contained: no network needed.
      Keys: Left/Right or Space = slides, Up/Down = animation steps, R = replay, F = fullscreen, 1-4 = jump to a member's part, Home/End.
+     s-pipe, s-fsm and s-beat loop by themselves: Space or Pause pauses/resumes; clicking one of their buttons, or Up/Down, pauses on it.
      Embedded fonts (Inter, JetBrains Mono: SIL OFL) are at the very end of this file. Icons: Lucide (ISC). -->
 <html lang="en">
 <head>
@@ -112,7 +113,6 @@ table{border-collapse:collapse;width:100%;font-size:18px}th{font-weight:700;colo
 .beat{position:absolute;bottom:34px;width:4px;height:56px;background:var(--p);border-radius:2px;margin-left:-2px}
 .beat::after{content:"";position:absolute;left:-7px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--p)}
 /* limits */
-.lim{flex:1;display:flex;flex-direction:column;padding:30px}.lim .f20{font-size:22px}.lim .h{font-size:26px}
 .hb{height:30px;border-radius:8px;transform-origin:left;transition:width 1s var(--ease)}
 /* ER */
 .tb{position:absolute;width:262px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .4s,opacity .5s,background .4s}
@@ -433,11 +433,10 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
       <tr data-at="6"><td><b>Answer</b></td><td><code>201 { user }</code> + cookie</td><td><code>200 { user }</code> + cookie</td></tr>
       </tbody></table>
     </div>
-    <div class="term abs" data-at="7" style="left:836px;top:0;width:620px;height:250px;font-size:18px;line-height:1.85"><span class="d">Set-Cookie:</span> token=eyJ…; <span class="k">Path=/</span>
+    <div class="term abs" data-at="7" style="left:836px;top:0;width:620px;height:250px;font-size:18px;line-height:1.95;padding-top:54px"><span class="d">Set-Cookie:</span> token=eyJ…; <span class="k">Path=/</span>
 <span class="k">HttpOnly</span>         <span class="d">scripts cannot read it</span>
 <span class="k">Secure</span>           <span class="d">only sent over HTTPS</span>
-<span class="k">SameSite=Strict</span>  <span class="d">no cross-site requests</span>
-<span class="s">no Max-Age</span>       <span class="d">ends with the browser session</span></div>
+<span class="k">SameSite=Strict</span>  <span class="d">no cross-site requests</span></div>
     <div class="card abs" data-at="8" style="left:836px;top:276px;width:620px;height:326px;padding:26px">
       <div class="h">Ten failed logins per 15 minutes, per IP</div>
       <p class="f17 mute" style="margin-top:6px"><code>loginRateLimiter</code>, before <code>loginSchema</code></p>
@@ -554,25 +553,6 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
 <span class="d">PRESENCE_TIMEOUT_MS = 64_000</span></div>
         <p class="f18" style="margin-top:12px">Only the nullable <code>last_seen_at</code> column is stored. <code>isOnline</code> is computed for each response: auth, users and friends lists.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="slide" id="s-lim" data-m="a-khairi">
-  <h2>Next steps: hardening for production scale</h2>
-  <p class="sub">The MVP runs as one backend container. These two upgrades prepare auth for more containers and long-lived devices.</p>
-  <div class="stage row" style="gap:28px;align-items:stretch;height:560px">
-    <div class="card lim" data-at="1"><div class="row" style="gap:14px"><span class="badge" style="font-size:18px">1</span><div class="h f24">Shared state in Redis</div></div>
-      <div class="row" style="gap:12px;margin:26px 0 22px;justify-content:center"><div class="node" style="padding:10px 16px"><code class="f17">backend #1</code></div><div class="node" style="padding:10px 16px"><code class="f17">backend #2</code></div><span class="f24 mute">→</span><div class="node good" style="padding:10px 18px"><b class="f18">Redis</b></div></div>
-      <div class="f17 mute">Today</div>
-      <p class="f20" style="margin-top:4px"><code>loginRateLimiter</code> keeps its <code>10 / 15 min</code> counters in Node memory, which is exact for one container.</p>
-      <div class="f17 mute" style="margin-top:18px">Next</div>
-      <p class="f20" style="margin-top:4px">A Redis store for the limiter, so every container shares one count, plus a Redis session-revocation list that <code>verifyToken</code> checks.</p></div>
-    <div class="card lim" data-at="2"><div class="row" style="gap:14px"><span class="badge" style="font-size:18px">2</span><div class="h f24">Short access cookie, rotating refresh token</div></div>
-      <div class="row" style="gap:12px;margin:26px 0 22px;justify-content:center"><div class="node" style="padding:10px 16px"><code class="f17">access · short</code></div><span class="f24 mute">+</span><div class="node good" style="padding:10px 16px"><code class="f17">refresh · rotates</code></div></div>
-      <div class="f17 mute">Today</div>
-      <p class="f20" style="margin-top:4px">One <code>HttpOnly</code> access cookie, <code>JWT_EXPIRES_IN=1h</code>, for the browser session.</p>
-      <div class="f17 mute" style="margin-top:18px">Next</div>
-      <p class="f20" style="margin-top:4px">Keep the access cookie short and add a rotating refresh token for devices that stay signed in, with a session audit trail and an explicit "sign out this session" call.</p></div>
   </div>
 </section>
 
@@ -983,8 +963,16 @@ function play(from=0){clearInterval(timer);const s=slides[cur],h=H[s.id]||{};set
   if(still){setStep(stepsOf(s));return}
   playing=true;timer=setInterval(()=>{if(k>=stepsOf(s)){stop();return}setStep(k+1);if(k>=stepsOf(s))stop()},h.delay||1000)}
 function stop(){clearInterval(timer);playing=false}
+/* auto-loop for interactive slides: after the last step, hold, then call next().
+   Clicking the slide's buttons, Up/Down or Space/Pause pauses it; Space/Pause again resumes. */
+function looper(hold,next){let on=true,t=0,end=false;return{
+  arm(e){clearTimeout(t);end=e;if(e&&on&&!still)t=setTimeout(next,hold)},
+  pause(){on=false;clearTimeout(t)},
+  resume(){on=true;if(end)t=setTimeout(next,700);else if(!playing)play(k)},
+  paused:()=>!on,reset(){on=true},halt(){clearTimeout(t)}}}
+const ctl=()=>(H[slides[cur].id]||{}).ctl,hold=()=>{const c=ctl();c&&c.pause()};
 function go(n,instant){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
-  if(cur>=0){stop();const h=H[slides[cur].id];h&&h.leave&&h.leave()}
+  if(cur>=0){stop();const h=H[slides[cur].id];h&&h.ctl&&h.ctl.halt();h&&h.leave&&h.leave()}
   slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('prev',i<n);s.inert=i!==n});
   cur=n;const s=slides[n],m=s.dataset.m,own=slides.filter(x=>x.dataset.m===m),i=own.indexOf(s);
   deck.classList.toggle('dark',m==='team');
@@ -994,7 +982,7 @@ function go(n,instant){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)retu
   $('#prev').disabled=n===0;$('#next').disabled=n===slides.length-1;
   document.title=(m==='team'?'':m+' '+(i+1)+': ')+'CampusCart · 1337 Staff Project Defense';
   history.replaceState(null,'','#'+(n+1));
-  const h=H[s.id];h&&h.enter&&h.enter();play(0)}
+  const h=H[s.id];h&&h.ctl&&h.ctl.reset();h&&h.enter&&h.enter();play(0)}
 /* scale the 1600x900 canvas to any viewport */
 function fit(){const z=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform=`scale(${z}) translate(-50%,-50%)`}
 addEventListener('resize',fit);
@@ -1002,13 +990,15 @@ addEventListener('hashchange',()=>go((parseInt(location.hash.slice(1))||1)-1));
 addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(t.matches&&t.matches('input,select'))return;
   if(e.key===' '&&t.matches&&t.matches('button'))return;
-  const K={ArrowRight:()=>go(cur+1),PageDown:()=>go(cur+1),' ':()=>go(cur+(e.shiftKey?-1:1)),ArrowLeft:()=>go(cur-1),PageUp:()=>go(cur-1),ArrowDown:()=>{stop();setStep(k+1)},ArrowUp:()=>{stop();setStep(k-1)},Home:()=>go(0),End:()=>go(slides.length-1),r:()=>play(0),R:()=>play(0),f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}[e.key];
+  const C=ctl();if(C&&((e.key===' '&&!e.shiftKey)||e.key==='Pause')){e.preventDefault();if(!e.repeat)C.paused()?C.resume():C.pause();return}
+  const replay=()=>{const c=ctl();c&&c.reset();play(0)};
+  const K={ArrowRight:()=>go(cur+1),PageDown:()=>go(cur+1),' ':()=>go(cur+(e.shiftKey?-1:1)),ArrowLeft:()=>go(cur-1),PageUp:()=>go(cur-1),ArrowDown:()=>{stop();hold();setStep(k+1)},ArrowUp:()=>{stop();hold();setStep(k-1)},Home:()=>go(0),End:()=>go(slides.length-1),r:replay,R:replay,f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}[e.key];
   const P={1:'a-khairi',2:'sel-hime',3:'abismail',4:'mlaidi'}[e.key];if(P){go(slides.findIndex(s=>s.dataset.m===P));return}
   if(K){e.preventDefault();K()}});
 /* mouse clicks must not trap Space on the last clicked button */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail>0)b.blur();const g=e.target.closest('[data-g]');if(g)go(+g.dataset.g)});
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
-$('#sPrev').onclick=()=>{stop();setStep(k-1)};$('#sNext').onclick=()=>{stop();setStep(k+1)};$('#sRe').onclick=()=>play(0);
+$('#sPrev').onclick=()=>{stop();hold();setStep(k-1)};$('#sNext').onclick=()=>{stop();hold();setStep(k+1)};$('#sRe').onclick=()=>{const c=ctl();c&&c.reset();play(0)};
 const press=(els,v,key)=>els.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===v)));
 /* minimal JSON highlighter */
 const js=o=>JSON.stringify(o,null,2).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>');
@@ -1032,8 +1022,11 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
  $('#gates').innerHTML=G.map((g,i)=>`<div class="node gate" style="left:${i*184.2}px"><b>${g[0]}</b><code>${g[1]}</code></div>`).join('');
  $('#pipeSc').innerHTML=S.map((s,i)=>`<button class="pill" data-i="${i}">${s.l}</button>`).join('');
  let c=0;const gs=$$('#gates .gate'),pk=$('#pipePk');
- $$('#pipeSc .pill').forEach(b=>b.onclick=()=>{c=+b.dataset.i;play(0)});
- H['s-pipe']={delay:520,steps:()=>S[c].stop+2,enter(){c=0},step(n,N){const s=S[c],end=n===N,fail=s.st>=400,p=Math.min(n,s.stop);
+ /* loop: once an outcome's response is shown, hold it 3.5 s, then trace the next one */
+ const A=looper(3500,()=>{c=(c+1)%S.length;play(0)});
+ $$('#pipeSc .pill').forEach(b=>b.onclick=()=>{A.pause();c=+b.dataset.i;play(0)});
+ H['s-pipe']={delay:520,ctl:A,steps:()=>S[c].stop+2,enter(){c=0},
+  step(n,N){const s=S[c],end=n===N,fail=s.st>=400,p=Math.min(n,s.stop);A.arm(end);
   press($$('#pipeSc .pill'),String(c),'i');
   gs.forEach((g,i)=>{g.classList.toggle('on',i<=p&&!(fail&&n>s.stop&&i===s.stop));g.classList.toggle('now',i===p&&!end);g.classList.toggle('bad',fail&&n>s.stop&&i===s.stop);g.style.opacity=end&&i>s.stop?.35:1});
   pk.style.left=(p*184.2+70)+'px';pk.className='pk'+(end?(fail?' no':' ok'):'');
@@ -1043,10 +1036,13 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
 
 /* ---------- 1.2 auth ---------- */
 {$('#pips').innerHTML=Array.from({length:10},(_,i)=>`<span class="pip">${i+1}</span>`).join('')+'<span class="pip">429</span>';
- const P=$$('#pips .pip');let t=0;
- H['s-auth']={steps:8,delay:620,leave(){clearInterval(t)},step(n){
-  clearInterval(t);const paint=x=>P.forEach((p,i)=>{p.classList.toggle('f',i<x&&i<10);p.classList.toggle('x',i===10&&x>10)});
-  if(n<8)paint(0);else if(still)paint(11);else{let x=0;t=setInterval(()=>{paint(++x);if(x>10)clearInterval(t)},180)}}}}
+ const P=$$('#pips .pip');let t=0,t2=0;
+ const paint=x=>P.forEach((p,i)=>{p.classList.toggle('f',i<x&&i<10);p.classList.toggle('x',i===10&&x>10)});
+ /* loop: ten failures fill, the 11th gets 429, hold, then start over */
+ const run=()=>{let x=0;paint(0);t=setInterval(()=>{paint(++x);if(x>10){clearInterval(t);t2=setTimeout(run,2600)}},180)};
+ const halt=()=>{clearInterval(t);clearTimeout(t2)};
+ H['s-auth']={steps:8,delay:620,leave:halt,step(n){
+  halt();if(n<8)paint(0);else if(still)paint(11);else t2=setTimeout(run,300)}}}
 
 /* ---------- 1.4 privacy matrix ---------- */
 {const F=[['id',1,1,0],['username',1,1,0],['firstName, lastName',1,1,1],['avatarUrl',1,1,0],['campus, phone',1,1,1],['isOnline',1,1,0],['email',0,1,0],['lastSeenAt',0,0,0],['gdprConsentAt',0,0,0],['passwordHash',0,0,0]];
@@ -1060,8 +1056,10 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
  accept:{r:['PUT /api/friends/requests/:id'],f:'handleFriendRequest()',w:['Only the addressee'],q:'UPDATE status = ACCEPTED',e:['404 REQUEST_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'acc'},
  decline:{r:[L('decline','PUT /api/friends/requests/:id'),L('cancel','DELETE /api/friends/:id')],f:'handleFriendRequest() · removeFriend()',w:[L('decline','only the addressee'),L('cancel','either side of the row')],q:'DELETE the row',e:['404 REQUEST_NOT_FOUND','404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'none'},
  unfriend:{r:['DELETE /api/friends/:id'],f:'removeFriend()',w:['Either side of the row'],q:'DELETE the row',e:['404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN'],a:'acc',b:'none'}};
- const ks=Object.keys(T);$$('#s-fsm button[data-t]').forEach(b=>b.onclick=()=>{stop();setStep(ks.indexOf(b.dataset.t))});
- H['s-fsm']={steps:3,delay:1900,step(n){const i=ks[n],t=T[i];press($$('#s-fsm button[data-t]'),i,'t');
+ /* loop: send → accept → decline / cancel → unfriend, 3.2 s each, then again */
+ const A=looper(3200,()=>play(0));
+ const ks=Object.keys(T);$$('#s-fsm button[data-t]').forEach(b=>b.onclick=()=>{A.pause();stop();setStep(ks.indexOf(b.dataset.t))});
+ H['s-fsm']={steps:3,delay:3200,ctl:A,step(n,N){A.arm(n===N);const i=ks[n],t=T[i];press($$('#s-fsm button[data-t]'),i,'t');
   $$('#fsmW path[data-t]').forEach(p=>{const on=p.dataset.t===i;p.style.stroke=on?'#4f46e5':'';p.style.strokeWidth=on?5:3;p.setAttribute('marker-end',on?'url(#arp)':'url(#ar)')});
   $$('#s-fsm [data-st]').forEach(s=>{s.classList.toggle('on',s.dataset.st===t.a);s.classList.toggle('now',s.dataset.st===t.b)});
   $('#fsmP').innerHTML=`<div><div class="f17 mute">Route</div><code class="f18" style="display:block;line-height:1.6"><b>${t.r.join('<br>')}</b></code><div class="f17 mute" style="margin-top:14px">friend.service.js</div><code class="f18"><b>${t.f}</b></code></div><div><div class="f17 mute">Who may do it</div><div class="f20" style="line-height:1.45"><b>${t.w.join('<br>')}</b></div><div class="f17 mute" style="margin-top:14px">What changes</div><code class="f18"><b>${t.q}</b></code></div><div><div class="f17 mute" style="margin-bottom:8px">Refusals</div><div style="display:flex;flex-wrap:wrap;gap:8px">${t.e.map(e=>`<span class="badge ${e[0]==='4'?'no':''} mono" style="font-size:16px">${e}</span>`).join('')}</div></div>`}}}
@@ -1077,17 +1075,24 @@ H['s-race']={steps:6,delay:1900,step(n){const key=$('#raceKey');key.style.border
   const w=$('#hbWin');w.style.display=mode==='out'?'none':'';w.style.left=lx+'px';w.style.width=64*PX+'px';w.style.borderColor=on?'var(--color-success-500)':'var(--color-neutral-300)';w.style.background=on?'var(--color-success-50)':'var(--color-neutral-100)';
   $('#hbB').innerHTML=beats.filter(b=>t-b<170).map(b=>`<span class="beat" style="left:${nx-(t-b)*PX}px"></span><span class="abs f17 mute mono" style="bottom:0;left:${nx-(t-b)*PX-14}px">${b}s</span>`).join('');
   $('#hbX').innerHTML=offAt!=null&&t-offAt<150?`<span class="abs f17" style="left:${nx-(t-offAt)*PX}px;top:4px;transform:translateX(${t-offAt>18?'-50%':'-105%'});white-space:nowrap;font-weight:700;color:var(--color-danger-700)">${mode==='out'?'logged out: offline at once':'offline after 64s of silence'}</span>`:''};
+ /* scripted loop, in simulated seconds: beat → close the tab → offline after 64 s → reopen → beat → log out → offline at once → sign in */
+ let auto=true,ps=0,act='close';
+ const script=()=>{if(!auto)return;
+  if(mode==='open'&&t-ps>=45){if(act==='close')tab();else out();act=act==='close'?'out':'close'}
+  else if(mode==='closed'&&offAt!=null&&t-offAt>=30)tab();
+  else if(mode==='out'&&t-ps>=35)out()};
  const tick=now=>{const d=Math.min(.1,(now-prev)/1000)*10;prev=now;t+=d;
   if(mode==='open'&&t-last>=30){last=Math.round(last+30);beats.push(last)}
   if(mode==='closed'&&offAt==null&&t-last>=64)offAt=last+64;
-  draw();raf=requestAnimationFrame(tick)};
- const reset=()=>{t=95;last=90;beats=[0,30,60,90];mode='open';offAt=null;lab()};
+  script();draw();raf=requestAnimationFrame(tick)};
+ const reset=()=>{t=95;last=90;beats=[0,30,60,90];mode='open';offAt=null;auto=true;ps=t;act='close';lab()};
  const lab=()=>{$('#hbTab').textContent=mode==='closed'?'Reopen the tab':'Close the tab';$('#hbTab').disabled=mode==='out';$('#hbTab').style.opacity=mode==='out'?.4:1;$('#hbOut').textContent=mode==='out'?'Sign in again':'Log out'};
  const open=()=>{mode='open';offAt=null;last=Math.round(t);beats.push(last)};
- $('#hbTab').onclick=()=>{mode==='closed'?open():mode='closed';lab();draw()};
- $('#hbOut').onclick=()=>{if(mode==='out')open();else{mode='out';offAt=t}lab();draw()};
- H['s-beat']={steps:0,enter(){reset();draw();if(!still){prev=performance.now();raf=requestAnimationFrame(tick)}},leave(){cancelAnimationFrame(raf)}}}
-H['s-lim']={delay:700};
+ const tab=()=>{mode==='closed'?open():mode='closed';ps=t;lab();draw()};
+ const out=()=>{if(mode==='out')open();else{mode='out';offAt=t}ps=t;lab();draw()};
+ $('#hbTab').onclick=()=>{auto=false;tab()};$('#hbOut').onclick=()=>{auto=false;out()};
+ H['s-beat']={steps:0,ctl:{pause(){auto=false},resume(){auto=true;ps=t},paused:()=>!auto,reset(){},halt(){}},
+  enter(){reset();draw();if(!still){prev=performance.now();raf=requestAnimationFrame(tick)}},leave(){cancelAnimationFrame(raf)}}}
 
 /* ---------- 2.1 migrations ---------- */
 {const M=[['Nov 16','init_db',10,'a'],['Nov 21','drop notifications',9,'d'],['Nov 21','drop chat tables',6,'d'],['Nov 21','GDPR log: SET NULL',6,'c'],['Nov 22','password now required',6,'c'],['Nov 22','add DeleteToken',7,'a'],['Nov 22','one token per user',7,'c'],['Nov 25','drop product status',7,'d'],['Dec 1','drop is_online',7,'d'],['Dec 6','drop 2FA columns',7,'d'],['Dec 9','friendship pair index',7,'c'],['Dec 13','tighten NOT NULLs',7,'c'],['Dec 15','drop bio',7,'d']];
