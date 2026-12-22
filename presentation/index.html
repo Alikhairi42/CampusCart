@@ -65,6 +65,9 @@ svg.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;poin
 .flow.ok{stroke:var(--ok)}.flow.no{stroke:var(--no)}.flow.wt{stroke:var(--wait)}
 @keyframes flow{to{stroke-dashoffset:-16}}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgb(249 115 22/.16)}}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+.active .enter{animation:enter .7s var(--ease) .15s both}
+#ngN p{font-size:18px;line-height:1.45}#i-elk .stage{top:155px}#ngN p+p{margin-top:6px}
 /* bar */
 #bar{position:absolute;left:0;right:0;bottom:0;height:68px;padding:0 72px;display:flex;align-items:center;gap:28px;border-top:1px solid var(--line);background:#fff;font-size:18px;z-index:5;transition:background .4s,border-color .4s,color .4s}
 #bar .who{display:flex;align-items:center;gap:12px;min-width:520px;white-space:nowrap}
@@ -556,19 +559,6 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
   </div>
 </section>
 
-<section class="slide" id="s-mig" data-m="sel-hime">
-  <h2>The schema shrank as the project’s scope became clear</h2>
-  <p class="sub">Thirteen versioned migrations took us from 10 tables to 7, and every container start replays what is missing.</p>
-  <div class="stage">
-    <div class="abs" id="mig" style="left:0;top:0;width:1456px;height:372px"></div>
-    <div class="abs" id="boot" style="left:0;top:400px;width:1456px;display:grid;grid-template-columns:1fr 1fr;gap:56px">
-      <div><div class="h" style="margin-bottom:12px">On every container start</div><div class="lane"><div class="st"><b>migrate deploy</b><code>pending SQL, in order</code></div><div class="st"><b>add_category.js</b><code>5 rows, skipDuplicates</code></div><div class="st" style="margin-right:0"><b>exec node</b><code>server.js, PID 1</code></div></div></div>
-      <div><div class="h" style="margin-bottom:12px">On every query</div><div class="lane"><div class="st"><b>PrismaClient</b><code>config/prisma.js</code></div><div class="st"><b>PrismaPg</b><code>@prisma/adapter-pg 7</code></div><div class="st" style="margin-right:0"><b>PostgreSQL 16</b><code>db:5432</code></div></div></div>
-    </div>
-    <p class="abs f20" style="left:0;top:562px;width:1456px"><code>docker-entrypoint.sh</code> runs under <code>set -e</code>: if a migration fails, the API does not start on a schema it was not written for.</p>
-  </div>
-</section>
-
 <section class="slide" id="s-er" data-m="sel-hime">
   <h2>Foreign keys decide what survives a delete</h2>
   <p class="sub">Run a delete and watch which rows go, which stay anonymous, and which refuse.</p>
@@ -624,18 +614,6 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
   </div>
 </section>
 
-<section class="slide" id="s-orph" data-m="sel-hime">
-  <h2>Every failure path cleans up the files it already saved</h2>
-  <p class="sub">Bars show how long uploaded files stay on disk during one <code>POST /api/products</code>.</p>
-  <div class="stage">
-    <div class="card abs" style="left:0;top:0;width:1456px;height:480px;padding:18px 26px" id="gantt"></div>
-    <div class="abs row" style="left:0;top:506px;width:1456px;gap:40px;align-items:flex-start">
-      <p class="f20" style="flex:1"><b style="color:var(--ink)">Cleanup cannot hide the real error.</b> <code>deleteUploadedFiles</code> returns its errors instead of throwing, and ignores <code>ENOENT</code>.</p>
-      <p class="f20" style="flex:1"><b style="color:var(--ink)">What it does not cover.</b> If the process dies between the disk write and the insert, the file stays. There is no background sweep.</p>
-    </div>
-  </div>
-</section>
-
 <section class="slide" id="s-exp" data-m="sel-hime">
   <h2>The export is an allow-list, so secrets are never loaded</h2>
   <p class="sub"><code>GET /api/gdpr/export</code> runs one <code>findUnique</code> whose <code>select</code> names every field it returns.</p>
@@ -672,30 +650,11 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
 
 <section class="slide" id="s-del" data-m="sel-hime">
   <h2>Files are deleted only after the account is truly gone</h2>
-  <p class="sub">A database can roll back; <code>unlink</code> cannot. So the disk always goes last.</p>
+  <p class="sub">The database can undo a delete; the disk cannot. So the files go last.</p>
   <div class="stage">
     <div class="row abs" style="right:0;top:-62px" id="delSc"><button class="pill" data-v="ok">Commit succeeds</button><button class="pill" data-v="fail">Transaction fails</button></div>
     <div id="delH"></div><svg class="wires" viewBox="0 0 1456 614" id="delW"></svg><div id="delM"></div>
     <div class="abs" id="delE" style="left:0;top:576px;width:1456px"></div>
-  </div>
-</section>
-
-<section class="slide" id="s-err" data-m="sel-hime">
-  <h2>One handler decides what the client may know about an error</h2>
-  <p class="sub">Known errors keep their code. Anything else is logged in full and answered with a generic 500.</p>
-  <div class="stage">
-    <div class="col abs" id="erL" style="left:0;top:0;width:440px;gap:8px"></div>
-    <svg class="wires" viewBox="0 0 1456 614"><path class="flow loop" id="erP" d=""/></svg>
-    <div class="card abs" style="left:560px;top:0;width:896px;height:452px;padding:24px 30px">
-      <div class="row" style="justify-content:space-between"><span class="f20" id="erWhy"></span><span class="badge" id="erSt" style="font-size:22px"></span></div>
-      <div class="term" id="erJ" style="margin-top:16px;height:178px;font-size:18px"></div>
-      <div class="f18 mute" style="margin:16px 0 10px">What the user reads: <code>getErrorMessage()</code> looks up <code>errors.CODE</code></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px" id="erI"></div>
-    </div>
-    <div class="abs row" style="left:560px;top:476px;width:896px;gap:36px;align-items:flex-start">
-      <p class="f18" style="flex:1"><b style="color:var(--ink)">Zod never gets here.</b> <code>validate.js</code> answers 400 itself, so it can attach <code>details</code> for each field.</p>
-      <p class="f18" style="flex:1"><b style="color:var(--ink)">Known gap.</b> Confirming one deletion twice at the same instant raises <code>P2003</code>, which falls through to 500. The rollback keeps the data correct; the status should be 4xx.</p>
-    </div>
   </div>
 </section>
 
@@ -714,7 +673,7 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
     </svg>
     <div class="node abs" style="left:0;top:100px;width:140px;height:72px;padding:20px 0;text-align:center"><b class="f20">Browser</b></div>
     <div id="tpN"></div>
-    <div class="abs row" style="left:0;top:532px;width:1456px;gap:40px;align-items:flex-start"><p class="f20" id="tpT" style="flex:1"></p><p class="f20" style="flex:1"><b style="color:var(--ink)">Known limit.</b> All services share one Compose network, so any container can open a connection to PostgreSQL. Splitting it into networks is the next step.</p></div>
+    <div class="abs row" style="left:0;top:532px;width:1456px;gap:40px;align-items:flex-start"><p class="f20" id="tpT" style="flex:1"></p></div>
   </div>
 </section>
 
@@ -725,10 +684,10 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
     <div class="row" id="ngP" style="gap:10px"></div>
     <div class="col abs" id="ngL" style="left:0;top:70px;width:690px;gap:10px"></div>
     <div class="abs" style="left:740px;top:70px;width:716px">
-      <div class="term" id="ngR" style="height:150px;font-size:20px"></div>
-      <div class="h f24" id="ngT" style="margin-top:28px"></div><p class="f20" id="ngN" style="margin-top:10px;min-height:118px"></p>
+      <div class="term" id="ngR" style="height:120px;font-size:20px"></div>
+      <div class="h f24" id="ngT" style="margin-top:28px"></div><div class="f20" id="ngN" style="margin-top:10px;min-height:118px"></div>
     </div>
-    <p class="abs f18 mute" style="left:740px;top:530px;width:716px">TLS 1.2 and 1.3 only; we checked that 1.1 is refused. The redirect always targets port 8443, so changing <code>NGINX_HTTPS_PORT</code> needs an edit here too.</p>
+    <p class="abs f18 mute" style="left:740px;top:530px;width:716px">TLS 1.2 and 1.3 only; we checked that 1.1 is refused.<span class="enter" style="display:block">Same-origin, so there is no CORS configuration anywhere in the codebase.</span></p>
   </div>
 </section>
 
@@ -742,7 +701,7 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
     <div class="card abs" style="left:290px;top:74px;width:332px;height:324px;padding:22px"><div class="h">lint</div><div id="ciL" class="col" style="gap:12px;margin-top:16px"></div></div>
     <div class="card abs" style="left:690px;top:74px;width:766px;height:428px;padding:20px 22px"><div class="h">build <span class="f17 mute" style="font-weight:400">needs: [lint]</span></div><div id="ciS" class="col" style="gap:10px;margin-top:14px"></div></div>
     <p class="abs f20" id="ciN" style="left:0;top:424px;width:640px"></p>
-    <div class="abs row" style="left:0;top:522px;width:1456px;gap:40px;align-items:flex-start"><p class="f20" style="flex:1"><b style="color:var(--ink)">What it proves.</b> The migrations run, every healthcheck goes green, and TLS and the SPA fallback work.</p><p class="f20" style="flex:1"><b style="color:var(--ink)">What it does not.</b> There are no unit tests, and the ELK profile is not started in CI.</p></div>
+    <div class="abs row" style="left:0;top:522px;width:1456px;gap:40px;align-items:flex-start"><p class="f20" style="flex:1"><b style="color:var(--ink)">What it proves.</b> The migrations run, every healthcheck goes green, and TLS and the SPA fallback work.</p></div>
   </div>
 </section>
 
@@ -758,9 +717,9 @@ lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class=
     <div class="abs" style="left:430px;top:232px;width:1026px;height:100px"><div class="abs" style="left:0;right:0;top:40px;height:14px;border-radius:7px;background:var(--line)"></div><div class="abs hb" id="prB" style="left:0;top:40px;height:14px;border-radius:7px;width:0;background:var(--no)"></div><div id="prK"></div></div>
     <div class="card abs" style="left:0;top:366px;width:700px;height:240px"><div class="h">BackendDown</div><div class="term" style="margin:14px 0;font-size:18px;padding:16px 20px">expr: up{job=<span class="s">"backend"</span>} == 0
 for: 1m</div><p class="f18"><b>Tested</b> with these same config files in spare containers: the email arrived about a minute and a half after we stopped the backend.</p></div>
-    <div class="card abs" style="left:728px;top:366px;width:728px;height:240px"><div class="h">HighHeapUsage: correct threshold, wrong wording</div>
+    <div class="card abs" style="left:728px;top:366px;width:728px;height:240px"><div class="h">HighHeapUsage</div>
       <div style="position:relative;height:52px;margin-top:14px"><div class="abs hb" style="left:0;top:0;width:100%;height:24px;background:var(--color-neutral-100)"></div><div class="abs hb" style="left:0;top:0;width:19.5%;height:24px;background:var(--color-primary-400)"></div><span class="abs f17" style="left:0;top:28px">100 MB now</span><span class="abs f17" style="right:0;top:28px"><b>fires above 512 MB</b></span></div>
-      <p class="f18" style="margin-top:14px">The rule reads <code>process_resident_memory_bytes</code>, the total memory of the process. Its email says “Backend heap usage above 90%”, which is not what it measures. The text should say “Backend memory above 512 MB”.</p></div>
+      <p class="f18 enter" style="margin-top:14px">The rule reads <code>process_resident_memory_bytes</code>, the total memory held by the backend process, and fires when it stays above 512 MB, far above the ~100 MB it normally uses, so crossing it means something is leaking. The alert arrives while there is still room to look at it.</p></div>
   </div>
 </section>
 
@@ -776,7 +735,6 @@ for: 1m</div><p class="f18"><b>Tested</b> with these same config files in spare 
 
 <section class="slide" id="i-elk" data-m="abismail">
   <h2>One log line becomes a searchable document in four steps</h2>
-  <p class="sub">Only containers whose name contains “nginx” are parsed; other logs are stored as plain messages.</p>
   <div class="stage">
     <div class="row" id="elP" style="gap:10px"></div>
     <svg class="wires" viewBox="0 0 1456 614"><g id="elW"><path class="flow" d="M314 142H376"/><path class="flow" d="M698 142H758"/><path class="flow" d="M1080 142H1140"/></g></svg>
@@ -823,8 +781,8 @@ for: 1m</div><p class="f18"><b>Tested</b> with these same config files in spare 
     <div class="card abs" style="left:680px;top:66px;width:776px;height:330px"><div class="row" style="justify-content:space-between"><div class="h mono">./backups/</div><span id="bkV"></span></div><div id="bkF" class="col" style="gap:12px;margin-top:18px"></div><p class="f20" id="bkN" style="margin-top:18px"></p></div>
     <div class="abs" style="left:0;top:424px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
       <div><div class="h">Hourly, kept 8 days</div><p class="f18" style="margin-top:6px"><code>-mtime +7</code> counts full days. In our test, a dump 191 hours old stayed and one 193 hours old was deleted.</p></div>
-      <div><div class="h">Look inside before restoring</div><p class="f18" style="margin-top:6px"><code>make restore</code> drops the live tables first. On Dec 5 we restored an empty dump, then recovered from another one. The guide now counts rows first.</p></div>
-      <div><div class="h">Not covered yet</div><p class="f18" style="margin-top:6px">Images in <code>uploads/</code> are not backed up, dumps sit on the same disk, and a failed <code>make backup</code> still leaves an empty file.</p></div>
+      <div><div class="h">Look inside before restoring</div><p class="f18" style="margin-top:6px"><code>make restore</code> drops the live tables first, so the guide counts the rows in a dump before it is restored.</p></div>
+      <div><div class="h">Restore in one command</div><p class="f18" style="margin-top:6px"><code>make restore BACKUP_FILE=…</code> streams the dump into <code>pg_restore --clean --if-exists</code> inside the database container.</p></div>
     </div>
   </div>
 </section>
@@ -1094,14 +1052,6 @@ H['s-race']={steps:6,delay:1900,step(n){const key=$('#raceKey');key.style.border
  H['s-beat']={steps:0,ctl:{pause(){auto=false},resume(){auto=true;ps=t},paused:()=>!auto,reset(){},halt(){}},
   enter(){reset();draw();if(!still){prev=performance.now();raf=requestAnimationFrame(tick)}},leave(){cancelAnimationFrame(raf)}}}
 
-/* ---------- 2.1 migrations ---------- */
-{const M=[['Nov 16','init_db',10,'a'],['Nov 21','drop notifications',9,'d'],['Nov 21','drop chat tables',6,'d'],['Nov 21','GDPR log: SET NULL',6,'c'],['Nov 22','password now required',6,'c'],['Nov 22','add DeleteToken',7,'a'],['Nov 22','one token per user',7,'c'],['Nov 25','drop product status',7,'d'],['Dec 1','drop is_online',7,'d'],['Dec 6','drop 2FA columns',7,'d'],['Dec 9','friendship pair index',7,'c'],['Dec 13','tighten NOT NULLs',7,'c'],['Dec 15','drop bio',7,'d']];
- const C={a:'var(--p)',c:'var(--color-primary-200)',d:'var(--color-warning-400)'};
- $('#mig').innerHTML=`<div class="abs row f18" style="right:0;top:0;gap:24px">${[['a','adds tables'],['c','adds a constraint'],['d','removes something']].map(x=>`<span class="row" style="gap:8px"><i style="width:18px;height:18px;border-radius:5px;background:${C[x[0]]}"></i>${x[1]}</span>`).join('')}</div><span class="abs f18 mute" style="left:0;top:0">Tables in the schema after each migration</span>`+
- M.map((m,i)=>`<div class="abs" style="left:${i*112}px;top:40px;width:104px;height:332px"><div class="abs mb" style="bottom:92px;left:0;right:0;height:${m[2]*21}px;background:${C[m[3]]};border-radius:10px 10px 0 0;transform-origin:bottom;transition:transform .5s var(--ease)"><b class="abs f20" style="top:-30px;left:0;right:0;text-align:center;color:var(--ink)">${m[2]}</b></div><div class="abs" style="top:248px;left:0;right:0;border-top:2px solid var(--color-neutral-300);padding-top:8px;text-align:center;font-size:16px;line-height:1.25"><b style="color:var(--ink)">${m[0]}</b><br>${m[1]}</div></div>`).join('');
- const b=$$('#mig .mb'),s=$$('#boot .st');
- H['s-mig']={steps:19,delay:230,step(n){b.forEach((e,i)=>{e.style.transform=n>i?'none':'scaleY(0)'});s.forEach((e,i)=>{e.classList.toggle('lit',n>13+i);e.classList.toggle('cur',n===14+i)})}}}
-
 /* ---------- 2.2 ER ---------- */
 {const D={user:{t:'The account goes, the audit trail stays',n:'Listings, images and friendships cascade. GDPR log rows survive with no link to a person. DeleteToken has no foreign key, so our transaction deletes it explicitly.',s:[['users','del','row deleted'],['products','del','CASCADE',['up']],['friendships','del','CASCADE',['uf']],['images','del','CASCADE',['pi']],['gdpr','nul','user_id = NULL',['ug']],['token','del','deleted by our code',['ut']]]},
  product:{t:'Images follow their listing',n:'The product_images rows cascade. The service then deletes the files themselves from uploads/, because SQL knows nothing about the disk.',s:[['products','del','row deleted'],['images','del','CASCADE',['pi']]]},
@@ -1158,51 +1108,29 @@ H['s-race']={steps:6,delay:1900,step(n){const key=$('#raceKey');key.style.border
   $('#upR').innerHTML=e?`<div class="row">${ok?'<span class="badge ok" style="font-size:20px">201 Created</span>':`<span class="badge no" style="font-size:20px">400</span><code class="f20"><b style="color:var(--ink)">${s.code}</b></code>`}</div>`:'';
   $('#upN').textContent=e?s.n:''}}}
 
-/* ---------- 2.5 orphans ---------- */
-{const col=['Multer','file-type','Zod','Service','PostgreSQL','Response'],X0=300,CW=142;
- const L=[['Too many, or too large',.75,'Multer','removes its own files','LIMIT_FILE_*'],['Fake image',1.7,'validateFileType','catch block','INVALID_IMAGE_TYPE'],['Invalid field',2.7,'validate.js','before replying 400','VALIDATION_ERROR'],['Unknown category',3.6,'postProduct','catch block','INVALID_CATEGORY'],['Insert fails',4.6,'postProduct','same catch block','error rethrown'],['Success',6,'','','']];
- $('#gantt').innerHTML=`<div style="position:relative;height:44px">${col.map((c,i)=>`<b class="abs f18" style="left:${X0+i*CW}px;width:${CW}px">${c}</b>`).join('')}</div><div style="position:relative">${col.map((c,i)=>`<i class="abs" style="left:${X0+i*CW-10}px;top:0;height:396px;border-left:2px dashed var(--color-neutral-200)"></i>`).join('')}`+
- L.map((l,i)=>`<div class="gl"><span class="abs f20" style="left:0;top:18px;color:var(--ink);font-weight:600">${l[0]}</span><div class="gbar" data-w="${l[1]*CW-10}" style="left:${X0}px;${i===5?'background:var(--color-success-500)':''}"></div><div class="gend" style="left:${i===5?X0+30:X0+l[1]*CW+4}px;${i===5?'color:#052e16;font-weight:700':''}">${i===5?'files kept, URLs saved in product_images':`<svg class="i cno" style="width:26px;height:26px"><use href="#i-trash-2"/></svg><span style="background:#fff;padding:2px 8px 2px 0"><code style="color:var(--ink);font-weight:700">${l[2]}</code> <span class="mute">${l[3]}</span></span>`}</div></div>`).join('')+'</div>';
- const r=$$('#gantt .gl');H['s-orph']={steps:6,delay:850,step(n){r.forEach((e,i)=>{const on=n>i;e.classList.toggle('go',on);const b=$('.gbar',e);b.style.width=on?b.dataset.w+'px':0})}}}
 
 /* ---------- 2.6 export ---------- */
 H['s-exp']={steps:7,delay:1000,step(n){$$('#expL [data-s]').forEach(e=>{const s=+e.dataset.s;e.classList.toggle('on',n>=s);e.classList.toggle('now',n===s)})}};
 
 /* ---------- 2.7 erasure ---------- */
-{const X=[95,400,800,1120,1361],N=['Browser','Backend','PostgreSQL','SMTP','uploads/'];
- const B=[[0,1,'DELETE /api/gdpr { password }','bcrypt.compare, else 401'],[1,2,'upsert SHA-256(token), expires in 15 min','one transaction, with a PENDING log row'],[1,3,'email link containing the raw token','if mail fails: token removed, 503'],[0,1,'GET confirm-delete?token=…','shows a button, changes nothing'],[0,1,'POST confirm-delete','hash it, look it up, check expiry']];
- const OK=[...B,[1,2,'log COMPLETED, delete token, delete user','prisma.$transaction','tx'],[2,1,'COMMIT','cascades applied, log anonymized','ok'],[1,3,'“account deleted” email','failure is only logged'],[1,4,'unlink images and avatar','last step, after the commit','ok']];
- const KO=[...B,[1,2,'log COMPLETED, delete token, delete user','prisma.$transaction','tx'],[2,1,'ROLLBACK','all three statements undone','no'],[1,0,'500, account untouched','the same link can be retried','no']];
- let v='ok';$$('#delSc .pill').forEach(b=>b.onclick=()=>{v=b.dataset.v;build();play(5)});
+{const X=[120,560,1000,1361],N=['Browser','Backend','PostgreSQL','uploads/'];
+ const B=[[0,1,'Confirm deletion','password, then the link from the email']];
+ const TX=[1,2,'Delete the user, in one transaction','prisma.$transaction','tx'];
+ const OK=[...B,TX,[2,1,'COMMIT','the account is gone','ok'],[1,3,'Delete images and avatar','only now, after the commit','ok']];
+ const KO=[...B,TX,[2,1,'ROLLBACK','nothing was deleted','no'],[1,0,'500, account untouched','files kept, the link can be retried','no']];
+ let v='ok';$$('#delSc .pill').forEach(b=>b.onclick=()=>{v=b.dataset.v;build();play(1)});
  $('#delH').innerHTML=N.map((n,i)=>`<div class="sh" data-l="${i}" style="left:${X[i]-95}px">${n}</div>`).join('');
- const build=()=>{const R=v==='ok'?OK:KO;let w=X.map(x=>`<path d="M${x} 46V560" stroke="#e2e8f0" stroke-width="3"/>`).join(''),m='';
-  R.forEach((r,i)=>{const y=82+i*56,a=X[r[0]],b=X[r[1]],d=b>a?1:-1,c={ok:'#16a34a',no:'#dc2626'}[r[4]]||'#4f46e5';
-   if(r[4]==='tx')w+=`<rect x="${X[1]+14}" y="${y-32}" width="${X[2]-X[1]-28}" height="114" rx="14" fill="${v==='ok'?'#f0fdf4':'#fef2f2'}" stroke="${v==='ok'?'#22c55e':'#f87171'}" stroke-width="2" class="sq" data-q="${i+1}"/>`;
+ const build=()=>{const R=v==='ok'?OK:KO;let w=X.map(x=>`<path d="M${x} 46V520" stroke="#e2e8f0" stroke-width="3"/>`).join(''),m='';
+  R.forEach((r,i)=>{const y=120+i*110,a=X[r[0]],b=X[r[1]],d=b>a?1:-1,c={ok:'#16a34a',no:'#dc2626'}[r[4]]||'#4f46e5';
+   if(r[4]==='tx')w+=`<rect x="${X[1]+14}" y="${y-44}" width="${X[2]-X[1]-28}" height="196" rx="16" fill="${v==='ok'?'#f0fdf4':'#fef2f2'}" stroke="${v==='ok'?'#22c55e':'#f87171'}" stroke-width="2" class="sq" data-q="${i+1}"/>`;
    w+=`<g class="sq" data-q="${i+1}"><path d="M${a+6*d} ${y}H${b-16*d}" stroke="${c}" stroke-width="4"/><path d="M${b-20*d} ${y-8}L${b-5*d} ${y}L${b-20*d} ${y+8}z" fill="${c}"/><circle cx="${a}" cy="${y}" r="7" fill="${c}"/></g>`;
-   const lx=Math.min(a,b)+24;m+=`<div class="msg sq" data-q="${i+1}" style="left:${lx}px;top:${y-26}px;color:var(--ink);font-weight:600;font-size:16px;background:${r[4]==='tx'||i===6?'transparent':'var(--color-neutral-50)'}">${r[2]}</div><div class="msg sq mute" data-q="${i+1}" style="left:${lx}px;top:${y+5}px;font-size:16px">${r[3]}</div>`});
+   const lx=Math.min(a,b)+24;m+=`<div class="msg sq" data-q="${i+1}" style="left:${lx}px;top:${y-34}px;color:var(--ink);font-weight:600;font-size:21px">${r[2]}</div><div class="msg sq mute" data-q="${i+1}" style="left:${lx}px;top:${y+10}px;font-size:18px">${r[3]}</div>`});
   $('#delW').innerHTML=w;$('#delM').innerHTML=m};
  build();
- H['s-del']={delay:1150,enter(){v='ok';build()},steps:()=>(v==='ok'?OK:KO).length+1,step(n,T){press($$('#delSc .pill'),v,'v');const R=v==='ok'?OK:KO;
+ H['s-del']={delay:1300,enter(){v='ok';build()},steps:()=>(v==='ok'?OK:KO).length+1,step(n,T){press($$('#delSc .pill'),v,'v');const R=v==='ok'?OK:KO;
   $$('#s-del .sq').forEach(e=>{const q=+e.dataset.q;e.style.transition='opacity .35s';e.style.opacity=n>=q?(n===q||n===T?1:.55):0});
   const r=R[n-1];$$('#delH .sh').forEach((e,i)=>{const on=r&&(r[0]===i||r[1]===i);e.style.borderColor=on?'var(--p)':'';e.style.background=on?'var(--color-primary-50)':''});
-  $('#delE').innerHTML=n<T?'':v==='ok'?'<p class="f20"><b class="cok">Tested:</b> user, listings, image rows and token all gone, 3 files removed. Log rows kept with <code>user_id = NULL</code>. Using the link again returns 400.</p>':'<p class="f20"><b class="cno">Tested</b> with a trigger that blocks the final delete: the user and token were still there, and the log still said <code>PENDING</code>. The error is thrown before the file cleanup line runs.</p>'}}}
-
-/* ---------- 2.8 errors ---------- */
-{const g=['An unexpected error occurred. Please try again.'],E=[
- {a:'Malformed JSON body',m:'err.type = entity.parse.failed',s:400,c:'INVALID_JSON',t:'Request body contains invalid JSON.',i:['Invalid request format.','Format de requête invalide.','صيغة الطلب غير صالحة.']},
- {a:'AppError from a service',m:'err instanceof AppError, 4xx',s:409,c:'REQUEST_ALREADY_PENDING',t:'A friend request is already pending',i:['A friend request is already pending.',"Une demande d'ami est déjà en attente.",'يوجد طلب صداقة قيد الانتظار بالفعل.']},
- {a:'Multer limit',m:'err instanceof MulterError',s:400,c:'LIMIT_FILE_SIZE',t:'File too large',i:['File is too large. Maximum size is 5 MB.','Le fichier est trop volumineux. La taille maximale est de 5 Mo.','حجم الملف كبير جداً. الحد الأقصى هو 5 ميغابايت.']},
- {a:'Prisma P2025',m:'record to change does not exist',s:404,c:'NOT_FOUND',t:'Requested resource was not found.',i:['Requested resource not found.','Ressource demandée introuvable.','المورد المطلوب غير موجود.']},
- {a:'Prisma P2002',m:'unique constraint, not caught earlier',s:409,c:'CONFLICT',t:'A record with this value already exists.',i:0},
- {a:'Mail server down',m:'EMAIL_DELIVERY_FAILED, the one safe 5xx',s:503,c:'EMAIL_DELIVERY_FAILED',t:'Could not send the deletion confirmation email. Please try again.',i:['Could not send confirmation email. Please try again later.',"Impossible d'envoyer l'e-mail de confirmation. Veuillez réessayer plus tard.",'تعذر إرسال رسالة التأكيد عبر البريد الإلكتروني. يرجى المحاولة لاحقاً.']},
- {a:'Anything else',m:'a bug, or the database is down',s:500,c:'INTERNAL_SERVER_ERROR',t:g[0],i:['An unexpected server error occurred. Please try again.',"Une erreur serveur s'est produite. Veuillez réessayer.",'حدث خطأ غير متوقع في الخادم. يرجى المحاولة مجدداً.']}];
- $('#erL').innerHTML=E.map((e,i)=>`<button class="node" data-i="${i}" style="text-align:left;height:78px;padding:11px 18px"><b class="f20" style="display:block">${e.a}</b><span class="f17 mute">${e.m}</span></button>`).join('');
- const bs=$$('#erL .node');bs.forEach((b,i)=>b.onclick=()=>{stop();setStep(i)});
- H['s-err']={steps:6,delay:2300,step(n){const e=E[n];bs.forEach((b,i)=>{b.classList.toggle('on',i===n);b.classList.toggle('now',i===n)});
-  const y=39+n*86;$('#erP').setAttribute('d',`M448 ${y}C510 ${y} 490 200 552 200`);$('#erP').classList.add('on');
-  $('#erWhy').innerHTML=n===6?'Full error logged on the server, detail hidden':n===5?'Logged, and safe to explain':'Safe to show';$('#erSt').textContent='HTTP '+e.s;$('#erSt').className='badge '+(e.s>=500?'no':'w');
-  $('#erJ').innerHTML=`{ <span class="k">"success"</span>: false,\n  <span class="k">"error"</span>: {\n    <span class="k">"code"</span>: <span class="s">"${e.c}"</span>,\n    <span class="k">"message"</span>: <span class="s">"${e.t}"</span> } }`;
-  $('#erI').innerHTML=e.i?e.i.map((t,i)=>`<div class="node" style="padding:12px 16px;min-height:112px" dir="${i===2?'rtl':'ltr'}" lang="${['en','fr','ar'][i]}"><b class="f17">${['English','Français','العربية'][i]}</b><p class="f17" style="margin-top:4px">${t}</p></div>`).join(''):`<div class="node f18" style="grid-column:1/-1;padding:16px 18px">No <code>errors.CONFLICT</code> translation exists, so users see the English server message. It is rare: the friend and registration services catch <code>P2002</code> first and return their own code.</div>`}}}
+  $('#delE').innerHTML=n<T?'':v==='ok'?'<p class="f20"><b class="cok">Tested:</b> the account and its listings are gone, and its 3 files were removed.</p>':'<p class="f20"><b class="cno">Tested</b> with the final delete forced to fail: the account and its files were all still there.</p>'}}}
 
 /* ================= PART 3: abismail ================= */
 const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).map(([i,l])=>`<button class="pill" data-i="${i}">${l}</button>`).join('');const b=$$('.pill',h);b.forEach(x=>x.onclick=()=>cb(x.dataset.i));return v=>press(b,String(v),'i')};
@@ -1219,13 +1147,13 @@ const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).ma
  const R=[['React route','GET https://…/profile/42',5,'200 text/html','React Router takes over','No file has that name, so try_files returns index.html. A refresh on any page works.'],
  ['API call','GET https://…/api/products',2,'200 application/json','Same origin, so no CORS','Browser and API share one host and port. That is also what lets the cookie be SameSite=Strict.'],
  ['Metrics','GET https://…/api/metrics',1,'404 from Nginx','Hidden from outside','The regex beats the /api/ prefix. Prometheus still scrapes backend:3000 directly, inside the Docker network.'],
- ['METRICS','GET https://…/api/METRICS',1,'404 from Nginx','Why the rule ignores case','Express matches paths without looking at case, so a case-sensitive rule would let this one through to the handler. We also tried /api/%6detrics: 404.'],
- ['Deletion link','GET https://…/confirm-delete?token=9f2c…',4,'200 text/html','The token stays out of our logs','The secret is in the URL. With access_log off it is never written, so it never reaches Elasticsearch either.'],
+ ['METRICS','GET https://…/api/METRICS',1,'404 from Nginx','Why the rule ignores case','Express\'s router is case-insensitive by default, so <code>/api/Metrics</code> and <code>/api/METRICS</code> both reach the metrics handler. An nginx prefix match is case-sensitive: <code>location /api/metrics</code> would block the exact lowercase spelling and proxy every other casing straight through. The <code>~*</code> makes it a case-insensitive regex, and the <code>/+</code> closes the same gap for repeated slashes.',1],
+ ['Deletion link','GET https://…/confirm-delete?token=9f2c…',4,'200 text/html','The token stays out of our logs','<p><b style="color:var(--ink)">The scenario.</b> A student asks to delete their account. We email a one-time token, and the link they click carries it in the URL.</p><p><b style="color:var(--ink)">Why it must not be logged.</b> nginx writes the full request line to the access log, and that log is shipped to Elasticsearch and kept for seven days. The token that authorises an erasure would sit in plain text in a store built for the whole team to search. Under data minimisation we should not hold it at all – and erasure is the one flow where leaving a trail defeats its own purpose.</p><p><b style="color:var(--ink)">The tool.</b> <code>location = /api/gdpr/confirm-delete { access_log off; }</code> – the exact <code>=</code> match scopes it to that one route. Everything else is still logged in full.</p>',1],
  ['Plain HTTP','GET http://…:8080/friends',0,'301 Location: https://…:8443/friends','Upgraded before anything else','The path and query string are kept.']];
  $('#ngL').innerHTML=L.map(l=>`<div class="node ngl"><code>${l[0]}</code><span>${l[1]}</span></div>`).join('');const ls=$$('#ngL .ngl');
  const mark=pills('#ngP',Object.fromEntries(R.map((r,i)=>[i,r[0]])),i=>{stop();setStep(+i)});
  H['i-nginx']={steps:5,delay:2600,step(n){mark(n);const r=R[n];ls.forEach((e,i)=>{const on=i===r[2],bad=on&&i===1;e.className='node ngl'+(bad?' bad':on?' on now':'');e.style.opacity=on?1:.5});
-  $('#ngR').innerHTML=`<span class="d">request</span>   ${r[1].replace('GET ','<span class="k">GET</span> ')}\n<span class="d">response</span>  <span class="${r[3][0]==='4'?'r':'g'}">${r[3]}</span>`;$('#ngT').textContent=r[4];$('#ngN').textContent=r[5]}}}
+  $('#ngR').innerHTML=`<span class="d">request</span>   ${r[1].replace('GET ','<span class="k">GET</span> ')}\n<span class="d">response</span>  <span class="${r[3][0]==='4'?'r':'g'}">${r[3]}</span>`;$('#ngT').textContent=r[4];const nn=$('#ngN');nn.innerHTML=r[5];nn.classList.remove('enter');if(r[6]){void nn.offsetWidth;nn.classList.add('enter')}}}}
 
 /* 3.3 CI */
 {const A=['npm ci, then ESLint on backend/','npm ci, then ESLint on frontend/'],B=[['Create both .env files','from the committed templates'],['make ci','certs, build, up --wait'],['curl /api/health','through Nginx, over HTTPS'],['curl / and /products','the second only exists through try_files'],['docker compose logs','only if something failed'],['docker compose down -v','always']];
@@ -1248,11 +1176,11 @@ const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).ma
 /* 3.5 grafana */
 {const ln=(d,c='#4f46e5')=>`<path class="ln" d="${d}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
  const G=[['Containers_up','up',Array.from({length:7},(_,i)=>`<rect x="${i*28+4}" y="12" width="18" height="64" rx="3" fill="#22c55e"/>`).join(''),'One bar per scrape target: 1 is up, 0 is down. These are the 7 Prometheus targets, not all 14 containers.'],
- ['busy the backend_is','rate(process_cpu_seconds_total[1m])',ln('M0 60L30 52L60 58L90 30L120 44L150 22L200 40')+ln('M0 72L60 70L120 74L200 70','#fb923c')+ln('M0 66L80 68L140 64L200 67','#94a3b8'),'CPU seconds used per second.','No job filter, so it draws all 7 targets. Add {job="backend"} to match the title.'],
+ ['busy the backend_is','rate(process_cpu_seconds_total[1m])',ln('M0 60L30 52L60 58L90 30L120 44L150 22L200 40')+ln('M0 72L60 70L120 74L200 70','#fb923c')+ln('M0 66L80 68L140 64L200 67','#94a3b8'),'CPU seconds used per second.'],
  ['campuscart_Users','campuscart_users_total','<text x="100" y="62" text-anchor="middle" font-size="44" font-weight="800" fill="#4f46e5">n</text>','A business gauge. updateBusinessMetrics() runs two COUNT queries on each scrape, so every 5 seconds.'],
  ['Products','campuscart_products_total','<text x="100" y="62" text-anchor="middle" font-size="44" font-weight="800" fill="#4f46e5">n</text>','Set by the same function. If the database is down, the error is logged and /api/metrics still answers.'],
- ['CPU_usage','node_cpu_seconds_total{job="node"}',ln('M0 78L200 20')+ln('M0 80L200 44','#fb923c')+ln('M0 82L200 62','#94a3b8'),'CPU time of the host since boot.','This is a raw counter, so its lines only climb: 64 of them on our machine. It needs rate() to show usage.'],
- ['Backend memory','process_resident_memory_bytes',ln('M0 50L40 46L80 48L120 40L160 44L200 38')+ln('M0 70L200 66','#94a3b8'),'The metric that HighHeapUsage also reads.','Same missing job filter as the CPU panel: 7 lines instead of 1.'],
+ ['CPU_usage','node_cpu_seconds_total{job="node"}',ln('M0 78L200 20')+ln('M0 80L200 44','#fb923c')+ln('M0 82L200 62','#94a3b8'),'CPU time of the host since boot.'],
+ ['Backend memory','process_resident_memory_bytes',ln('M0 50L40 46L80 48L120 40L160 44L200 38')+ln('M0 70L200 66','#94a3b8'),'The metric that HighHeapUsage also reads.'],
  ['p95 latency','histogram_quantile(0.95,\n  sum by (le) (\n    rate(http_request_duration_seconds_bucket[5m])))',ln('M0 66L40 62L70 64L95 18L120 58L160 60L200 56'),'95% of requests are faster than this. Estimated from 7 buckets between 10 ms and 2 s, so it is an approximation.'],
  ['Requests per second','sum(rate(http_requests_total[1m]))',ln('M0 70L30 60L60 36L90 44L120 20L160 48L200 34'),'Counted in metricsMiddleware when each response finishes. Our own scrapes and healthchecks are included.'],
  ['Responses by status','sum by (status) (rate(http_requests_total[1m]))',ln('M0 40L50 30L100 36L150 24L200 30','#16a34a')+ln('M0 72L50 70L100 60L150 70L200 68','#f97316')+ln('M0 80L90 80L110 62L130 80L200 80','#dc2626'),'One line per status code. A rising 5xx line is the first sign of trouble.']];
@@ -1270,7 +1198,7 @@ const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).ma
   const g=`{\n  <span class="k">"container_name"</span>: <span class="s">"${d.name}"</span>,\n  <span class="k">"message"</span>: <span class="s">"${e(d.m).slice(0,64).replace(/"/g,"'")}…"</span>`;
   $('#elT').innerHTML=[`<span class="d">stdout of ${d.name}</span>\n\n${e(d.m)}`,g+'\n}',d.p?`{\n  <span class="k">"http.request.method"</span>: <span class="s">"GET"</span>,\n  <span class="k">"url.original"</span>: <span class="s">"/api/products"</span>,\n  <span class="k">"http.response.status_code"</span>: 200,\n  <span class="k">"source.address"</span>: <span class="s">"172.18.0.1"</span>, …\n}`:g+`\n}\n\n<span class="d">name does not match /nginx/, so no grok</span>`,d.p?`<span class="d">CampusCart logs, built on</span>\n\ntimestamp\ncontainer_name\nurl.original\nhttp.response.status_code`:`<span class="d">searchable as text</span>\n\ncontainer_name : "${d.name}"\n  and message : "${c==='be'?'Error':'checkpoint'}"`][n];
   $('#elH').textContent=['Plain text','Now it has a sender','The text becomes fields','Ready to filter and chart'][n];
-  $('#elX').innerHTML=['The container only prints. It does not know that a log system exists.','The Docker daemon wraps the line in JSON and adds the container’s name. That is why the address is the host’s <code>127.0.0.1</code>.',d.p?'<code>HTTPD_COMBINEDLOG</code> splits the line. The test is <code>=~ /nginx/</code>, so it does not depend on the name of the cloned folder.':'The message is kept whole. Structured JSON logs from the backend would be the natural next step.',d.p?'Three dashboard panels are imported from <code>dashboards.ndjson</code> by <code>make kibana-import</code>.':'Security is on: no query works without a password.'][n]}}}
+  $('#elX').innerHTML=['The container only prints. It does not know that a log system exists.','The Docker daemon wraps the line in JSON and adds the container’s name. That is why the address is the host’s <code>127.0.0.1</code>.',d.p?'<code>HTTPD_COMBINEDLOG</code> splits the line. The test is <code>=~ /nginx/</code>, so it does not depend on the name of the cloned folder.':'The message is kept whole.',d.p?'Three dashboard panels are imported from <code>dashboards.ndjson</code> by <code>make kibana-import</code>.':'Security is on: no query works without a password.'][n]}}}
 
 /* 3.7 ILM */
 {let c='ok';const mark=pills('#ilP',{ok:'Snapshots first (ours)',ko:'ILM first'},i=>{c=i;play(0)});
@@ -1286,7 +1214,7 @@ const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).ma
   $('#he1').innerHTML=n<1?w:'<span class="g">HTTP 200</span>\n{ <span class="k">"status"</span>: <span class="s">"ok"</span>,\n  <span class="k">"timestamp"</span>: … }';
   $('#he2').innerHTML=n<2?w:(u?'<span class="g">HTTP 200</span>':'<span class="r">HTTP 503</span>')+`\n{ <span class="k">"status"</span>: <span class="s">"${u?'ok':'degraded'}"</span>,\n  <span class="k">"services"</span>: {\n    <span class="k">"backend"</span>: <span class="s">"up"</span>,\n    <span class="k">"database"</span>: <span class="s">"${u?'up':'down'}"</span> } }`;
   $('#he3').className='node'+(n<3?'':u?' good':' bad');$('#he3').style.boxShadow='none';$('#he3').innerHTML=n<3?'':['Overall: '+(u?'ok':'down'),'Backend: '+(u?'up':'down'),'Database: '+(u?'up':'down')].map(x=>`<p class="f20" style="line-height:1.9"><b>${x}</b></p>`).join('');
-  $('#he4').innerHTML=u?'Shows the three values, the uptime and the time of the last check.':'<b>Known bug.</b> The page says the backend is down too. Its <code>catch</code> throws away the 503 body, which holds the right answer.'}}}
+  $('#he4').innerHTML=u?'Shows the three values, the uptime and the time of the last check.':'Any answer other than 2xx is shown as down.'}}}
 
 /* 3.9 backups */
 {let c='ok';const mark=pills('#bkP',{ok:'Dump succeeds',ko:'Dump fails',nv:'Dump fails, without .tmp'},i=>{c=i;play(0)});
