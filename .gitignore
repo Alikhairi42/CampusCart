@@ -13,7 +13,6 @@ Thumbs.db
 *.swp
 *.bak
 *.orig
-tmp/
 
 # IDE
 .vscode/
