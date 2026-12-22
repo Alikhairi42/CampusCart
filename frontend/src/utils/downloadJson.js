@@ -1,8 +1,4 @@
-/**
- * Trigger a browser download of a JSON-serializable object.
- * @param {unknown} data
- * @param {string} filename
- */
+
 export function downloadJsonFile(data, filename = 'data.json') {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const objectUrl = URL.createObjectURL(blob);

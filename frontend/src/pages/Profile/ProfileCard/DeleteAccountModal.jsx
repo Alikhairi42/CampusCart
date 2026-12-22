@@ -47,6 +47,7 @@ export default function DeleteAccountModal({ onClose, onConfirmDelete, onSuccess
           id="deleteAccountPassword"
           size="sm"
           type="password"
+          autoComplete="current-password"
           label={t('profile.currentPassword')}
           placeholder="••••••••"
           value={password}

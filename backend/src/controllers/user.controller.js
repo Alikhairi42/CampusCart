@@ -15,7 +15,6 @@ const getPublicProfile = async (req, res, next) => {
         firstName: user.firstName,
         lastName: user.lastName,
         avatarUrl: user.avatarUrl, 
-        bio: user.bio,
         campus: user.campus,
         phone: user.phone,
         isOnline: isUserOnline(user.lastSeenAt),
@@ -42,8 +41,8 @@ const updateMyProfile = async (req, res, next) => {
         username: updatedUser.username,
         firstName: updatedUser.firstName,
         lastName: updatedUser.lastName,
-        bio: updatedUser.bio,
         campus: updatedUser.campus,
+        phone: updatedUser.phone,
         avatarUrl: updatedUser.avatarUrl,
         isOnline: isUserOnline(updatedUser.lastSeenAt),
       } 

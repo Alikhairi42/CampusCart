@@ -63,6 +63,7 @@ export default function useAddProductForm({ isOpen, onClose, onAdd }) {
 
   const handleClose = () => {
     revokePreviews(productForm.images);
+    setProductForm((prev) => ({ ...prev, images: [] }));
     onClose();
   };
 

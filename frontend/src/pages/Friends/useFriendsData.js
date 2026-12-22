@@ -36,7 +36,7 @@ export default function useFriendsData(currentUser) {
     try {
       if (target.isFriend) {
         await api.delete(`/friends/${target.friendshipId || friendId}`);
-        updateFriend(friendId, { isFriend: false, friendshipId: null });
+        setFriends((prev) => prev.filter((friend) => friend.id !== friendId));
       } else {
         const res = await api.post('/friends/requests', { userId: friendId });
         updateFriend(friendId, { isFriend: true, friendshipId: res?.data?.id || null });

@@ -22,12 +22,15 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
     }
 
     let isMounted = true;
-    setFriendChecking(true);
-    setFriendError('');
+    let latestCheck = 0;
+    const checkFriendship = async () => {
+      const checkId = ++latestCheck;
+      setFriendChecking(true);
+      setFriendError('');
 
-    api.get(`/friends/checkisfriend/${targetUserId}`)
-      .then((res) => {
-        if (!isMounted) return;
+      try {
+        const res = await api.get(`/friends/checkisfriend/${targetUserId}`);
+        if (!isMounted || checkId !== latestCheck) return;
         const ship = res?.data;
         if (ship?.status === 'ACCEPTED') {
           setFriendStatus('friend');
@@ -40,19 +43,28 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
           setFriendStatus('none');
           setFriendshipId(null);
         }
-      })
-      .catch((err) => {
-        if (!isMounted) return;
+      } catch (err) {
+        if (!isMounted || checkId !== latestCheck) return;
         setFriendStatus('none');
         setFriendshipId(null);
         setFriendError(err.message);
-      })
-      .finally(() => {
-        if (isMounted) setFriendChecking(false);
-      });
+      } finally {
+        if (isMounted && checkId === latestCheck) setFriendChecking(false);
+      }
+    };
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') checkFriendship();
+    };
+
+    checkFriendship();
+    window.addEventListener('focus', checkFriendship);
+    document.addEventListener('visibilitychange', checkWhenVisible);
 
     return () => {
       isMounted = false;
+      window.removeEventListener('focus', checkFriendship);
+      document.removeEventListener('visibilitychange', checkWhenVisible);
     };
   }, [currentUser?.id, targetUserId]);
 
@@ -68,6 +80,12 @@ export default function useFriendshipStatus({ targetUserId, currentUser }) {
       const res = await apiCall();
       onSuccess?.(res);
     } catch (err) {
+      if (err?.response?.data?.error?.code === 'FRIENDSHIP_NOT_FOUND') {
+        setFriendStatus('none');
+        setFriendshipId(null);
+        setFriendError('');
+        return;
+      }
       setFriendStatus(prevStatus);
       setFriendshipId(prevFriendshipId);
       setFriendError(err.message);

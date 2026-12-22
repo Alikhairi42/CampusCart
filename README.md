@@ -68,7 +68,7 @@ Observability & backups (internal Docker network)
 ## Project Management
 
 - **Organisation:** work was split by domain (auth/users/friends backend, products/uploads/GDPR backend, frontend, DevOps), with regular team syncs to agree on API contracts and integrate features.
-- **Git workflow:** each feature was developed on its own branch and merged into `main` through a reviewed Pull Request (200 merged PRs).
+- **Git workflow:** each feature was developed on its own branch and merged into `main` through a reviewed Pull Request (200+ merged PRs).
 - **CI:** GitHub Actions ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)) runs ESLint on `backend/` and `frontend/`, builds the full Docker stack and runs an HTTPS smoke test on every PR to `main` and every push to `main` or `feat/**` branches.
 - **Tools:** GitHub (repository, branches, Pull Requests) for code and task tracking.
 - **Communication:** Discord for daily communication, plus in-person syncs on campus.
@@ -91,7 +91,7 @@ Observability & backups (internal Docker network)
 
 ## Database Schema
 
-PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma) with 12 Prisma migrations.
+PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma) with 13 Prisma migrations.
 
 ```text
 +-----------------------+       1:N       +-----------------------+       N:1       +-------------------+
@@ -102,7 +102,7 @@ PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema
 | password_hash         |                 | category_id (FK)      |                 +-------------------+
 | username (UQ)         |                 | title                 |
 | first_name, last_name |                 | description           |       1:N       +-------------------+
-| avatar_url, bio       |                 | price (DECIMAL 10,2)  |────────────────►|  product_images   |
+| avatar_url            |                 | price (DECIMAL 10,2)  |────────────────►|  product_images   |
 | phone, campus (ENUM)  |                 | location (Campus)     |                 +-------------------+
 | last_seen_at          |                 | created_at/updated_at |                 | id (SERIAL, PK)   |
 | gdpr_consent_at       |                 +-----------------------+                 | product_id (FK)   |
@@ -135,7 +135,7 @@ PostgreSQL 16, defined in [`backend/prisma/schema.prisma`](backend/prisma/schema
 
 | Table | Key fields (type) | Relations & rules |
 |---|---|---|
-| `users` | `id` UUID, `email` VARCHAR(255), `password_hash` VARCHAR(255), `username` VARCHAR(30), `first_name` / `last_name` VARCHAR(50), `avatar_url` VARCHAR(500), `bio` TEXT, `phone` VARCHAR(20), `campus` Campus, `last_seen_at` / `gdpr_consent_at` / `created_at` / `updated_at` TIMESTAMP | Unique email and username. Deleting a user cascades to their products and friendships. |
+| `users` | `id` UUID, `email` VARCHAR(255), `password_hash` VARCHAR(255), `username` VARCHAR(30), `first_name` / `last_name` VARCHAR(50), `avatar_url` VARCHAR(500), `phone` VARCHAR(20), `campus` Campus, `last_seen_at` / `gdpr_consent_at` / `created_at` / `updated_at` TIMESTAMP | Unique email and username. Deleting a user cascades to their products and friendships. |
 | `categories` | `id` SERIAL, `name` VARCHAR(50) | Unique name. Seeded at startup: `books`, `electronics`, `phones`, `clothes`, `shoes`. |
 | `products` | `id` UUID, `seller_id` UUID, `category_id` INT, `title` VARCHAR(120), `description` TEXT, `price` DECIMAL(10,2), `location` Campus, `created_at` / `updated_at` TIMESTAMP | FK to `users` (cascade) and `categories` (restrict); indexed by seller and category. |
 | `product_images` | `id` SERIAL, `product_id` UUID, `url` VARCHAR(500), `created_at` TIMESTAMP | FK to `products`, cascade-deleted with the listing; up to 6 per listing. |
@@ -171,13 +171,13 @@ Enums: `Campus` (RABAT, KHOURIBGA, BENGUERIR, TETOUAN), `FriendshipStatus` (PEND
 | # | Module (Subject v21.2) | Type | Pts | Owner(s) | Justification & implementation |
 |---:|---|---|---:|---|---|
 | 1 | Web — Use a framework for both frontend and backend | Major | 2 | `a-khairi`, `sel-hime`, `mlaidi` | React 18 SPA (Vite, React Router) and Express 4 REST API with layered routes, validators, controllers and services. |
-| 2 | Web — Use an ORM for the database | Minor | 1 | `sel-hime` | Prisma 7 for the schema, queries, transactions and 12 migrations. |
+| 2 | Web — Use an ORM for the database | Minor | 1 | `sel-hime` | Prisma 7 for the schema, queries, transactions and 13 migrations. |
 | 3 | Web — Custom-made design system | Minor | 1 | `mlaidi` | `@theme` colour and typography tokens, icon system and 14 reusable components. |
 | 4 | Web — Advanced search | Minor | 1 | `sel-hime`, `mlaidi` | Keyword search, campus and category filters, three sort orders and pagination. |
 | 5 | User Management — Standard user management and authentication | Major | 2 | `a-khairi`, `sel-hime`, `mlaidi` | Profile editing, avatar upload with default, friends with online status, and profile pages. |
 | 6 | Accessibility & i18n — Multiple languages | Minor | 1 | `mlaidi` | i18next with English, French and Arabic, and a language switcher in the header. |
 | 7 | Accessibility & i18n — Right-to-left languages | Minor | 1 | `mlaidi` | Arabic switches the page to `dir="rtl"` and mirrors layout and icons, without reloading. |
-| 8 | Accessibility & i18n — Additional browsers | Minor | 1 | Team | Chrome, Firefox and Edge supported and tested (see [Browser Support](#browser-support)). |
+| 8 | Accessibility & i18n — Additional browsers | Minor | 1 | Team | Firefox, Brave and Safari supported in addition to Chrome, with the same UI and a clean console (see [Browser Support](#browser-support)). |
 | 9 | DevOps — Log management with ELK | Major | 2 | `abismail` | Elasticsearch, Logstash and Kibana 8.17 with authentication, 7-day retention (ILM), daily snapshots kept 30 days (SLM) and a Kibana dashboard. |
 | 10 | DevOps — Monitoring with Prometheus and Grafana | Major | 2 | `abismail` | Prometheus with exporters, alert rules sent by email, and password-protected Grafana dashboards. |
 | 11 | DevOps — Health checks, backups and disaster recovery | Minor | 1 | `abismail`, `mlaidi` | Healthchecks, `/api/health` and `/api/status` endpoints (`abismail`), `/status` page (`mlaidi`), hourly backups and a documented restore procedure. |
@@ -212,7 +212,7 @@ Enums: `Campus` (RABAT, KHOURIBGA, BENGUERIR, TETOUAN), `FriendshipStatus` (PEND
 
 - Docker Engine and Docker Compose v2 (tested with Docker 29.8–29.9, Compose v5.5–v5.7)
 - GNU Make (tested 4.3–4.4), OpenSSL (tested 3.0–3.5) and cURL
-- Google Chrome (latest stable); Firefox and Edge are also supported
+- Google Chrome (latest stable); Firefox, Brave and Safari are also supported
 - For the ELK stack: the host disk must be **less than 90% full** (Elasticsearch requirement), plus about 5 GB for images
 
 ### Installation
@@ -272,14 +272,12 @@ make restore BACKUP_FILE=backups/<file>.dump      # restore a dump (see Docs/dis
 
 | Browser | Minimum version | Status |
 |---|---|---|
-| Google Chrome | 111+ | Supported and tested on every page in EN/FR/AR, desktop and mobile sizes |
-| Mozilla Firefox | 128+ | Supported and tested on the same pages and languages |
-| Microsoft Edge | 111+ | Supported (Chromium-based, same engine as Chrome) |
+| Google Chrome | 111 | Supported, tested |
+| Mozilla Firefox | 128 | Supported, tested |
+| Brave | 1.49 | Supported, tested |
+| Safari | 16.4 | Supported, engine (WebKit) tested |
 
-Browser-specific notes:
-- **Self-signed certificate:** each browser shows a warning on first visit. In Chrome or Edge choose *Advanced → Proceed to localhost*. In Firefox choose *Advanced → Accept the Risk and Continue*.
-- **Older browsers:** Tailwind CSS v4 uses modern CSS (`oklch()`, `@property`, `color-mix()`), so browsers older than the versions above display broken styles.
-- **Private windows:** the chosen language is saved in `localStorage`, so it is forgotten when a private window closes.
+Each browser shows a certificate warning on the first visit because the certificate is self-signed. See [Docs/browser-compatibility.md](Docs/browser-compatibility.md) for how to accept it, the verification scope and the browser-specific limitations.
 
 ---
 
