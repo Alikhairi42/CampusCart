@@ -1,6 +1,6 @@
 # Demo image credits
 
-Photos used only as demo data for `seed_demo.js`. Product photos come from Flickr via [Openverse](https://openverse.org) under the licences below (resized to max 800 px). Avatars are portraits from [randomuser.me](https://randomuser.me).
+Photos used only as demo data for the demo seed (`make demo`). Product photos come from Flickr via [Openverse](https://openverse.org) under the licences below (resized to max 800 px). Avatars are portraits from [randomuser.me](https://randomuser.me).
 
 | File | Title | Author | Licence | Source |
 |---|---|---|---|---|

@@ -3,7 +3,7 @@ export
 
 .PHONY: certs up down logs build clean fclean ps re install \
         kibana-import elk-ilm elk-users restore elk-snapshots \
-		backup ci demo demo-reset
+		backup ci demo demo-online demo-reset
 
 certs:
 	@test -f  nginx/certs/*.crt || sh nginx/certs/generate-certs.sh
@@ -88,9 +88,19 @@ restore:
 	docker compose exec -T db pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists < $(BACKUP_FILE)
 	@echo "restored from $(BACKUP_FILE)"
 
-# Demo dataset (20 users, friendships, 100 listings with photos). Safe to re-run.
+# Demo dataset (20+ users, test@gmail.com, friendships, listings with photos). Safe to re-run.
+# The seed lives on the host in tmp/ but must run in the backend container (DB host "db"),
+# so it is copied in first and pointed at the container's backend with BACKEND_DIR=/app.
+DEMO_SEED = tmp/seed_defense_demo.js
+DEMO_RUN  = docker compose cp $(DEMO_SEED) backend:/tmp/seed_defense_demo.js && \
+            docker compose exec -e BACKEND_DIR=/app
+
 demo: up
-	docker compose exec -T backend node seed_demo.js
+	$(DEMO_RUN) -T backend node /tmp/seed_defense_demo.js
+
+# Same as demo, then keeps the "online" users online until Ctrl+C (needs a terminal)
+demo-online:
+	$(DEMO_RUN) backend node /tmp/seed_defense_demo.js --keep-online
 
 demo-reset:
-	docker compose exec -T backend node seed_demo.js --reset
+	$(DEMO_RUN) -T backend node /tmp/seed_defense_demo.js --reset
