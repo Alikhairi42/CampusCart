@@ -106,6 +106,7 @@ svg.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;poin
 table{border-collapse:collapse;width:100%;font-size:18px}th{font-weight:700;color:var(--ink);text-align:left}td,th{padding:7px 14px;border-bottom:1px solid var(--color-neutral-100)}
 .mx td:not(:first-child),.mx th:not(:first-child){text-align:center}.mx td:first-child{font-family:var(--font-mono)}
 .mx td{transition:background .3s,opacity .4s,color .3s}
+.authx td,.authx th{padding:13px 12px;vertical-align:top;line-height:1.45}.authx th code{font-size:16px;color:var(--ink)}.authx td code{font-size:16px}.authx tr.now{background:var(--color-primary-50)}
 .mx col.hl{background:var(--color-primary-50)}
 /* heartbeat */
 .beat{position:absolute;bottom:34px;width:4px;height:56px;background:var(--p);border-radius:2px;margin-left:-2px}
@@ -167,8 +168,8 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
 .rl{padding:12px 16px;border-left:5px solid var(--line);font-size:18px;line-height:1.4;transition:.3s}.rl b{color:var(--ink)}
 .dots{display:flex;gap:5px}.dots i{width:15px;height:15px;border-radius:4px;background:var(--color-neutral-200);transition:background .2s}.dots i.f{background:var(--ok)}
 .vin{width:100%;padding:8px 12px;font-family:var(--font-mono);font-size:17px}
-/* opening slides: title and whole-project map */
-#s-title,#s-map{background:var(--ink);color:var(--color-neutral-300)}
+/* opening slide: title */
+#s-title{background:var(--ink);color:var(--color-neutral-300)}
 #s-title h1{font-size:104px;font-weight:800;letter-spacing:-.035em;color:#fff;line-height:1}
 #s-title h1 span{color:var(--color-primary-400)}
 .ph{position:absolute;width:340px;height:690px;border-radius:56px;background:#020617;border:2px solid #1e293b;padding:14px;box-shadow:0 40px 80px rgb(0 0 0/.5);animation:floatA 7s ease-in-out infinite}
@@ -193,29 +194,6 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
 .fb-dot{width:10px;height:10px;border-radius:50%;background:var(--color-success-500)}
 @keyframes floatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
 @keyframes floatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-#s-map h2{color:#fff}
-.omap{flex:0 0 300px;height:156px;background:var(--color-neutral-800);border:2px solid var(--color-neutral-700);border-radius:18px;padding:18px 20px;color:var(--color-neutral-300)}
-.omap b{display:block;font-size:22px;color:#fff;line-height:1.25}
-.omap .own{display:inline-block;margin-top:12px;font:700 17px var(--font-mono);padding:4px 10px;border-radius:6px;background:var(--color-primary-900);color:var(--color-primary-200)}
-.oarr{flex:0 0 85px;display:grid;place-items:center;font-size:40px;color:var(--color-neutral-500)}
-.ocard{background:#fff;border-radius:20px;padding:22px 24px;color:var(--color-neutral-600)}
-.ocard .av{width:54px;height:54px}
-/* slide 2: request packets, ownership highlight */
-.omap{transition:border-color .35s,box-shadow .35s,opacity .35s}
-.omap.lit,.obs.lit{border-color:var(--color-primary-400);box-shadow:0 0 0 4px rgb(129 140 248/.22),0 0 28px rgb(129 140 248/.28)}
-.omap.dim,.obs.dim{opacity:.3}
-.own{display:inline-block;box-shadow:0 0 0 1px rgb(129 140 248/.45)}
-.obs{background:var(--color-neutral-800);border:2px solid var(--color-neutral-700);box-shadow:0 0 24px rgb(129 140 248/.12);transition:border-color .35s,box-shadow .35s,opacity .35s}
-.conn{position:relative;flex:0 0 85px;height:4px;align-self:center}
-.conn::before{content:"";position:absolute;inset:0;border-radius:2px;background:repeating-linear-gradient(90deg,#475569 0 6px,transparent 6px 12px)}
-.pkt{position:absolute;top:-6px;left:0;width:16px;height:16px;border-radius:50%;background:#c7d2fe;box-shadow:0 0 12px 4px rgb(129 140 248/.85);animation:travel 2.4s linear infinite}
-@keyframes travel{0%{transform:translateX(-8px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(77px);opacity:0}}
-.vline{position:absolute;top:352px;width:2px;height:48px;background:repeating-linear-gradient(180deg,#818cf8 0 4px,transparent 4px 8px);opacity:.7}
-.vdot{position:absolute;left:-3px;width:8px;height:8px;border-radius:50%;background:#c7d2fe;box-shadow:0 0 10px 3px rgb(129 140 248/.8);animation:rise 2s linear infinite}
-@keyframes rise{0%{top:46px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:-6px;opacity:0}}
-.ocard{cursor:pointer;border:2px solid transparent;transition:border-color .3s,box-shadow .3s,opacity .3s}
-.ocard.active{border-color:var(--color-primary-400);box-shadow:0 0 0 4px rgb(129 140 248/.22)}
-.ocard.dim{opacity:.45}
 /* multi-device showcase, slide 1 */
 .sb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--color-neutral-50);border:1px solid var(--color-neutral-200);border-radius:14px}
 .sb-l{display:flex;align-items:center;gap:8px;min-width:0}
@@ -374,47 +352,6 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
   <div class="fb" style="left:1240px;top:70px"><span class="fb-dot"></span>New listing · Rabat</div>
 </section>
 
-<section class="slide" id="s-map" data-m="team" aria-label="Team ownership and whole-project map">
-  <h2>One request path, four owners</h2>
-  <p class="sub">Frontend → Nginx → Express API → PostgreSQL, with logs and backups watching all of it.</p>
-  <div class="abs" style="left:72px;top:196px;width:1456px;display:flex;align-items:center">
-    <div class="omap" data-layer="frontend"><b>Frontend</b><span class="f17" style="display:block;margin-top:6px">React 18 SPA, Vite</span><span class="own">mlaidi</span></div>
-    <div class="conn"><i class="pkt" style="animation-delay:0s"></i></div>
-    <div class="omap" data-layer="nginx"><b>Nginx</b><span class="f17" style="display:block;margin-top:6px">TLS on :8443, /api proxy</span><span class="own">abismail</span></div>
-    <div class="conn"><i class="pkt" style="animation-delay:-0.8s"></i></div>
-    <div class="omap" data-layer="express"><b>Express API</b><span class="f17" style="display:block;margin-top:6px">Middleware, controllers, services</span><span class="own">a-khairi · sel-hime</span></div>
-    <div class="conn"><i class="pkt" style="animation-delay:-1.6s"></i></div>
-    <div class="omap" data-layer="postgres"><b>PostgreSQL</b><span class="f17" style="display:block;margin-top:6px">Prisma 7, 7 tables, 13 migrations</span><span class="own">sel-hime</span></div>
-  </div>
-  <div class="vline" style="left:607px"><i class="vdot" style="animation-delay:0s"></i></div>
-  <div class="vline" style="left:992px"><i class="vdot" style="animation-delay:-0.7s"></i></div>
-  <div class="vline" style="left:1377px"><i class="vdot" style="animation-delay:-1.4s"></i></div>
-  <div class="obs abs" data-layer="obs" style="left:72px;top:400px;width:1456px;height:110px;display:flex;justify-content:space-between;align-items:center;border-radius:18px;padding:18px 26px;color:var(--color-neutral-300)">
-    <div><b style="font-size:22px;color:#fff">Observability, ELK and backups</b><p class="f17" style="margin-top:4px">Container logs from Nginx, backend and PostgreSQL · Prometheus, Grafana · hourly pg_dump</p></div>
-    <span class="own">abismail</span>
-  </div>
-  <div class="abs" id="ownGrid" style="left:72px;top:560px;width:1456px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
-    <div class="ocard" data-layers="express"><div class="av">AK</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">a-khairi</b><p class="f17 mute">Product Owner</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> auth, users, friends, presence</p><p class="f17 mute" style="margin-top:10px">Layer: Express API</p></div>
-    <div class="ocard" data-layers="express postgres"><div class="av">SH</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">sel-hime</b><p class="f17 mute">Tech Lead</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> schema, products, uploads, GDPR</p><p class="f17 mute" style="margin-top:10px">Layers: Express API, PostgreSQL</p></div>
-    <div class="ocard" data-layers="nginx obs"><div class="av">AI</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">abismail</b><p class="f17 mute">Project Manager, DevOps</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> Docker, Nginx, monitoring, backups</p><p class="f17 mute" style="margin-top:10px">Layers: Nginx, ELK, backups</p></div>
-    <div class="ocard" data-layers="frontend"><div class="av">ML</div><b style="display:block;font-size:22px;color:var(--ink);margin-top:14px">mlaidi</b><p class="f17 mute">Frontend</p><p class="f18" style="margin-top:12px"><b style="color:var(--ink)">Owns:</b> React, design system, i18n, RTL</p><p class="f17 mute" style="margin-top:10px">Layer: Frontend</p></div>
-  </div>
-  <script>
-  (()=>{const cards=[...document.querySelectorAll('#ownGrid .ocard')];const layers=[...document.querySelectorAll('#s-map [data-layer]')];let locked=null;
-    const apply=(card)=>{const set=card?card.dataset.layers.split(' '):null;
-      layers.forEach(b=>{const on=!!set&&set.includes(b.dataset.layer);b.classList.toggle('lit',on);b.classList.toggle('dim',!!set&&!on)});
-      cards.forEach(c=>{c.classList.toggle('active',c===card);c.classList.toggle('dim',!!card&&c!==card)})};
-    cards.forEach(c=>{
-      c.tabIndex=0;
-      c.addEventListener('mouseenter',()=>{if(!locked)apply(c)});
-      c.addEventListener('mouseleave',()=>{if(!locked)apply(null)});
-      c.addEventListener('click',()=>{locked=locked===c?null:c;apply(locked)});
-      c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();c.click()}});
-    });
-  })();
-  </script>
-</section>
-
 <section class="slide" id="s-over" data-m="team" aria-label="Team overview">
   <div class="abs" style="left:96px;top:92px">
     <h1>Campus<span>Cart</span></h1>
@@ -444,36 +381,32 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
 </section>
 
 <section class="slide" id="s-layers" data-m="a-khairi">
-  <h2>Each auth and friends request crosses five small layers</h2>
-  <p class="sub">Routes only wire things together. Rules live in services, and only the model talks to Prisma.</p>
+  <h2>Five layers, one job each</h2>
+  <p class="sub">The same stack serves auth, users and friends. Only the model layer talks to Prisma.</p>
   <div class="stage">
-    <div class="lane">
-      <div class="st" data-at="1"><b>Route</b><code>auth.routes.js<br>friends.routes.js</code></div>
-      <div class="st" data-at="2"><b>Validate</b><code>auth.validator.js (Zod)</code></div>
-      <div class="st" data-at="3"><b>Controller</b><code>auth.controller.js<br>friend.controller.js</code></div>
-      <div class="st" data-at="4"><b>Service</b><code>auth.service.js<br>friend.service.js</code></div>
-      <div class="st" style="margin-right:0" data-at="5"><b>Model</b><code>user.model.js<br>friends.model.js</code></div>
+    <div class="abs col" style="left:0;top:0;width:900px;gap:12px">
+      <div class="node" data-at="1" style="display:grid;grid-template-columns:160px 1fr 290px;align-items:center;gap:20px;height:92px;padding:0 24px"><b class="f24">Route</b><span class="f20">Maps each path to its middleware and controller</span><code class="f17 mute">auth · user · friends<br>.routes.js</code></div>
+      <div class="node" data-at="2" style="display:grid;grid-template-columns:160px 1fr 290px;align-items:center;gap:20px;height:92px;padding:0 24px"><b class="f24">Validation</b><span class="f20">Zod schemas for bodies and <code>:id</code> params</span><code class="f17 mute">auth.validator.js</code></div>
+      <div class="node" data-at="3" style="display:grid;grid-template-columns:160px 1fr 290px;align-items:center;gap:20px;height:92px;padding:0 24px"><b class="f24">Controller</b><span class="f20">Reads <code>req</code>, writes the JSON response</span><code class="f17 mute">auth · user · friend<br>.controller.js</code></div>
+      <div class="node" data-at="4" style="display:grid;grid-template-columns:160px 1fr 290px;align-items:center;gap:20px;height:92px;padding:0 24px"><b class="f24">Service</b><span class="f20">Business rules, with no <code>req</code> or <code>res</code></span><code class="f17 mute">auth · user · friend<br>.service.js</code></div>
+      <div class="node" data-at="5" style="display:grid;grid-template-columns:160px 1fr 290px;align-items:center;gap:20px;height:92px;padding:0 24px"><b class="f24">Model</b><span class="f20">The only files with Prisma queries</span><code class="f17 mute">user.model.js<br>friends.model.js</code></div>
+      <div class="term" data-at="5" style="height:56px;padding:0 24px;display:flex;align-items:center;font-size:18px"><span class="d">PostgreSQL 16</span>&nbsp;&nbsp;users · friendships</div>
     </div>
-    <div class="card abs" data-at="5" style="left:0;top:220px;width:716px;height:330px">
+    <div class="card abs" data-at="6" style="left:940px;top:0;width:516px;height:578px;padding:28px">
       <div class="h">Mine, end to end</div>
-      <ul class="f20" style="margin-top:14px;line-height:1.9;padding-left:24px">
-        <li><code>POST /api/auth/register</code>, <code>login</code>, <code>logout</code>, <code>GET /api/auth/me</code></li>
-        <li>Friend requests: send, accept or decline, remove, list</li>
-        <li><code>GET /api/users/:id</code> (public) and <code>PUT /api/users/me</code> (private)</li>
-        <li><code>verifyToken</code>, <code>loginRateLimiter</code>, and the presence heartbeat</li>
-      </ul>
-    </div>
-    <div class="card abs" data-at="5" style="left:740px;top:220px;width:716px;height:330px">
-      <div class="h">Why the layers matter</div>
-      <p class="f20" style="margin-top:14px">A controller only reads the request and writes the response. A service throws <code>AppError(status, code)</code>, and the controller passes it to <code>next(error)</code>.</p>
-      <p class="f20" style="margin-top:14px">Validation runs before the controller, so bad input never reaches a service. Only the model file imports Prisma.</p>
+      <div class="f17 mute" style="margin-top:22px">/api/auth</div>
+      <code class="f20" style="display:block;line-height:1.7;margin-top:4px">POST /register<br>POST /login<br>POST /logout<br>GET  /me</code>
+      <div class="f17 mute" style="margin-top:18px">/api/users</div>
+      <code class="f20" style="display:block;line-height:1.7;margin-top:4px">GET /:id<br>PUT /me</code>
+      <div class="f17 mute" style="margin-top:18px">/api/friends</div>
+      <p class="f20" style="margin-top:4px">The request lifecycle, plus the pending, friends and <code>checkisfriend</code> lookups</p>
     </div>
   </div>
 </section>
 
 <section class="slide" id="s-pipe" data-m="a-khairi">
-  <h2>Each request stops at the first layer that rejects it</h2>
-  <p class="sub">Pick an outcome to see how far <code>POST /api/friends/requests</code> gets.</p>
+  <h2>One request, traced until a guard refuses it</h2>
+  <p class="sub">Pick an outcome to see how far <code>POST /api/friends/requests</code> gets, and what it answers.</p>
   <div class="stage">
     <div class="row" id="pipeSc" style="gap:10px"></div>
     <div class="abs" style="left:0;top:84px;width:1456px;height:3px;background:var(--line)"></div>
@@ -489,69 +422,27 @@ select.inp{appearance:none;background:var(--color-neutral-50) url("data:image/sv
   <h2>Register and login end in the same locked-down cookie</h2>
   <p class="sub">The token never appears in a response body, so frontend code has nothing to store or leak.</p>
   <div class="stage">
-    <div class="row" style="margin-bottom:10px"><code class="f18 cp"><b>POST /api/auth/register</b></code></div>
-    <div class="lane" id="lnR">
-      <div class="st"><b>Zod schema</b><code>registerSchema</code></div>
-      <div class="st"><b>Two lookups</b><code>email, username: 409 if taken</code></div>
-      <div class="st"><b>Hash</b><code>bcrypt.hash(password, 10)</code></div>
-      <div class="st"><b>Insert user</b><code>P2002 becomes 409</code></div>
-      <div class="st"><b>Sign JWT</b><code>expires in 1h</code></div>
-      <div class="st" style="margin-right:0"><b>Mark online</b><code>lastSeenAt = now</code></div>
+    <div class="card abs" style="left:0;top:0;width:800px;height:606px;padding:18px 26px">
+      <table class="authx" style="font-size:18px;width:100%"><colgroup><col style="width:130px"><col><col></colgroup>
+      <thead><tr><th></th><th><code>POST /api/auth/register</code></th><th><code>POST /api/auth/login</code></th></tr></thead><tbody>
+      <tr data-at="1"><td><b>Input</b></td><td><code>registerSchema</code></td><td><code>loginSchema</code></td></tr>
+      <tr data-at="2"><td><b>Lookup</b></td><td>email, then username<br><span class="cno"><code>409 EMAIL_EXISTS</code><br><code>409 USERNAME_EXISTS</code></span></td><td>email<br><span class="cno"><code>401 INVALID_CREDENTIALS</code></span></td></tr>
+      <tr data-at="3"><td><b>Password</b></td><td><code>bcrypt.hash(pw, 10)</code></td><td><code>bcrypt.compare</code><br><span class="cno"><code>401 INVALID_CREDENTIALS</code></span></td></tr>
+      <tr data-at="4"><td><b>Write</b></td><td>insert user<br><span class="cno"><code>P2002</code> → <code>409</code></span></td><td class="mute">–</td></tr>
+      <tr data-at="5"><td><b>Token</b></td><td colspan="2"><code>jwt.sign({ userId, email, … })</code>, expires after <code>JWT_EXPIRES_IN=1h</code></td></tr>
+      <tr data-at="6"><td><b>Answer</b></td><td><code>201 { user }</code> + cookie</td><td><code>200 { user }</code> + cookie</td></tr>
+      </tbody></table>
     </div>
-    <div class="row" style="margin:20px 0 10px"><code class="f18 cp"><b>POST /api/auth/login</b></code></div>
-    <div class="lane" id="lnL">
-      <div class="st"><b>Rate limit</b><code>loginRateLimiter</code></div>
-      <div class="st"><b>Zod schema</b><code>loginSchema</code></div>
-      <div class="st"><b>One lookup</b><code>by email: 401 if none</code></div>
-      <div class="st"><b>Compare</b><code>bcrypt.compare: 401 if wrong</code></div>
-      <div class="st"><b>Sign JWT</b><code>expires in 1h</code></div>
-      <div class="st" style="margin-right:0"><b>Mark online</b><code>lastSeenAt = now</code></div>
-    </div>
-    <div class="term abs" data-at="7" style="left:0;top:322px;width:800px;height:248px;font-size:20px;line-height:1.9"><span class="d">Set-Cookie:</span> token=eyJ…; <span class="k">Path=/</span>
-<span class="k">HttpOnly</span>         <span class="d">document.cookie cannot read it</span>
+    <div class="term abs" data-at="7" style="left:836px;top:0;width:620px;height:250px;font-size:18px;line-height:1.85"><span class="d">Set-Cookie:</span> token=eyJ…; <span class="k">Path=/</span>
+<span class="k">HttpOnly</span>         <span class="d">scripts cannot read it</span>
 <span class="k">Secure</span>           <span class="d">only sent over HTTPS</span>
-<span class="k">SameSite=Strict</span>  <span class="d">not sent on cross-site requests</span>
-<span class="s">no Max-Age</span>       <span class="d">dropped when the browser session ends</span></div>
-    <div class="card abs" data-at="8" style="left:836px;top:322px;width:620px;height:248px">
+<span class="k">SameSite=Strict</span>  <span class="d">no cross-site requests</span>
+<span class="s">no Max-Age</span>       <span class="d">ends with the browser session</span></div>
+    <div class="card abs" data-at="8" style="left:836px;top:276px;width:620px;height:326px;padding:26px">
       <div class="h">Ten failed logins per 15 minutes, per IP</div>
-      <div class="row" id="pips" style="gap:8px;margin:22px 0 20px"></div>
-      <p class="f18">The limiter uses <code>skipSuccessfulRequests: true</code>, so a correct password never uses up an attempt. It covers login only, not registration.</p>
-    </div>
-  </div>
-</section>
-
-<section class="slide" id="s-hyd" data-m="a-khairi">
-  <h2>The page can tell you were signed in, but cannot read the token</h2>
-  <p class="sub">A non-secret flag decides whether to ask; the cookie, checked by <code>verifyToken</code>, decides the answer.</p>
-  <div class="stage">
-    <div class="row" id="hydSc" style="gap:10px"></div>
-    <div class="card abs" style="left:0;top:74px;width:520px;height:380px;padding:22px">
-      <div class="h">Browser</div>
-      <div class="node" id="hyF" style="margin-top:16px"><div class="f17 mute">localStorage, readable by scripts</div><code class="f18" id="hyFv"></code></div>
-      <div class="node" id="hyC" style="margin-top:14px"><div class="f17 mute">Cookie jar, HttpOnly</div><code class="f18" id="hyCv"></code></div>
-      <div class="node" id="hyU" style="margin-top:14px"><div class="f17 mute">AuthContext</div><code class="f18" id="hyUv"></code></div>
-    </div>
-    <svg class="wires" viewBox="0 0 1456 614">
-      <path class="w" d="M530 210H870M870 330H530"/>
-      <path class="flow" id="hyA" d="M530 210H870"/><path class="flow" id="hyB" d="M870 330H530"/>
-    </svg>
-    <code class="abs f18" id="hyAl" style="left:548px;top:174px;width:310px;text-align:center"></code>
-    <code class="abs f18" id="hyBl" style="left:548px;top:344px;width:310px;text-align:center"></code>
-    <div class="card abs" style="left:880px;top:74px;width:576px;height:380px;padding:22px">
-      <div class="h">verifyToken <code class="f17 mute" style="font-weight:400">middleware/auth.js</code></div>
-      <div id="hyV" class="col" style="gap:12px;margin-top:16px">
-        <div class="node f18" style="padding:12px 16px"><b>Read</b> <code>req.cookies.token</code>, else 401 NO_TOKEN</div>
-        <div class="node f18" style="padding:12px 16px"><b>Verify</b> signature and expiry, else 401 INVALID_TOKEN</div>
-        <div class="node f18" style="padding:12px 16px"><b>Check</b> <code>purpose === "ACCESS"</code> when present</div>
-        <div class="node f18" style="padding:12px 16px"><b>Attach</b> <code>req.user</code>, then getMe loads the user</div>
-        <p class="f17 mute" style="margin-top:6px">Why check <code>purpose</code>: a token whose purpose is not ACCESS is refused, so it cannot authenticate a session.</p>
-      </div>
-    </div>
-    <div class="abs row" style="left:0;top:486px;gap:32px;align-items:stretch;width:1456px">
-      <div class="term" style="width:660px;padding:16px 24px"><span class="d">// injected script</span>
-document.cookie        <span class="g">""</span>
-localStorage           <span class="g">"1"</span> <span class="d">and nothing secret</span></div>
-      <p class="f20" style="flex:1;align-self:center">This stops token <b style="color:var(--ink)">theft</b>. A script running in the open page could still send requests as the user, so React's output escaping remains the first line of defense.</p>
+      <p class="f17 mute" style="margin-top:6px"><code>loginRateLimiter</code>, before <code>loginSchema</code></p>
+      <div class="row" id="pips" style="gap:8px;margin:24px 0 22px"></div>
+      <p class="f18"><code>skipSuccessfulRequests: true</code>, so a correct password never uses up an attempt. The 11th failure gets <code>429 RATE_LIMITED</code>.</p>
     </div>
   </div>
 </section>
@@ -561,7 +452,7 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
   <p class="sub">Each controller lists the fields it returns, so a new column stays private until someone adds it.</p>
   <div class="stage">
     <div class="card abs" style="left:0;top:0;width:900px;height:606px;padding:12px 18px">
-      <table class="mx" id="mx"><colgroup><col style="width:34%"><col><col><col></colgroup><thead><tr><th>Field</th><th>GET /users/:id<br><span class="mute f17" style="font-weight:400">anyone</span></th><th>GET /auth/me<br><span class="mute f17" style="font-weight:400">owner</span></th><th>PUT /users/me<br><span class="mute f17" style="font-weight:400">owner can write</span></th></tr></thead><tbody></tbody></table>
+      <table class="mx" id="mx"><colgroup><col style="width:34%"><col><col><col></colgroup><thead><tr><th>Field</th><th>GET /users/:id<br><span class="mute f17" style="font-weight:400">anyone</span></th><th>GET /auth/me<br><span class="mute f17" style="font-weight:400">owner</span></th><th>PUT /users/me<br><span class="mute f17" style="font-weight:400">body schema accepts</span></th></tr></thead><tbody></tbody></table>
     </div>
     <div class="abs col" style="left:940px;top:0;width:516px;gap:22px">
       <div data-at="1"><div class="h">Email is never public</div><p class="f20" style="margin-top:6px"><code>getPublicProfile</code> leaves it out. Phone is included: it is part of the public profile, visible without signing in.</p></div>
@@ -580,18 +471,17 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
     <svg class="wires" viewBox="0 0 1456 614" id="fsmW">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker><marker id="arp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker></defs>
       <path class="w" data-t="send" d="M262 120H586"/><path class="w" data-t="accept" d="M870 120H1194"/>
-      <path class="w" data-t="decline" d="M660 186C640 250 260 250 190 190"/><path class="w" data-t="cancel" d="M780 186C760 330 200 330 130 190"/>
-      <path class="w" data-t="unfriend" d="M1325 186C1290 410 130 410 70 190"/>
+      <path class="w" data-t="decline" d="M730 186C730 262 190 262 190 190"/>
+      <path class="w" data-t="unfriend" d="M1329 186C1329 400 70 400 70 190" style="stroke-dasharray:10 9"/>
     </svg>
     <div class="node abs" data-st="none" style="left:0;top:60px;width:258px;height:122px;border-style:dashed"><b class="f24">No row</b><p class="f18 mute">strangers</p></div>
     <div class="node abs" data-st="pend" style="left:594px;top:60px;width:272px;height:122px"><b class="f24 mono">PENDING</b><p class="f18 mute">requester is waiting</p></div>
     <div class="node abs" data-st="acc" style="left:1202px;top:60px;width:254px;height:122px"><b class="f24 mono">ACCEPTED</b><p class="f18 mute">friends</p></div>
     <button class="pill abs" data-t="send" style="left:370px;top:54px">send</button>
     <button class="pill abs" data-t="accept" style="left:974px;top:54px">accept</button>
-    <button class="pill abs" data-t="decline" style="left:372px;top:212px">decline</button>
-    <button class="pill abs" data-t="cancel" style="left:516px;top:278px">cancel</button>
-    <button class="pill abs" data-t="unfriend" style="left:790px;top:332px">unfriend</button>
-    <div class="card abs" style="left:0;top:410px;width:1456px;height:196px;display:grid;grid-template-columns:380px 340px 1fr;gap:32px;align-items:start" id="fsmP"></div>
+    <button class="pill abs" data-t="decline" style="left:376px;top:250px">decline / cancel</button>
+    <button class="pill abs" data-t="unfriend" style="left:640px;top:352px">unfriend</button>
+    <div class="card abs" style="left:0;top:410px;width:1456px;height:196px;display:grid;grid-template-columns:480px 400px 1fr;gap:32px;align-items:start" id="fsmP"></div>
   </div>
 </section>
 
@@ -607,9 +497,9 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
     <div class="node abs" style="left:0;top:0;width:330px;height:56px;padding:12px 18px"><b class="f20">Amina adds Bilal</b></div>
     <div class="node abs" style="left:1126px;top:0;width:330px;height:56px;padding:12px 18px"><b class="f20">Bilal adds Amina</b></div>
     <div class="abs" data-at="1" style="left:0;top:74px;width:330px"><div class="h f20">checkship()</div><p class="f18 mute">No row either way, so continue</p></div>
-    <div class="abs" data-at="1" style="left:1142px;top:74px;width:320px"><div class="h f20">checkship()</div><p class="f18 mute">No row either way, so continue</p></div>
+    <div class="abs" data-at="1" style="left:1142px;top:74px;width:314px"><div class="h f20">checkship()</div><p class="f18 mute">No row either way, so continue</p></div>
     <div class="abs" data-at="2" style="left:0;top:164px;width:330px"><div class="h f20">createFriendship()</div><code class="f18 mute">INSERT (amina, bilal)</code></div>
-    <div class="abs" data-at="2" style="left:1142px;top:164px;width:320px"><div class="h f20">createFriendship()</div><code class="f18 mute">INSERT (bilal, amina)</code></div>
+    <div class="abs" data-at="2" style="left:1142px;top:164px;width:314px"><div class="h f20">createFriendship()</div><code class="f18 mute">INSERT (bilal, amina)</code></div>
     <div class="card abs" style="left:478px;top:0;width:500px;height:426px;padding:20px 24px">
       <div class="h">PostgreSQL 16</div><code class="f17 mute">friendships_unordered_pair_key</code>
       <div data-at="1" data-until="1" class="abs f20" style="left:24px;right:24px;top:92px">Two <code>SELECT</code>s, both return nothing. In JavaScript alone, both requests would now insert.</div>
@@ -624,13 +514,13 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
     </div>
     <div class="node good abs" data-at="4" style="left:0;top:286px;width:330px;height:140px"><b class="f20 cok">201 Created</b><p class="f18" style="margin-top:10px">One <code>PENDING</code> row, requester is Amina</p></div>
     <div class="node bad abs" data-at="5" style="left:1126px;top:286px;width:330px;height:140px;box-shadow:none"><b class="f20 cno">409 Conflict</b><p class="f18" style="margin-top:10px"><code>P2002</code> caught in friend.service.js, returned as <code style="font-size:16px">REQUEST_ALREADY_PENDING</code></p></div>
-    <div class="abs" data-at="6" style="left:0;top:456px;width:1456px;display:grid;grid-template-columns:400px 1fr;gap:40px;align-items:center">
-      <div><div class="h">We tested it with 200 collisions</div><p class="f18 mute" style="margin-top:6px">Same service code, fresh PostgreSQL 16 container, rounds that ended with duplicate rows.</p></div>
-      <div class="col" style="gap:14px">
-        <div><span class="badge n" style="font-size:14px">Measured on temp PG 16 / backend container</span></div>
-        <div class="row f18"><span style="width:170px">With the index</span><div class="hb" style="width:6px;background:var(--ok)"></div><b class="cok f24">0</b></div>
-        <div class="row f18"><span style="width:170px">Index dropped</span><div class="hb" id="raceBar" style="width:0;background:var(--color-danger-400)"></div><b class="cno f24">199</b></div>
-      </div>
+    <div class="abs" data-at="6" style="left:0;top:456px;width:1456px;height:158px;display:grid;grid-template-columns:500px 44px 1fr;gap:18px;align-items:start">
+      <div><div class="h" style="color:var(--color-danger-700)">Problem</div><p class="f18" style="margin-top:6px"><code>A → B</code> and <code>B → A</code> arrive together. Both pass <code>checkship()</code>, and the ordered <code>@@unique</code> cannot see reversed pairs, so both rows are inserted.</p></div>
+      <div class="f24 mute" style="align-self:center;text-align:center">→</div>
+      <div><div class="h" style="color:var(--color-success-700)">Fix <code class="f17 mute" style="font-weight:400;margin-left:8px">migrations/20261209113000_add_friendships_unordered_pair_key</code></div>
+      <div class="term" style="margin-top:8px;font-size:16px;padding:12px 20px;line-height:1.5"><span class="k">CREATE UNIQUE INDEX</span> <span class="s">"friendships_unordered_pair_key"</span>
+<span class="k">ON</span> "friendships" (<span class="k">LEAST</span>("requester_id", "addressee_id"),
+                  <span class="k">GREATEST</span>("requester_id", "addressee_id"));</div></div>
     </div>
   </div>
 </section>
@@ -652,34 +542,37 @@ localStorage           <span class="g">"1"</span> <span class="d">and nothing se
         <div id="hbX"></div>
       </div>
     </div>
-    <div class="card abs" style="left:0;top:318px;width:1456px;height:288px;padding:14px 24px">
-      <table style="font-size:20px"><colgroup><col style="width:24%"><col style="width:38%"><col></colgroup><thead><tr><th></th><th>HTTP heartbeat (ours)</th><th>WebSocket</th></tr></thead><tbody>
-      <tr><td><b>Server state</b></td><td>One nullable column, <code>last_seen_at</code></td><td>One open connection per tab, held in memory</td></tr>
-      <tr><td><b>Backend restart</b></td><td>Nothing lost, next beat continues</td><td>Every client has to reconnect</td></tr>
-      <tr><td><b>Nginx</b></td><td>The existing <code>/api/</code> proxy_pass</td><td>Needs Upgrade headers and long timeouts</td></tr>
-      <tr><td><b>Freshness</b></td><td class="cw">Up to 64s late when a tab is closed</td><td class="cok">Near-instant</td></tr>
-      <tr><td><b>Cost</b></td><td class="cw">One UPDATE per user every 30s</td><td>Idle connection</td></tr></tbody></table>
+    <div class="card abs" style="left:0;top:318px;width:1456px;height:288px;padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div><div class="h">Writes: <code>setUserPresence(userId, isOnline)</code></div>
+        <table style="font-size:18px;margin-top:10px"><colgroup><col style="width:58%"><col></colgroup><tbody>
+        <tr><td><code>POST /api/auth/register</code>, <code>/login</code></td><td><code>lastSeenAt = now</code></td></tr>
+        <tr><td><code>POST /api/auth/heartbeat</code> (<code>verifyToken</code>)</td><td><code>lastSeenAt = now</code>, then <code>204</code></td></tr>
+        <tr><td><code>POST /api/auth/logout</code></td><td><code>lastSeenAt = null</code>: offline at once</td></tr></tbody></table></div>
+      <div><div class="h">Reads: <code>isUserOnline(lastSeenAt)</code></div>
+        <div class="term" style="margin-top:12px;font-size:17px;padding:14px 20px"><span class="k">null</span>                                    <span class="d">→ false</span>
+lastSeenAt &gt; now − <span class="s">PRESENCE_TIMEOUT_MS</span>  <span class="d">→ true</span>
+<span class="d">PRESENCE_TIMEOUT_MS = 64_000</span></div>
+        <p class="f18" style="margin-top:12px">Only the nullable <code>last_seen_at</code> column is stored. <code>isOnline</code> is computed for each response: auth, users and friends lists.</p></div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="s-lim" data-m="a-khairi">
-  <h2>Three limits we know about, and what would fix them</h2>
-  <p class="sub">Found by reading our own code.</p>
+  <h2>Next steps: hardening for production scale</h2>
+  <p class="sub">The MVP runs as one backend container. These two upgrades prepare auth for more containers and long-lived devices.</p>
   <div class="stage row" style="gap:28px;align-items:stretch;height:560px">
-    <div class="card lim" data-at="1"><div class="h f24">Logout does not revoke the JWT</div>
-      <div style="margin:28px 0 14px;position:relative;height:120px"><div class="abs hb" style="left:0;top:34px;width:100%;background:var(--color-danger-100)"></div><div class="abs hb" style="left:0;top:34px;width:38%;background:var(--color-primary-200);border-radius:8px 0 0 8px"></div><div class="abs" style="left:38%;top:22px;width:4px;height:54px;background:var(--ink)"></div><span class="abs f17" style="left:0;top:0">login</span><span class="abs f17" style="left:30%;top:-6px"><b>logout</b></span><span class="abs f17" style="right:0;top:0">1h expiry</span><span class="abs f18 cno" style="left:40%;top:80px">a copied token still gets 200</span></div>
-      <p class="f20">Logout clears the cookie and sets <code>lastSeenAt</code> to null. <code>verifyToken</code> checks the signature, the expiry and the purpose, and nothing else.</p>
-      <p class="f17 mute" style="margin-top:10px"><code>clearCookie</code> removes the browser's copy, using the same httpOnly, secure, sameSite and path options. The JWT itself stays valid for 1h.</p>
-      <p class="f20" style="margin-top:auto"><b>Fix:</b> a <code>tokenVersion</code> column, checked on each request. It costs one read per call.</p></div>
-    <div class="card lim" data-at="2"><div class="h f24">The rate limit covers login only</div>
-      <div class="col f18 mono" style="gap:10px;margin:24px 0 18px;font-size:17px"><div class="row"><span class="badge ok">limited</span>POST /auth/login</div><div class="row"><span class="badge no">open</span>POST /auth/register</div></div>
-      <p class="f20">Counters live in process memory, so a restart resets them and a second instance would keep its own.</p>
-      <p class="f20" style="margin-top:auto"><b>Fix:</b> put the same limiter on <code>POST /auth/register</code> and move the counters to a shared store.</p></div>
-    <div class="card lim" data-at="3"><div class="h f24">Login timing reveals accounts</div>
-      <div class="col f18" style="gap:12px;margin:24px 0 18px"><div><span class="badge n" style="font-size:14px">Measured on temp PG 16 / backend container</span></div><div>Known email, wrong password<div class="row" style="margin-top:4px"><div class="hb" style="width:270px;background:var(--color-primary-400)"></div><b class="mono">83 ms</b></div></div><div>Unknown email<div class="row" style="margin-top:4px"><div class="hb" style="width:13px;background:var(--color-primary-400)"></div><b class="mono">4 ms</b></div></div></div>
-      <p class="f20">Both return the same 401, but an unknown email skips bcrypt.</p>
-      <p class="f20" style="margin-top:auto"><b>Fix:</b> compare against a dummy hash when no user exists. Registration also says “email taken”, so it needs the same care.</p></div>
+    <div class="card lim" data-at="1"><div class="row" style="gap:14px"><span class="badge" style="font-size:18px">1</span><div class="h f24">Shared state in Redis</div></div>
+      <div class="row" style="gap:12px;margin:26px 0 22px;justify-content:center"><div class="node" style="padding:10px 16px"><code class="f17">backend #1</code></div><div class="node" style="padding:10px 16px"><code class="f17">backend #2</code></div><span class="f24 mute">→</span><div class="node good" style="padding:10px 18px"><b class="f18">Redis</b></div></div>
+      <div class="f17 mute">Today</div>
+      <p class="f20" style="margin-top:4px"><code>loginRateLimiter</code> keeps its <code>10 / 15 min</code> counters in Node memory, which is exact for one container.</p>
+      <div class="f17 mute" style="margin-top:18px">Next</div>
+      <p class="f20" style="margin-top:4px">A Redis store for the limiter, so every container shares one count, plus a Redis session-revocation list that <code>verifyToken</code> checks.</p></div>
+    <div class="card lim" data-at="2"><div class="row" style="gap:14px"><span class="badge" style="font-size:18px">2</span><div class="h f24">Short access cookie, rotating refresh token</div></div>
+      <div class="row" style="gap:12px;margin:26px 0 22px;justify-content:center"><div class="node" style="padding:10px 16px"><code class="f17">access · short</code></div><span class="f24 mute">+</span><div class="node good" style="padding:10px 16px"><code class="f17">refresh · rotates</code></div></div>
+      <div class="f17 mute">Today</div>
+      <p class="f20" style="margin-top:4px">One <code>HttpOnly</code> access cookie, <code>JWT_EXPIRES_IN=1h</code>, for the browser session.</p>
+      <div class="f17 mute" style="margin-top:18px">Next</div>
+      <p class="f20" style="margin-top:4px">Keep the access cookie short and add a rotating refresh token for devices that stay signed in, with a session audit trail and an explicit "sign out this session" call.</p></div>
   </div>
 </section>
 
@@ -1125,17 +1018,17 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
 /* ---------- overview ---------- */
 {const ms=$$('#mems .mem'),ks=['a','s','i','m'];const show=x=>{press(ms,x,'k');$$('#map .lay').forEach(l=>l.classList.toggle('hot',l.dataset.o.split(' ').includes(x)))};
  ms.forEach(b=>{b.onclick=()=>{stop();show(b.dataset.k)}});
- H['s-over']={steps:4,delay:2200,step:n=>show(ks[n])}}
+ H['s-over']={steps:4,delay:2200,step:n=>show(n?ks[n-1]:null)}}
 
 /* ---------- 1.1 pipeline ---------- */
 {const G=[['Body parsers','express.json, cookieParser'],['Router','friends<wbr>.routes.js'],['Auth','verifyToken'],['Validation','validate<wbr>(schema)'],['Controller','sendRequest'],['Service','sendFriend<wbr>Request'],['Model','create<wbr>Friendship']];
  const er=(c,m)=>({success:false,message:m,error:{code:c,message:m}});
  const S=[
- {l:'201 success',stop:6,st:201,body:{success:true,data:{id:'…',status:'PENDING'}},t:'Every layer did one job',n:'The controller only translates HTTP. The rules live in the service, and only the model touches Prisma.'},
- {l:'Broken JSON',stop:0,eh:1,st:400,body:er('INVALID_JSON','Request body contains invalid JSON.'),t:'Rejected before we start counting',n:'express.json rejects the body before any of our route code runs.'},
+ {l:'201 success',stop:6,st:201,body:{success:true,data:{id:'…',status:'PENDING'}},t:'Every gate passed',n:'createFriendship() inserts one PENDING row and the controller answers 201 with it.'},
  {l:'No cookie',stop:2,eh:1,st:401,body:er('NO_TOKEN','Authentication token is required'),t:'No identity, no work',n:'verifyToken runs before validation, so an anonymous caller learns nothing about the expected body.'},
+ {l:'Expired cookie',stop:2,eh:1,st:401,body:er('INVALID_TOKEN','Invalid or expired authentication token'),t:'verifyToken: signature, expiry, purpose',n:'jwt.verify rejects a bad signature or an expired token. A token whose purpose is set but is not "ACCESS" gets the same 401. Otherwise req.user = { userId, email, purpose }.'},
  {l:'Invalid body',stop:3,st:400,body:{success:false,message:'Invalid UUID',error:{code:'VALIDATION_ERROR',message:'Invalid UUID',details:{userId:['Invalid UUID']}}},t:'validate answers by itself',n:'This is the one failure that skips errorHandler. It responds directly so it can return details for each field.'},
- {l:'Already pending',stop:5,eh:1,st:409,body:er('REQUEST_ALREADY_PENDING','A friend request is already pending'),t:'A business rule, not a crash',n:'The service throws AppError with a status and a code. The controller passes it to next(error).'}];
+ {l:'Add yourself',stop:5,eh:1,st:422,body:er('CANNOT_FRIEND_SELF','You cannot send a friend request to yourself'),t:'A business rule, not a crash',n:'The service throws AppError with a status and a code. The controller passes it to next(error).'}];
  $('#gates').innerHTML=G.map((g,i)=>`<div class="node gate" style="left:${i*184.2}px"><b>${g[0]}</b><code>${g[1]}</code></div>`).join('');
  $('#pipeSc').innerHTML=S.map((s,i)=>`<button class="pill" data-i="${i}">${s.l}</button>`).join('');
  let c=0;const gs=$$('#gates .gate'),pk=$('#pipePk');
@@ -1150,45 +1043,31 @@ const fmt=b=>{const v=x=>js(x).replace(/\s*\n\s*/g,' '),o=b.error?{success:b.suc
 
 /* ---------- 1.2 auth ---------- */
 {$('#pips').innerHTML=Array.from({length:10},(_,i)=>`<span class="pip">${i+1}</span>`).join('')+'<span class="pip">429</span>';
- const R=$$('#lnR .st'),L=$$('#lnL .st'),P=$$('#pips .pip');let t=0;
- H['s-auth']={steps:8,delay:620,leave(){clearInterval(t)},step(n){[R,L].forEach(a=>a.forEach((e,i)=>{e.classList.toggle('lit',n>i);e.classList.toggle('cur',n===i+1)}));
+ const P=$$('#pips .pip');let t=0;
+ H['s-auth']={steps:8,delay:620,leave(){clearInterval(t)},step(n){
   clearInterval(t);const paint=x=>P.forEach((p,i)=>{p.classList.toggle('f',i<x&&i<10);p.classList.toggle('x',i===10&&x>10)});
   if(n<8)paint(0);else if(still)paint(11);else{let x=0;t=setInterval(()=>{paint(++x);if(x>10)clearInterval(t)},180)}}}}
 
-/* ---------- 1.3 hydration ---------- */
-{const K='campuscart_has_session';
- const S={back:{l:'Returning user',f:`${K} = "1"`,c:'token = ••••••••',n:7,res:'200 { user }',ok:1},first:{l:'First visit',f:'(no flag)',c:'(empty)',n:2},exp:{l:'Expired cookie',f:`${K} = "1"`,c:'token = •••••••• (expired)',n:5,res:'401 INVALID_TOKEN'}};
- $('#hydSc').innerHTML=Object.entries(S).map(([i,s])=>`<button class="pill" data-i="${i}">${s.l}</button>`).join('');let c='back';
- $$('#hydSc .pill').forEach(b=>b.onclick=()=>{c=b.dataset.i;play(0)});const V=$$('#hyV .node');
- H['s-hyd']={delay:800,enter(){c='back'},steps:()=>S[c].n,step(n,N){const s=S[c],e=n===N;press($$('#hydSc .pill'),c,'i');
-  $('#hyFv').textContent=c==='exp'&&e?'(flag removed)':s.f;$('#hyCv').textContent=s.c;
-  $('#hyF').className='node'+(n>=1?' on':'')+(n===1?' now':'');$('#hyC').className='node'+(c!=='first'&&n>=2?' on':'');
-  const req=c!=='first'&&n>=2;$('#hyA').classList.toggle('on',req);$('#hyA').classList.toggle('now',req);$('#hyAl').textContent=c==='first'?(e?'no request sent':''):req?'GET /api/auth/me':'';
-  V.forEach((v,i)=>{const bad=c==='exp'&&i===1&&n>=4;v.className='node f18'+(bad?' bad':c!=='first'&&n>=3+i-(c==='back'?0:0)&&(c!=='exp'||i<1)?' on':'')});
-  if(c==='back'&&n>=6)V[3].classList.add('on');
-  const rb=c!=='first'&&e;$('#hyB').className.baseVal='flow '+(s.ok?'ok':'no')+(rb?' on now':'');$('#hyBl').textContent=rb?s.res:'';$('#hyBl').className='abs f18 '+(s.ok?'cok':'cno');
-  $('#hyUv').textContent=!e?'loading = true':s.ok?'user = { id, email, … }':'user = null';$('#hyU').className='node'+(e?(s.ok?' good':' on'):'')}}}
-
 /* ---------- 1.4 privacy matrix ---------- */
-{const F=[['id',1,1,0],['username',1,1,0],['firstName, lastName',1,1,1],['avatarUrl',1,1,1],['campus, phone',1,1,1],['isOnline',1,1,0],['products',1,1,0],['createdAt',1,0,0],['email',0,1,0],['lastSeenAt',0,0,0],['gdprConsentAt',0,0,0],['passwordHash',0,0,0]];
+{const F=[['id',1,1,0],['username',1,1,0],['firstName, lastName',1,1,1],['avatarUrl',1,1,0],['campus, phone',1,1,1],['isOnline',1,1,0],['email',0,1,0],['lastSeenAt',0,0,0],['gdprConsentAt',0,0,0],['passwordHash',0,0,0]];
  const y='<svg class="i cok" style="stroke-width:3"><use href="#i-check"/></svg>',x='<span class="mute" aria-label="no">–</span>';
  $('#mx tbody').innerHTML=F.map(r=>`<tr><td${r[0]==='passwordHash'?' class="cno"':''}>${r[0]}</td>${[1,2,3].map(i=>`<td data-c="${i}" style="height:41px">${r[i]?y:x}</td>`).join('')}</tr>`).join('');
  H['s-priv']={steps:3,delay:1300,step(n){$$('#mx [data-c]').forEach(d=>{const i=+d.dataset.c,s=[1,3,3][i-1];d.style.opacity=n>=(i===1?1:2)?1:.12;d.style.background=(n===1&&i===1)||(n>=2&&n<3&&i===3)?'var(--color-primary-50)':''})}}}
 
 /* ---------- 1.5 state machine ---------- */
-{const T={send:{r:'POST /api/friends/requests',f:'sendFriendRequest',w:'Anyone signed in',q:'INSERT … status PENDING',e:['422 CANNOT_FRIEND_SELF','404 USER_NOT_FOUND','409 REQUEST_ALREADY_PENDING','409 ALREADY_FRIENDS'],a:'none',b:'pend'},
- accept:{r:'PUT /api/friends/requests/:id',f:'handleFriendRequest',w:'Only the addressee',q:'UPDATE status = ACCEPTED',e:['404 REQUEST_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'acc'},
- decline:{r:'PUT /api/friends/requests/:id',f:'handleFriendRequest',w:'Only the addressee',q:'DELETE the row',e:['404 REQUEST_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'none'},
- cancel:{r:'DELETE /api/friends/:id',f:'removeFriend',w:'Either side of the row',q:'DELETE the row',e:['404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN'],a:'pend',b:'none'},
- unfriend:{r:'DELETE /api/friends/:id',f:'removeFriend',w:'Either side of the row',q:'DELETE the row',e:['404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN'],a:'acc',b:'none'}};
+{const L=(l,v)=>`<span class="mute" style="font-weight:400;display:inline-block;width:100px">${l}</span>${v}`;
+ const T={send:{r:['POST /api/friends/requests'],f:'sendFriendRequest()',w:['Anyone signed in'],q:'INSERT … status PENDING',e:['422 CANNOT_FRIEND_SELF','404 USER_NOT_FOUND','409 REQUEST_ALREADY_PENDING','409 ALREADY_FRIENDS'],a:'none',b:'pend'},
+ accept:{r:['PUT /api/friends/requests/:id'],f:'handleFriendRequest()',w:['Only the addressee'],q:'UPDATE status = ACCEPTED',e:['404 REQUEST_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'acc'},
+ decline:{r:[L('decline','PUT /api/friends/requests/:id'),L('cancel','DELETE /api/friends/:id')],f:'handleFriendRequest() · removeFriend()',w:[L('decline','only the addressee'),L('cancel','either side of the row')],q:'DELETE the row',e:['404 REQUEST_NOT_FOUND','404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN','400 ALREADY_ACCEPTED'],a:'pend',b:'none'},
+ unfriend:{r:['DELETE /api/friends/:id'],f:'removeFriend()',w:['Either side of the row'],q:'DELETE the row',e:['404 FRIENDSHIP_NOT_FOUND','403 FORBIDDEN'],a:'acc',b:'none'}};
  const ks=Object.keys(T);$$('#s-fsm button[data-t]').forEach(b=>b.onclick=()=>{stop();setStep(ks.indexOf(b.dataset.t))});
- H['s-fsm']={steps:4,delay:1900,step(n){const i=ks[n],t=T[i];press($$('#s-fsm button[data-t]'),i,'t');
+ H['s-fsm']={steps:3,delay:1900,step(n){const i=ks[n],t=T[i];press($$('#s-fsm button[data-t]'),i,'t');
   $$('#fsmW path[data-t]').forEach(p=>{const on=p.dataset.t===i;p.style.stroke=on?'#4f46e5':'';p.style.strokeWidth=on?5:3;p.setAttribute('marker-end',on?'url(#arp)':'url(#ar)')});
   $$('#s-fsm [data-st]').forEach(s=>{s.classList.toggle('on',s.dataset.st===t.a);s.classList.toggle('now',s.dataset.st===t.b)});
-  $('#fsmP').innerHTML=`<div><div class="f17 mute">Route</div><code class="f18"><b>${t.r}</b></code><div class="f17 mute" style="margin-top:18px">friend.service.js</div><code class="f18"><b>${t.f}()</b></code></div><div><div class="f17 mute">Who may do it</div><div class="f20"><b>${t.w}</b></div><div class="f17 mute" style="margin-top:18px">What changes</div><code class="f18"><b>${t.q}</b></code></div><div><div class="f17 mute" style="margin-bottom:8px">Refusals</div><div style="display:flex;flex-wrap:wrap;gap:8px">${t.e.map(e=>`<span class="badge ${e[0]==='4'?'no':''} mono" style="font-size:16px">${e}</span>`).join('')}</div></div>`}}}
+  $('#fsmP').innerHTML=`<div><div class="f17 mute">Route</div><code class="f18" style="display:block;line-height:1.6"><b>${t.r.join('<br>')}</b></code><div class="f17 mute" style="margin-top:14px">friend.service.js</div><code class="f18"><b>${t.f}</b></code></div><div><div class="f17 mute">Who may do it</div><div class="f20" style="line-height:1.45"><b>${t.w.join('<br>')}</b></div><div class="f17 mute" style="margin-top:14px">What changes</div><code class="f18"><b>${t.q}</b></code></div><div><div class="f17 mute" style="margin-bottom:8px">Refusals</div><div style="display:flex;flex-wrap:wrap;gap:8px">${t.e.map(e=>`<span class="badge ${e[0]==='4'?'no':''} mono" style="font-size:16px">${e}</span>`).join('')}</div></div>`}}}
 
 /* ---------- 1.6 race ---------- */
-H['s-race']={steps:6,delay:1900,step(n){const key=$('#raceKey');key.style.borderColor=n===3?'var(--wait)':n>=4?'var(--ok)':'';key.style.background=n===3?'var(--color-warning-50)':n>=4?'var(--color-success-50)':'';key.style.animation=n===3&&!still?'pulse 1s infinite':'';$('#raceBar').style.width=n>=6?'760px':'0'}};
+H['s-race']={steps:6,delay:1900,step(n){const key=$('#raceKey');key.style.borderColor=n===3?'var(--wait)':n>=4?'var(--ok)':'';key.style.background=n===3?'var(--color-warning-50)':n>=4?'var(--color-success-50)':'';key.style.animation=n===3&&!still?'pulse 1s infinite':''}};
 
 /* ---------- 1.7 heartbeat simulation ---------- */
 {let raf=0,t=0,last=0,beats=[],mode='open',offAt=null,prev=0;const PX=7.2,X0=1130;
