@@ -67,7 +67,6 @@ services:
       - /dev/disk/:/dev/disk:ro
     restart: unless-stopped
 
-
 #
   nginx:
     build:
