@@ -957,122 +957,479 @@ for: 1m</div><p class="f18"><b>Tested</b> with these same config files in spare 
 </section>
 
 <section class="slide" id="m-arch" data-m="mlaidi">
-  <h2>Every API answer passes one interceptor before React sees it</h2>
-  <p class="sub">Components never unwrap responses or translate errors; <code>api/client.js</code> does it once for all of them.</p>
-  <div class="stage">
-    <div class="row" id="arP" style="gap:10px"></div>
-    <svg class="wires" viewBox="0 0 1456 614"><g id="arW"><path class="flow" d="M290 132H388"/><path class="flow" d="M678 132H776"/><path class="flow" d="M1066 132H1164"/><path class="flow" d="M1310 196V262"/><path class="flow" d="M1164 326H1066"/><path class="flow" d="M776 326H678"/><path class="flow" d="M388 326H290"/></g></svg>
-    <div id="arN"></div>
-    <div class="abs" style="left:0;top:428px;width:860px"><div class="h">What wraps what</div><div class="lane" style="margin-top:14px"><div class="st"><b>AuthProvider</b><code>user, login, logout</code></div><div class="st"><b>BrowserRouter</b><code>plus PresenceHeartbeat</code></div><div class="st"><b>Layout</b><code>Header, Outlet, Footer</code></div><div class="st" style="margin-right:0"><b>8 pages</b><code>each with its own hooks</code></div></div></div>
-    <div class="abs" style="left:910px;top:428px;width:546px"><div class="h">What Vite ships to Nginx</div>
-      <div class="col f18" style="gap:10px;margin-top:14px"><div class="row"><span style="width:44px">JS</span><div style="position:relative;width:270px;height:26px"><div class="abs hb" style="left:0;top:0;height:26px;width:100%;background:var(--color-primary-200)"></div><div class="abs hb" style="left:0;top:0;height:26px;width:31.7%;background:var(--p)"></div></div><span>457 KB, 145 gzipped</span></div><div class="row"><span style="width:44px">CSS</span><div style="position:relative;width:270px;height:26px"><div class="abs hb" style="left:0;top:0;height:26px;width:26px;background:var(--color-primary-200)"></div><div class="abs hb" style="left:0;top:0;height:26px;width:6px;background:var(--p)"></div></div><span>36 KB, 7 gzipped</span></div></div>
-      <p class="f18" style="margin-top:14px"><b style="color:var(--ink)">Easy win:</b> <code>nginx.conf</code> does not enable gzip yet, so browsers download the larger size.</p></div>
-  </div>
-</section>
+      <h2>Frontend Architecture</h2>
+      <p class="sub">Six clear layers separating interface, logic, state, and backend communication.</p>
+      <div class="stage">
+        <svg class="wires" viewBox="0 0 1456 614">
+          <g id="maW">
+            <path class="flow loop on" d="M448 88H534" />
+            <path class="flow loop on" d="M234 156V214" />
+            <path class="flow loop on" d="M744 156V214" />
+            <path class="flow loop on" d="M448 282H534" />
+            <path class="flow loop on" d="M234 350V408" />
+            <path class="flow loop on" d="M744 350V408" />
+            <path class="flow loop on" d="M448 476H534" />
+          </g>
+        </svg>
+        <div id="maN">
+          <div class="node abs" data-i="0" style="left:20px;top:20px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge">UI Layer</span>
+            <div class="h" style="margin-top:12px">Pages</div>
+            <p class="f18 mute" style="margin-top:4px">Main application screens &amp; layouts</p>
+          </div>
+          <div class="node abs" data-i="1" style="left:534px;top:20px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge">UI Layer</span>
+            <div class="h" style="margin-top:12px">Components</div>
+            <p class="f18 mute" style="margin-top:4px">Reusable UI, layout, product cards, modals</p>
+          </div>
+          <div class="node abs" data-i="2" style="left:20px;top:214px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge ok">Logic &amp; State</span>
+            <div class="h" style="margin-top:12px">Custom Hooks</div>
+            <p class="f18 mute" style="margin-top:4px">Reusable screen logic &amp; data flow</p>
+          </div>
+          <div class="node abs" data-i="3" style="left:534px;top:214px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge ok">Logic &amp; State</span>
+            <div class="h" style="margin-top:12px">Context / Global State</div>
+            <p class="f18 mute" style="margin-top:4px">Shared user &amp; session state</p>
+          </div>
+          <div class="node abs" data-i="4" style="left:20px;top:408px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge w">Data &amp; Support</span>
+            <div class="h" style="margin-top:12px">API / Services</div>
+            <p class="f18 mute" style="margin-top:4px">Centralized backend communication</p>
+          </div>
+          <div class="node abs" data-i="5" style="left:534px;top:408px;width:428px;height:136px;padding:24px 28px">
+            <span class="badge w">Data &amp; Support</span>
+            <div class="h" style="margin-top:12px">Utilities</div>
+            <p class="f18 mute" style="margin-top:4px">Validation, formatting &amp; helpers</p>
+          </div>
+        </div>
+        <div class="card abs col"
+          style="left:1024px;top:20px;width:432px;height:524px;padding:34px;justify-content:space-between">
+          <div>
+            <div class="h" style="font-size:26px">How it stays clean</div>
+            <div class="col f20" style="gap:18px;margin-top:24px">
+              <div class="row"><span class="badge">1</span><span>Thin, readable pages</span></div>
+              <div class="row"><span class="badge">2</span><span>Reusable components</span></div>
+              <div class="row"><span class="badge">3</span><span>Separated data &amp; logic</span></div>
+              <div class="row"><span class="badge">4</span><span>Single API entry point</span></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:24px">
+            <div class="f17 mute" style="margin-bottom:14px">Core technologies</div>
+            <div class="row" style="flex-wrap:wrap;gap:10px">
+              <span class="badge n">React 18</span>
+              <span class="badge n">Vite</span>
+              <span class="badge n">Tailwind CSS</span>
+              <span class="badge n">React Router</span>
+              <span class="badge n">i18next</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-ds" data-m="mlaidi">
-  <h2>Change one token and every component follows</h2>
-  <p class="sub">The components below copy our own classes. Pick another value for <code>--color-primary-600</code>.</p>
-  <div class="stage">
-    <div class="row" id="dsP" style="gap:10px"></div>
-    <div class="card abs" id="dsG" style="left:0;top:66px;width:860px;height:430px;display:grid;grid-template-columns:270px 1fr;gap:30px"></div>
-    <div class="abs" style="left:896px;top:66px;width:560px"><div class="term" id="dsC" style="height:334px;font-size:17px;line-height:1.6"></div><p class="f20" style="margin-top:18px">The name in the JSX, the token and the shipped rule are the same word. A typo produces no class, not a new shade.</p></div>
-    <div class="abs" style="left:0;top:526px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px"><p class="f20"><b style="color:var(--ink)">38 tokens defined, 36 shipped.</b> Tailwind leaves out the two that no class uses.</p><p class="f20"><b style="color:var(--ink)">14 components</b> in <code>components/ui</code>. <code>Button</code> alone is used by 16 files.</p><p class="f20"><b style="color:var(--ink)">Icons share one scale.</b> <code>getIconStyle(size, tone)</code> gives Lucide icons 6 sizes and 8 tones.</p></div>
-  </div>
-</section>
+    <section class="slide" id="m-nav" data-m="mlaidi">
+      <h2>Application Navigation &amp; Routing</h2>
+      <p class="sub">Smooth client-side navigation across every page without full reloads.</p>
+      <div class="stage">
+        <svg class="wires" viewBox="0 0 1456 614">
+          <path class="flow loop on" d="M728 118V172" />
+          <path class="flow loop on" d="M728 172H352V208" />
+          <path class="flow loop on" d="M728 172H1104V208" />
+        </svg>
+        <div class="node abs on"
+          style="left:478px;top:16px;width:500px;height:102px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+          <div class="h" style="font-size:26px">Shared Layout</div>
+          <p class="f18 mute" style="margin-top:4px">Header · Active Page · Footer</p>
+        </div>
+        <div class="card abs" style="left:0;top:208px;width:704px;height:316px;padding:28px 32px">
+          <div class="row" style="justify-content:space-between;margin-bottom:20px">
+            <div class="h" style="font-size:24px">Public Navigation</div>
+            <span class="badge">Open to all</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="node" data-nv="0" style="padding:14px 18px"><b class="f20">Marketplace</b>
+              <div class="f17 mute">Browse &amp; search items</div>
+            </div>
+            <div class="node" data-nv="0" style="padding:14px 18px"><b class="f20">Public Profile</b>
+              <div class="f17 mute">Seller info &amp; listings</div>
+            </div>
+            <div class="node" data-nv="1" style="padding:14px 18px"><b class="f20">Sign In</b>
+              <div class="f17 mute">Existing users</div>
+            </div>
+            <div class="node" data-nv="1" style="padding:14px 18px"><b class="f20">Sign Up</b>
+              <div class="f17 mute">New accounts</div>
+            </div>
+            <div class="node" data-nv="2" style="padding:14px 18px;grid-column:1 / -1"><b class="f20">Legal Pages</b>
+              <div class="f17 mute">Privacy Policy &amp; Terms of Service</div>
+            </div>
+          </div>
+        </div>
+        <div class="card abs" style="left:752px;top:208px;width:704px;height:316px;padding:28px 32px">
+          <div class="row" style="justify-content:space-between;margin-bottom:20px">
+            <div class="h" style="font-size:24px">Authenticated Navigation</div>
+            <span class="badge ok">Signed-in users</span>
+          </div>
+          <div class="col" style="gap:16px">
+            <div class="node" data-nv="3" style="padding:20px 22px"><b class="f20">My Profile</b>
+              <div class="f17 mute" style="margin-top:4px">Edit info · Manage listings · Account controls</div>
+            </div>
+            <div class="node" data-nv="3" style="padding:20px 22px"><b class="f20">Friends</b>
+              <div class="f17 mute" style="margin-top:4px">Friends list · Incoming &amp; sent requests</div>
+            </div>
+            <div class="f18 mute" style="padding:8px 4px">Status page is also integrated within the app.</div>
+          </div>
+        </div>
+        <div class="card abs row"
+          style="left:0;top:548px;width:1456px;height:56px;padding:0 28px;justify-content:space-between;border-radius:16px">
+          <span class="f18"><b style="color:var(--ink)">Fallback:</b> Unknown routes redirect safely</span>
+          <span class="f18 mute">Navigation adapts automatically when signed in or out</span>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-url" data-m="mlaidi">
-  <h2>The URL is the state, so a search can be shared or undone</h2>
-  <p class="sub">Filters live in the query string, not in <code>useState</code>. Back, refresh and a copied link all restore them.</p>
-  <div class="stage">
-    <div class="card abs" style="left:0;top:0;width:860px;height:420px">
-      <div class="inp mono" style="background:var(--color-neutral-100);font-size:17px;white-space:nowrap;overflow:hidden" id="urB"></div>
-      <div class="inp" style="margin-top:16px;font-size:22px;height:54px;border-color:var(--p);background:#fff" id="urI"></div>
-      <div style="height:8px;border-radius:4px;background:var(--color-neutral-100);margin-top:12px;overflow:hidden"><div id="urD" style="height:8px;width:0;background:var(--wait)"></div></div>
-      <div class="row" style="margin-top:22px;gap:40px"><div><b class="mono" style="font-size:44px" id="urK">0</b><div class="f18 mute">keystrokes</div></div><div><b class="mono" style="font-size:44px;color:var(--p)" id="urQ">0</b><div class="f18 mute">requests</div></div><div id="urC" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div></div>
-      <p class="f18 mute" style="position:absolute;bottom:20px">Measured in the running app: 8 keys typed 60 ms apart, 1 request sent.</p>
-    </div>
-    <div class="abs col" id="urL" style="left:900px;top:0;width:556px;gap:12px"></div>
-    <div class="abs row" style="left:0;top:448px;width:1456px;gap:40px;align-items:flex-start"><p class="f20" style="flex:1"><b style="color:var(--ink)">Changing a filter goes back to page 1,</b> so nobody lands on page 3 of a one-page result. Changing campus also clears the category.</p><p class="f20" style="flex:1"><b style="color:var(--ink)">Known limit.</b> Old requests are not cancelled. With a delayed response we saw Rabat results replace Tetouan’s while the URL said Tetouan. An <code>AbortController</code> in <code>useListings</code> fixes it.</p></div>
-  </div>
-</section>
+    <section class="slide" id="m-auth" data-m="mlaidi">
+      <h2>Authentication &amp; User Session</h2>
+      <p class="sub">Complete user lifecycle managed through one shared session state.</p>
+      <div class="stage">
+        <div class="row" id="msP" style="gap:10px"></div>
+        <div class="lane abs" id="msL" style="left:0;top:88px;width:1456px">
+          <div class="st" style="min-height:142px;padding:22px 18px">
+            <span class="badge n">1</span>
+            <b style="margin-top:12px;font-size:21px">Sign Up</b>
+            <span class="f17 mute" style="display:block;margin-top:6px">Create new student account</span>
+          </div>
+          <div class="st" style="min-height:142px;padding:22px 18px">
+            <span class="badge n">2</span>
+            <b style="margin-top:12px;font-size:21px">Sign In</b>
+            <span class="f17 mute" style="display:block;margin-top:6px">Verify user credentials</span>
+          </div>
+          <div class="st" style="min-height:142px;padding:22px 18px">
+            <span class="badge ok">3</span>
+            <b style="margin-top:12px;font-size:21px">Authenticated User</b>
+            <span class="f17 mute" style="display:block;margin-top:6px">Personal features unlocked</span>
+          </div>
+          <div class="st" style="min-height:142px;padding:22px 18px">
+            <span class="badge">4</span>
+            <b style="margin-top:12px;font-size:21px">User Session</b>
+            <span class="f17 mute" style="display:block;margin-top:6px">Stays active across refreshes</span>
+          </div>
+          <div class="st" style="min-height:142px;padding:22px 18px;margin-right:0">
+            <span class="badge w">5</span>
+            <b style="margin-top:12px;font-size:21px">Logout</b>
+            <span class="f17 mute" style="display:block;margin-top:6px">Clears session &amp; resets UI</span>
+          </div>
+        </div>
+        <div class="abs"
+          style="left:0;top:292px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+          <div class="card"
+            style="padding:28px 30px;height:210px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <span class="badge">Global State</span>
+            <div class="h">One source of truth</div>
+            <p class="f18">Every screen reads the current authentication state automatically.</p>
+          </div>
+          <div class="card"
+            style="padding:28px 30px;height:210px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <span class="badge ok">Clean Experience</span>
+            <div class="h">Session-aware UI</div>
+            <p class="f18">Guests see a clean console without unnecessary session checks.</p>
+          </div>
+          <div class="card"
+            style="padding:28px 30px;height:210px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <span class="badge w">Security Boundary</span>
+            <div class="h">Backend enforces access</div>
+            <p class="f18">Frontend guides the user; the secure cookie verifies every request.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-opt" data-m="mlaidi">
-  <h2>The profile page answers first and corrects itself if it was wrong</h2>
-  <p class="sub">Only this button is optimistic. The Friends page changes after the server has agreed.</p>
-  <div class="stage">
-    <div class="row" id="opP" style="gap:10px"></div>
-    <div class="card abs" style="left:0;top:66px;width:712px;height:330px"><div class="row" style="justify-content:space-between"><div class="h">Profile page</div><span class="badge">optimistic</span></div><code class="f17 mute">useFriendshipStatus.js</code><div class="row" style="margin-top:22px;gap:18px;padding:18px;border-radius:16px;background:var(--color-neutral-50);border:1px solid var(--line)"><span class="av">B</span><div style="flex:1"><b class="f20">Bilal B</b><div class="f17 mute">@bilal</div></div><span id="opA"></span></div><p class="f18 cno" id="opE" style="margin-top:14px;min-height:26px;text-align:right"></p><p class="f20" id="opX" style="margin-top:6px"></p></div>
-    <div class="card abs" style="left:744px;top:66px;width:712px;height:330px"><div class="row" style="justify-content:space-between"><div class="h">Friends page</div><span class="badge n">waits for the server</span></div><code class="f17 mute">useFriendRequests.js</code><div class="row" id="opR" style="margin-top:22px;gap:18px;padding:18px;border-radius:16px;background:var(--color-neutral-50);border:1px solid var(--line);transition:opacity .3s"><span class="av">S</span><div style="flex:1"><b class="f20">Sara S</b><div class="f17 mute">@sara</div></div><span class="bt" style="background:var(--color-success-600);color:#fff">Accept</span><span class="bt" style="color:var(--color-neutral-500)">Decline</span></div><p class="f20" id="opY" style="margin-top:46px"></p></div>
-    <div class="term abs" id="opC" style="left:0;top:424px;width:712px;height:180px;font-size:18px"></div>
-    <div class="abs col f20" style="left:744px;top:426px;width:712px;gap:14px"><p><b style="color:var(--ink)">Why here?</b> Sending a request rarely fails and is easy to undo, so waiting only makes it feel slow.</p><p><b style="color:var(--ink)">One error is not rolled back.</b> On <code>FRIENDSHIP_NOT_FOUND</code> the row is already gone, so the button goes to “Add Friend”, which is the truth.</p></div>
-  </div>
-</section>
+    <section class="slide" id="m-api" data-m="mlaidi">
+      <h2>API Communication</h2>
+      <p class="sub">One centralized request-and-response path between the interface and backend.</p>
+      <div class="stage">
+        <div class="row" id="arP" style="gap:10px"></div>
+        <svg class="wires" viewBox="0 0 1456 614">
+          <g id="arW">
+            <path class="flow" d="M396 146H530" />
+            <path class="flow" d="M926 146H1060" />
+            <path class="flow" d="M1258 214V274" />
+            <path class="flow" d="M1060 342H926" />
+            <path class="flow" d="M530 342H396" />
+          </g>
+        </svg>
+        <div id="arN"></div>
+        <div class="abs"
+          style="left:0;top:452px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+          <div class="card" style="padding:22px 26px"><b class="f20">Centralized client</b>
+            <p class="f18 mute" style="margin-top:6px">Pages never handle raw requests</p>
+          </div>
+          <div class="card" style="padding:22px 26px"><b class="f20">Automatic session</b>
+            <p class="f18 mute" style="margin-top:6px">Browser sends credentials safely</p>
+          </div>
+          <div class="card" style="padding:22px 26px"><b class="f20">Unified errors</b>
+            <p class="f18 mute" style="margin-top:6px">Clear, translated feedback on failure</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-hyd" data-m="mlaidi">
-  <h2>A visitor who never signed in sees a clean console</h2>
-  <p class="sub">Browsers log every 401, even when the code catches it. The only way to avoid it is not to ask.</p>
-  <div class="stage">
-    <div class="row" id="hzP" style="gap:10px"></div>
-    <div class="abs" style="left:0;top:66px;width:712px"><div class="h">Always calling /auth/me</div><div class="term" id="hz1" style="margin-top:12px;height:250px;font-size:17px"></div></div>
-    <div class="abs" style="left:744px;top:66px;width:712px"><div class="h">Ours: check the flag first</div><div class="term" id="hz2" style="margin-top:12px;height:250px;font-size:17px"></div></div>
-    <p class="abs f20" id="hzN" style="left:0;top:384px;width:1456px"></p>
-    <div class="abs" style="left:0;top:440px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px"><div><div class="h">When it is set</div><p class="f18" style="margin-top:6px">After a successful login or registration, by <code>handleAuth</code>.</p></div><div><div class="h">When it is removed</div><p class="f18" style="margin-top:6px">On logout, on a 401, and by the account-deleted page itself.</p></div><div><div class="h">If someone fakes it</div><p class="f18" style="margin-top:6px">They get one 401 and stay signed out. The flag grants nothing; the cookie does.</p></div></div>
-  </div>
-</section>
+    <section class="slide" id="m-mkt" data-m="mlaidi">
+      <h2>Marketplace &amp; Product Discovery</h2>
+      <p class="sub">Interactive controls combine to help students find the right campus item quickly.</p>
+      <div class="stage">
+        <svg class="wires" viewBox="0 0 1456 614">
+          <g id="mkW">
+            <path class="flow loop on" d="M408 260H498" />
+            <path class="flow loop on" d="M838 260H928" />
+          </g>
+        </svg>
+        <div class="card abs col" id="mkCtrl" style="left:0;top:24px;width:408px;height:472px;padding:24px;gap:12px">
+          <div class="h" style="margin-bottom:4px">Discovery Controls</div>
+          <div class="node" data-mk="0" style="padding:13px 18px"><b class="f18">Search</b><span class="f17 mute"
+              style="display:block">Keyword lookup</span></div>
+          <div class="node" data-mk="1" style="padding:13px 18px"><b class="f18">Filters</b><span class="f17 mute"
+              style="display:block">Rabat · Khouribga · Tetouan · Benguerir</span></div>
+          <div class="node" data-mk="2" style="padding:13px 18px"><b class="f18">Categories</b><span class="f17 mute"
+              style="display:block">Browse by item type</span></div>
+          <div class="node" data-mk="3" style="padding:13px 18px"><b class="f18">Sorting</b><span class="f17 mute"
+              style="display:block">Order by price or recency</span></div>
+          <div class="node" data-mk="4" style="padding:13px 18px"><b class="f18">Pagination</b><span class="f17 mute"
+              style="display:block">Navigate pages cleanly</span></div>
+        </div>
+        <div class="node abs on" id="mkHub"
+          style="left:498px;top:164px;width:340px;height:192px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px">
+          <span class="badge">Live State</span>
+          <div class="h" style="font-size:25px">URL-Synced Discovery</div>
+          <p class="f18 mute">Shareable links · Back button · Refresh safe</p>
+        </div>
+        <div class="card abs" style="left:928px;top:24px;width:528px;height:472px;padding:24px">
+          <div class="row" style="justify-content:space-between;margin-bottom:18px">
+            <div class="h">Product Listings</div>
+            <span class="badge ok" id="mkCount">4 items shown</span>
+          </div>
+          <div id="mkGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
+        </div>
+        <div class="card abs row"
+          style="left:0;top:524px;width:1456px;height:56px;padding:0 28px;justify-content:space-between;border-radius:16px">
+          <span class="f18"><b style="color:var(--ink)">Smooth UX:</b> Typing waits briefly before refreshing
+            results</span>
+          <span class="f18 mute">Changing a filter automatically returns to page 1</span>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-i18n" data-m="mlaidi">
-  <h2>The backend sends a code; the browser picks the language</h2>
-  <p class="sub">318 keys, with exactly the same set in <code>en.json</code>, <code>fr.json</code> and <code>ar.json</code>.</p>
-  <div class="stage">
-    <div class="h">How the language is chosen: the first answer wins</div>
-    <div class="lane" id="inD" style="margin-top:14px"></div>
-    <div class="row abs" id="inP" style="left:0;top:176px;gap:10px"></div>
-    <div class="card abs" id="inT" style="left:0;top:236px;width:800px;height:370px;padding:14px 24px"></div>
-    <div class="abs" style="left:840px;top:176px;width:616px"><div class="h">A failed login, translated</div><div class="term" style="margin-top:14px;font-size:17px">HTTP 401  <span class="k">"code"</span>: <span class="s">"INVALID_CREDENTIALS"</span></div>
-      <svg viewBox="0 0 616 40" style="display:block;width:100%;height:40px"><path class="flow loop on" d="M60 2V38"/></svg>
-      <div class="node" id="inE" style="padding:16px 20px;min-height:64px;font-size:20px;color:var(--color-danger-700)"></div>
-      <p class="f20" style="margin-top:20px"><code>getErrorMessage</code> tries <code>errors.CODE</code>, then the server’s English message, then a generic text.</p>
-      <p class="f20" style="margin-top:14px"><b style="color:var(--ink)">Known gap.</b> Three backend codes have no translation and appear in English: <code class="f17">CONFLICT</code>, <code class="f17">EMAIL_OR_USERNAME_EXISTS</code>, <code class="f17">INVALID_AVATAR_UPDATE</code>.</p></div>
-  </div>
-</section>
+    <section class="slide" id="m-prof" data-m="mlaidi">
+      <h2>Profile Management</h2>
+      <p class="sub">Distinct experiences for managing your own account and viewing other students.</p>
+      <div class="stage">
+        <div class="abs" style="left:0;top:20px;width:1456px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+          <div class="card col" id="mpOwn" style="padding:32px;gap:20px;height:520px">
+            <div class="row" style="justify-content:space-between">
+              <div class="h" style="font-size:26px">Personal Profile</div>
+              <span class="badge">Owner only</span>
+            </div>
+            <div class="row"
+              style="padding:18px 20px;border-radius:16px;background:var(--color-neutral-50);border:1px solid var(--line);gap:16px">
+              <span class="av">ML</span>
+              <div style="flex:1"><b class="f20">My Account</b>
+                <div class="f17 mute">Rabat campus · Signed in</div>
+              </div>
+              <span class="badge n">Edit</span>
+            </div>
+            <div class="node" data-pf="0" style="padding:18px 22px">
+              <b class="f20">Profile Information Management</b>
+              <p class="f17 mute" style="margin-top:4px">Update personal details, bio, campus &amp; avatar</p>
+            </div>
+            <div class="node" data-pf="1" style="padding:18px 22px">
+              <b class="f20">Product Management</b>
+              <p class="f17 mute" style="margin-top:4px">Add, edit, or delete published listings</p>
+            </div>
+            <div class="node" data-pf="2" style="padding:18px 22px">
+              <b class="f20">Account Controls</b>
+              <p class="f17 mute" style="margin-top:4px">Export personal data · Request account deletion</p>
+            </div>
+          </div>
+          <div class="card col" id="mpPub" style="padding:32px;gap:20px;height:520px">
+            <div class="row" style="justify-content:space-between">
+              <div class="h" style="font-size:26px">Public User Profile</div>
+              <span class="badge ok">Shared view</span>
+            </div>
+            <div class="row"
+              style="padding:18px 20px;border-radius:16px;background:var(--color-neutral-50);border:1px solid var(--line);gap:16px">
+              <span class="av" style="background:var(--color-success-50);color:var(--color-success-700)">SB</span>
+              <div style="flex:1"><b class="f20">Student Seller</b>
+                <div class="f17 mute">Tetouan campus · Online</div>
+              </div>
+              <span class="bt" style="background:var(--p);color:#fff;font-size:15px">Add Friend</span>
+            </div>
+            <div class="node" data-pf="3" style="padding:18px 22px">
+              <b class="f20">Seller Overview</b>
+              <p class="f17 mute" style="margin-top:4px">Public details &amp; live online status</p>
+            </div>
+            <div class="node" data-pf="4" style="padding:18px 22px">
+              <b class="f20">Published Listings</b>
+              <p class="f17 mute" style="margin-top:4px">View all items shared by this student</p>
+            </div>
+            <div class="node" data-pf="5" style="padding:18px 22px">
+              <b class="f20">Quick Social Action</b>
+              <p class="f17 mute" style="margin-top:4px">Send, cancel, or manage friendship directly</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-rtl" data-m="mlaidi">
-  <h2>Arabic mirrors the whole page without a reload</h2>
-  <p class="sub">One attribute on <code>&lt;html&gt;</code> flips it. Step through to see who does the work.</p>
-  <div class="stage">
-    <div class="row" id="rtP" style="gap:10px"></div>
-    <div class="abs" id="rtA" style="left:0;top:66px;width:880px;height:540px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--color-neutral-50);box-shadow:var(--shadow-md)"></div>
-    <div class="abs" style="left:920px;top:66px;width:536px"><div class="term" id="rtC" style="font-size:17px;padding:18px 22px"></div><div id="rtL" class="col" style="gap:12px;margin-top:20px"></div></div>
-  </div>
-</section>
+    <section class="slide" id="m-soc" data-m="mlaidi">
+      <h2>Friends &amp; Social Features</h2>
+      <p class="sub">Simple relationship workflow connecting students across the four campuses.</p>
+      <div class="stage">
+        <div class="row" id="soP" style="gap:10px"></div>
+        <div class="card abs"
+          style="left:0;top:76px;width:1456px;height:252px;padding:30px 44px;display:flex;align-items:center;justify-content:space-between">
+          <div class="node" style="width:270px;height:140px;display:flex;align-items:center;gap:18px;padding:20px">
+            <span class="av" style="width:62px;height:62px;font-size:24px">A</span>
+            <div><b class="f20">Student A</b>
+              <div class="f17 mute">Rabat</div>
+            </div>
+          </div>
+          <div
+            style="flex:1;position:relative;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+            <span class="badge" id="soState" style="font-size:20px;padding:8px 22px">Not connected</span>
+            <svg viewBox="0 0 640 30" style="width:86%;height:30px">
+              <path id="soLine" class="flow loop on" d="M20 15H620" />
+            </svg>
+            <div class="f18 mute" id="soDesc">No friendship between these students yet</div>
+          </div>
+          <div class="node" style="width:270px;height:140px;display:flex;align-items:center;gap:18px;padding:20px">
+            <span class="av"
+              style="width:62px;height:62px;font-size:24px;background:var(--color-success-50);color:var(--color-success-700)">B</span>
+            <div><b class="f20">Student B</b>
+              <div class="f17 mute">Khouribga</div>
+            </div>
+          </div>
+        </div>
+        <div class="abs"
+          style="left:0;top:368px;width:1456px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+          <div class="node" data-so="0" style="padding:24px;height:190px">
+            <span class="badge">Directory</span>
+            <div class="h" style="margin-top:14px">Friends List</div>
+            <p class="f17 mute" style="margin-top:8px">Connected students with online status</p>
+          </div>
+          <div class="node" data-so="1" style="padding:24px;height:190px">
+            <span class="badge w">Invitations</span>
+            <div class="h" style="margin-top:14px">Friend Requests</div>
+            <p class="f17 mute" style="margin-top:8px">Incoming &amp; outgoing requests</p>
+          </div>
+          <div class="node" data-so="2" style="padding:24px;height:190px">
+            <span class="badge ok">Actions</span>
+            <div class="h" style="margin-top:14px">Accept / Manage</div>
+            <p class="f17 mute" style="margin-top:8px">Accept, decline, cancel, or remove</p>
+          </div>
+          <div class="node" data-so="3" style="padding:24px;height:190px">
+            <span class="badge n">Profiles</span>
+            <div class="h" style="margin-top:14px">User Interactions</div>
+            <p class="f17 mute" style="margin-top:8px">Visit profiles &amp; browse listings</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-val" data-m="mlaidi">
-  <h2>The browser checks to be helpful, the server checks to be sure</h2>
-  <p class="sub">Edit the values. Both columns run the same rules as <code>utils/</code> and the Zod schemas.</p>
-  <div class="stage">
-    <div class="row" id="vaP" style="gap:10px"></div>
-    <div class="card abs" style="left:0;top:66px;width:1456px;height:326px;padding:14px 24px"><table style="font-size:20px"><colgroup><col style="width:13%"><col style="width:27%"><col style="width:30%"><col></colgroup><thead><tr><th>Field</th><th>Value</th><th>Browser</th><th>Server</th></tr></thead><tbody id="vaT"></tbody></table></div>
-    <div class="abs" style="left:0;top:412px;width:712px"><div class="h">Download my data</div><div class="lane" id="vaD" style="margin-top:12px"><div class="st"><b>GET</b><code>/gdpr/export</code></div><div class="st"><b>Blob</b><code>JSON, indented</code></div><div class="st"><b>Link click</b><code>object URL</code></div><div class="st" style="margin-right:0"><b>Revoke</b><code>frees memory</code></div></div><p class="f18" style="margin-top:12px">The revoke sits in a <code>finally</code>, so it runs even if the click throws.</p></div>
-    <div class="abs" style="left:744px;top:412px;width:712px"><div class="h">Delete my account</div><div class="lane" id="vaX" style="margin-top:12px"><div class="st"><b>Password</b><code>in a modal</code></div><div class="st"><b>DELETE</b><code>/gdpr</code></div><div class="st"><b>Email sent</b><code>still signed in</code></div><div class="st" style="margin-right:0"><b>Link</b><code>deletes for real</code></div></div><p class="f18" style="margin-top:12px">The page never claims the account is gone. It says a confirmation email was sent.</p></div>
-  </div>
-</section>
+    <section class="slide" id="m-ui" data-m="mlaidi">
+      <h2>Shared UI/UX &amp; Responsive Design</h2>
+      <p class="sub">Consistent components, adaptable layouts, mobile navigation, and three languages.</p>
+      <div class="stage">
+        <div class="abs" style="left:0;top:12px;width:1456px;display:grid;grid-template-columns:1fr 1fr;gap:32px">
+          <div class="card col" style="padding:28px 32px;height:268px;justify-content:space-between">
+            <div class="row" style="justify-content:space-between">
+              <div class="h" style="font-size:24px">Reusable UI Components</div>
+              <div class="row" id="uiColors" style="gap:6px"></div>
+            </div>
+            <div class="row" id="uiPreview" style="gap:10px;flex-wrap:wrap">
+              <span class="bt" style="background:var(--color-primary-600);color:#fff">Primary Button</span>
+              <span class="bt" style="border:1px solid var(--line);background:#fff">Secondary</span>
+              <span class="badge" style="background:var(--color-primary-50);color:var(--color-primary-700)">Badge</span>
+              <span class="badge ok">Active</span>
+            </div>
+            <div class="f18 mute">Buttons · Cards · Modals · Form fields · Avatars · Pills</div>
+            <div class="abs col" id="urL" style="left:900px;top:0;width:556px;gap:14px"></div>
+          </div>
+          <div class="card col" style="padding:28px 32px;height:268px;justify-content:space-between">
+            <div class="h" style="font-size:24px">Responsive Design</div>
+            <div class="row" style="justify-content:space-around;align-items:flex-end;height:110px">
+              <div class="col" style="align-items:center;gap:8px">
+                <div
+                  style="width:136px;height:78px;border:3px solid var(--color-neutral-700);border-radius:10px;background:var(--color-primary-50);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px">
+                  <i style="background:var(--color-primary-200);border-radius:4px"></i><i
+                    style="background:var(--color-primary-200);border-radius:4px"></i><i
+                    style="background:var(--color-primary-200);border-radius:4px"></i>
+                </div><span class="f17 mute">Desktop</span>
+              </div>
+              <div class="col" style="align-items:center;gap:8px">
+                <div
+                  style="width:82px;height:86px;border:3px solid var(--color-neutral-700);border-radius:10px;background:var(--color-primary-50);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px">
+                  <i style="background:var(--color-primary-200);border-radius:4px"></i><i
+                    style="background:var(--color-primary-200);border-radius:4px"></i><i
+                    style="background:var(--color-primary-200);border-radius:4px"></i><i
+                    style="background:var(--color-primary-200);border-radius:4px"></i>
+                </div><span class="f17 mute">Tablet</span>
+              </div>
+              <div class="col" style="align-items:center;gap:8px">
+                <div
+                  style="width:52px;height:90px;border:3px solid var(--color-neutral-700);border-radius:10px;background:var(--color-primary-50);display:flex;flex-direction:column;gap:5px;padding:8px">
+                  <i style="flex:1;background:var(--color-primary-200);border-radius:3px"></i><i
+                    style="flex:1;background:var(--color-primary-200);border-radius:3px"></i>
+                </div><span class="f17 mute">Mobile</span>
+              </div>
+            </div>
+            <div class="f18 mute">Flexible grids &amp; comfortable touch targets on every screen</div>
+          </div>
+          <div class="card col" style="padding:28px 32px;height:268px;justify-content:space-between">
+            <div class="row" style="justify-content:space-between">
+              <div class="h" style="font-size:24px">Multilingual &amp; RTL</div>
+              <div class="row" id="uiLangs" style="gap:6px"></div>
+            </div>
+            <div id="uiLangBox"
+              style="border:1px solid var(--line);border-radius:14px;padding:18px 22px;background:var(--color-neutral-50);display:flex;align-items:center;justify-content:space-between">
+              <div><b id="uiLangTitle" class="f20">Campus Marketplace</b>
+                <div id="uiLangSub" class="f17 mute" style="margin-top:2px">Search products...</div>
+              </div>
+              <span id="uiLangDir" class="badge">LTR</span>
+            </div>
+            <div class="f18 mute">English · Français · العربية — direction updates without reload</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="slide" id="m-brow" data-m="mlaidi">
-  <h2>The same 22 checks pass in four browsers</h2>
-  <p class="sub">Recorded in <code>Docs/browser-compatibility.md</code>: one Playwright scenario, run on each browser.</p>
-  <div class="stage">
-    <div class="card abs" style="left:0;top:0;width:1456px;height:330px;padding:16px 28px"><table id="brT" style="font-size:20px"></table></div>
-    <div class="abs" style="left:0;top:360px;width:1456px;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:44px">
-      <div><div class="h">What a check covers</div><p class="f20" style="margin-top:8px">Sign-up to account deletion, uploads, filters, Back and Forward, and every page in three languages at 1366×800 and 390×844, with no console errors.</p></div>
-      <div><div class="h">Be precise about Safari</div><p class="f20" style="margin-top:8px">We tested WebKit, its engine, not the Safari application on a Mac. In Safari, Tab skips links until a setting is changed.</p></div>
-      <div><div class="h">Small differences that remain</div><p class="f20" style="margin-top:8px">Each browser warns about the self-signed certificate. Arabic uses the system font, so letter shapes vary, and native form messages follow the browser’s language.</p></div>
-    </div>
-  </div>
-</section>
-
-<footer id="bar"><div class="who"><svg viewBox="10 10 100 100" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="26" fill="#4F46E5"/><path fill="#fff" d="M60 20 88 31 60 42 32 31z"/><path d="M30 54H40L47 78H82L90 60H43" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="91" r="5" fill="#fff"/><circle cx="78" cy="91" r="5" fill="#fff"/></svg><span id="who" class="row"></span></div><nav id="ticks" aria-label="Slides in this part"></nav><div id="ctl"><span id="stepbox"><button id="sRe" title="Replay (R)" aria-label="Replay animation"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button><button id="sPrev" title="Step back (Up)" aria-label="Step back"><svg class="i" aria-hidden="true"><use href="#i-skip-back"/></svg></button><span id="stepn"></span><button id="sNext" title="Step forward (Down)" aria-label="Step forward"><svg class="i" aria-hidden="true"><use href="#i-skip-forward"/></svg></button></span><button id="prev" title="Previous slide (Left)" aria-label="Previous slide"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button id="next" title="Next slide (Right or Space)" aria-label="Next slide"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div></footer>
-</main>
+    <footer id="bar">
+      <div class="who"><svg viewBox="10 10 100 100" aria-hidden="true">
+          <rect x="10" y="10" width="100" height="100" rx="26" fill="#4F46E5" />
+          <path fill="#fff" d="M60 20 88 31 60 42 32 31z" />
+          <path d="M30 54H40L47 78H82L90 60H43" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="52" cy="91" r="5" fill="#fff" />
+          <circle cx="78" cy="91" r="5" fill="#fff" />
+        </svg><span id="who" class="row"></span></div>
+      <nav id="ticks" aria-label="Slides in this part"></nav>
+      <div id="ctl"><span id="stepbox"><button id="sRe" title="Replay (R)" aria-label="Replay animation"><svg class="i"
+              aria-hidden="true">
+              <use href="#i-rotate-ccw" />
+            </svg></button><button id="sPrev" title="Step back (Up)" aria-label="Step back"><svg class="i"
+              aria-hidden="true">
+              <use href="#i-skip-back" />
+            </svg></button><span id="stepn"></span><button id="sNext" title="Step forward (Down)"
+            aria-label="Step forward"><svg class="i" aria-hidden="true">
+              <use href="#i-skip-forward" />
+            </svg></button></span><button id="prev" title="Previous slide (Left)" aria-label="Previous slide"><svg
+            class="i" aria-hidden="true">
+            <use href="#i-chevron-left" />
+          </svg></button><button id="next" title="Next slide (Right or Space)" aria-label="Next slide"><svg class="i"
+            aria-hidden="true">
+            <use href="#i-chevron-right" />
+          </svg></button></div>
+    </footer>
+  </main>
 <script>
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1415,93 +1772,94 @@ const pills=(host,opts,cb)=>{const h=$(host);h.innerHTML=Object.entries(opts).ma
   $('#bkN').innerHTML=n<2?'':{ok:'A rename within one filesystem is atomic: a reader sees the old list or the new one, never half a file.',ko:'Tested with a wrong password: no <code>.dump</code> and no <code>.tmp</code> was left. The script tries again an hour later.',nv:'Tested the same way: <code>pg_dump</code> creates its output file before it connects, so a 0-byte file was left under a normal name.'}[c]}}}
 
 /* ================= PART 4: mlaidi ================= */
-/* 4.1 architecture */
-{const N=[['Component','calls a hook',0,74],['Hook','useListings, useAuth…',388,74],['api/client.js','axios, baseURL /api',776,74],['Nginx, Express','cookie sent by the browser',1164,74],['Response','',1164,268],['Interceptor','',776,268],['setState','',388,268],['Re-render','',0,268]];
- $('#arN').innerHTML=N.map(n=>`<div class="node abs" style="left:${n[2]}px;top:${n[3]}px;width:290px;height:116px"><b class="f20">${n[0]}</b><p class="f17 mute" style="margin-top:8px">${n[1]}</p></div>`).join('');const ns=$$('#arN .node'),f=$$('#arW .flow');let c='ok';
- const mark=pills('#arP',{ok:'Request succeeds',ko:'Request fails'},i=>{c=i;play(0)});
- H['m-arch']={steps:7,delay:750,enter(){c='ok'},step(n){mark(c);const k=c==='ko';const T={4:k?'409, error.code':'200, { success, data }',5:k?'getErrorMessage(err)':'(res) => res.data',6:k?'setError(err.message)':'setListings(res.data)',7:k?'the translated message':'new cards'};
-  ns.forEach((e,i)=>{if(T[i])$('p',e).textContent=T[i];e.className='node abs'+(i<=n?(k&&i>=4?' bad':' on'):'')+(i===n?' now':'');if(k&&i>=4&&i!==n)e.style.boxShadow='none';else e.style.boxShadow='';e.style.opacity=i<=n?1:.45});
-  f.forEach((e,i)=>{e.className.baseVal='flow'+(k&&i>=3?' no':'')+(i<n?' on':'')+(i===n-1?' now':'')})}}}
+      /* 01. Frontend Architecture */
+      {
+        const ns = $$('#maN .node');
+        H['m-arch'] = { steps: 6, delay: 650, step(n) { ns.forEach((e, i) => { e.classList.toggle('on', n === 0 || i < n); e.classList.toggle('now', n > 0 && i === n - 1) }) } }
+      }
 
-/* 4.2 design system */
-{const V={i:['Indigo (ours)','#4f46e5','#4338ca','#eef2ff'],g:['Green','#16a34a','#15803d','#f0fdf4'],o:['Orange','#ea580c','#c2410c','#fff7ed']};const P='var(--color-primary-600)';
- $('#dsG').innerHTML=`<div style="border:1px solid var(--line);border-radius:24px;overflow:hidden;align-self:start;box-shadow:var(--shadow-sm)"><div style="height:150px;background:var(--color-neutral-100);display:grid;place-items:center;color:var(--color-neutral-300);font-size:54px"><svg class="i"><use href="#i-book"/></svg></div><div style="padding:18px 20px"><b class="f20">Algorithms book</b><p class="f17 mute" style="margin:4px 0 12px">Third edition, good condition</p><div style="border-top:1px solid var(--color-neutral-100);padding-top:12px;font-size:22px;font-weight:900;color:${P}">200.00 MAD</div></div></div>
- <div class="col" style="gap:20px"><div><div class="f17 mute" style="margin-bottom:8px">Button</div><div class="row" style="flex-wrap:wrap;gap:10px"><span class="bt" style="background:${P};color:#fff">Publish</span><span class="bt" style="border:1px solid var(--color-neutral-300)">Cancel</span><span class="bt" style="background:var(--color-danger-50);color:var(--color-danger-600)">Delete</span><span class="bt" style="color:${P}">See all</span></div></div>
- <div><div class="f17 mute" style="margin-bottom:8px">FilterPill, Badge</div><div class="row" style="gap:10px"><span class="bt" style="background:${P};color:#fff;font-size:15px">Rabat</span><span class="bt" style="background:var(--color-neutral-100);font-weight:400;font-size:15px">Tetouan</span><span class="badge" style="background:var(--color-primary-50);color:var(--color-primary-700)">3 new</span><span class="badge ok">Online</span></div></div>
- <div><div class="f17 mute" style="margin-bottom:8px">FormField, focused</div><div style="border:2px solid ${P};border-radius:12px;padding:10px 14px;font-size:18px">sara@student.ma</div></div>
- <div class="row" style="gap:30px"><div><div class="f17 mute" style="margin-bottom:8px">Checkbox</div><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:${P};color:#fff"><svg class="i"><use href="#i-check"/></svg></span></div><div><div class="f17 mute" style="margin-bottom:8px">Pagination</div><div class="row" style="gap:8px"><span class="bt" style="padding:6px 10px;border:1px solid var(--line)"><svg class="i"><use href="#i-chevron-left"/></svg></span><span class="bt" style="padding:6px 15px;background:${P};color:#fff">1</span><span class="bt" style="padding:6px 10px;border:1px solid var(--line)"><svg class="i"><use href="#i-chevron-right"/></svg></span></div></div><div><div class="f17 mute" style="margin-bottom:4px">Avatar</div><span class="av rx" style="background:var(--color-primary-50);color:${P};width:46px;height:46px">S<i style="position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--color-success-500);border:2px solid #fff"></i></span></div></div></div>`;
- const ks=['i','g','o','i'];let m=pills('#dsP',Object.fromEntries(Object.entries(V).map(([k,v])=>[k,v[0]+' '+v[1]])),i=>{stop();set(i)});
- const set=k=>{m(k);const v=V[k],g=$('#dsG').style;g.setProperty('--color-primary-600',v[1]);g.setProperty('--color-primary-700',v[2]);g.setProperty('--color-primary-50',v[3]);
-  $('#dsC').innerHTML=`<span class="d">/* App.css, inside @theme */</span>\n--color-primary-600: <span class="s hl">${v[1]}</span>;\n\n<span class="d">// Button.jsx</span>\nprimary: <span class="s">'bg-primary-600 text-white …'</span>\n\n<span class="d">/* built CSS */</span>\n.bg-primary-600 {\n  background-color:\n    var(--color-primary-600) }`};
- H['m-ds']={steps:3,delay:1600,step:n=>set(ks[n])}}
+      /* 02. Application Navigation & Routing */
+      {
+        const ns = $$('#m-nav [data-nv]');
+        H['m-nav'] = { steps: 4, delay: 900, step(n) { ns.forEach(e => { const g = +e.dataset.nv; e.classList.toggle('on', n === 0 || g < n); e.classList.toggle('now', n > 0 && g === n - 1) }) } }
+      }
 
-/* 4.3 URL state */
-{const W='calculus',L=[['Typing updates local state','term in ProductSearch.jsx, so the input never lags'],['300 ms of silence','each key restarts the timer'],['The URL changes','setSearchParams({ search, page: 1 })'],['One request','useListings reads the filters from the URL'],['Cards re-render','an address anyone can open']];
- $('#urL').innerHTML=L.map(l=>`<div class="node" style="height:74px;padding:11px 18px"><b class="f20">${l[0]}</b><p class="f17 mute">${l[1]}</p></div>`).join('');const ns=$$('#urL .node');
- H['m-url']={steps:12,delay:330,step(n){const t=Math.min(n,8),u=n>=10,p=n<9?(n>0?0:-1):n-8;ns.forEach((e,i)=>{e.classList.toggle('on',i<=p);e.classList.toggle('now',i===p)});
-  $('#urI').innerHTML=t?`<span style="color:var(--ink)">${W.slice(0,t)}</span><span style="color:var(--p)">|</span>`:'<span class="mute">Search products...</span>';$('#urK').textContent=t;$('#urQ').textContent=n>=11?1:0;
-  const d=$('#urD');d.style.transition='none';d.style.width='0';if(n===9&&!still){d.offsetWidth;d.style.transition='width .3s linear'}if(n>=9)d.style.width='100%';
-  $('#urB').innerHTML=`localhost:8443/?${u?`<span style="background:var(--color-primary-100);color:var(--color-primary-700);border-radius:4px">page=1</span>`:'page=3'}&amp;campus=Rabat${u?`&amp;<span style="background:var(--color-primary-100);color:var(--color-primary-700);border-radius:4px">search=calculus</span>`:''}`;
-  $('#urC').innerHTML=n>=12?[['Calculus textbook','90.00'],['Calculus exercises','45.00']].map(x=>`<div class="pc"><div class="im"><svg class="i"><use href="#i-book"/></svg></div><div class="tx"><div class="t">${x[0]}</div><div class="c">Rabat</div><div class="m">${x[1]} MAD</div></div></div>`).join(''):''}}}
+      /* 03. Authentication & User Session */
+      {
+        const st = $$('#msL .st'); const mark = pills('#msP', { 0: 'Sign Up', 1: 'Sign In', 2: 'Authenticated', 3: 'Session', 4: 'Logout' }, i => { stop(); setStep(+i) });
+        H['m-auth'] = { steps: 4, delay: 1100, step(n) { mark(n); st.forEach((e, i) => { e.classList.toggle('lit', i <= n); e.classList.toggle('cur', i === n) }) } }
+      }
 
-/* 4.4 optimistic */
-{let c='ko';const mark=pills('#opP',{ok:'Server accepts',ko:'Server fails'},i=>{c=i;play(0)});const B={add:`<span class="bt" style="background:var(--p);color:#fff">Add Friend</span>`,can:`<span class="bt" style="border:1px solid var(--color-neutral-300);background:#fff">Cancel Request</span>`};
- H['m-opt']={steps:3,delay:1600,enter(){c='ko'},step(n){mark(c);const ko=c==='ko',pend=n===1||n===2,back=ko&&n===3;
-  $('#opA').innerHTML=n===0||back?B.add:B.can;$('#opA').style.opacity=pend?.5:1;$('#opE').textContent=back?'An unexpected server error occurred. Please try again.':'';
-  $('#opX').innerHTML=['Nobody has clicked yet.','Clicked. The label changes before the request leaves.','Waiting. The button is disabled, so a second click cannot race the first.',ko?'Failed. The saved state returns, with a translated reason.':'Confirmed. The returned id is stored, so the request can be cancelled.'][n];
-  $('#opR').style.opacity=!ko&&n===3?0:1;$('#opY').innerHTML=['The request is listed.','Accept is clicked. Nothing moves yet.','Still listed while the PUT is in flight.',ko?'Still listed, which is correct, but the hook ignores the error and shows no message.':'Confirmed, so the row leaves this list and joins the friends list.'][n];
-  const H1=(a,s)=>n===a||(a===2&&n===2)?`<span class="hl">${s}</span>`:s;
-  $('#opC').innerHTML=[H1(0,'const prevStatus = friendStatus;'),H1(1,'setFriendStatus(nextStatus);     <span class="d">// at once</span>'),`try { ${H1(2,'await apiCall()')} }`,`catch { ${ko&&n===3?'<span class="hl">setFriendStatus(prevStatus)</span>':'setFriendStatus(prevStatus)'} }`].join('\n')}}}
+      /* 04. API Communication */
+      {
+        const N = [['User Interaction', 'Click, search, or submit', 0, 78], ['Frontend Logic', 'Validates & prepares input', 530, 78], ['API Communication', 'One centralized client', 1060, 78], ['Backend', 'Processes & verifies cookie', 1060, 274], ['Response', '', 530, 274], ['UI Update', '', 0, 274]];
+        $('#arN').innerHTML = N.map(n => `<div class="node abs" style="left:${n[2]}px;top:${n[3]}px;width:396px;height:136px;padding:24px 28px"><b class="f20">${n[0]}</b><p class="f18 mute" style="margin-top:8px">${n[1]}</p></div>`).join('');
+        const ns = $$('#arN .node'), f = $$('#arW .flow'); let c = 'ok';
+        const mark = pills('#arP', { ok: 'Request succeeds', ko: 'Request fails' }, i => { c = i; play(0) });
+        H['m-api'] = {
+          steps: 5, delay: 850, enter() { c = 'ok' }, step(n) {
+            mark(c); const k = c === 'ko';
+            const T = { 4: k ? 'Structured error returned' : 'Clean data returned', 5: k ? 'Shows translated message' : 'Updates screen immediately' };
+            ns.forEach((e, i) => { if (T[i]) $('p', e).textContent = T[i]; e.className = 'node abs' + (i <= n ? (k && i >= 4 ? ' bad' : ' on') : '') + (i === n ? ' now' : ''); if (k && i >= 4 && i !== n) e.style.boxShadow = 'none'; else e.style.boxShadow = ''; e.style.opacity = i <= n ? 1 : .45 });
+            f.forEach((e, i) => { e.className.baseVal = 'flow' + (k && i >= 3 ? ' no' : '') + (i < n ? ' on' : '') + (i === n - 1 ? ' now' : '') })
+          }
+        }
+      }
 
-/* 4.5 clean console */
-{let c='f';const mark=pills('#hzP',{f:'First visit',r:'Signed-in user',e:'Session expired',n:'The visit after that'},i=>{c=i;play(0)});const er='<span class="r">✕ Failed to load resource: the server responded\n  with a status of 401 (Unauthorized)</span>',g='<span class="k">GET</span> /api/auth/me   ',cl='\n<span class="d">console</span>  <span class="g">no messages</span>';
- const flag=v=>`<span class="d">localStorage</span>  campuscart_has_session = ${v}\n`;
- const D={f:[g+'<span class="r">401</span>\n\n'+er,flag('<span class="d">not set</span>')+'<span class="d">no request to /auth/me</span>\n'+cl,'This is every visitor who has not signed up yet, including an evaluator opening the console for the first time.'],
- r:[g+'<span class="g">200</span>\n'+cl,flag('<span class="s">"1"</span>')+g+'<span class="g">200</span>\n'+cl,'Both behave the same. The flag adds nothing to wait for, because reading localStorage is immediate.'],
- e:[g+'<span class="r">401</span>\n\n'+er,flag('<span class="s">"1"</span>')+g+'<span class="r">401</span>\n'+er+'\n<span class="d">flag removed</span>','Not zero in this case. The flag cannot know that the cookie has expired, so one 401 appears.'],
- n:[g+'<span class="r">401</span>\n\n'+er,flag('<span class="d">not set</span>')+'<span class="d">no request to /auth/me</span>\n'+cl,'The flag was cleared last time, so the console is clean again. The other version repeats its error on every load.']};
- H['m-hyd']={steps:2,delay:800,enter(){c='f'},step(n){mark(c);const w='<span class="d">page loading…</span>';$('#hz1').innerHTML=n<1?w:D[c][0];$('#hz2').innerHTML=n<1?w:D[c][1];$('#hzN').textContent=n<2?'':D[c][2]}}}
+      /* 05. Marketplace & Product Discovery */
+      {
+        const I = [['Algorithms book', 'Rabat', '200.00 MAD', 'book'], ['Wireless mouse', 'Khouribga', '110.00 MAD', 'laptop'], ['Denim shirt', 'Tetouan', '90.00 MAD', 'shirt'], ['Calculus notes', 'Benguerir', '45.00 MAD', 'book']];
+        const draw = list => {
+          $('#mkCount').textContent = list.length + (list.length === 1 ? ' item shown' : ' items shown');
+          $('#mkGrid').innerHTML = list.map(x => `<div class="pc" style="height:170px;flex-direction:column"><div class="im" style="width:100%;height:84px"><svg class="i" style="width:30px;height:30px"><use href="#i-${x[3]}"/></svg></div><div class="tx"><div class="t">${x[0]}</div><div class="c">${x[1]}</div><div class="m">${x[2]}</div></div></div>`).join('')
+        };
+        const cs = $$('#mkCtrl .node');
+        const views = [I, I.filter(x => x[1] === 'Rabat'), I.filter(x => x[3] === 'book'), [...I].sort((a, b) => parseFloat(a[2]) - parseFloat(b[2])), I.slice(0, 2)];
+        H['m-mkt'] = {
+          steps: 5, delay: 1200, step(n) {
+            cs.forEach((e, i) => { e.classList.toggle('on', n > 0 && i === n - 1); e.classList.toggle('now', n > 0 && i === n - 1) });
+            draw(n === 0 ? I : views[n - 1])
+          }
+        }
+      }
 
-/* 4.6 i18n */
-{$('#inD').innerHTML=[['?lng=ar','query string'],['Cookie','i18next'],['localStorage','i18nextLng, saved choice'],['sessionStorage','i18nextLng'],['Browser','navigator.languages'],['<html lang>','then fallback: en']].map((d,i)=>`<div class="st" ${i===5?'style="margin-right:0"':''}><b>${d[0].replace('<','&lt;')}</b><code>${d[1]}</code></div>`).join('');
- const X={en:['English','Campus Marketplace','Search products...','Sell an Item','Add Friend','All Campuses','Invalid email or password. Please try again.'],fr:['Français','Marché du Campus','Rechercher des produits...','Vendre un article','Ajouter en ami','Tous les Campus','E-mail ou mot de passe invalide. Veuillez réessayer.'],ar:['العربية','سوق الحرم الجامعي','ابحث في المنتجات...','بيع منتج','إضافة صديق','جميع الفروع','البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مجدداً.']},K=['','marketplace.title','marketplace.searchPlaceholder','home.sell','profile.addFriend','campuses.all'],ks=['en','fr','ar'];
- const mark=pills('#inP',{0:'English',1:'Français',2:'العربية'},i=>{stop();setStep(+i)});const ds=$$('#inD .st');
- H['m-i18n']={steps:2,delay:1900,step(n){const l=ks[n],v=X[l],r=l==='ar';mark(n);ds.forEach((d,i)=>{d.classList.toggle('lit',i===2);d.classList.toggle('cur',i===2)});
-  $('#inT').innerHTML=`<table style="font-size:20px"><colgroup><col style="width:50%"><col></colgroup><thead><tr><th>Key</th><th>Text on screen</th></tr></thead><tbody>${K.slice(1).map((k,i)=>`<tr style="height:58px"><td><code class="f18">${k}</code></td><td dir="${r?'rtl':'ltr'}" lang="${l}" style="color:var(--ink);font-weight:600">${v[i+1]}</td></tr>`).join('')}</tbody></table>`;const e=$('#inE');e.dir=r?'rtl':'ltr';e.lang=l;e.textContent=v[6]}}}
+      /* 06. Profile Management */
+      {
+        const ns = $$('#m-prof [data-pf]');
+        H['m-prof'] = { steps: 6, delay: 750, step(n) { ns.forEach((e, i) => { e.classList.toggle('on', n === 0 || i < n); e.classList.toggle('now', n > 0 && i === n - 1) }) } }
+      }
 
-/* 4.7 RTL */
-{const X={en:{nav:['Marketplace','Friends'],up:'Sign Up',t:'Campus Marketplace',s:'Search products...',p:['All Campuses','Rabat','Tetouan'],c:['Algorithms book','Wireless mouse','Denim shirt'],loc:'Rabat',back:'Back'},ar:{nav:['السوق','الأصدقاء'],up:'إنشاء حساب',t:'سوق الحرم الجامعي',s:'ابحث في المنتجات...',p:['جميع الفروع','الرباط','تطوان'],c:['Algorithms book','Wireless mouse','Denim shirt'],loc:'الرباط',back:'رجوع'}};
- const ic=(n,s='')=>`<svg class="i" style="${s}"><use href="#i-${n}"/></svg>`;
- const draw=l=>{const x=X[l],r=l==='ar',rot=r?'transform:scaleX(-1)':'';const A=$('#rtA');A.dir=r?'rtl':'ltr';A.lang=l;
-  A.innerHTML=`<div class="row mk mA" style="background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;gap:14px;border-radius:0;outline-offset:-5px"><b style="font-size:24px;color:var(--ink);letter-spacing:-.02em" dir="ltr">Campus<span style="color:var(--p)">Cart</span></b><span class="bt" style="background:var(--color-primary-50);color:var(--p);margin-inline-start:18px">${x.nav[0]}</span><span class="f18">${x.nav[1]}</span><span class="bt" style="background:var(--p);color:#fff;margin-inline-start:auto">${x.up}</span></div>
-  <div style="padding:14px 26px"><div class="row f18 mute" style="gap:8px"><span class="mk mC" style="display:inline-flex">${ic('arrow-left',rot)}</span>${x.back}</div><div style="font-size:30px;font-weight:700;color:var(--ink);margin:4px 0 12px;line-height:1.4">${x.t}</div>
-  <div class="rx mk mB" style="background:#fff;border:1px solid var(--line);border-radius:12px;height:50px"><span style="position:absolute;top:13px;${r?'right':'left'}:14px;color:var(--color-neutral-400);font-size:20px;line-height:1">${ic('search')}</span><span class="f18 mute" style="position:absolute;top:12px;${r?'right':'left'}:50px">${x.s}</span></div>
-  <div class="row mk mA" style="margin:16px 0;gap:10px;width:max-content">${x.p.map((p,i)=>`<span class="bt" style="font-size:16px;${i?'background:var(--color-neutral-100);font-weight:400':'background:var(--p);color:#fff'}">${p}</span>`).join('')}</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${x.c.map((c,i)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden"><div style="height:84px;background:var(--color-neutral-100);display:grid;place-items:center;color:var(--color-neutral-400);font-size:28px">${ic(['book','laptop','shirt'][i])}</div><div style="padding:10px 16px"><b class="f18">${c}</b><div style="color:var(--p);font-weight:900;font-size:18px"><bdi>${['200.00','110.00','90.00'][i]} MAD</bdi></div></div></div>`).join('')}</div>
-  <div class="row" style="justify-content:center;gap:14px;margin-top:14px"><span class="bt mk mC" style="padding:7px 10px;border:1px solid var(--line);background:#fff">${ic('chevron-left',rot)}</span><span class="bt" style="padding:6px 15px;background:var(--p);color:#fff">1</span><span class="bt mk mC" style="padding:7px 10px;border:1px solid var(--line);background:#fff">${ic('chevron-right',rot)}</span></div></div>`;
-  $('#rtC').innerHTML=`<span class="d">// i18n.js, on 'languageChanged'</span>\ndocument.documentElement.dir = <span class="s hl">'${r?'rtl':'ltr'}'</span>\ndocument.documentElement.lang = <span class="s hl">'${l}'</span>`};
- $('#rtL').innerHTML=[['A','var(--color-success-500)','Flexbox and grid reverse for free.','Rows, cards and the header need no extra class.'],['B','var(--color-warning-500)','Physical offsets need a pair.','<code>left-3.5 rtl:left-auto rtl:right-3.5</code>. There are 34 <code>rtl:</code> classes in 15 files.'],['C','var(--color-primary-600)','Direction icons turn around.','<code>rtl:rotate-180</code> on the 3 arrows. Search, cart and prices stay as they are.']].map(x=>`<div class="rl" data-k="${x[0]}" data-c="${x[1]}"><b>${x[2]}</b><br>${x[3]}</div>`).join('')+'<p class="f18 mute" style="padding:4px 16px">Logical classes such as <code>ps-6</code> mirror alone and would replace most pairs. We use them in the legal pages.</p>';
- const mark=pills('#rtP',{en:'English, LTR',ar:'العربية, RTL'},i=>{stop();draw(i);mark(i);$('#rtA').classList.remove('sA','sB','sC')});
- H['m-rtl']={steps:4,delay:2000,step(n){const l=n?'ar':'en';draw(l);mark(l);const k=['','','A','B','C'][n];['A','B','C'].forEach(x=>$('#rtA').classList.toggle('s'+x,x===k));$$('#rtL .rl').forEach(e=>{e.style.borderColor=e.dataset.k===k?e.dataset.c:'';e.style.background=e.dataset.k===k?'#fff':''})}}}
+      /* 07. Friends & Social Features */
+      {
+        const S = [
+          ['s0', 'Not connected', 'No friendship between these students yet', 'var(--color-neutral-100)', 'var(--color-neutral-600)', ''],
+          ['s1', 'Pending request', 'Student A sends a friend request to Student B', 'var(--color-warning-50)', 'var(--color-warning-600)', 'wt'],
+          ['s2', 'Accepted friends', 'Student B accepts — both appear in Friends List', 'var(--color-success-50)', 'var(--color-success-700)', 'ok'],
+          ['s3', 'Declined or removed', 'Relationship row is cleared cleanly', 'var(--color-danger-50)', 'var(--color-danger-700)', 'no']
+        ];
+        const cards = $$('#m-soc [data-so]');
+        const mark = pills('#soP', { 0: 'Not connected', 1: 'Send request', 2: 'Accept', 3: 'Decline / Remove' }, i => { stop(); setStep(+i) });
+        H['m-soc'] = {
+          steps: 3, delay: 1500, step(n) {
+            mark(n); const s = S[n], b = $('#soState'); b.textContent = s[1]; b.style.background = s[3]; b.style.color = s[4];
+            $('#soDesc').textContent = s[2]; $('#soLine').className.baseVal = 'flow loop on' + (s[5] ? ' ' + s[5] : '');
+            cards.forEach((e, i) => { e.classList.toggle('on', i === n); e.classList.toggle('now', i === n) })
+          }
+        }
+      }
 
-/* 4.8 validation: same rules as utils/validation.js, productForm.js, upload.js and the Zod schemas */
-{const ok=m=>['ok',m||'accepted'],no=m=>['no',m];
- const F={Password:{c:v=>v.length>=8&&/[A-Z]/.test(v)&&/[0-9]/.test(v)?ok():no('8+ characters, a capital, a digit'),s:v=>v.length<8?no('Must be at least 8 characters'):v.length>50?no('Must be at most 50 characters'):!/[A-Z]/.test(v)?no('Must contain an uppercase letter'):!/[0-9]/.test(v)?no('Must contain a number'):ok('accepted, then hashed')},
- Phone:{c:v=>/^\d{10,15}$/.test(v.trim())?ok():no('10 to 15 digits'),s:v=>/^\d{10,15}$/.test(v.trim())?ok():no('Phone number must contain 10 to 15 digits')},
- Price:{c:v=>{const p=Number.parseFloat(v);return Number.isNaN(p)||p<0?no('a valid price is required'):ok()},s:v=>{const p=Number(v.trim());return v.trim()===''||Number.isNaN(p)||p<=0||p>99999999.99?no('Invalid price'):Number(p.toFixed(2))!==p?no('Use up to two decimal places'):ok()}},
- Photo:{c:v=>/\.(jpe?g|png|webp)/i.test(v)?(parseFloat(v.split(',')[1])>5?no('Must be under 5MB'):ok('label and size only')):no('Only JPG, PNG, WebP'),s:v=>/script/.test(v)?no('INVALID_IMAGE_TYPE, from its bytes'):/\.(jpe?g|png|webp)/i.test(v)?(parseFloat(v.split(',')[1])>5?no('LIMIT_FILE_SIZE'):ok()):no('INVALID_IMAGE_TYPE')}};
- const S=[['Good values',['Campus2026','0612345678','120','photo.png, 2 MB']],['Caught early',['campus','06-12-34','-5','clip.gif, 1 MB']],['Only the server notices',['Campus2026'+'x'.repeat(45),'0612345678','0','script renamed.png, 1 MB']]];
- $('#vaT').innerHTML=Object.keys(F).map((k,i)=>`<tr style="height:62px"><td><b>${k}</b></td><td><input class="inp vin" data-i="${i}" aria-label="${k}" ${i===3?'readonly':''}></td><td></td><td></td></tr>`).join('');const R=$$('#vaT tr'),fs=Object.values(F);
- const cell=(r)=>`<span class="badge ${r[0]}">${r[0]==='ok'?'OK':'No'}</span> <span class="f18">${r[1]}</span>`;const run=()=>R.forEach((r,i)=>{const v=$('input',r).value;r.cells[2].innerHTML=cell(fs[i].c(v));r.cells[3].innerHTML=cell(fs[i].s(v))});
- $$('#vaT input').forEach(x=>x.oninput=()=>{stop();run()});const mark=pills('#vaP',Object.fromEntries(S.map((s,i)=>[i,s[0]])),i=>{stop();setStep(+i)});const a=$$('#vaD .st'),b=$$('#vaX .st');
- H['m-val']={steps:2,delay:2400,step(n){mark(n);R.forEach((r,i)=>$('input',r).value=S[n][1][i]);run();[a,b].forEach(z=>z.forEach((e,i)=>e.classList.add('lit')))}}}
+      /* 08. Shared UI/UX & Responsive Design */
+      {
+        const C = { i: ['Indigo', '#4f46e5', '#4338ca', '#eef2ff'], g: ['Green', '#16a34a', '#15803d', '#f0fdf4'], o: ['Orange', '#ea580c', '#c2410c', '#fff7ed'] };
+        const cMark = pills('#uiColors', Object.fromEntries(Object.entries(C).map(([k, v]) => [k, v[0]])), i => { stop(); setC(i) });
+        const setC = k => { cMark(k); const v = C[k], p = $('#uiPreview').style; p.setProperty('--color-primary-600', v[1]); p.setProperty('--color-primary-700', v[2]); p.setProperty('--color-primary-50', v[3]) };
+        const L = { en: ['Campus Marketplace', 'Search products...', 'LTR', 'ltr'], fr: ['Marché du Campus', 'Rechercher des produits...', 'LTR', 'ltr'], ar: ['سوق الحرم الجامعي', 'ابحث في المنتجات...', 'RTL', 'rtl'] };
+        const lMark = pills('#uiLangs', { en: 'EN', fr: 'FR', ar: 'AR' }, i => { stop(); setL(i) });
+        const setL = k => { lMark(k); const v = L[k], box = $('#uiLangBox'); box.dir = v[3]; box.lang = k; $('#uiLangTitle').textContent = v[0]; $('#uiLangSub').textContent = v[1]; $('#uiLangDir').textContent = v[2] };
+        H['m-ui'] = { steps: 2, delay: 1800, step(n) { setC(['i', 'g', 'o'][n]); setL(['en', 'fr', 'ar'][n]) } }
+      }
 
-/* 4.9 browsers */
-{const B=[['Google Chrome','Blink','111','tested'],['Mozilla Firefox','Gecko','128','tested'],['Brave','Blink','1.49','tested'],['Safari','WebKit','16.4','engine tested']];
- $('#brT').innerHTML='<thead><tr><th>Browser</th><th>Engine</th><th>From version</th><th>Checks passed</th><th></th></tr></thead><tbody>'+B.map(b=>`<tr style="height:62px"><td><b>${b[0]}</b></td><td>${b[1]}</td><td class="mono">${b[2]}</td><td><span class="dots">${'<i></i>'.repeat(22)}</span></td><td><span class="badge ${b[0]==='Safari'?'w':'ok'}">22 of 22, ${b[3]}</span></td></tr>`).join('')+'</tbody>';const r=$$('#brT tbody tr');
- H['m-brow']={steps:22,delay:70,step(n){r.forEach(t=>{$$('i',t).forEach((d,i)=>d.classList.toggle('f',i<n));$('.badge',t).style.opacity=n>=22?1:0})}}}
-
-fit();go((parseInt(location.hash.slice(1))||1)-1);
+      fit();go((parseInt(location.hash.slice(1))||1)-1);
 })();
 </script>
 <style>
